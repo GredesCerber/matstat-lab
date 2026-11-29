@@ -83,6 +83,25 @@ test('AC2: combinations with repetition are C(n+k−1, k); the lecture C(n+k−1
   }
 });
 
+test('unordered draws with replacement warn about unequal weights only when the weights differ', () => {
+  for (const [n, k, weights, same] of [
+    [3, 0, ['1'], null],
+    [3, 1, ['1/3', '1/3', '1/3'], 1],
+    [1, 4, ['1'], 1],
+  ]) {
+    const result = run({ view: 1, scheme: 3, n, k, R: 100 }, { seed: 7 });
+    assert.deepEqual(result.urnSamples.map((item) => item.exact), weights);
+    assert.equal(result.readouts.find((item) => item.key === 'same').theory, same);
+    assert.ok(!result.readouts.some((item) => item.key === 'sameNaive'));
+    assert.ok(result.notes.some((note) => note.includes('all possible multisets are equally likely')));
+  }
+  const nonuniform = run({ view: 1, scheme: 3, n: 3, k: 2, R: 100 }, { seed: 7 });
+  assert.deepEqual([...new Set(nonuniform.urnSamples.map((item) => item.exact))], ['1/9', '2/9']);
+  assert.equal(nonuniform.readouts.find((item) => item.key === 'same').theory, 0.333333);
+  assert.equal(nonuniform.readouts.find((item) => item.key === 'sameNaive').theory, 0.5);
+  assert.ok(nonuniform.notes.some((note) => note.includes('not equally likely')));
+});
+
 test('AC3: the hypergeometric PMF (L1 ex. 8) sums to 1 and matches exact rationals from enumeration', () => {
   for (const [n, k, r] of [[10, 4, 4], [8, 3, 5], [12, 7, 6], [6, 6, 3], [9, 0, 4], [7, 2, 7]]) {
     const { p, q } = hypergeometric(n, k, r);

@@ -27,6 +27,7 @@
  "exact, sequential draws": "точно, последовательное извлечение",
  "The same event if all $\\bar{C}_n^{\\,k}$ samples were equally likely": "То же событие, если бы все $\\bar{C}_n^{\\,k}$ выборок были равновероятны",
  "wrong model: multisets are not equally likely": "неверная модель: мультимножества не равновероятны",
+ "With zero draws there is one empty sample. With zero or one draw, or only one ball in the urn, all possible multisets are equally likely.": "При нуле извлечений есть одна пустая выборка. При нуле или одном извлечении, а также при одном шаре в урне все возможные мультимножества равновероятны.",
  "exact probability of each sample": "точная вероятность каждой выборки",
  "simulated frequency": "частота в моделировании",
  "$\\pm[[1]]$ s.e.": "$\\pm[[1]]$ ст. ош.",

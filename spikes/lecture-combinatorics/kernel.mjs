@@ -189,6 +189,8 @@ function runUrn({ scheme, n, k, R }, seed) {
   }
   const exact = outcomes.map((s) => urnOutcomeProbability(scheme, n, k, s));
   const { ordered, repetition } = URN_SCHEMES[scheme];
+  const unorderedWithReplacement = !ordered && repetition;
+  const unequalWeights = unorderedWithReplacement && n > 1 && k > 1;
   // "All k balls show the same number": n of the n^k ordered draws, whatever scheme lists the outcome.
   const pSame = k === 0 ? null : repetition ? ratio(BigInt(n), BigInt(n) ** BigInt(k)) : k === 1 ? 1 : 0;
   const lectureBoxes = identicalBallsInBoxes(n, k);
@@ -198,8 +200,8 @@ function runUrn({ scheme, n, k, R }, seed) {
     { key: 'lectureBoxes', label: 'Lecture ex. 6: $C_{n+k-1}^{\\,k-1}$ counts $n$ identical balls in $k$ boxes', theory: k === 0 ? null : lectureBoxes.toString(), unit: 'placements', convention: 'a different problem: equals $\\bar{C}_n^{\\,k}$ only when $n = k$' },
     { key: 'same', label: 'Probability that all $k$ balls carry the same number, drawn one at a time', theory: r6(pSame), observed: N > 0n && k > 0 ? r6(allEqual / R) : null, band: pSame == null ? null : band(pSame, R), convention: 'exact, sequential draws' },
   ];
-  if (ordered === false && repetition) {
-    readouts.push({ key: 'sameNaive', label: 'The same event if all $\\bar{C}_n^{\\,k}$ samples were equally likely', theory: k === 0 ? null : r6(Number(n) / Number(binom(n + k - 1, k))), convention: 'wrong model: multisets are not equally likely' });
+  if (unequalWeights) {
+    readouts.push({ key: 'sameNaive', label: 'The same event if all $\\bar{C}_n^{\\,k}$ samples were equally likely', theory: r6(Number(n) / Number(binom(n + k - 1, k))), convention: 'wrong model: multisets are not equally likely' });
   }
   const series = listed
     ? [
@@ -215,7 +217,11 @@ function runUrn({ scheme, n, k, R }, seed) {
     repetition ? 'With replacement: the ball goes back before the next draw.' : 'Without replacement: a ball leaves the urn once drawn.',
     simNote(R),
   ];
-  if (ordered === false && repetition) notes.push('Drawn one at a time, a multiset with multiplicities $m_i$ has probability $k!/(m_1!\\cdots m_n!\\,n^k)$: the $\\bar{C}_n^{\\,k}$ samples are counted, not equally likely.');
+  if (unorderedWithReplacement) {
+    notes.push(unequalWeights
+      ? 'Drawn one at a time, a multiset with multiplicities $m_i$ has probability $k!/(m_1!\\cdots m_n!\\,n^k)$: the $\\bar{C}_n^{\\,k}$ samples are counted, not equally likely.'
+      : 'With zero draws there is one empty sample. With zero or one draw, or only one ball in the urn, all possible multisets are equally likely.');
+  }
   return {
     axes: { x: 'sample, in lexicographic order', y: 'probability' },
     readouts, series, notes,

@@ -5,7 +5,7 @@ This is the research for `lecture-combinatorics` ([#38](https://github.com/Grede
 **Question.** Which seeded kernel shows urn sampling counts, the hypergeometric law and the balls-in-boxes law exactly, next to a simulation (lecture 1)?
 
 **Deliverables.**
-- `spikes/lecture-combinatorics/kernel.mjs` and `kernel.test.mjs` (`node --test`, 7 tests, all passing).
+- `spikes/lecture-combinatorics/kernel.mjs` and `kernel.test.mjs` (`node --test`, including uniform boundary cases).
 - The kernel follows the shared contract in [`lecture-module-map.md`](lecture-module-map.md) and serves the catalog station `urn` (`spikes/visual-foundation/src/stations/catalog.ts`, issue 38).
 - A Russian dictionary for the kernel, `spikes/visual-foundation/i18n/ru/kernels/lecture-combinatorics.json`. The lab opens in Russian and the prototype tests check kernel translations and formula rendering.
 - There is no UI code.
@@ -58,7 +58,7 @@ There is one station, `urn`, with three views. All probabilities are exact BigIn
 
 1. Keep the scheme counts in one place. The `urn` station imports `countOf` and `enumerate` from the outcome-space kernel instead of copying them. When kernels become product code, these move into one shared combinatorics module.
 2. Show the lecture's C(n+k−1, k−1) as a separate, correctly named problem (identical balls in boxes), not as an error message. That keeps the lecture's stars-and-bars picture and fixes the formula.
-3. Make "counted is not equally likely" visible. For the unordered-with-replacement scheme, put the exact sequential probability next to the naive 1/C(n+k−1, k). This is the classic trap the lecture does not mention.
+3. Make "counted is not equally likely" visible when the urn has at least two balls and at least two are drawn with replacement. Compare the sequential probability of all draws matching with the naive equal-weight model. The empty sample is unique, one draw gives equally likely samples, and an urn with a single ball gives one possible multiset.
 4. Use exact BigInt fractions for every readout in this station. The numbers are small (at most 12¹² placements), and the lecture prints fractions.
 
 **What I am unsure of:**
