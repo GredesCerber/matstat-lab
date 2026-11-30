@@ -1,0 +1,388 @@
+{
+  "task": 95,
+  "base": "65b5dd24be93d399370f78420ab31ca63d791b63",
+  "browser": "Microsoft Edge 158.0.4370.33",
+  "platform": "win32",
+  "deviceScaleFactor": 1,
+  "scope": "Default English desktop routes, seed 95; all catalog stations and four orbits. No app source changes.",
+  "fullSuiteBeforeFinalFixtureRefinements": {
+    "startTime": "2026-11-30T18:04:20.068Z",
+    "duration": 444355.212,
+    "expected": 159,
+    "skipped": 2,
+    "unexpected": 4,
+    "flaky": 0,
+    "note": "Before SVG detector coverage and font-ready screenshot bootstrap; final affected spec rerun separately below."
+  },
+  "finalFocusedSuite": {
+    "startTime": "2026-11-30T18:21:28.801Z",
+    "duration": 60184.285,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  },
+  "screenshotReplayTwice": {
+    "startTime": "2026-11-30T18:22:29.617Z",
+    "duration": 35259.186,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "negativeControl": {
+    "startTime": "2026-11-30T18:23:05.504Z",
+    "duration": 12538.896999999999,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0,
+    "note": "Expected failures: injected red heading, no snapshot updates.",
+    "diffAttachments": [
+      "fullscreen-1366x768-orbit-probability-diff.png",
+      "fullscreen-1920x1080-orbit-probability-diff.png",
+      "fullscreen-3840x2160-orbit-probability-diff.png"
+    ]
+  },
+  "layout": [
+    {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "routesMeasured": 32,
+      "documentFailures": [],
+      "sceneFailures": [],
+      "frameFailures": [],
+      "clippedRoutes": [
+        {
+          "route": "#orbit/probability",
+          "clipped": [
+            {
+              "text": "n",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "Throw points into a region, even one you type; compare the hit rate with its area, see the three Bertrand chords and estimate",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "π",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "with Buffon's needle.",
+              "box": "station-card-summary"
+            }
+          ]
+        },
+        {
+          "route": "#orbit/variables",
+          "clipped": [
+            {
+              "text": ", with",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "x",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "ˉ",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ",",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "s",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "beside",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "M",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "X",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ",",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "D",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "X",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ".",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "rule; gamma and beta laws change shape before your eyes.",
+              "box": "station-card-summary"
+            }
+          ]
+        },
+        {
+          "route": "#station/charfn?seed=95",
+          "clipped": [
+            {
+              "text": "−6",
+              "box": "svg"
+            },
+            {
+              "text": "6",
+              "box": "svg"
+            }
+          ]
+        },
+        {
+          "route": "#station/contract-fixture?seed=95",
+          "clipped": [
+            {
+              "text": "1,000",
+              "box": "svg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "routesMeasured": 32,
+      "documentFailures": [],
+      "sceneFailures": [],
+      "frameFailures": [],
+      "clippedRoutes": [
+        {
+          "route": "#orbit/probability",
+          "clipped": [
+            {
+              "text": "n",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "Throw points into a region, even one you type; compare the hit rate with its area, see the three Bertrand chords and estimate",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "π",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "with Buffon's needle.",
+              "box": "station-card-summary"
+            }
+          ]
+        },
+        {
+          "route": "#orbit/variables",
+          "clipped": [
+            {
+              "text": "beside",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "M",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "X",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ",",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "D",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "X",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ".",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "rule; gamma and beta laws change shape before your eyes.",
+              "box": "station-card-summary"
+            }
+          ]
+        },
+        {
+          "route": "#station/charfn?seed=95",
+          "clipped": [
+            {
+              "text": "−6",
+              "box": "svg"
+            },
+            {
+              "text": "6",
+              "box": "svg"
+            }
+          ]
+        },
+        {
+          "route": "#station/contract-fixture?seed=95",
+          "clipped": [
+            {
+              "text": "1,000",
+              "box": "svg"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 3840,
+        "height": 2160
+      },
+      "routesMeasured": 32,
+      "documentFailures": [],
+      "sceneFailures": [],
+      "frameFailures": [],
+      "clippedRoutes": [
+        {
+          "route": "#orbit/probability",
+          "clipped": [
+            {
+              "text": "n",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "Throw points into a region, even one you type; compare the hit rate with its area, see the three Bertrand chords and estimate",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "π",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "with Buffon's needle.",
+              "box": "station-card-summary"
+            }
+          ]
+        },
+        {
+          "route": "#orbit/variables",
+          "clipped": [
+            {
+              "text": "beside",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "M",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "X",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ",",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "D",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "X",
+              "box": "station-card-summary"
+            },
+            {
+              "text": ".",
+              "box": "station-card-summary"
+            },
+            {
+              "text": "rule; gamma and beta laws change shape before your eyes.",
+              "box": "station-card-summary"
+            }
+          ]
+        },
+        {
+          "route": "#station/charfn?seed=95",
+          "clipped": [
+            {
+              "text": "−6",
+              "box": "svg"
+            },
+            {
+              "text": "6",
+              "box": "svg"
+            }
+          ]
+        },
+        {
+          "route": "#station/contract-fixture?seed=95",
+          "clipped": [
+            {
+              "text": "1,000",
+              "box": "svg"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "camera": [
+    {
+      "test": "Earth camera advances without input over three seconds at 1366x768",
+      "status": "passed",
+      "first": {
+        "angle": -0.2606349041222188,
+        "at": 2333.5
+      },
+      "last": {
+        "angle": -0.17686189255329413,
+        "at": 5332.599999904633
+      }
+    },
+    {
+      "test": "Earth camera advances without input over three seconds at 1920x1080",
+      "status": "passed",
+      "first": {
+        "angle": -0.26064048917582516,
+        "at": 2334.7000002861023
+      },
+      "last": {
+        "angle": -0.17686468508009745,
+        "at": 5331.400000095367
+      }
+    },
+    {
+      "test": "Earth camera advances without input over three seconds at 3840x2160",
+      "status": "passed",
+      "first": {
+        "angle": -0.2606349041222188,
+        "at": 2416.9000000953674
+      },
+      "last": {
+        "angle": -0.17685910002649105,
+        "at": 5417.200000286102
+      }
+    }
+  ],
+  "crewCheck": {
+    "verified": false,
+    "note": "All configured steps skipped; application test results above were run explicitly."
+  },
+  "handoff": "Draft: real clipping requires web-owner changes outside tests/**. Crew question #218."
+}
