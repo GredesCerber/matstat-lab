@@ -15,7 +15,17 @@ React/Vite, TypeScript and a browser Worker form the runtime. IndexedDB retains 
 
 ## Ownership and review
 
-Confirmed collaborators are `GredesCerber` for the statistical-engine investigation and `Jumalinova` for simulation. They are proposed production owners for the same streams. Captain `punyzxc` coordinates review, contracts, the static scaffold, and the consumer-facing adapter. Inference, research data and QA remain unassigned until owners are confirmed. Add the native crew-team block when the roster and paths are confirmed. High-risk changes require acceptance tests written by a separate agent, cross-vendor review and the harness's high-risk merge workflow.
+The first playable slice is Distribution Explorer inside the established Orbital scene. Its seeded comparison opens in scene, supports keyboard navigation, and can be replayed from the same parameters and seed. The scene owner continues to own interface and visual integration. Other stations follow the same host and contracts after the first slice.
+
+The proposed build roster below uses current repository collaborators. GredesCerber is the acting captain and owns statistical contracts and review. Jumalinova owns workers and convergence. pluxha owns the static scaffold and browser storage. adekin06 owns independent scientific QA. punyzxc owns scene integration and the later inference stream. High-risk changes require independent acceptance tests, cross-vendor review, and the existing harness merge workflow.
+
+```crew-team
+GredesCerber: statistics, contracts, review
+Jumalinova: simulation
+pluxha: infra, research-data
+adekin06: e2e
+punyzxc: web, inference
+```
 
 The skeleton is the prerequisite for production. After the contracts, random-source work, sample summaries, independent fixtures and the journal schema can proceed in parallel. Estimation and intervals use the verified core and worker. The adapter allows the owner to wire snapshots and prepared chart data to existing UI.
 
@@ -62,7 +72,7 @@ area: infra
 tier: high
 risk: high
 skeleton: true
-paths: [web/package.json, web/src/functional/adapters/smoke/**, tests/e2e/foundation/**, infra/**]
+paths: [web/package.json, web/package-lock.json, web/index.html, web/smoke.html, web/.gitignore, web/tsconfig.json, web/vite.config.ts, web/vitest.config.ts, web/playwright.config.ts, web/src/main.tsx, web/src/app/**, web/src/smoke/**, web/src/functional/adapters/smoke/**, web/tests/unit/adapters/**, web/tests/e2e/**, tests/e2e/foundation/**, infra/**]
 req: [R11, R12]
 tests: [unit, contract, e2e]
 goal: Establish a static app and Worker smoke harness as a verified capability of the shared laboratory.
