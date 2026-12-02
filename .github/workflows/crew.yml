@@ -59,6 +59,9 @@ jobs:
             elif [ -f "$d/package.json" ]; then npm --prefix "$d" install --no-audit --no-fund
             fi
           done
+      - name: Install Chromium for web E2E
+        if: hashFiles('web/playwright.config.ts') != ''
+        run: npm --prefix web exec -- playwright install --with-deps chromium
       - name: crew check
         run: crew check --json
       - name: Event-mode compliance check (no-op unless event mode is configured)
