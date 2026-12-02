@@ -1,10 +1,23 @@
 {
   "areas": {
     "web": [
-      "web/**"
-    ],
-    "api": [
-      "api/**"
+      "web/public/**",
+      "web/src/main.tsx",
+      "web/src/app/**",
+      "web/src/smoke/**",
+      "web/src/functional/adapters/**",
+      "web/tests/unit/adapters/**",
+      "web/tests/unit/boundaries.test.ts",
+      "web/package.json",
+      "web/package-lock.json",
+      "web/index.html",
+      "web/smoke.html",
+      "web/.gitignore",
+      "web/README.md",
+      "web/tsconfig.json",
+      "web/vite.config.ts",
+      "web/vitest.config.ts",
+      "web/playwright.config.ts"
     ],
     "contracts": [
       "contracts/**"
@@ -12,12 +25,13 @@
     "e2e": [
       "tests/e2e/**",
       "tests/acceptance/**",
-      "tests/pending/**"
+      "tests/pending/**",
+      "web/tests/e2e/**",
+      "tests/fixtures/**"
     ],
     "infra": [
       "infra/**",
-      ".github/**",
-      "docker-compose.yml"
+      ".github/**"
     ],
     "design": [
       "design/**",
@@ -25,6 +39,22 @@
     ],
     "research": [
       "docs/research/**"
+    ],
+    "statistics": [
+      "web/src/functional/statistics/**",
+      "web/tests/unit/statistics/**"
+    ],
+    "simulation": [
+      "web/src/functional/simulation/**",
+      "web/tests/unit/simulation/**"
+    ],
+    "inference": [
+      "web/src/functional/inference/**",
+      "web/tests/unit/inference/**"
+    ],
+    "research-data": [
+      "web/src/functional/research-data/**",
+      "web/tests/unit/research-data/**"
     ]
   },
   "check": [
@@ -44,21 +74,21 @@
       "when_exists": "web/package.json"
     },
     {
-      "name": "api-types",
-      "run": "npm --prefix api exec -- tsc -b api --noEmit",
-      "when_exists": "api/tsconfig.json"
-    },
-    {
-      "name": "api-test",
-      "run": "npm --prefix api run test --if-present",
-      "when_exists": "api/package.json"
-    },
-    {
       "name": "acceptance",
       "run": "node --test \"tests/acceptance/**/*.test.*js\"",
       "tests_dir": "tests/acceptance",
       "tests_pattern": "\\.test\\.[cm]?js$",
       "timeout_s": 900
+    },
+    {
+      "name": "web-build",
+      "run": "npm --prefix web run build",
+      "when_exists": "web/package.json"
+    },
+    {
+      "name": "web-e2e",
+      "run": "npm --prefix web run e2e",
+      "when_exists": "web/playwright.config.ts"
     }
   ],
   "lease_minutes": 45,
@@ -87,11 +117,7 @@
   },
   "event": null,
   "stack": "web-node",
-  "scaffold": [
-    "npm create vite@latest web -- --template react-ts",
-    "mkdir api && npm --prefix api init -y && npm --prefix api i fastify zod && npm --prefix api i -D typescript tsx vitest @types/node",
-    "npm init playwright@latest -- --quiet tests/e2e"
-  ],
+  "scaffold": [],
   "phase": "discovery",
   "ecc": {
     "enabled": true,
