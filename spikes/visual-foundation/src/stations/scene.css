@@ -1953,6 +1953,199 @@ html:has(.orbital-lab) body {
 .bayes-tree[data-reduced] .bt-label {
   transition: none;
 }
+/* #89: observations arrive one by one and the tree reweights. */
+.bt-observe {
+  margin-top: 6px;
+}
+.bt-observe-head {
+  margin: 0 0 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.bt-obs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bt-obs li {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 4px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  color: #6a6a6a;
+  font-size: 12px;
+  opacity: 0.45;
+  transition: opacity 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
+}
+.bt-obs li[data-seen] {
+  opacity: 1;
+  color: #c8c8c8;
+}
+.bt-obs li[data-seen][data-a] {
+  color: var(--signal);
+  border-color: rgba(232, 228, 133, 0.5);
+}
+.bt-obs li[data-now] {
+  background: rgba(232, 228, 133, 0.14);
+  border-color: var(--signal);
+}
+.bt-observe-formula {
+  min-height: 52px;
+  overflow-x: auto;
+  color: var(--ink);
+}
+.bt-observe-formula p {
+  margin: 8px 0;
+  color: #e88a7a;
+  font-size: 12px;
+}
+.bayes-tree[data-reduced] .bt-obs li {
+  transition: none;
+}
+
+/* #89: your own urn, drawn live. */
+.urn-draw {
+  margin: 4px 0 12px;
+}
+.urn-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.urn-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.urn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.urn-chip i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.urn-chip[data-focus] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.urn-draw svg {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+}
+.urn-jar {
+  fill: rgba(255, 255, 255, 0.02);
+  stroke: #4a4a4a;
+  stroke-width: 1.5;
+}
+.urn-caption {
+  fill: #8a8a8a;
+  font: 11px var(--mono);
+}
+.urn-ball {
+  stroke: #0d0d0d;
+  stroke-width: 0.8;
+  transition: opacity 0.3s var(--ease);
+}
+.urn-ball[data-out] {
+  opacity: 0.12;
+}
+.urn-slot {
+  fill: none;
+  stroke: #333;
+  stroke-dasharray: 2 2;
+}
+.urn-drawn {
+  stroke: #0d0d0d;
+  stroke-width: 0.8;
+  animation: urn-fly 0.42s var(--ease) both;
+}
+.urn-drawn[data-focus],
+.urn-ball[data-focus] {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+@keyframes urn-fly {
+  from {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 0.4;
+  }
+}
+.urn-draw[data-replace] .urn-drawn {
+  animation-name: urn-fly-copy;
+}
+@keyframes urn-fly-copy {
+  from {
+    transform: translate(var(--fx), var(--fy)) scale(0.5);
+    opacity: 0;
+  }
+}
+.urn-count {
+  fill: #a8a8a8;
+  font: 13px var(--mono);
+}
+.urn-count[data-done] {
+  fill: var(--signal);
+}
+.urn-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.urn-samples li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.urn-samples li[data-first] {
+  color: var(--ink);
+}
+.urn-dots {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  min-width: 0;
+}
+.urn-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+.urn-dots i[data-focus] {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.urn-x {
+  flex: none;
+}
+.urn-draw[data-reduced] .urn-drawn,
+.urn-draw[data-reduced] .urn-ball {
+  animation: none;
+  transition: none;
+}
 
 /* #121: the characteristic function on the complex plane. */
 .phasor {

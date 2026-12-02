@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { SvgMathText } from '../math';
+import { useEffect, useState } from 'react';
+import { MathText, SvgMathText, Tex } from '../math';
 import { t, useLang } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
 import type { BayesTree as Data } from './kernel-contract';
@@ -22,7 +22,33 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
   useLang();
   const reduced = useStationReducedMotion();
   const [inverse, setInverse] = useState(false);
-  const { priors, lik, joint, pA, post, H: countH, HA, A, n, particles } = tree;
+  const { lik, H: countH, HA, A, n, particles, observe } = tree;
+  const sym = tree.symbol ?? 'H';
+  // #89: observations arrive one by one; after each, the posterior becomes the prior and the branches reweight.
+  const m = observe?.seq.length ?? 0;
+  const [step, setStep] = useState(reduced ? m : 0);
+  useEffect(() => {
+    if (reduced || !m) return setStep(m);
+    setStep(0);
+    const every = Math.max(60, Math.min(260, 1000 / m));
+    let k = 0;
+    const timer = setInterval(() => {
+      k++;
+      setStep(k);
+      if (k >= m) clearInterval(timer);
+    }, every);
+    return () => clearInterval(timer);
+    // Replay when the draw or the sequence changes, not on every regrown result of the same draw.
+  }, [drawKey, m, reduced, observe?.seq.join('')]);
+  const at = Math.min(step, m);
+  /** The belief after `at` observations; once an observation was impossible, the last defined one. */
+  const belief = observe ? (observe.beliefs.slice(0, at + 1).filter(Boolean).at(-1) ?? tree.priors) : tree.priors;
+  const updated = at > 0;
+  const priors = updated ? belief : tree.priors;
+  const joint = updated ? priors.map((q, k) => q * lik[k]) : tree.joint;
+  const pA = updated ? joint.reduce((s, v) => s + v, 0) : tree.pA;
+  const post = updated ? (pA > 0 ? joint.map((v) => v / pA) : null) : tree.post;
+  const dead = Boolean(observe && observe.beliefs[at] === null);
   const root: Node = { id: 'root', x: W / 2, y: TOP, label: '$\\Omega$' };
   const hx = (k: number) => (W * (2 * k + 1)) / 6;
   const nodes: Node[] = [root];
@@ -30,13 +56,13 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
   const leafOf: Record<string, Node> = {};
   if (!inverse) {
     priors.forEach((q, k) => {
-      const h: Node = { id: `H${k}`, x: hx(k), y: MID, label: `$H_${k + 1}$` };
+      const h: Node = { id: `H${k}`, x: hx(k), y: MID, label: `$${sym}_${k + 1}$` };
       const a: Node = { id: `H${k}A`, x: hx(k) - 52, y: LEAF, label: '$A$' };
       const na: Node = { id: `H${k}N`, x: hx(k) + 52, y: LEAF, label: '$\\bar A$' };
       nodes.push(h, a, na);
       leafOf[`${k}1`] = a;
       leafOf[`${k}0`] = na;
-      edges.push({ id: `e-root-H${k}`, from: root, to: h, p: q, label: `$P(H_${k + 1}) = ${tex(q)}$`, tone: 'h' },
+      edges.push({ id: `e-root-H${k}`, from: root, to: h, p: q, label: `$P(${sym}_${k + 1}) = ${tex(q)}$`, tone: 'h' },
         { id: `e-H${k}-A`, from: h, to: a, p: joint[k], label: `$${tex(lik[k])}$`, tone: 'a' },
         { id: `e-H${k}-N`, from: h, to: na, p: priors[k] - joint[k], label: `$${tex(1 - lik[k])}$`, tone: 'na' });
     });
@@ -46,8 +72,8 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
     edges.push({ id: 'e-root-A', from: root, to: a, p: pA, label: `$P(A) = ${tex(pA)}$`, tone: 'a' },
       { id: 'e-root-N', from: root, to: na, p: 1 - pA, label: `$P(\\bar A) = ${tex(1 - pA)}$`, tone: 'na' });
     priors.forEach((q, k) => {
-      const ha: Node = { id: `AH${k}`, x: W * 0.3 + (k - 1) * 92, y: LEAF, label: `$H_${k + 1}$` };
-      const hn: Node = { id: `NH${k}`, x: W * 0.78 + (k - 1) * 62, y: LEAF, label: `$H_${k + 1}$` };
+      const ha: Node = { id: `AH${k}`, x: W * 0.3 + (k - 1) * 92, y: LEAF, label: `$${sym}_${k + 1}$` };
+      const hn: Node = { id: `NH${k}`, x: W * 0.78 + (k - 1) * 62, y: LEAF, label: `$${sym}_${k + 1}$` };
       nodes.push(ha, hn);
       leafOf[`${k}1`] = ha;
       leafOf[`${k}0`] = hn;
@@ -73,7 +99,7 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
         {edges.map((e) => (
           <path key={e.id} className="bt-edge" data-tone={e.tone} data-edge={e.id} style={{ d: `path('${curve(e.from, e.to)}')`, strokeWidth: width(e.p) }} d={curve(e.from, e.to)} />
         ))}
-        <g key={`${drawKey}-${inverse}`} className="bt-particles">
+        {!updated && <g key={`${drawKey}-${inverse}`} className="bt-particles">
           {particles.map(([k, a], i) => {
             const leaf = leafOf[`${k}${a}`];
             const mid = inverse ? nodes.find((m) => m.id === (a ? 'A' : 'N'))! : nodes.find((m) => m.id === `H${k}`)!;
@@ -87,7 +113,7 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
               </circle>
             );
           })}
-        </g>
+        </g>}
         {edges.filter((e) => e.label).map((e) => (
           <g key={'l' + e.id} className="bt-label" style={{ transform: `translate(${(e.from.x + e.to.x) / 2 + (e.to.x < e.from.x ? -8 : 8)}px, ${(e.from.y + e.to.y) / 2}px)` }}>
             <SvgMathText x={0} y={4} anchor={e.to.x < e.from.x ? 'end' : 'start'} width={150} text={e.label} />
@@ -99,7 +125,7 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
             <SvgMathText x={0} y={5} anchor="middle" width={40} text={m.label} />
           </g>
         ))}
-        {priors.map((_, k) => [1, 0].map((a) => {
+        {!updated && priors.map((_, k) => [1, 0].map((a) => {
           const leaf = leafOf[`${k}${a}`];
           return (
             <text key={`c${k}${a}`} className="bt-leaf-count" data-leaf={`${k}${a}`} x={leaf.x} y={leaf.y + 30} textAnchor="middle">
@@ -108,6 +134,30 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
           );
         }))}
       </svg>
+      {observe && m > 0 && (
+        <div className="bt-observe" data-step={at} data-dead={dead || undefined}>
+          <p className="bt-observe-head">
+            <MathText text={t(`Observations from $${sym}_${observe.truth + 1}$: ${at} of ${m}; each posterior becomes the next prior`, `Наблюдения из $${sym}_${observe.truth + 1}$: ${at} из ${m}; каждая апостериорная вероятность становится следующей априорной`)} />
+          </p>
+          <ol className="bt-obs" aria-label={t('Observations, in the order they arrive', 'Наблюдения в порядке поступления')}>
+            {observe.seq.map((o, j) => (
+              <li key={j} data-a={o || undefined} data-seen={j < at || undefined} data-now={j === at - 1 || undefined}
+                aria-label={t(`observation ${j + 1}: ${o ? 'A' : 'not A'}`, `наблюдение ${j + 1}: ${o ? 'A' : 'не A'}`)}>
+                <MathText text={o ? '$A$' : '$\\bar A$'} />
+              </li>
+            ))}
+          </ol>
+          <div className="bt-observe-formula" aria-live="polite">
+            {dead ? (
+              <p>{t('This observation is impossible under every hypothesis left: the posterior is not defined.', 'Это наблюдение невозможно ни при одной оставшейся гипотезе: апостериорная вероятность не определена.')}</p>
+            ) : (
+              <Tex display tex={updated
+                ? `P(${sym}_i \\mid o_1 \\ldots o_{${at}}) = \\dfrac{P(${sym}_i \\mid o_1 \\ldots o_{${at - 1}})\\,P(o_{${at}} \\mid ${sym}_i)}{\\sum_j P(${sym}_j \\mid o_1 \\ldots o_{${at - 1}})\\,P(o_{${at}} \\mid ${sym}_j)} = ${priors.map(tex).join(';\\ ')}`
+                : `P(${sym}_i) = ${priors.map(tex).join(';\\ ')}`} />
+            )}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

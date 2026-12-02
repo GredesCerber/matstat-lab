@@ -122,7 +122,20 @@ export type EventSquare = {
 export type BayesTree = {
   priors: number[]; lik: number[]; joint: number[]; pA: number; post: number[] | null;
   H: number[]; HA: number[]; A: number; n: number; particles: number[][]; keys: string[];
+  /** The letter of the hypotheses in the formulas: H (default) or B (L2's Bayes view). */
+  symbol?: 'H' | 'B';
+  /**
+   * #89: observations arriving one by one from hypothesis `truth` (0-based): `seq[j]` 1 for A, 0 for Ā;
+   * `beliefs[j]` the posterior after the first j of them (`beliefs[0]` = the priors), null once undefined.
+   */
+  observe?: { truth: number; seq: number[]; beliefs: (number[] | null)[] };
 };
+/**
+ * #89: your own urn. `counts[i]` balls of colour i; `samples` are the first draws, ball by ball (`balls` are ids
+ * 0 … N−1 numbered colour by colour, `colours` their colours); `focus` the colour counted, `law` its exact law as
+ * fractions for s = 0 … r.
+ */
+export type Urn = { counts: number[]; replace: boolean; r: number; focus: number; samples: { balls: number[]; colours: number[] }[]; law: string[] };
 /**
  * The characteristic function on the complex plane (#121): the sample `xs`, how many vectors to draw (`shown`), the
  * t range [-T, T], the typed `t`, whether t sweeps by itself (`motion`), and the exact φ on the grid `ts` as [re, im].
@@ -157,6 +170,7 @@ export type KernelResult = {
   meet?: Meet;
   square?: EventSquare;
   tree?: BayesTree;
+  urn?: Urn;
   phasor?: Phasor;
   machine?: TrialsMachine;
 };
