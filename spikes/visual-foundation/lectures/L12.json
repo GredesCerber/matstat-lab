@@ -2,6 +2,7 @@
   "lecture": 12,
   "title": "Testing statistical hypotheses",
   "scientists": [
+    "neyman",
     "pearson",
     "kolmogorov",
     "gosset",
@@ -9,10 +10,12 @@
     "snedecor",
     "laplace"
   ],
+  "status": "draft",
+  "story": true,
   "steps": [
     {
       "title": "A claim on trial",
-      "idea": "A hypothesis $H_0\\colon a = a_0$ is put on trial against an alternative $H_1$. The evidence is one number computed from the sample, the statistic $U$. If $H_0$ is true, $U$ follows the standard normal law; if the true mean is $a$, the same law slides to $\\delta$.",
+      "idea": "The question of the lecture: the data say $\\bar x = 0.5$, the claim says $a = 0$; is the difference a chance or a fact? **Definition.** A **statistical hypothesis** is any statement about the law of distribution of the population or its parameters. The tested hypothesis is the **null** one, $H_0$; the **alternative** (competing) $H_1$ contradicts it. The evidence is one number computed from the sample, the statistic $U$. If $H_0$ is true, $U$ obeys the standard normal law; if the true mean is $a$, the same law shifts by $\\delta$.",
       "figure": {
         "id": "test-court",
         "beat": "laws",
@@ -47,9 +50,10 @@
           }
         }
       ],
+      "example": "Example. Formulate the hypotheses. «A paper ball hits the bin with probability 0.2.» «A machine packs 500 g on average.» «Two series of measurements have the same variance.»\nSolution. $H_0\\colon p = 0.2$, $H_1\\colon p \\ne 0.2$. $H_0\\colon a = 500$, $H_1\\colon a < 500$ (the buyer fears underfilling). $H_0\\colon \\sigma_1^2 = \\sigma_2^2$, $H_1\\colon \\sigma_1^2 > \\sigma_2^2$.\nAnswer: $H_1$ is chosen by the question asked, before looking at the data.",
       "layers": {
         "intuition": "The white curve is the law of $U$ in a world where $H_0$ is true, the cyan curve in the world where the mean is really $a$. A test cannot know which world it lives in; it only sees one value of $U$.",
-        "definition": "A statistical hypothesis is a statement about the law of the data. The null hypothesis $H_0$ is tested; the alternative $H_1$ is what we accept when $H_0$ is rejected. A test is a rule that maps every sample to a verdict."
+        "definition": "A hypothesis is **simple** if it fixes the law completely ($H_0\\colon a = 0$) and **composite** otherwise ($H_1\\colon a > 0$). A **test** (criterion) is a random variable with a known law under $H_0$ — normal, Student, $\\chi^2$, Fisher — and a rule that gives each sample a verdict."
       },
       "portals": [
         {
@@ -60,7 +64,7 @@
     },
     {
       "title": "The critical region",
-      "idea": "Fix in advance the values of $U$ that are too unlikely under $H_0$: the critical region $\\mathcal{K}$. If $U$ falls into it, $H_0$ is rejected. Its size under $H_0$ is the significance level $\\alpha$.",
+      "idea": "Choose in advance the values of $U$ that are too unlikely under $H_0$: the **critical region** $\\mathcal{K}$; its boundary is the **critical point**. If $U$ falls into it, $H_0$ is rejected. Its probability under $H_0$ is the **significance level** $\\alpha$, usually 0.05. **Algorithm.** Step 1: state $H_0$ and $H_1$. Step 2: choose the test with a known law. Step 3: set $\\alpha$ and find the critical region. Step 4: compute the test from the sample. Step 5: in the critical region, reject $H_0$; otherwise there is no reason to reject it.",
       "figure": {
         "id": "test-court",
         "beat": "laws"
@@ -89,9 +93,10 @@
           }
         }
       ],
+      "example": "Example. In 300 throws there were 67 hits. Check $H_0\\colon p = 0.2$ against $H_1\\colon p \\ne 0.2$ at $\\alpha = 0.05$.\nSolution.\nStep 1. $H_0\\colon p = 0.2$, $H_1\\colon p \\ne 0.2$.\nStep 2. $Z = \\dfrac{\\hat p - p_0}{\\sqrt{p_0 q_0/n}}$, under $H_0$ approximately $N(0; 1)$.\nStep 3. $\\alpha = 0.05$, critical region $|Z| > 1.96$.\nStep 4. $\\hat p = 0.223$, $Z = \\dfrac{0.223 - 0.2}{\\sqrt{0.2 \\cdot 0.8/300}} \\approx 1.01$.\nStep 5. $1.01 < 1.96$: not in the critical region.\nAnswer: $H_0$ is not rejected. This agrees with the interval $0.176 < p < 0.270$ of lecture 11, which contains 0.2.",
       "layers": {
         "intuition": "The coral sliver is the price of the rule: in a world where $H_0$ is true, that share of samples still lands in $\\mathcal{K}$ and convicts an innocent hypothesis.",
-        "details": "For a right-sided $H_1\\colon a > a_0$ the region is $U > u_{\\mathrm{cr}}$ with $\\Phi_0(u_{\\mathrm{cr}}) = \\dfrac{1 - 2\\alpha}{2}$; for a two-sided $H_1$ it is $|U| > u_{\\mathrm{cr}}$ with $\\Phi_0(u_{\\mathrm{cr}}) = \\dfrac{1 - \\alpha}{2}$, where $\\Phi_0$ is the Laplace function."
+        "details": "For a right-sided $H_1\\colon a > a_0$ the region is $U > u_{\\mathrm{cr}}$ with $\\Phi(u_{\\mathrm{cr}}) = \\dfrac{1 - 2\\alpha}{2}$; for a two-sided $H_1$ it is $|U| > u_{\\mathrm{cr}}$ with $\\Phi(u_{\\mathrm{cr}}) = \\dfrac{1 - \\alpha}{2}$, where $\\Phi$ is the Laplace function. At $\\alpha = 0.05$: 1.645 and 1.96."
       },
       "portals": [
         {
@@ -102,7 +107,7 @@
     },
     {
       "title": "Errors of two kinds",
-      "idea": "A test rejects a true $H_0$ with probability $\\alpha$ and keeps a false $H_0$ with probability $\\beta$; the power is $1 - \\beta$.",
+      "idea": "**Error of the first kind:** $H_0$ is rejected although it is true; its probability is the significance level $\\alpha$. **Error of the second kind:** $H_0$ is not rejected although it is false; its probability is $\\beta$. The **power** of the test is $1 - \\beta$, the probability to reject a false $H_0$. The larger the sample, the higher the power. J. Neyman and E. Pearson built this theory in 1933.",
       "formula": [
         "\\alpha = P(\\text{reject } H_0 \\mid H_0)",
         "\\beta = P(\\text{keep } H_0 \\mid H_1)"
@@ -134,9 +139,14 @@
           }
         }
       ],
+      "example": "Example. $\\sigma = 1$, $n = 16$, $H_0\\colon a = 0$, $H_1\\colon a > 0$, $\\alpha = 0.05$. Find the power of the test if in fact $a = 0.5$.\nSolution. The critical region is $U > 1.645$. If $a = 0.5$, $U$ is normal with mean $\\delta = \\dfrac{0.5\\sqrt{16}}{1} = 2$ and $\\sigma = 1$.\n$1 - \\beta = P(U > 1.645) = 0.5 + \\Phi(2 - 1.645) = 0.5 + \\Phi(0.355) \\approx 0.5 + 0.139 = 0.639$.\nAnswer: power 0.639, $\\beta \\approx 0.361$. The station shows the same 0.639.",
       "layers": {
         "intuition": "Shrinking $\\alpha$ moves the border right: fewer innocent convictions, but more of the cyan law stays outside $\\mathcal{K}$ and $\\beta$ grows. Only a larger $n$ lowers both, because it pulls the two laws apart."
       },
+      "scientists": [
+        "neyman",
+        "pearson"
+      ],
       "experiment": {
         "station": "testing",
         "seed": 1212,
@@ -153,7 +163,7 @@
     },
     {
       "title": "A thousand verdicts",
-      "idea": "Now draw samples from the world where the mean really is $a$. Each sample gets its verdict; green convicts the false $H_0$, violet lets it go. The share of convictions settles at the power.",
+      "idea": "Now take samples from the world where the mean really is $a$. Each sample gets a verdict: green convicts the false $H_0$, violet lets it go. The share of convictions settles at the power: the test works, but not every time.",
       "figure": {
         "id": "test-court",
         "beat": "stream",
@@ -178,6 +188,7 @@
           }
         }
       ],
+      "example": "Example. A machine should pack 500 g, $\\sigma = 10$ g. In a sample of 25 packs $\\bar x = 496$ g. Is the machine out of order ($\\alpha = 0.05$, $H_1\\colon a \\ne 500$)?\nSolution. $U = \\dfrac{(\\bar x - a_0)\\sqrt n}{\\sigma} = \\dfrac{(496 - 500) \\cdot 5}{10} = -2$. Critical region $|U| > 1.96$.\n$|-2| > 1.96$.\nAnswer: $H_0$ is rejected; the machine needs adjusting. At $\\alpha = 0.01$ ($u_{\\mathrm{cr}} = 2.575$) it would not be rejected: the verdict depends on the chosen $\\alpha$.",
       "portals": [
         {
           "lecture": 11,
@@ -187,7 +198,7 @@
     },
     {
       "title": "When $H_0$ is true",
-      "idea": "Switch the world: the samples now come from $H_0$ itself. The coral verdicts are type I errors, and their share settles at $\\alpha$, whatever $n$ is.",
+      "idea": "Switch the world: now the samples come from $H_0$ itself. Coral verdicts are errors of the first kind, and their share settles at $\\alpha$ for any $n$. A test cannot make $\\alpha$ smaller by itself; we choose it.",
       "figure": {
         "id": "test-court",
         "beat": "stream",
@@ -211,11 +222,12 @@
             "n": 200
           }
         }
-      ]
+      ],
+      "example": "Trap: «$H_0$ is not rejected, so it is proved». No: the data only do not contradict it. With a small sample even a false $H_0$ is often kept, because the power is low. Say «there is no reason to reject $H_0$», not «$H_0$ is true»."
     },
     {
       "title": "The power curve",
-      "idea": "The power depends on how far the truth is from $H_0$. At $a = a_0$ it equals $\\alpha$; it climbs towards 1 as $a$ moves into $H_1$, and climbs faster for larger $n$.",
+      "idea": "The power depends on how far the truth is from $H_0$. At $a = a_0$ it equals $\\alpha$; as $a$ moves into $H_1$ it grows to 1, and the faster, the larger $n$. So the sample size is planned before the experiment: for the power we want against the shift we care about.",
       "figure": {
         "id": "test-court",
         "beat": "power"
@@ -244,22 +256,38 @@
           }
         }
       ],
+      "example": "Example. In the setting of step 3, how large must $n$ be for power 0.9 against $a = 0.5$?\nSolution. We need $0.5 + \\Phi(0.5\\sqrt n - 1.645) \\ge 0.9$, that is $\\Phi(0.5\\sqrt n - 1.645) \\ge 0.4$, so $0.5\\sqrt n - 1.645 \\ge 1.28$.\n$\\sqrt n \\ge 5.85$, $n \\ge 34.2$.\nAnswer: $n = 35$.",
       "layers": {
-        "details": "For the right-sided z-test $1 - \\beta(a) = 1 - \\Phi\\!\\left(u_{\\mathrm{cr}} - \\dfrac{(a - a_0)\\sqrt{n}}{\\sigma}\\right)$. The dots are the share of rejections among 400 seeded samples at each $a$, drawn with common random numbers, so they rise with $a$ like the curve."
+        "details": "For the right-sided $z$-test $1 - \\beta(a) = 0.5 + \\Phi\\!\\left(\\dfrac{(a - a_0)\\sqrt{n}}{\\sigma} - u_{\\mathrm{cr}}\\right)$. The dots are the share of rejections among 400 seeded samples at each $a$; the samples are shared by all $a$, so the dots rise together with the curve."
       }
     },
     {
       "title": "Comparing variances",
-      "idea": "The ratio of two sample variances follows the Fisher–Snedecor $F$ law under $H_0$.",
+      "idea": "Two normal samples; are their variances equal? **Theorem.** If $H_0\\colon \\sigma_1^2 = \\sigma_2^2$ holds, the ratio of the corrected variances, the larger over the smaller, obeys the Fisher–Snedecor law $F$ with $k_1 = n_1 - 1$ and $k_2 = n_2 - 1$ degrees of freedom. $H_0$ is rejected when $F > F_{\\mathrm{cr}}(\\alpha; k_1, k_2)$. R. Fisher (1890–1962, England) found the law; G. Snedecor (1881–1974, USA) tabulated it and named it $F$ in his honour.",
       "formula": [
         "F = \\dfrac{s_1^2}{s_2^2}"
       ],
+      "example": "Example. Two instruments measured one part: $n_1 = 13$, $s_1^2 = 2.5$; $n_2 = 10$, $s_2^2 = 1.0$. Is the first instrument less accurate ($\\alpha = 0.05$)?\nSolution. $H_0\\colon \\sigma_1^2 = \\sigma_2^2$, $H_1\\colon \\sigma_1^2 > \\sigma_2^2$. $F = \\dfrac{2.5}{1.0} = 2.5$, $k_1 = 12$, $k_2 = 9$; $F_{\\mathrm{cr}}(0.05; 12, 9) = 3.07$.\n$2.5 < 3.07$.\nAnswer: there is no reason to reject $H_0$; the accuracy differs within chance.",
       "scientists": [
         "fisher",
         "snedecor"
       ]
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "A hypothesis is tested in five steps: $H_0$ and $H_1$ → a test with a known law → $\\alpha$ and the critical region → the value from the sample → the verdict. Rejecting a true $H_0$ is an error of the first kind ($\\alpha$), keeping a false one an error of the second kind ($\\beta$); the power $1 - \\beta$ grows with $n$. The same quantiles $z$, $t$, $\\chi^2$, $F$ build intervals and tests: $H_0\\colon a = a_0$ is rejected exactly when $a_0$ is outside the confidence interval. Next in the course: correlation and regression, the links between variables.",
+      "figure": {
+        "id": "test-court",
+        "beat": "power",
+        "params": {
+          "n": 16,
+          "a": 0.5,
+          "alpha": 0.05,
+          "tail": 1
+        }
+      },
+      "example": "1. A coin was tossed 400 times and showed 220 heads. Is it fair at $\\alpha = 0.05$? At $\\alpha = 0.01$?\n2. 15 students threw 20 times each; the sum of squared deviations of their hits from the mean is $\\sum (k_i - \\bar k)^2 = 145.7$, $\\hat p = 0.223$. Check that all have the same hit probability: $\\chi^2 = \\dfrac{\\sum (k_i - \\bar k)^2}{20\\,\\hat p \\hat q}$, $df = 14$, $\\chi^2_{\\mathrm{cr}}(0.05; 14) = 23.68$.\n3. For $\\sigma = 2$, $n = 25$, $H_0\\colon a = 10$, $H_1\\colon a > 10$, $\\alpha = 0.05$, find the power against $a = 11$.",
+      "notes": "Answers. 1: $Z = \\dfrac{0.55 - 0.5}{\\sqrt{0.25/400}} = 2$; $2 > 1.96$, rejected at 0.05; $2 < 2.575$, not rejected at 0.01. 2: $20\\hat p\\hat q \\approx 3.47$, $\\chi^2 \\approx 42.0 > 23.68$: rejected, the students throw differently. 3: $\\delta = \\dfrac{1 \\cdot 5}{2} = 2.5$, $1 - \\beta = 0.5 + \\Phi(2.5 - 1.645) = 0.5 + \\Phi(0.855) \\approx 0.804$."
     }
-  ],
-  "status": "draft",
-  "story": true
+  ]
 }
