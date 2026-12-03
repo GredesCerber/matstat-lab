@@ -225,7 +225,8 @@
       "name": "Paul Lévy",
       "years": "1886–1971",
       "lectures": [
-        8
+        8,
+        9
       ],
       "contribution": "Central limit theorem for i.i.d. sums (with Lindeberg).",
       "more": "He studied sums of independent variables through characteristic functions and found every law that can appear as their limit: the stable laws. His continuity theorem is the standard tool for proving limit theorems."

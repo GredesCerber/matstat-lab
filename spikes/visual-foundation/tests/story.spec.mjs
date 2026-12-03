@@ -199,7 +199,7 @@ test('scientist cards sit in the figure while their step is read, open in place 
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   await expect(lindeberg).toContainText('In 1922 he proved');
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 7 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 7 / 9');
   await expect(cards).toHaveCount(0);
   expect(await fits(page)).toBe(true);
 });

@@ -253,12 +253,7 @@
       "example": "Trap: «the sum of many variables is always normal». The terms must be independent, have finite variances, and none of them may dominate. A sum of Cauchy variables never becomes normal, and a sum of strongly dependent terms may not either.",
       "layers": {
         "details": "Berry–Esseen: the distance to $\\Phi$ is at most $C\\,\\dfrac{M|X - a|^3}{\\sigma^3\\sqrt{n}}$. A skewed or rare-event term has a large third moment, so it needs a larger $n$."
-      },
-      "scientists": [
-        "de-moivre",
-        "laplace",
-        "galton"
-      ]
+      }
     },
     {
       "title": "Lyapunov condition",
