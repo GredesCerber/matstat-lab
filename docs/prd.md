@@ -1,439 +1,185 @@
 <!-- crew:prd status: draft by: - at: - -->
-# STATUM LAB functional development
+# STATUM LAB: build phase
 
-How do sample size and distribution shape affect estimator accuracy and reliable conclusions? Students and instructors use one seeded Monte Carlo laboratory to predict, run, compare and replay experiments.
+STATUM LAB is a browser-only Monte Carlo laboratory for the probability and statistics course. Students and instructors follow the 12 lectures as a story, open each idea as a live station, set a seed and parameters, and compare what they see with theory.
 
-## Demo and release path
+Discovery produced a working prototype in `spikes/visual-foundation` with 12 lecture scripts, more than 20 stations and 13 seeded kernels in sibling `spikes/*/kernel.mjs` folders. The build phase turns that prototype into the product in `web/`, puts it under `crew check` and CI, and finishes the demo path. After the move, `spikes/` stays frozen as the discovery record.
 
-1. Set a seed and a skewed model and compare a small and a large sample using aligned empirical and theoretical series (R1–R3).
-2. Explain the difference with observed and theoretical statistics. The next milestone adds convergence, estimation and interval coverage (R5–R7, R9–R10).
-3. Save, reload and export the same results and provenance (R3, R4).
-4. Deliver typed data to the captain-owned interface. Verify the browser Worker, accessible operation and replay (R8, R9, R11, R12).
-5. Add the exact sign-test study after the core inference experiments (R13).
+## How this plan was started
 
-React/Vite, TypeScript and a browser Worker form the runtime. IndexedDB retains versioned snapshots. Vitest and Playwright run in CI. NumPy/SciPy supply offline reference fixtures. Visual work remains with the product owner. [Maintainer area proposal](functional-areas.md) · [Decisions](decisions.md)
+On 2026-12-02 the repository owner and deputy captain `GredesCerber` started the build phase while the captain `punyzxc` was unreachable (last GitHub activity 2026-11-29). The deputy acts as captain through `captain_handover.fallback_hours` and ran `crew kickoff --apply --skip_discovery` on their own decision. Discovery items still open at that moment continue as normal work and do not block the build: research #55, #52 and #33, the human questions #144 and #105, and an other-vendor review of this PRD. The captain can revise this plan when back.
 
-## Ownership and review
+## Demo path
 
-The first playable slice is Distribution Explorer inside the established Orbital scene. Its seeded comparison opens in scene, supports keyboard navigation, and can be replayed from the same parameters and seed. The scene owner continues to own interface and visual integration. Other stations follow the same host and contracts after the first slice.
+1. Open the globe, pick the Statistics orbit and start Lecture 10. The scene follows the script step by step (R7).
+2. Open the Distribution Explorer from a step with a preset seed and n. Compare a small and a large sample with the histogram, the ECDF and theory (R1, R2, R3).
+3. Open the LLN corridor and the CLT ridge and replay the same seed to the same picture (R3, R5).
+4. Compare the n and n−1 variance divisors and the coverage of an interval (R6, R10).
+5. Reload the page and see the last result per station. Export it with its seed and parameters (R4).
+6. The same path works with a keyboard, reduced motion, on a phone and in presentation mode (R8).
 
-The proposed build roster below uses current repository collaborators. GredesCerber is the acting captain and owns statistical contracts and review. Jumalinova owns workers and convergence. pluxha owns the static scaffold and browser storage. adekin06 owns independent scientific QA. punyzxc owns scene integration and the later inference stream. High-risk changes require independent acceptance tests, cross-vendor review, and the existing harness merge workflow.
+## Scenarios
+
+- A student follows a lecture, opens its stations and reruns them with their own parameters.
+- An instructor projects a lecture in presentation mode and replays a fixed seed during class.
+
+## NOT doing
+
+- A server, accounts or cloud sync (R12: browser only).
+- New lecture topics beyond the 12 course lectures.
+- Visual redesign. Visual direction stays with the captain (decisions.md, 2026-11-23).
+
+## Stakeholder criteria
+
+| Criterion | How we satisfy it |
+|---|---|
+| Correct mathematics (R9) | Kernel contract (T2), unit tests per kernel, reference fixtures (T6) |
+| Reproducible runs (R3) | Seeded routes and replay, demo-path E2E (T4) |
+| Accessibility and projector mode (R8) | Open tasks #93, #95, plus the phone and tablet layout work in epic #200 |
+| Team process (R11) | crew tasks, independent review, protected main, CI green (T1) |
+| Browser-only release (R12) | Static build and preview deploy (T1, T7) |
+
+## Stack
+
+`web-node` preset, browser only: React 19, Vite, TypeScript, KaTeX, Web Worker kernels, localStorage for last results. Node `--test` for unit tests and Playwright for E2E. There is no `api/`.
+
+## Work already in flight
+
+These issues stay as they are and continue after T1 in `web/` instead of `spikes/visual-foundation`: #87 lecture player, #89 urn and Bayes stations, #123 through-experiment, #93 accessibility, #94 performance budget, #95 fullscreen checks, #197 quality profile, #199 leak check, and the rest of epic #200. Their executors rebase onto the moved paths.
+
+## Team
+
+Proposed roster. The captain confirms it before approval. The work goes to the team, so the deputy captain owns no area and only drives the plan.
 
 ```crew-team
-GredesCerber: statistics, contracts, review
-Jumalinova: simulation
-pluxha: infra, research-data
-adekin06: e2e
-punyzxc: web, inference
+punyzxc: design, review
+pluxha: web
+adekin06: e2e, infra
+Jumalinova: research, contracts
 ```
 
-The skeleton is the prerequisite for production. After the contracts, random-source work, sample summaries, independent fixtures and the journal schema can proceed in parallel. Estimation and intervals use the verified core and worker. The adapter allows the owner to wire snapshots and prepared chart data to existing UI.
+`GredesCerber` (deputy captain) has no area on purpose: they approve and launch the plan while acting as captain, and their agent takes free tasks only when the team is short.
+
+## Epics and tasks
 
 ```crew-epic
 id: E1
-title: Statistical engine and chart data
-scenario: Study how distributions and n shape empirical measures.
-demo: Reproduce pinned draws and compare aligned histograms and ECDF with theory.
+title: Product home in web/
+scenario: The prototype becomes the product under crew check and CI.
+demo: A clean clone builds, tests and opens the globe from web/.
 ```
 
 ```crew-epic
 id: E2
-title: Monte Carlo and convergence
-scenario: Run independent trials with replay and cancellation.
-demo: Compare a running mean with the distribution of independent means.
-```
-
-```crew-epic
-id: E3
-title: Statistical inference
-scenario: Measure estimator accuracy and interval coverage before testing hypotheses.
-demo: Compare variance estimators and reproduce a coverage study.
-```
-
-```crew-epic
-id: E4
-title: Research journal and export
-scenario: Save, compare and replay experiments with provenance.
-demo: Restore a saved result after reload and export its values.
-```
-
-```crew-epic
-id: E5
-title: Scientific validation and integration
-scenario: Verify the complete flow with independent fixtures and protected review.
-demo: Run the reference suite and a browser Worker acceptance scenario.
+title: Demo path from lecture to saved result
+scenario: A student goes from a lecture step to a station, replays a seed and finds the result after reload.
+demo: Steps 1–6 of the demo path in one E2E run.
 ```
 
 ```crew-task
 id: T1
-title: Establish a static app and Worker smoke harness
-epic: E5
+title: Move the prototype and its kernels into web/ and run them in crew check
+epic: E1
 area: infra
 tier: high
 risk: high
 skeleton: true
-paths: [web/package.json, web/package-lock.json, web/index.html, web/smoke.html, web/.gitignore, web/tsconfig.json, web/vite.config.ts, web/vitest.config.ts, web/playwright.config.ts, web/src/main.tsx, web/src/app/**, web/src/smoke/**, web/src/functional/adapters/smoke/**, web/tests/unit/adapters/**, web/tests/e2e/**, tests/e2e/foundation/**, infra/**]
-req: [R11, R12]
-tests: [unit, contract, e2e]
-goal: Establish a static app and Worker smoke harness as a verified capability of the shared laboratory.
+paths: [web/**, tests/e2e/**, infra/**, .github/**]
+goal: The app that lives in spikes/visual-foundation, together with the kernels it imports from spikes/*/kernel.mjs and spikes/simulation-engine, builds, tests and runs from web/ with no import that reaches into spikes/. The application code (scene, lectures, stations, kernels) lives in web/src/app/; web/src/main.tsx only mounts it.
 acceptance:
-  - Given a clean approved scaffold When lint types Vitest build and Playwright run Then they pass against a static Vite app.
-  - Given a built static app When the smoke fixture sends a seeded request to a real browser Worker Then it receives the expected draw without changing the visual implementation.
+  - Given a clean clone When I run npm --prefix web ci and crew check Then web-types, web-test and acceptance are green
+  - Given the built app When I run npm --prefix web run build Then the build succeeds and no module under web/ imports a path under spikes/
+  - Given the dev server When a Playwright smoke test opens the home page and the Statistics orbit Then the globe and the station list render without console errors
+  - Given a pull request When CI runs Then the check job runs the same steps as crew check
+tests: [e2e]
+req: [R11, R12]
 ```
 
 ```crew-task
 id: T2
-title: Define experiment state and chart series contracts
-epic: E5
+title: Publish the kernel and result contract
+epic: E1
 area: contracts
 tier: high
-risk: high
-paths: [contracts/experiments/**]
-req: [R1, R3, R4, R7, R9]
-tests: [unit, contract, e2e]
-goal: Define experiment state and chart series contracts as a verified capability of the shared laboratory.
+risk: med
+paths: [contracts/**]
+goal: contracts/kernel.md describes the kernel interface (seed, parameters, progress, cancel, result), the route format and the stored last-result record, taken from kernel-contract.ts, route.ts and last-results.ts.
 acceptance:
-  - Given a run with theory and observations When its snapshot is encoded and decoded Then it preserves IDs, parameters, seed, algorithm and schema versions, empirical and theoretical series, warnings and execution metadata.
-  - Given malformed inputs, an illegal transition or an unsupported version When the boundary validates it Then it returns a typed error and leaves committed state unchanged.
+  - Given contracts/kernel.md When a reviewer compares it with web/src/stations/kernel-contract.ts Then every exported type and field is described with units and allowed ranges
+  - Given a stored last-result record When it is read by the contract's version rule Then an older version either migrates or is rejected with a named reason
+req: [R3, R4, R9]
 ```
 
 ```crew-task
 id: T3
-title: Write independent acceptance tests for T2
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T2
-tests: [e2e]
-```
-
-```crew-task
-id: T4
-title: Implement a versioned seeded random source
-epic: E1
-area: statistics
-tier: high
-risk: high
-after: [T2]
-paths: [web/src/functional/statistics/random/**]
-req: [R3, R9]
-tests: [unit, contract, e2e]
-goal: Implement a versioned seeded random source as a verified capability of the shared laboratory.
-acceptance:
-  - Given pinned seed vectors including zero and 2³²−1 When the generator is restored Then uint32 vectors are exact and draw uniforms stay in their documented interval.
-  - Given indexed replicates When chunk boundaries differ Then stream derivation produces the same pinned vectors.
-```
-
-```crew-task
-id: T5
 title: Write independent acceptance tests for T4
-epic: E5
 area: e2e
 tier: mid
 risk: med
 tests_for: T4
+```
+
+```crew-task
+id: T4
+title: Demo path end to end from lecture step to exported result
+epic: E2
+area: web
+tier: high
+risk: high
 after: [T2]
+paths: [web/src/app/**]
+goal: Every demo-path step works in one session: lecture 10 opens a preset station, the same seed replays the same values, the last result survives reload and exports with its seed and parameters.
+acceptance:
+  - Given Lecture 10 step 1 When I follow its station link Then the Distribution Explorer opens with the step's seed and n
+  - Given seed 7 and n 20 When I run the station twice Then both runs show identical summary values
+  - Given a finished run When I reload the page Then the station shows the same last result
+  - Given a finished run When I export it Then the file contains the station id, the kernel version, the seed, the parameters and the summary values
 tests: [e2e]
+req: [R1, R2, R3, R4, R7]
+```
+
+```crew-task
+id: T5
+title: Variance divisor and interval coverage readouts on the demo path
+epic: E2
+area: web
+tier: mid
+risk: med
+paths: [web/src/app/**]
+goal: The estimation and interval stations show the bias and MSE of the n and n−1 divisors and the observed coverage of an interval next to its nominal level.
+acceptance:
+  - Given the estimation station with a fixed seed When I compare the n and n−1 divisors Then bias, variance and MSE are shown for both and match the kernel output
+  - Given the interval station with a fixed seed and 1000 replicates When the run ends Then observed coverage and its nominal level are shown with the method's assumptions
+req: [R6, R10]
 ```
 
 ```crew-task
 id: T6
-title: Implement Normal, Uniform and Exponential distributions
-epic: E1
-area: statistics
-tier: high
-risk: high
-after: [T2, T4]
-paths: [web/src/functional/statistics/distributions/continuous/**]
-req: [R1, R9]
-tests: [unit, contract, e2e]
-goal: Implement Normal, Uniform and Exponential distributions as a verified capability of the shared laboratory.
+title: Reference fixtures for the demo-path kernels
+epic: E2
+area: research
+tier: mid
+risk: med
+paths: [docs/research/**]
+goal: Offline reference values for the kernels on the demo path, with the tolerances they must meet, so tests can check the kernels against an independent source.
 acceptance:
-  - Given independent SciPy fixtures When PDF, CDF and moments are evaluated Then they match absolute and relative tolerances including support boundaries.
-  - Given invalid parameters and endpoint values When the API validates them Then it returns documented errors or exact limits and sampling consumes the injected RNG.
+  - Given each demo-path kernel When its fixture is generated offline Then docs/research holds the inputs, the reference values, the tool and version used and the tolerance
+  - Given the fixtures When the kernel tests read them Then every value is within its stated tolerance
+req: [R9]
 ```
 
 ```crew-task
 id: T7
-title: Write independent acceptance tests for T6
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T6
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T8
-title: Implement Bernoulli, Binomial and Poisson distributions
+title: Static preview build for every merge to main
 epic: E1
-area: statistics
+area: infra
 tier: mid
 risk: med
-after: [T2, T4]
-paths: [web/src/functional/statistics/distributions/discrete/**]
-req: [R1, R9]
-tests: [unit, contract]
-goal: Implement Bernoulli, Binomial and Poisson distributions as a verified capability of the shared laboratory.
+after: [T1]
+paths: [.github/**, infra/**]
+goal: Every merge to main produces a downloadable static build of web/, so anyone can open the current demo without a dev server. Publishing it publicly is a separate human decision.
 acceptance:
-  - Given p=0/1, Binomial n=0 and Poisson λ=0 When mass, CDF and moments are evaluated Then degenerate cases and integer support match independent references.
-  - Given large valid finite parameters When mass and CDF are evaluated Then results are finite, normalized within tolerance and monotone for the CDF.
-```
-
-```crew-task
-id: T9
-title: Summarize samples with explicit edge-case semantics
-epic: E1
-area: statistics
-tier: high
-risk: high
-after: [T2]
-paths: [web/src/functional/statistics/summary/**]
-req: [R1, R6, R9]
-tests: [unit, contract, e2e]
-goal: Summarize samples with explicit edge-case semantics as a verified capability of the shared laboratory.
-acceptance:
-  - Given fixed tied and high-offset samples When summary statistics are evaluated Then mean, median, mode policy, extrema, range, quartiles, variational order, counts, relative frequencies and both variance denominators match independent fixtures.
-  - Given empty, singleton or nonfinite inputs When building a summary Then results follow the specified undefined or error policy and the input is unchanged.
-```
-
-```crew-task
-id: T10
-title: Write independent acceptance tests for T9
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T9
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T11
-title: Emit histogram, empirical CDF and theory series
-epic: E1
-area: statistics
-tier: high
-risk: high
-after: [T6, T9]
-paths: [web/src/functional/statistics/series/**]
-req: [R1, R7, R9]
-tests: [unit, contract, e2e]
-goal: Emit histogram, empirical CDF and theory series as a verified capability of the shared laboratory.
-acceptance:
-  - Given the same bin edges and two sample sizes When chart data is emitted Then counts plus overflow equal n, density integrates to visible probability, and bin conventions and units are explicit.
-  - Given ties and discrete or continuous models When chart series are emitted Then the ECDF is a monotone right-continuous step and PMF and PDF retain distinct measure tags.
-```
-
-```crew-task
-id: T12
-title: Write independent acceptance tests for T11
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T11
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T13
-title: Execute replayable Monte Carlo runs in a Web Worker
-epic: E2
-area: simulation
-tier: high
-risk: high
-after: [T2, T4, T6]
-paths: [web/src/functional/simulation/worker/**, web/src/functional/simulation/run/**]
-req: [R2, R3, R9]
-tests: [unit, contract, e2e]
-goal: Execute replayable Monte Carlo runs in a Web Worker as a verified capability of the shared laboratory.
-acceptance:
-  - Given a pinned seed and versions When uninterrupted and pause/resume runs finish Then final results match and progress revisions increase.
-  - Given cancellation followed by restart When an old event arrives Then it cannot commit, the old worker terminates, and cancellation and retained bytes meet reviewed budgets.
-```
-
-```crew-task
-id: T14
-title: Write independent acceptance tests for T13
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T13
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T15
-title: Generate LLN trajectories and CLT sampling distributions
-epic: E2
-area: simulation
-tier: mid
-risk: med
-after: [T9, T13]
-paths: [web/src/functional/simulation/convergence/**]
-req: [R5, R7, R9]
-tests: [unit, contract]
-goal: Generate LLN trajectories and CLT sampling distributions as a verified capability of the shared laboratory.
-acceptance:
-  - Given independent streams When convergence runs Then running means match prefixes and independent means report μ and σ²/n as theory.
-  - Given a finite-variance skewed model and fixed replicates When results are checked Then moments agree within a predeclared Monte Carlo bound and the normal curve is labeled an approximation.
-```
-
-```crew-task
-id: T16
-title: Measure estimator bias, variance and MSE
-epic: E3
-area: inference
-tier: mid
-risk: med
-after: [T9, T13]
-paths: [web/src/functional/inference/estimation/**]
-req: [R6, R7, R9]
-tests: [unit, contract]
-goal: Measure estimator bias, variance and MSE as a verified capability of the shared laboratory.
-acceptance:
-  - Given known analytical targets When estimators are compared Then bias, variance and MSE match reference values with explicit denominators.
-  - Given several sample sizes When the study emits series Then estimator identities and n are retained and finite simulations are described as evidence about consistency.
-```
-
-```crew-task
-id: T17
-title: Evaluate confidence intervals and empirical coverage
-epic: E3
-area: inference
-tier: high
-risk: high
-after: [T6, T9, T13]
-paths: [web/src/functional/inference/intervals/**]
-req: [R7, R9, R10]
-tests: [unit, contract, e2e]
-goal: Evaluate confidence intervals and empirical coverage as a verified capability of the shared laboratory.
-acceptance:
-  - Given a valid Normal model and method When intervals are computed Then bounds match independently evaluated quantiles and each replicate records coverage of the true parameter.
-  - Given a model or n outside assumptions When a run is requested Then it returns typed applicability feedback and no coverage claim.
-  - Given fixed independent replications for an exact nominal level p When coverage is measured Then hits over R and Monte Carlo uncertainty are recorded and the result meets a predetermined band.
-```
-
-```crew-task
-id: T18
-title: Write independent acceptance tests for T17
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T17
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T19
-title: Persist the experiment journal and latest result per module
-epic: E4
-area: research-data
-tier: high
-risk: high
-after: [T2]
-paths: [web/src/functional/research-data/journal/**]
-req: [R3, R4, R9]
-tests: [unit, contract, e2e]
-goal: Persist the experiment journal and latest result per module as a verified capability of the shared laboratory.
-acceptance:
-  - Given supported snapshots When the browser reloads Then timestamps, names, results and replay inputs are restored and the latest committed record is resolved per module.
-  - Given duplicate IDs, rename, deletion or a supported older schema When storage mutates or migrates Then data and indexes stay consistent and chart series require no Worker rerun.
-```
-
-```crew-task
-id: T20
-title: Write independent acceptance tests for T19
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T19
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T21
-title: Export and compare saved experiments with provenance
-epic: E4
-area: research-data
-tier: high
-risk: high
-after: [T2, T19]
-paths: [web/src/functional/research-data/export/**, web/src/functional/research-data/comparison/**]
-req: [R2, R3, R4, R9]
-tests: [unit, contract, e2e]
-goal: Export and compare saved experiments with provenance as a verified capability of the shared laboratory.
-acceptance:
-  - Given persisted results When CSV, versioned JSON or a structured report is produced Then numbers and metadata match the snapshot.
-  - Given two records When comparison is requested Then it returns original IDs, units and shared bounds or an explicit incompatibility reason.
-```
-
-```crew-task
-id: T22
-title: Write independent acceptance tests for T21
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T21
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T23
-title: Expose a result adapter for existing visual components
-epic: E5
-area: web
-tier: high
-risk: high
-after: [T11, T13, T19, T21]
-paths: [web/src/functional/adapters/experiment/**]
-req: [R1, R2, R3, R4, R7, R9]
-tests: [unit, contract, e2e]
-goal: Expose a result adapter for existing visual components as a verified capability of the shared laboratory.
-acceptance:
-  - Given a demo run and mock existing consumers When the adapter completes, saves, restores and exports it Then chart and latest-result consumers receive one committed snapshot revision.
-  - Given an invalid request or stale Worker reply When consumed Then it emits typed feedback and preserves the valid result.
-```
-
-```crew-task
-id: T24
-title: Write independent acceptance tests for T23
-epic: E5
-area: e2e
-tier: mid
-risk: med
-tests_for: T23
-after: [T2]
-tests: [e2e]
-```
-
-```crew-task
-id: T25
-title: Provide an exact sign test and power study
-epic: E3
-area: inference
-tier: mid
-risk: med
-after: [T16, T17]
-paths: [web/src/functional/inference/hypothesis/**]
-req: [R7, R9, R13]
-tests: [unit, contract]
-goal: Provide an exact sign test and power study as a verified capability of the shared laboratory.
-acceptance:
-  - Given null p=0.5 and non-tied signs When testing with declared alternative and alpha Then p-value, decision and rejection region match exact binomial fixtures.
-  - Given a specified alternative and seeded replicates When rejection frequencies are estimated Then type I, type II and power are labeled by generating model with Monte Carlo uncertainty.
+  - Given a merge to main When CI finishes Then a static build artifact of web/ is attached to the run
+  - Given the artifact When it is served from a plain static server Then the demo path smoke test passes
+req: [R12]
 ```

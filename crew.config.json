@@ -118,7 +118,7 @@
   "event": null,
   "stack": "web-node",
   "scaffold": [],
-  "phase": "discovery",
+  "phase": "build",
   "ecc": {
     "enabled": true,
     "version": "2.2.3",
