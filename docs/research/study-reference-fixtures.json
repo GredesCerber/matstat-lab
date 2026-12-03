@@ -1,0 +1,2779 @@
+{
+  "schema": "statum-study-reference/v1",
+  "provenance": {
+    "versions": {
+      "scipy": "1.17.0",
+      "numpy": "2.5.5"
+    },
+    "python": "3.12.15",
+    "rng": "numpy.random.Generator(PCG64)",
+    "seed": 9,
+    "generatorSha256": "f3ac894e50205bf5b8150625cf97c6a575eb8af9107d921952d376d0e886cf39",
+    "networkDuringGeneration": false
+  },
+  "tolerance": {
+    "absolute": 1e-12,
+    "relative": 1e-12
+  },
+  "sources": [
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.norm.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.uniform.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.expon.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.bernoulli.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.binom.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.poisson.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.chi2.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.t.html",
+    "https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.binomtest.html",
+    "https://numpy.org/doc/stable/reference/random/bit_generators/pcg64.html"
+  ],
+  "distributions": [
+    {
+      "id": "normal-shifted",
+      "family": "normal",
+      "parameters": {
+        "mu": 3,
+        "sigma": 2
+      },
+      "kind": "density",
+      "mean": 3.0,
+      "variance": 4.0,
+      "points": [
+        {
+          "x": -5,
+          "densityOrMass": 6.691511288244268e-05,
+          "cdf": 3.167124183311986e-05
+        },
+        {
+          "x": -1,
+          "densityOrMass": 0.02699548325659403,
+          "cdf": 0.0227501319481792
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.12098536225957168,
+          "cdf": 0.15865525393145707
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.19947114020071635,
+          "cdf": 0.5
+        },
+        {
+          "x": 5,
+          "densityOrMass": 0.12098536225957168,
+          "cdf": 0.8413447460685429
+        },
+        {
+          "x": 7,
+          "densityOrMass": 0.02699548325659403,
+          "cdf": 0.9772498680518208
+        },
+        {
+          "x": 11,
+          "densityOrMass": 6.691511288244268e-05,
+          "cdf": 0.9999683287581669
+        }
+      ]
+    },
+    {
+      "id": "uniform-both-edges",
+      "family": "uniform",
+      "parameters": {
+        "a": -2,
+        "b": 4
+      },
+      "kind": "density",
+      "mean": 1.0,
+      "variance": 3.0,
+      "points": [
+        {
+          "x": -3,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": -2,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 0.0
+        },
+        {
+          "x": -1,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 0.16666666666666666
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 0.5
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 1.0
+        },
+        {
+          "x": 5,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "exponential-rate-2",
+      "family": "exponential",
+      "parameters": {
+        "rate": 2
+      },
+      "kind": "density",
+      "mean": 0.5,
+      "variance": 0.25,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 2.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0.7357588823428847,
+          "cdf": 0.6321205588285577
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.2706705664732254,
+          "cdf": 0.8646647167633873
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0.03663127777746836,
+          "cdf": 0.9816843611112658
+        },
+        {
+          "x": 5,
+          "densityOrMass": 9.079985952496971e-05,
+          "cdf": 0.9999546000702375
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-p-0",
+      "family": "bernoulli",
+      "parameters": {
+        "p": 0
+      },
+      "kind": "mass",
+      "mean": 0.0,
+      "variance": 0.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-p-0.3",
+      "family": "bernoulli",
+      "parameters": {
+        "p": 0.3
+      },
+      "kind": "mass",
+      "mean": 0.3,
+      "variance": 0.21,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.7000000000000002,
+          "cdf": 0.7
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0.0,
+          "cdf": 0.7
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.3,
+          "cdf": 1.0
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-p-1",
+      "family": "bernoulli",
+      "parameters": {
+        "p": 1
+      },
+      "kind": "mass",
+      "mean": 1.0,
+      "variance": 0.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 1.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-10-p-0.25",
+      "family": "binomial",
+      "parameters": {
+        "trials": 10,
+        "p": 0.25
+      },
+      "kind": "mass",
+      "mean": 2.5,
+      "variance": 1.875,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.05631351470947268,
+          "cdf": 0.056313514709472684
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.1877117156982422,
+          "cdf": 0.24402523040771484
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0.0,
+          "cdf": 0.5255928039550781
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0.14599800109863284,
+          "cdf": 0.9218730926513672
+        },
+        {
+          "x": 10,
+          "densityOrMass": 9.5367431640625e-07,
+          "cdf": 1.0
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-0-p-0.7",
+      "family": "binomial",
+      "parameters": {
+        "trials": 0,
+        "p": 0.7
+      },
+      "kind": "mass",
+      "mean": 0.0,
+      "variance": 0.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 10,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-4-p-0",
+      "family": "binomial",
+      "parameters": {
+        "trials": 4,
+        "p": 0
+      },
+      "kind": "mass",
+      "mean": 0.0,
+      "variance": 0.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 10,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-4-p-1",
+      "family": "binomial",
+      "parameters": {
+        "trials": 4,
+        "p": 1
+      },
+      "kind": "mass",
+      "mean": 4.0,
+      "variance": 0.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 4,
+          "densityOrMass": 1.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 10,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "poisson-rate-0",
+      "family": "poisson",
+      "parameters": {
+        "rate": 0
+      },
+      "kind": "mass",
+      "mean": 0.0,
+      "variance": 0.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 3.5,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 7,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        },
+        {
+          "x": 15,
+          "densityOrMass": 0.0,
+          "cdf": 1.0
+        }
+      ]
+    },
+    {
+      "id": "poisson-rate-3",
+      "family": "poisson",
+      "parameters": {
+        "rate": 3
+      },
+      "kind": "mass",
+      "mean": 3.0,
+      "variance": 3.0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0.0,
+          "cdf": 0.0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.049787068367863944,
+          "cdf": 0.04978706836786395
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.14936120510359185,
+          "cdf": 0.1991482734714558
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.22404180765538775,
+          "cdf": 0.6472318887822313
+        },
+        {
+          "x": 3.5,
+          "densityOrMass": 0.0,
+          "cdf": 0.6472318887822313
+        },
+        {
+          "x": 7,
+          "densityOrMass": 0.02160403145248382,
+          "cdf": 0.9880954961436426
+        },
+        {
+          "x": 15,
+          "densityOrMass": 5.463057404005949e-07,
+          "cdf": 0.9999998759198292
+        }
+      ]
+    }
+  ],
+  "varianceRisk": [
+    {
+      "n": 5,
+      "divisor": "n-1",
+      "populationVariance": 4,
+      "bias": 0.0,
+      "variance": 8.0,
+      "mse": 8.0
+    },
+    {
+      "n": 5,
+      "divisor": "n",
+      "populationVariance": 4,
+      "bias": -0.7999999999999998,
+      "variance": 5.12,
+      "mse": 5.76
+    },
+    {
+      "n": 5,
+      "divisor": "n+1",
+      "populationVariance": 4,
+      "bias": -1.3333333333333335,
+      "variance": 3.5555555555555554,
+      "mse": 5.333333333333334
+    },
+    {
+      "n": 10,
+      "divisor": "n-1",
+      "populationVariance": 4,
+      "bias": 0.0,
+      "variance": 3.5555555555555554,
+      "mse": 3.5555555555555554
+    },
+    {
+      "n": 10,
+      "divisor": "n",
+      "populationVariance": 4,
+      "bias": -0.3999999999999999,
+      "variance": 2.88,
+      "mse": 3.04
+    },
+    {
+      "n": 10,
+      "divisor": "n+1",
+      "populationVariance": 4,
+      "bias": -0.7272727272727271,
+      "variance": 2.3801652892561984,
+      "mse": 2.9090909090909087
+    },
+    {
+      "n": 20,
+      "divisor": "n-1",
+      "populationVariance": 4,
+      "bias": 0.0,
+      "variance": 1.6842105263157894,
+      "mse": 1.6842105263157894
+    },
+    {
+      "n": 20,
+      "divisor": "n",
+      "populationVariance": 4,
+      "bias": -0.20000000000000018,
+      "variance": 1.52,
+      "mse": 1.56
+    },
+    {
+      "n": 20,
+      "divisor": "n+1",
+      "populationVariance": 4,
+      "bias": -0.38095238095238093,
+      "variance": 1.3786848072562359,
+      "mse": 1.5238095238095237
+    },
+    {
+      "n": 50,
+      "divisor": "n-1",
+      "populationVariance": 4,
+      "bias": 0.0,
+      "variance": 0.6530612244897959,
+      "mse": 0.6530612244897959
+    },
+    {
+      "n": 50,
+      "divisor": "n",
+      "populationVariance": 4,
+      "bias": -0.08000000000000007,
+      "variance": 0.6272,
+      "mse": 0.6335999999999999
+    },
+    {
+      "n": 50,
+      "divisor": "n+1",
+      "populationVariance": 4,
+      "bias": -0.1568627450980391,
+      "variance": 0.6028450595924645,
+      "mse": 0.6274509803921569
+    },
+    {
+      "n": 100,
+      "divisor": "n-1",
+      "populationVariance": 4,
+      "bias": 0.0,
+      "variance": 0.32323232323232326,
+      "mse": 0.32323232323232326
+    },
+    {
+      "n": 100,
+      "divisor": "n",
+      "populationVariance": 4,
+      "bias": -0.040000000000000036,
+      "variance": 0.3168,
+      "mse": 0.3184
+    },
+    {
+      "n": 100,
+      "divisor": "n+1",
+      "populationVariance": 4,
+      "bias": -0.07920792079207928,
+      "variance": 0.3105577884521125,
+      "mse": 0.31683168316831684
+    },
+    {
+      "n": 500,
+      "divisor": "n-1",
+      "populationVariance": 4,
+      "bias": 0.0,
+      "variance": 0.06412825651302605,
+      "mse": 0.06412825651302605
+    },
+    {
+      "n": 500,
+      "divisor": "n",
+      "populationVariance": 4,
+      "bias": -0.008000000000000007,
+      "variance": 0.063872,
+      "mse": 0.06393599999999999
+    },
+    {
+      "n": 500,
+      "divisor": "n+1",
+      "populationVariance": 4,
+      "bias": -0.015968063872255467,
+      "variance": 0.06361727642519352,
+      "mse": 0.06387225548902195
+    }
+  ],
+  "exactNormalCoverage": [
+    {
+      "n": 5,
+      "confidence": 0.9,
+      "method": "z-known",
+      "critical": 1.6448536269514729,
+      "coverage": 0.9,
+      "tailProbability": 0.09999999999999995,
+      "populationSigma": 2,
+      "expectedWidth": 2.9424036183204585
+    },
+    {
+      "n": 5,
+      "confidence": 0.9,
+      "method": "z-estimated",
+      "critical": 1.6448536269514729,
+      "coverage": 0.8246547647414462,
+      "tailProbability": 0.1753452352585539,
+      "populationSigma": 2,
+      "expectedWidth": 2.765817039396984
+    },
+    {
+      "n": 5,
+      "confidence": 0.9,
+      "method": "student-t",
+      "critical": 2.131846786326651,
+      "coverage": 0.9,
+      "tailProbability": 0.09999999999999996,
+      "populationSigma": 2,
+      "expectedWidth": 3.584694753620109
+    },
+    {
+      "n": 5,
+      "confidence": 0.9,
+      "method": "chebyshev-known",
+      "critical": 3.16227766016838,
+      "coverage": 0.9984345977419975,
+      "tailProbability": 0.0015654022580025451,
+      "populationSigma": 2,
+      "expectedWidth": 5.6568542494923815
+    },
+    {
+      "n": 5,
+      "confidence": 0.95,
+      "method": "z-known",
+      "critical": 1.959963984540054,
+      "coverage": 0.95,
+      "tailProbability": 0.05,
+      "populationSigma": 2,
+      "expectedWidth": 3.506090162306326
+    },
+    {
+      "n": 5,
+      "confidence": 0.95,
+      "method": "z-estimated",
+      "critical": 1.959963984540054,
+      "coverage": 0.8784403402128016,
+      "tailProbability": 0.12155965978719839,
+      "populationSigma": 2,
+      "expectedWidth": 3.295674275340987
+    },
+    {
+      "n": 5,
+      "confidence": 0.95,
+      "method": "student-t",
+      "critical": 2.7764451051977934,
+      "coverage": 0.95,
+      "tailProbability": 0.05000000000000006,
+      "populationSigma": 2,
+      "expectedWidth": 4.6685851282333966
+    },
+    {
+      "n": 5,
+      "confidence": 0.95,
+      "method": "chebyshev-known",
+      "critical": 4.472135954999577,
+      "coverage": 0.999992255783569,
+      "tailProbability": 7.744216431044169e-06,
+      "populationSigma": 2,
+      "expectedWidth": 7.999999999999996
+    },
+    {
+      "n": 5,
+      "confidence": 0.99,
+      "method": "z-known",
+      "critical": 2.5758293035489004,
+      "coverage": 0.99,
+      "tailProbability": 0.010000000000000007,
+      "populationSigma": 2,
+      "expectedWidth": 4.607783536937025
+    },
+    {
+      "n": 5,
+      "confidence": 0.99,
+      "method": "z-estimated",
+      "critical": 2.5758293035489004,
+      "coverage": 0.9384018689936933,
+      "tailProbability": 0.06159813100630668,
+      "populationSigma": 2,
+      "expectedWidth": 4.331250186399594
+    },
+    {
+      "n": 5,
+      "confidence": 0.99,
+      "method": "student-t",
+      "critical": 4.604094871349992,
+      "coverage": 0.99,
+      "tailProbability": 0.01000000000000001,
+      "populationSigma": 2,
+      "expectedWidth": 7.741773394013838
+    },
+    {
+      "n": 5,
+      "confidence": 0.99,
+      "method": "chebyshev-known",
+      "critical": 9.999999999999995,
+      "coverage": 1.0,
+      "tailProbability": 1.5239706048321818e-23,
+      "populationSigma": 2,
+      "expectedWidth": 17.888543819998308
+    },
+    {
+      "n": 20,
+      "confidence": 0.9,
+      "method": "z-known",
+      "critical": 1.6448536269514729,
+      "coverage": 0.9,
+      "tailProbability": 0.09999999999999995,
+      "populationSigma": 2,
+      "expectedWidth": 1.4712018091602292
+    },
+    {
+      "n": 20,
+      "confidence": 0.9,
+      "method": "z-estimated",
+      "critical": 1.6448536269514729,
+      "coverage": 0.8835564527735077,
+      "tailProbability": 0.11644354722649235,
+      "populationSigma": 2,
+      "expectedWidth": 1.4519794799044978
+    },
+    {
+      "n": 20,
+      "confidence": 0.9,
+      "method": "student-t",
+      "critical": 1.7291328115213698,
+      "coverage": 0.8999999999999999,
+      "tailProbability": 0.10000000000000009,
+      "populationSigma": 2,
+      "expectedWidth": 1.5263761584742344
+    },
+    {
+      "n": 20,
+      "confidence": 0.9,
+      "method": "chebyshev-known",
+      "critical": 3.16227766016838,
+      "coverage": 0.9984345977419975,
+      "tailProbability": 0.0015654022580025451,
+      "populationSigma": 2,
+      "expectedWidth": 2.8284271247461907
+    },
+    {
+      "n": 20,
+      "confidence": 0.95,
+      "method": "z-known",
+      "critical": 1.959963984540054,
+      "coverage": 0.95,
+      "tailProbability": 0.05,
+      "populationSigma": 2,
+      "expectedWidth": 1.753045081153163
+    },
+    {
+      "n": 20,
+      "confidence": 0.95,
+      "method": "z-estimated",
+      "critical": 1.959963984540054,
+      "coverage": 0.935166522897288,
+      "tailProbability": 0.06483347710271206,
+      "populationSigma": 2,
+      "expectedWidth": 1.7301402631055958
+    },
+    {
+      "n": 20,
+      "confidence": 0.95,
+      "method": "student-t",
+      "critical": 2.0930240544083087,
+      "coverage": 0.95,
+      "tailProbability": 0.050000000000000086,
+      "populationSigma": 2,
+      "expectedWidth": 1.8475978215641178
+    },
+    {
+      "n": 20,
+      "confidence": 0.95,
+      "method": "chebyshev-known",
+      "critical": 4.472135954999577,
+      "coverage": 0.999992255783569,
+      "tailProbability": 7.744216431044169e-06,
+      "populationSigma": 2,
+      "expectedWidth": 3.999999999999998
+    },
+    {
+      "n": 20,
+      "confidence": 0.99,
+      "method": "z-known",
+      "critical": 2.5758293035489004,
+      "coverage": 0.99,
+      "tailProbability": 0.010000000000000007,
+      "populationSigma": 2,
+      "expectedWidth": 2.3038917684685125
+    },
+    {
+      "n": 20,
+      "confidence": 0.99,
+      "method": "z-estimated",
+      "critical": 2.5758293035489004,
+      "coverage": 0.9814853441563992,
+      "tailProbability": 0.01851465584360078,
+      "populationSigma": 2,
+      "expectedWidth": 2.273789734969553
+    },
+    {
+      "n": 20,
+      "confidence": 0.99,
+      "method": "student-t",
+      "critical": 2.860934606464979,
+      "coverage": 0.99,
+      "tailProbability": 0.010000000000000009,
+      "populationSigma": 2,
+      "expectedWidth": 2.5254638308666677
+    },
+    {
+      "n": 20,
+      "confidence": 0.99,
+      "method": "chebyshev-known",
+      "critical": 9.999999999999995,
+      "coverage": 1.0,
+      "tailProbability": 1.5239706048321818e-23,
+      "populationSigma": 2,
+      "expectedWidth": 8.944271909999154
+    },
+    {
+      "n": 100,
+      "confidence": 0.9,
+      "method": "z-known",
+      "critical": 1.6448536269514729,
+      "coverage": 0.9,
+      "tailProbability": 0.09999999999999995,
+      "populationSigma": 2,
+      "expectedWidth": 0.6579414507805892
+    },
+    {
+      "n": 100,
+      "confidence": 0.9,
+      "method": "z-estimated",
+      "critical": 1.6448536269514729,
+      "coverage": 0.8968282968692614,
+      "tailProbability": 0.10317170313073865,
+      "populationSigma": 2,
+      "expectedWidth": 0.6562821066979851
+    },
+    {
+      "n": 100,
+      "confidence": 0.9,
+      "method": "student-t",
+      "critical": 1.660391156016991,
+      "coverage": 0.9,
+      "tailProbability": 0.10000000000000002,
+      "populationSigma": 2,
+      "expectedWidth": 0.6624814439161535
+    },
+    {
+      "n": 100,
+      "confidence": 0.9,
+      "method": "chebyshev-known",
+      "critical": 3.16227766016838,
+      "coverage": 0.9984345977419975,
+      "tailProbability": 0.0015654022580025451,
+      "populationSigma": 2,
+      "expectedWidth": 1.264911064067352
+    },
+    {
+      "n": 100,
+      "confidence": 0.95,
+      "method": "z-known",
+      "critical": 1.959963984540054,
+      "coverage": 0.95,
+      "tailProbability": 0.05,
+      "populationSigma": 2,
+      "expectedWidth": 0.7839855938160216
+    },
+    {
+      "n": 100,
+      "confidence": 0.95,
+      "method": "z-estimated",
+      "critical": 1.959963984540054,
+      "coverage": 0.9471886139096878,
+      "tailProbability": 0.05281138609031223,
+      "populationSigma": 2,
+      "expectedWidth": 0.7820083633885999
+    },
+    {
+      "n": 100,
+      "confidence": 0.95,
+      "method": "student-t",
+      "critical": 1.9842169515864172,
+      "coverage": 0.95,
+      "tailProbability": 0.05000000000000007,
+      "populationSigma": 2,
+      "expectedWidth": 0.7916850835818512
+    },
+    {
+      "n": 100,
+      "confidence": 0.95,
+      "method": "chebyshev-known",
+      "critical": 4.472135954999577,
+      "coverage": 0.999992255783569,
+      "tailProbability": 7.744216431044169e-06,
+      "populationSigma": 2,
+      "expectedWidth": 1.7888543819998308
+    },
+    {
+      "n": 100,
+      "confidence": 0.99,
+      "method": "z-known",
+      "critical": 2.5758293035489004,
+      "coverage": 0.99,
+      "tailProbability": 0.010000000000000007,
+      "populationSigma": 2,
+      "expectedWidth": 1.0303317214195602
+    },
+    {
+      "n": 100,
+      "confidence": 0.99,
+      "method": "z-estimated",
+      "critical": 2.5758293035489004,
+      "coverage": 0.9885225073781643,
+      "tailProbability": 0.01147749262183572,
+      "populationSigma": 2,
+      "expectedWidth": 1.0277332001635604
+    },
+    {
+      "n": 100,
+      "confidence": 0.99,
+      "method": "student-t",
+      "critical": 2.626405457280827,
+      "coverage": 0.99,
+      "tailProbability": 0.010000000000000009,
+      "populationSigma": 2,
+      "expectedWidth": 1.047912639948356
+    },
+    {
+      "n": 100,
+      "confidence": 0.99,
+      "method": "chebyshev-known",
+      "critical": 9.999999999999995,
+      "coverage": 1.0,
+      "tailProbability": 1.5239706048321818e-23,
+      "populationSigma": 2,
+      "expectedWidth": 3.999999999999998
+    }
+  ],
+  "monteCarloCoverage": [
+    {
+      "id": "normal-n5-0.9-z-known",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.9,
+      "method": "z-known",
+      "critical": 1.6448536269514729,
+      "hits": 8958,
+      "coverage": 0.8958,
+      "mcse": 0.0030551981932437702,
+      "meanWidth": 2.942403618320459,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8853965072511941,
+        "upper": 0.905601718938998
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.9,
+        "lowerHits": 8900,
+        "upperHits": 9097
+      },
+      "normalitySatisfied": true,
+      "guarantee": "normal-exact",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 1.3620883685608298,
+          "upper": 4.304491986881288,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 1.1176183471022072,
+          "upper": 4.060021965422665,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 2.6003119825544356,
+          "upper": 5.542715600874894,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.9-z-estimated",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.9,
+      "method": "z-estimated",
+      "critical": 1.6448536269514729,
+      "hits": 8216,
+      "coverage": 0.8216,
+      "mcse": 0.0038284910865770605,
+      "meanWidth": 2.772085435350816,
+      "meanWidthMcse": 0.010127801341231788,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8087105994409599,
+        "upper": 0.834001113581919
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.8246547647414462,
+        "lowerHits": 8120,
+        "upperHits": 8371
+      },
+      "normalitySatisfied": true,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 1.163910150229527,
+          "upper": 4.502670205212591,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 1.803047748576727,
+          "upper": 3.3745925639481458,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 1.551887134873767,
+          "upper": 6.591140448555563,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.9-student-t",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.9,
+      "method": "student-t",
+      "critical": 2.131846786326651,
+      "hits": 8955,
+      "coverage": 0.8955,
+      "mcse": 0.003059080744275967,
+      "meanWidth": 3.5928190386936483,
+      "meanWidthMcse": 0.013126347772279142,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8850839727292732,
+        "upper": 0.9053147147608345
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.9,
+        "lowerHits": 8900,
+        "upperHits": 9097
+      },
+      "normalitySatisfied": true,
+      "guarantee": "normal-exact",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 0.6696554393756067,
+          "upper": 4.9969249160665115,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 1.570403468807027,
+          "upper": 3.607236843717846,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 0.8058992086805832,
+          "upper": 7.337128374748747,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.9-chebyshev-known",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.9,
+      "method": "chebyshev-known",
+      "critical": 3.16227766016838,
+      "hits": 9990,
+      "coverage": 0.999,
+      "mcse": 0.0003160696125855823,
+      "meanWidth": 5.656854249492382,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9974763699815818,
+        "upper": 0.9997300116177678
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.9984345977419975,
+        "lowerHits": 9970,
+        "upperHits": 9996
+      },
+      "normalitySatisfied": true,
+      "guarantee": "finite-variance-bound",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 0.0048630529748683315,
+          "upper": 5.66171730246725,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": -0.2396069684837543,
+          "upper": 5.417247281008628,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 1.2430866669684741,
+          "upper": 6.899940916460856,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.95-z-known",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.95,
+      "method": "z-known",
+      "critical": 1.959963984540054,
+      "hits": 9515,
+      "coverage": 0.9515,
+      "mcse": 0.0021482027371735653,
+      "meanWidth": 3.5060901623063256,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9440347553575584,
+        "upper": 0.9582768363018812
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.95,
+        "lowerHits": 9427,
+        "upperHits": 9570
+      },
+      "normalitySatisfied": true,
+      "guarantee": "normal-exact",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 1.080245096567896,
+          "upper": 4.586335258874222,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 0.8357750751092734,
+          "upper": 4.3418652374155995,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 2.318468710561502,
+          "upper": 5.8245588728678275,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.95-z-estimated",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.95,
+      "method": "z-estimated",
+      "critical": 1.959963984540054,
+      "hits": 8721,
+      "coverage": 0.8721,
+      "mcse": 0.0033397842744704335,
+      "meanWidth": 3.3031435298138705,
+      "meanWidthMcse": 0.012068019637820566,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8607789869375609,
+        "upper": 0.8828556004792377
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.8784403402128016,
+        "lowerHits": 8676,
+        "upperHits": 8891
+      },
+      "normalitySatisfied": true,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 0.8441011843770225,
+          "upper": 4.822479171065096,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 1.652514582395862,
+          "upper": 3.5251257301290106,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 1.0691934508780907,
+          "upper": 7.073834132551239,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.95-student-t",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.95,
+      "method": "student-t",
+      "critical": 2.7764451051977934,
+      "hits": 9499,
+      "coverage": 0.9499,
+      "mcse": 0.002181513007066427,
+      "meanWidth": 4.679165922158334,
+      "meanWidthMcse": 0.01709531109609684,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9423265476082813,
+        "upper": 0.9567875825386846
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.95,
+        "lowerHits": 9427,
+        "upperHits": 9570
+      },
+      "normalitySatisfied": true,
+      "guarantee": "normal-exact",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 0.015445519631878568,
+          "upper": 5.65113483581024,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 1.262468729380829,
+          "upper": 3.915171583144044,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": -0.1815121211607904,
+          "upper": 8.32453970459012,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.95-chebyshev-known",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.95,
+      "method": "chebyshev-known",
+      "critical": 4.472135954999577,
+      "hits": 10000,
+      "coverage": 1.0,
+      "mcse": 0.0,
+      "meanWidth": 7.999999999999996,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.999240198549462,
+        "upper": 1.0
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.999992255783569,
+        "lowerHits": 9998,
+        "upperHits": 10000
+      },
+      "normalitySatisfied": true,
+      "guarantee": "finite-variance-bound",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": -1.1667098222789387,
+          "upper": 6.833290177721057,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": -1.4111798437375613,
+          "upper": 6.588820156262434,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 0.0715137917146671,
+          "upper": 8.071513791714663,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.99-z-known",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.99,
+      "method": "z-known",
+      "critical": 2.5758293035489004,
+      "hits": 9923,
+      "coverage": 0.9923,
+      "mcse": 0.0008741115489455587,
+      "meanWidth": 4.607783536937025,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9889813799840863,
+        "upper": 0.9948581849882563
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.99,
+        "lowerHits": 9866,
+        "upperHits": 9931
+      },
+      "normalitySatisfied": true,
+      "guarantee": "normal-exact",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 0.5293984092525466,
+          "upper": 5.137181946189571,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 0.28492838779392393,
+          "upper": 4.892711924730949,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 1.7676220232461524,
+          "upper": 6.375405560183177,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.99-z-estimated",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.99,
+      "method": "z-estimated",
+      "critical": 2.5758293035489004,
+      "hits": 9357,
+      "coverage": 0.9357,
+      "mcse": 0.0024528658748492554,
+      "meanWidth": 4.341066450728263,
+      "meanWidthMcse": 0.01586006623800109,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9272458064784473,
+        "upper": 0.9434906579048905
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.9384018689936933,
+        "lowerHits": 9303,
+        "upperHits": 9462
+      },
+      "normalitySatisfied": true,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": 0.2190527020488129,
+          "upper": 5.447527653393305,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 1.3583060482148532,
+          "upper": 3.8193342643100197,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": 0.1257960267106375,
+          "upper": 8.017231556718691,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.99-student-t",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.99,
+      "method": "student-t",
+      "critical": 4.604094871349992,
+      "hits": 9899,
+      "coverage": 0.9899,
+      "mcse": 0.0009998994949493674,
+      "meanWidth": 7.759319204285184,
+      "meanWidthMcse": 0.028348636893386334,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9861721873043122,
+        "upper": 0.9928730701275733
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 0.99,
+        "lowerHits": 9866,
+        "upperHits": 9931
+      },
+      "normalitySatisfied": true,
+      "guarantee": "normal-exact",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": -1.8394563189704831,
+          "upper": 7.506036674412601,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": 0.38937173544508497,
+          "upper": 4.788268577079788,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": -2.9811503349882935,
+          "upper": 11.124177918417622,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "normal-n5-0.99-chebyshev-known",
+      "family": "normal",
+      "populationMean": 3,
+      "populationSigma": 2,
+      "n": 5,
+      "repetitions": 10000,
+      "seed": 9,
+      "sampleSha256": "0d0dd54905af17b541c22076b0f2abf4eb3b720f93034459b23163eeea6d8a3f",
+      "confidence": 0.99,
+      "method": "chebyshev-known",
+      "critical": 9.999999999999995,
+      "hits": 10000,
+      "coverage": 1.0,
+      "mcse": 0.0,
+      "meanWidth": 17.888543819998308,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.999240198549462,
+        "upper": 1.0
+      },
+      "predictionBand": {
+        "level": 0.999,
+        "expectedCoverage": 1.0,
+        "lowerHits": 10000,
+        "upperHits": 10000
+      },
+      "normalitySatisfied": true,
+      "guarantee": "finite-variance-bound",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            1.3943261280342467,
+            3.485699814158004,
+            -0.3126908540844662,
+            4.312209755113332,
+            5.286906045384178
+          ],
+          "lower": -6.110981732278095,
+          "upper": 11.777562087720213,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            2.094777993984202,
+            3.8609714911086184,
+            3.5018651381683643,
+            2.211295889082213,
+            1.2751902689687835
+          ],
+          "lower": -6.355451753736718,
+          "upper": 11.53309206626159,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            -1.06510485491345,
+            5.820846968023341,
+            2.904735525615332,
+            8.04465482149887,
+            4.652436498349232
+          ],
+          "lower": -4.872758118284489,
+          "upper": 13.015785701713819,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.9-z-known",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.9,
+      "method": "z-known",
+      "critical": 1.6448536269514729,
+      "hits": 92187,
+      "coverage": 0.92187,
+      "mcse": 0.0008486795808784374,
+      "meanWidth": 1.4712018091602292,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9190404431977621,
+        "upper": 0.9246356796904102
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.5693970240040829,
+          "upper": 2.040598833164312,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -0.052594089846047076,
+          "upper": 1.4186077193141822,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": 1.354180243083014,
+          "upper": 2.8253820522432433,
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.9-z-estimated",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.9,
+      "method": "z-estimated",
+      "critical": 1.6448536269514729,
+      "hits": 76325,
+      "coverage": 0.76325,
+      "mcse": 0.0013442449088614768,
+      "meanWidth": 1.2709776672449937,
+      "meanWidthMcse": 0.002317349902897002,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.7588019218747386,
+        "upper": 0.7676582555111523
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.47660545227653905,
+          "upper": 2.133390404891856,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": 0.31238299368325806,
+          "upper": 1.053630635784877,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -0.19402263007590026,
+          "upper": 4.373584925402158,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.9-student-t",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.9,
+      "method": "student-t",
+      "critical": 2.131846786326651,
+      "hits": 82957,
+      "coverage": 0.82957,
+      "mcse": 0.0011890484224790845,
+      "meanWidth": 1.6472770652735542,
+      "meanWidthMcse": 0.003003449585019579,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8256275448744561,
+        "upper": 0.8334625896613873
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.23134261391238375,
+          "upper": 2.3786532432560112,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": 0.20265209568976794,
+          "upper": 1.1633615337783672,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -0.8701902834709392,
+          "upper": 5.049752578797197,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.9-chebyshev-known",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.9,
+      "method": "chebyshev-known",
+      "critical": 3.16227766016838,
+      "hits": 99256,
+      "coverage": 0.99256,
+      "mcse": 0.000271747058861729,
+      "meanWidth": 2.8284271247461903,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9916229303584826,
+        "upper": 0.9934220960611141
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "finite-variance-bound",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": -0.10921563378889787,
+          "upper": 2.719211490957293,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -0.7312067476390278,
+          "upper": 2.097220377107163,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": 0.6755675852900334,
+          "upper": 3.503994710036224,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.95-z-known",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.95,
+      "method": "z-known",
+      "critical": 1.959963984540054,
+      "hits": 95645,
+      "coverage": 0.95645,
+      "mcse": 0.0006453944336605327,
+      "meanWidth": 1.7530450811531633,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9542866402349348,
+        "upper": 0.9585441919586963
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.428475388007616,
+          "upper": 2.181520469160779,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -0.19351572584251397,
+          "upper": 1.559529355310649,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": 1.2132586070865472,
+          "upper": 2.9663036882397105,
+          "hit": false
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.95-z-estimated",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.95,
+      "method": "z-estimated",
+      "critical": 1.959963984540054,
+      "hits": 81030,
+      "coverage": 0.8103,
+      "mcse": 0.001239814139296693,
+      "meanWidth": 1.5144633006474888,
+      "meanWidthMcse": 0.002761292722242642,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.806191969843739,
+        "upper": 0.8143610838120782
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.31790741060532246,
+          "upper": 2.2920884465630724,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": 0.24138129306469447,
+          "upper": 1.1246323364034407,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -0.6315389009913122,
+          "upper": 4.811101196317569,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.95-student-t",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.95,
+      "method": "student-t",
+      "critical": 2.7764451051977934,
+      "hits": 88146,
+      "coverage": 0.88146,
+      "mcse": 0.0010221950322712393,
+      "meanWidth": 2.1453579000693543,
+      "meanWidthMcse": 0.003911591092061824,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8780626061447463,
+        "upper": 0.8847996601586116
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": -0.0932944169114982,
+          "upper": 2.703290274079893,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": 0.05740908557115443,
+          "upper": 1.3086045438969807,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -1.7651854682343155,
+          "upper": 5.9447477635605726,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.95-chebyshev-known",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.95,
+      "method": "chebyshev-known",
+      "critical": 4.472135954999577,
+      "hits": 99917,
+      "coverage": 0.99917,
+      "mcse": 9.106651964360982e-05,
+      "meanWidth": 3.9999999999999982,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9988255373236167,
+        "upper": 0.9994373994252916
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "finite-variance-bound",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": -0.6950020714158014,
+          "upper": 3.3049979285841964,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -1.3169931852659313,
+          "upper": 2.6830068147340667,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": 0.08978114766312983,
+          "upper": 4.089781147663127,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.99-z-known",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.99,
+      "method": "z-known",
+      "critical": 2.5758293035489004,
+      "hits": 98227,
+      "coverage": 0.98227,
+      "mcse": 0.00041732058540167917,
+      "meanWidth": 2.303891768468513,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9808549693304703,
+        "upper": 0.9836118192049375
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.15305204434994124,
+          "upper": 2.4569438128184538,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -0.4689390695001887,
+          "upper": 1.8349526989683238,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": 0.9378352634288725,
+          "upper": 3.241727031897385,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.99-z-estimated",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.99,
+      "method": "z-estimated",
+      "critical": 2.5758293035489004,
+      "hits": 86793,
+      "coverage": 0.86793,
+      "mcse": 0.0010706424010845077,
+      "meanWidth": 1.99034215920689,
+      "meanWidthMcse": 0.003628953779626739,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.8643742274842351,
+        "upper": 0.8714300918705896
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": 0.007741090437798137,
+          "upper": 2.6022547667305966,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": 0.10261249683643991,
+          "upper": 1.2634011326316952,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -1.486639634019851,
+          "upper": 5.666201929346109,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.99-student-t",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.99,
+      "method": "student-t",
+      "critical": 4.604094871349992,
+      "hits": 94888,
+      "coverage": 0.94888,
+      "mcse": 0.0006964678427608847,
+      "meanWidth": 3.557582062914886,
+      "meanWidthMcse": 0.006486473099023212,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9465491842949085,
+        "upper": 0.951142811481927
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "none",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": -1.0137479398258507,
+          "upper": 3.623743796994246,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -0.35440296188097453,
+          "upper": 1.7204165913491096,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -4.3027932966331335,
+          "upper": 8.48235559195939,
+          "hit": true
+        }
+      ]
+    },
+    {
+      "id": "exponential-n5-0.99-chebyshev-known",
+      "family": "exponential",
+      "populationMean": 1,
+      "populationSigma": 1,
+      "n": 5,
+      "repetitions": 100000,
+      "seed": 9,
+      "sampleSha256": "34eafd9bf70370c174d5141f556ab77020afee6ad0a278d28c16d4e727108c03",
+      "confidence": 0.99,
+      "method": "chebyshev-known",
+      "critical": 9.999999999999995,
+      "hits": 100000,
+      "coverage": 1.0,
+      "mcse": 0.0,
+      "meanWidth": 8.944271909999156,
+      "meanWidthMcse": 0,
+      "confidenceInterval": {
+        "method": "Clopper-Pearson",
+        "level": 0.999,
+        "lower": 0.9999239938640115,
+        "upper": 1.0
+      },
+      "predictionBand": null,
+      "normalitySatisfied": false,
+      "guarantee": "finite-variance-bound",
+      "preview": [
+        {
+          "index": 0,
+          "sample": [
+            3.288907572733486,
+            0.4935957821648901,
+            0.9409596575713917,
+            0.998728526335968,
+            0.802798104115251
+          ],
+          "lower": -3.1671380264153797,
+          "upper": 5.777133883583774,
+          "hit": true
+        },
+        {
+          "index": 1,
+          "sample": [
+            1.320401068629523,
+            0.8264964725075788,
+            0.8918715750487448,
+            0.022112562450936613,
+            0.35415239503355495
+          ],
+          "lower": -3.7891291402655094,
+          "upper": 5.1551427697336445,
+          "hit": true
+        },
+        {
+          "index": 2,
+          "sample": [
+            2.852512516406681,
+            0.1356038591018593,
+            0.012505824574811315,
+            7.224012210548075,
+            0.22427132768421568
+          ],
+          "lower": -2.382354807336448,
+          "upper": 6.561917102662706,
+          "hit": true
+        }
+      ]
+    }
+  ]
+}
