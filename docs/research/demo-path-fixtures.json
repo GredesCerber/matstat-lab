@@ -4,10 +4,10 @@
     "date": "2026-12-03",
     "tool": "Node.js",
     "version": "v24.15.0",
-    "arithmetic": "ECMAScript binary64 Math for elementary functions; BigInt exact integer sums for binomial bands and finite Poisson numerators; not interval arithmetic.",
+    "arithmetic": "ECMAScript binary64 Math; exact BigInt probability sums and independent modular counter evaluation; Simpson normal integration/bisection; not interval arithmetic.",
     "baseline": "e77ba18",
-    "independence": "Generator imports only node:fs/promises; no project kernel, random source, recorded application output, network service, or external package.",
-    "purpose": "Deterministic numerical reference anchors for the demo kernels, not scientific certification of every parameter or a golden seed-specific Monte Carlo trajectory."
+    "independence": "Generator imports only node:fs/promises; no project kernel/RNG import, recorded application output, network service, or external package. The declared fixture counter mapping is independently evaluated in BigInt for one aggregate coverage witness.",
+    "purpose": "Numerical reference anchors and one seed-specific aggregate coverage witness, not certification of every parameter, random-source independence, or complete Monte Carlo trajectories."
   },
   "cases": [
     {
@@ -871,6 +871,46 @@
       },
       "units": "dimensionless synthetic examples",
       "method": "Declared all-ties convention: one-unit support centred on 2, two half-width bins. This support expansion is a project convention, not a probability theorem."
+    },
+    {
+      "id": "observed-coverage-skewed-seed7",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "coverageAt",
+      "input": {
+        "args": [
+          {
+            "n": 3,
+            "R": 1000,
+            "gamma": 0.95,
+            "law": 1,
+            "mu": 0,
+            "sigma": 1,
+            "target": "mean",
+            "seed": 7
+          }
+        ]
+      },
+      "expected": [
+        {
+          "hits": 744,
+          "R": 1000,
+          "coverage": 0.744,
+          "meanWidth": 1.82467511357166
+        },
+        {
+          "hits": 880,
+          "R": 1000,
+          "coverage": 0.88,
+          "meanWidth": 4.005656950965578
+        }
+      ],
+      "tolerance": {
+        "absolute": 1e-8,
+        "relative": 1e-10
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Independent BigInt fixture-mix32-v1 counter evaluation (namespace 0x4611, stream 103, stride 4096), exponential inverse CDF, Welford variance, independent Simpson normal integral/bisection and analytic df=2 Student quantile. Method order: normal approximation, Student t. Skewed law violates exact normal-sample t coverage assumptions. Nearest interval endpoint to truth: 0.0010683381843947237"
     }
   ]
 }

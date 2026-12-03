@@ -63,7 +63,7 @@ console.log(JSON.stringify({ cases: data.cases.length, compared, kernels: [...mo
 
 **Fact:** the build plan at main e77ba18 names Lecture 10, Distribution Explorer, LLN corridor, CLT ridge, variance divisors and interval coverage. The fixture manifest covers the four numerical kernels used by these stations: lecture-distribution-explorer, lecture-limit-theorems, lecture-estimation-intervals and lecture-sampling-goodness-of-fit. Lecture navigation, journal/export and rendering are separate E2E concerns; the fixtures do not assert them. The consumer's adapter names describe a numeric boundary, not a product API decision.
 
-**Fact:** expected values use hand-enumerated samples, closed-form integrals and exact integer probability sums. The generator below imports no kernel, fixture RNG, application output or third-party package. It uses Node.js v24.15.0 / ECMAScript binary64 elementary functions and BigInt integers. This is an independent implementation, not arbitrary-precision interval arithmetic or certification of all floating-point inputs. The input samples are explicit synthetic observations, not draws claimed to follow seed 7. Injected prefix/ridge traces test summation and normalization; they are deliberately not an i.i.d. convergence experiment.
+**Fact:** expected values use hand-enumerated samples, closed-form integrals and exact integer probability sums. The generator below imports no kernel, fixture RNG, application output or third-party package. It uses Node.js v24.15.0 / ECMAScript binary64 elementary functions and BigInt integers. This is an independent implementation, not arbitrary-precision interval arithmetic or certification of all floating-point inputs. The fixed sample-array witnesses are explicit synthetic observations; the separate seed-7 aggregate coverage witness instead regenerates the declared counter mapping with BigInt modular arithmetic, then uses independent interval mathematics. Injected prefix/ridge traces test summation and normalization; they are deliberately not an i.i.d. convergence experiment.
 
 Source definitions and derivations:
 
@@ -71,7 +71,7 @@ Source definitions and derivations:
 - [NIST normal distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3661.htm): normal-centre symmetry and normalized density. Variance, not standard deviation, is 4 in N(3,4).
 - [NIST Student distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3664.htm): integrate its df=2 density to obtain F(t)=1/2+t/(2*sqrt(t*t+2)); algebraic inversion gives the critical value used for sample [1,2,3]. No project quantile is used to generate it.
 - [NIST chi-square distribution](https://www.itl.nist.gov/div898/handbook/eda/section3/eda3666.htm): at df=2 the CDF is 1-exp(-x/2), giving an elementary inverse for the variance interval.
-- Hand derivations: uniform moments by polynomial integration; the four-uniform cross-section at 3/2 and 5/2 is exactly 23/48; sample variance on [1,2,3,4] uses centred squares totalling 5. Exact binomial bands enumerate integer weights C(R,k)*19^k over denominator 20^R and compare tail mass using integer inequalities. The generator spells out each calculation.
+- Hand derivations: uniform moments by polynomial integration; the four-uniform cross-section at 3/2 and 5/2 is exactly 23/48; sample variance on [1,2,3,4] uses centred squares totalling 5. The coverage witness independently evaluates the declared fixture-mix32-v1 mapping with BigInt arithmetic, integrates the normal density by Simpson quadrature and bisection, uses the analytic Student df=2 inverse, and computes variance by Welford updates. It does not import the application RNG or special functions. This checks one fixed counter mapping, not RNG independence. Exact binomial bands enumerate integer weights C(R,k)*19^k over denominator 20^R and compare tail mass using integer inequalities. The generator spells out each calculation.
 
 **Assumptions / conventions:** all observations here are dimensionless, so sample means, variances and density units are dimensionless too; no physical unit is inferred for real datasets. The L10 histogram fixture uses the project's declared all-ties support expansion and inclusive final bin; that is a documented convention, not a universal density definition. The invalid printed L10 goodness-of-fit tables are excluded, consistently with [the source audit](lecture-worked-examples-audit.md). The fixtures do not claim strict monotone Monte Carlo distances, exact 95% observed coverage for every seed, or CLT applicability for Cauchy data.
 
@@ -136,7 +136,27 @@ call('coverage-one-boundary','e','acceptanceBand',[100,1,.001],{lo:100,hi:100},'
 call('lecture10-ties-ecdf','s','ecdf',[[0,0,1,2]],{x:[0,1,2],y:[.5,.75,1]},'Enumerate counts <= x, retaining one right-continuous jump per distinct value.');
 call('lecture10-histogram-endpoint','s','frequencyTable',[[0,0,1,2],2],{edges:[0,1,2],h:1,counts:[2,2],freq:[.5,.5],height:[.5,.5],area:1},'Hand membership: bins [0,1) and [1,2], final endpoint included.');
 call('lecture10-all-ties','s','frequencyTable',[[2,2,2,2],2],{edges:[1.5,2,2.5],h:.5,counts:[0,4],freq:[0,1],height:[0,2],area:1},'Declared all-ties convention: one-unit support centred on 2, two half-width bins. This support expansion is a project convention, not a probability theorem.');
-const document={schema:'statum-demo-reference/v1',provenance:{date:'2026-12-03',tool:'Node.js',version:process.version,arithmetic:'ECMAScript binary64 Math for elementary functions; BigInt exact integer sums for binomial bands and finite Poisson numerators; not interval arithmetic.',baseline:'e77ba18',independence:'Generator imports only node:fs/promises; no project kernel, random source, recorded application output, network service, or external package.',purpose:'Deterministic numerical reference anchors for the demo kernels, not scientific certification of every parameter or a golden seed-specific Monte Carlo trajectory.'},cases};
+// Independent integer implementation of the declared fixture-mix32-v1 mapping.
+// BigInt modular arithmetic replaces the application's imul/signed-bitwise path.
+const mask=0xffffffffn;
+function mixBig(x) { x &= mask; x=((x^(x>>16n))*0x7feb352dn)&mask; x=((x^(x>>15n))*0x846ca68bn)&mask; return (x^(x>>16n))&mask; }
+function drawWord(seed, stream, index) { return mixBig(BigInt(seed)^mixBig(BigInt(stream)+0x9e3779b9n)^mixBig(BigInt(index)+0x85ebca6bn)^0x4611n); }
+// Integrate the standard normal density directly, then bisect; no project special functions.
+function normalIntegral(z) { const N=4096,h=z/N; let sum=1+Math.exp(-z*z/2); for(let j=1;j<N;j++)sum+=(j%2?4:2)*Math.exp(-((j*h)**2)/2); return .5+sum*h/(3*Math.sqrt(2*Math.PI)); }
+let left=0,right=4; for(let i=0;i<60;i++){const mid=(left+right)/2;if(normalIntegral(mid)<.975)left=mid;else right=mid;}
+const z975=(left+right)/2;
+const coverageInput={n:3,R:1000,gamma:.95,law:1,mu:0,sigma:1,target:'mean',seed:7};
+const coverageRef=[{hits:0,R:1000,coverage:0,meanWidth:0},{hits:0,R:1000,coverage:0,meanWidth:0}];
+let nearestEndpoint=Infinity;
+for(let r=0;r<1000;r++) {
+  let average=0,m2=0;
+  for(let i=0;i<3;i++) {const u=(Number(drawWord(7,103,r*4096+i))+.5)/2**32; const x=-Math.log1p(-u)-1; const delta=x-average; average+=delta/(i+1); m2+=delta*(x-average);}
+  const se=Math.sqrt((m2/2)/3);
+  for(const [j,q] of [z975,tq].entries()) {const half=q*se; if(average-half<=0&&0<=average+half)coverageRef[j].hits++; coverageRef[j].meanWidth+=2*half/1000; nearestEndpoint=Math.min(nearestEndpoint,Math.abs(average-half),Math.abs(average+half));}
+}
+for(const item of coverageRef)item.coverage=item.hits/1000;
+call('observed-coverage-skewed-seed7','e','coverageAt',[coverageInput],coverageRef,'Independent BigInt fixture-mix32-v1 counter evaluation (namespace 0x4611, stream 103, stride 4096), exponential inverse CDF, Welford variance, independent Simpson normal integral/bisection and analytic df=2 Student quantile. Method order: normal approximation, Student t. Skewed law violates exact normal-sample t coverage assumptions. Nearest interval endpoint to truth: '+nearestEndpoint,{absolute:1e-8,relative:1e-10});
+const document={schema:'statum-demo-reference/v1',provenance:{date:'2026-12-03',tool:'Node.js',version:process.version,arithmetic:'ECMAScript binary64 Math; exact BigInt probability sums and independent modular counter evaluation; Simpson normal integration/bisection; not interval arithmetic.',baseline:'e77ba18',independence:'Generator imports only node:fs/promises; no project kernel/RNG import, recorded application output, network service, or external package. The declared fixture counter mapping is independently evaluated in BigInt for one aggregate coverage witness.',purpose:'Numerical reference anchors and one seed-specific aggregate coverage witness, not certification of every parameter, random-source independence, or complete Monte Carlo trajectories.'},cases};
 await writeFile('docs/research/demo-path-fixtures.json',JSON.stringify(document,null,2)+'\n');
 console.log(JSON.stringify({generated:cases.length,tool:process.version}));
 
@@ -144,11 +164,13 @@ console.log(JSON.stringify({generated:cases.length,tool:process.version}));
 
 ## Results and integration boundary
 
-**Fact (2026-12-03):** at frozen baseline e77ba18, on Windows 11 / Node v24.15.0, all **32 cases / 129 numeric comparisons across four kernels passed**. Before data generation the consumer failed with ENOENT, so missing fixtures cannot produce a vacuous pass. Setting NEGATIVE_CONTROL=1 failed on distribution-uniform.mean (1 versus deliberately corrupted 1.1). Repeated offline generation produced byte-identical JSON, SHA-256 **4017f6d850cc9992562eb3701f6fcf1b956657cc78ce7fc943b35c45342081a7**. Per-case inputs, expected outputs, calculation methods, units and tolerances are in [the JSON document](demo-path-fixtures.json).
+**Fact (2026-12-03):** at frozen baseline e77ba18, on Windows 11 / Node v24.15.0, all **33 cases / 137 numeric comparisons across four kernels passed**. Before data generation the consumer failed with ENOENT, so missing fixtures cannot produce a vacuous pass. Setting NEGATIVE_CONTROL=1 failed on distribution-uniform.mean (1 versus deliberately corrupted 1.1). Repeated offline generation produced byte-identical JSON, SHA-256 **133e7934c1e7ada5b039d7b87b1eac879aab5582afba4e99df421a1c93e3383f**. Per-case inputs, expected outputs, calculation methods, units and tolerances are in [the JSON document](demo-path-fixtures.json).
 
 **Fact:** the full crew check was invoked. It reports green=true, verified=false because web/package.json, web/tsconfig.json and product acceptance tests are absent before #228; web-lint, web-types, web-test, acceptance, web-build and web-e2e were all skipped. The explicitly executed numeric consumer above is the evidence for these reference anchors. This is not a passing product test suite or a substitute for required CI once the product exists.
 
 **Remaining integration:** #228 has not yet established web/. No product test files or protected configuration are in #233's allowed docs/research scope. Kernel test owners can read this JSON directly and execute the same assertions against the moved modules. Such product/CI wiring remains unverified here. The reference data is ready for it; claiming already-integrated web tests would be false.
+
+**Fact — observed coverage witness:** n=3, R=1000, gamma=0.95, shifted exponential law with mean 0 / standard deviation 1, seed 7: the independent calculation gives 744 hits for the normal approximation and 880 for Student t, with mean widths recorded in JSON. Skewed exponential observations violate the normal-data assumption for exact Student coverage, so neither observed rate is required to equal 0.95. Repeating the independent normal integral with 8192 rather than 4096 Simpson subdivisions left both hit counts unchanged and changed mean width by at most 5.10702591327572e-15. The closest reference interval endpoint is about 0.001068 from the true mean, well away from numerical comparison tolerance. The nominal level and model assumptions are inputs and documented context; no UI readout validation is claimed.
 
 ## Position
 
