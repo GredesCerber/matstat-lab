@@ -1,0 +1,74 @@
+{
+  "lecture": 9,
+  "title": "Characteristic functions and the de Moivre–Laplace theorem",
+  "scientists": [
+    "de-moivre",
+    "laplace",
+    "chebyshev",
+    "lyapunov"
+  ],
+  "steps": [
+    {
+      "title": "Characteristic function",
+      "idea": "The characteristic function of a sum of independent variables is the product of their characteristic functions.",
+      "formula": [
+        "\\varphi(t) = M e^{it\\xi}",
+        "\\varphi_{\\xi+\\eta}(t) = \\varphi_\\xi(t)\\, \\varphi_\\eta(t)"
+      ],
+      "experiment": {
+        "station": "charfn",
+        "seed": 121,
+        "params": {
+          "law": 5,
+          "motion": 0,
+          "t": 1,
+          "n": 800,
+          "lambda": 1
+        },
+        "label": "Spin the unit vectors of the characteristic function"
+      }
+    },
+    {
+      "title": "Sum of independent variables",
+      "idea": "Adding independent variables multiplies their characteristic functions: the arrow of the sum turns by both angles at once.",
+      "formula": [
+        "\\varphi_{\\xi+\\eta}(t) = M e^{it\\xi}\\, M e^{it\\eta} = \\varphi_\\xi(t)\\,\\varphi_\\eta(t)"
+      ],
+      "experiment": {
+        "station": "charfn",
+        "seed": 122,
+        "params": {
+          "view": 1,
+          "law": 5,
+          "law2": 3,
+          "motion": 0,
+          "t": 1,
+          "n": 1500,
+          "lambda": 1
+        },
+        "label": "Multiply two characteristic functions"
+      }
+    },
+    {
+      "title": "Exact versus approximate",
+      "idea": "The normal approximation of a binomial probability has an error you can measure.",
+      "example": "Lecture answer 0.92135 (normal), exact binomial 0.9520.",
+      "scientists": [
+        "de-moivre",
+        "laplace"
+      ],
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 909,
+        "params": {
+          "n": 50,
+          "p": 0.2,
+          "k": 10,
+          "lo": 6,
+          "hi": 50
+        }
+      }
+    }
+  ],
+  "status": "draft"
+}

@@ -1,0 +1,268 @@
+{
+  "lecture": 3,
+  "title": "The Bernoulli scheme and its approximations",
+  "scientists": [
+    "bernoulli-jacob",
+    "de-moivre",
+    "laplace",
+    "gauss",
+    "poisson",
+    "newton"
+  ],
+  "steps": [
+    {
+      "title": "Bernoulli formula",
+      "idea": "$n$ independent trials, each a success with probability $p$. An outcome is a string of $k$ ones and $n-k$ zeros with probability $p^k q^{n-k}$; there are $C_n^k$ such strings.",
+      "formula": [
+        "P_n(k) = C_n^k\\, p^k q^{\\,n-k}, \\qquad q = 1 - p, \\quad k = 0, 1, \\ldots, n \\qquad (11)",
+        "\\sum_{k=0}^{n} C_n^k\\, p^k q^{\\,n-k} = (p+q)^n = 1 \\qquad (12)"
+      ],
+      "example": "$n = 10$ fair coins, exactly 5 heads: $C_{10}^5 / 2^{10} = 252/1024 \\approx 0.2461$. At least one success in $n$ trials: $1 - q^n$.",
+      "notes": "By Newton's binomial (12) the probabilities sum to 1, so (11) is called the binomial distribution. Station check (seed 7, 2000 series): $P_{10}(5) = 0.2461$ exact, frequency 0.2455.",
+      "scientists": [
+        "bernoulli-jacob",
+        "newton"
+      ],
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 7,
+        "params": {
+          "view": 0,
+          "n": 10,
+          "p": 0.5,
+          "k": 5,
+          "lo": 5,
+          "hi": 5,
+          "R": 2000
+        },
+        "label": "Toss 10 coins many times"
+      }
+    },
+    {
+      "title": "Each term vanishes, the sum stays 1",
+      "idea": "For a fixed $k$, $P_n(k) \\to 0$ as $n \\to \\infty$, while the sum (12) always equals 1: the mass spreads over more and more values of $k$.",
+      "formula": [
+        "C_n^k\\, p^k q^{\\,n-k} \\le \\dfrac{1}{k!} \\Big(\\dfrac{p}{q}\\Big)^{k} n^k q^n \\xrightarrow[n\\to\\infty]{} 0, \\qquad 0 < q < 1"
+      ]
+    },
+    {
+      "title": "The most probable number",
+      "idea": "Compare neighbours: $P_n(k)/P_n(k-1) = \\dfrac{(n-k+1)p}{kq}$ is above 1 while $k < (n+1)p$. So the maximum sits at the integer part of $(n+1)p$, or at two points when $(n+1)p$ is an integer.",
+      "formula": [
+        "(n+1)p - 1 \\le k_0 \\le (n+1)p",
+        "k_0 = [(n+1)p], \\quad \\text{or } k_0 \\in \\{(n+1)p - 1,\\ (n+1)p\\} \\text{ if } (n+1)p \\in \\mathbb{Z} \\qquad (13)"
+      ],
+      "example": "$n = 9$, $p = 0.5$: $(n+1)p = 5$ is an integer, so 4 and 5 are both most probable, each with $126/512 \\approx 0.2461$.",
+      "notes": "Station check (seed 9): $k_0$ = 4 and 5.",
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 9,
+        "params": {
+          "view": 0,
+          "n": 9,
+          "p": 0.5,
+          "k": 4,
+          "lo": 0,
+          "hi": 9,
+          "R": 2000
+        },
+        "label": "Find the two peaks"
+      }
+    },
+    {
+      "title": "Example 1: the depot's budget",
+      "idea": "A depot keeps to its daily budget with probability $3/4$. The lecture asks about \"each of five days\" but computes exactly 5 good days out of 7.",
+      "formula": [
+        "P_7(5) = C_7^5 \\left(\\tfrac34\\right)^5 \\left(\\tfrac14\\right)^2 \\approx 0.3115"
+      ],
+      "example": "As computed, $P_7(5) \\approx 0.3115$ (the lecture rounds to 0.311). As worded, five days in a row: $(3/4)^5 \\approx 0.2373$. The station follows the computation.",
+      "notes": "Station check (seed 1): exact 0.3115 (the lecture prints 0.311); the most probable numbers are 5 and 6.",
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 1,
+        "params": {
+          "view": 0,
+          "n": 7,
+          "p": 0.75,
+          "k": 5,
+          "lo": 5,
+          "hi": 5,
+          "R": 2000
+        },
+        "label": "Open example 1"
+      }
+    },
+    {
+      "title": "Example 2: 5000 parts",
+      "idea": "A machine makes a defective part with probability 0.01; 5000 parts are made. The exact law is (11) with $n = 5000$, best computed with logarithms or a recurrence from the mode.",
+      "formula": [
+        "P_{5000}(50) = C_{5000}^{50}\\, 0.01^{50}\\, 0.99^{4950} \\approx 0.0566",
+        "P_n(k-1) = \\dfrac{k\\,q}{(n-k+1)\\,p}\\, P_n(k)"
+      ],
+      "example": "The lecture prints 0.0572 for exactly 50 defects; the exact value is 0.0566. It also names the mode 51; by (13) $[(n+1)p] = [50.01] = 50$.",
+      "notes": "The recurrence steps down from the mode, where the terms are largest, so no tiny power is ever formed. Station check (seed 1733): $P_{5000}(50) = 0.0566$ exact, $k_0 = 50$.",
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 1733,
+        "params": {
+          "view": 0,
+          "n": 5000,
+          "p": 0.01,
+          "k": 50,
+          "lo": 0,
+          "hi": 50,
+          "R": 2000
+        },
+        "label": "Open example 2a"
+      }
+    },
+    {
+      "title": "Local de Moivre–Laplace theorem",
+      "idea": "For large $n$ the binomial probabilities follow the Gauss curve centred at $np$ with spread $\\sqrt{npq}$.",
+      "formula": [
+        "\\sqrt{npq}\\; P_n(k) \\xrightarrow[n\\to\\infty]{} \\varphi(x), \\qquad x = \\dfrac{k - np}{\\sqrt{npq}}, \\qquad \\varphi(x) = \\dfrac{1}{\\sqrt{2\\pi}}\\, e^{-x^2/2} \\qquad (14)",
+        "P_n(k) \\approx \\dfrac{1}{\\sqrt{npq}}\\, \\varphi\\!\\left(\\dfrac{k - np}{\\sqrt{npq}}\\right) \\qquad (15)"
+      ],
+      "example": "Example 2a: $np = 50$, $\\sqrt{npq} = 7.04$, $x = 0$: $P \\approx 0.3989/7.04 \\approx 0.0567$ (the lecture: 0.057), against the exact 0.0566.",
+      "notes": "$\\varphi$ is even, $\\max \\varphi = \\varphi(0) = 0.3989$, and $\\varphi(x) < 10^{-4}$ for $|x| > 5$. Station check (seed 1733): local 0.0567, exact 0.0566.",
+      "scientists": [
+        "de-moivre",
+        "laplace",
+        "gauss"
+      ],
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 1733,
+        "params": {
+          "view": 0,
+          "n": 5000,
+          "p": 0.01,
+          "k": 50,
+          "lo": 0,
+          "hi": 50,
+          "R": 2000
+        },
+        "label": "Lay the Gauss curve over the bars"
+      }
+    },
+    {
+      "title": "Integral theorem and the Laplace function",
+      "idea": "Summing (15) over an interval of $k$ gives an area under $\\varphi$. Here $\\Phi$ is counted from $-\\infty$, so $\\Phi(+\\infty) = 1$ (the Poisson integral) and $\\Phi(x) + \\Phi(-x) = 1$.",
+      "formula": [
+        "P_n(k_1 \\le k \\le k_2) \\xrightarrow[n\\to\\infty]{} \\int_a^b \\varphi(x)\\,dx, \\qquad a = \\dfrac{k_1 - np}{\\sqrt{npq}}, \\quad b = \\dfrac{k_2 - np}{\\sqrt{npq}} \\qquad (16)",
+        "P_n(k_1 \\le k \\le k_2) \\approx \\Phi(b) - \\Phi(a), \\qquad \\Phi(x) = \\dfrac{1}{\\sqrt{2\\pi}} \\int_{-\\infty}^{x} e^{-t^2/2}\\,dt \\qquad (17)",
+        "\\int_{-\\infty}^{\\infty} e^{-t^2/2}\\,dt = \\sqrt{2\\pi}"
+      ],
+      "example": "Watch the convention: lectures 9 and 12 use $\\Phi_0(x) = \\Phi(x) - 0.5$ (from 0) and $\\mathrm{erf}$. Mixing them shifts answers by exactly 0.5.",
+      "notes": "The lecture proves $\\int e^{-t^2/2} dt = \\sqrt{2\\pi}$ by squaring and passing to polar coordinates.",
+      "scientists": [
+        "laplace",
+        "gauss"
+      ]
+    },
+    {
+      "title": "Example 2b: at most 50 defects",
+      "idea": "$a = (0 - 50)/7.07 \\approx -7$, $b = 0$, so (17) gives $\\Phi(0) - \\Phi(-7) \\approx 0.5$. The exact value is 0.5375; the lecture prints 0.5033 for it.",
+      "formula": [
+        "\\sum_{k=0}^{50} C_{5000}^{k}\\, 0.01^k\\, 0.99^{5000-k} \\approx 0.5375",
+        "\\Phi\\!\\left(\\dfrac{50.5 - 50}{7.04}\\right) - \\Phi\\!\\left(\\dfrac{-0.5 - 50}{7.04}\\right) \\approx 0.5283"
+      ],
+      "example": "The plain normal value misses half of the bar at $k = 50$. The continuity correction ($\\pm 0.5$ at the ends) brings it to 0.5283.",
+      "notes": "The lecture uses $\\sqrt{npq} = 7.07$ here and 7.04 in example 2a; $\\sqrt{49.5} = 7.04$. Station check (seed 5000): exact 0.5375, integral 0.5000, with correction 0.5283; lecture values 0.5033 and 0.5.",
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 5000,
+        "params": {
+          "view": 0,
+          "n": 5000,
+          "p": 0.01,
+          "k": 50,
+          "lo": 0,
+          "hi": 50,
+          "R": 2000
+        },
+        "label": "Open example 2b"
+      }
+    },
+    {
+      "title": "Around the mode: from 40 to 60 defects",
+      "idea": "The lecture estimates $P(40 \\le k \\le 60) \\approx 0.037 \\cdot 20 \\approx 0.7$ by a rectangle. The exact value is 0.8652, and the corrected integral formula gives 0.8644.",
+      "formula": [
+        "P(40 \\le k \\le 60) = 0.8652 \\quad (\\text{exact}), \\qquad \\Phi(1.49) - \\Phi(-1.49) \\approx 0.8644"
+      ],
+      "notes": "Station check (seed 4060, 2000 series): exact 0.8652, frequency 0.8710, integral 0.8448, with correction 0.8644.",
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 4060,
+        "params": {
+          "view": 0,
+          "n": 5000,
+          "p": 0.01,
+          "k": 50,
+          "lo": 40,
+          "hi": 60,
+          "R": 2000
+        },
+        "label": "Count the central band"
+      }
+    },
+    {
+      "title": "Poisson formula",
+      "idea": "When $p$ is small and $n$ large with $np = \\lambda$ moderate, the ratio $P_n(k+1)/P_n(k) \\approx \\lambda/(k+1)$ and $P_n(0) \\approx e^{-\\lambda}$ give the Poisson law.",
+      "formula": [
+        "P_n(k) \\approx \\dfrac{\\lambda^k}{k!}\\, e^{-\\lambda}, \\qquad \\lambda = np \\qquad (18)",
+        "\\sum_{k=0}^{\\infty} \\dfrac{\\lambda^k}{k!}\\, e^{-\\lambda} = 1"
+      ],
+      "example": "A 1000-page book has 100 typos. A page holds at least one: $n = 100$, $p = 0.001$, $\\lambda = 0.1$, $1 - e^{-0.1} \\approx 0.0952$. Exactly: $1 - 0.999^{100} \\approx 0.0952$ too.",
+      "notes": "Station check (seed 1837, 2000 pages): $P_{100}(0) = 0.9048$ exact and by Poisson, so $P(1 \\le k \\le 100) = 0.0952$; frequency 0.0920; the normal formulas fail here.",
+      "scientists": [
+        "poisson"
+      ],
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 1837,
+        "params": {
+          "view": 0,
+          "n": 100,
+          "p": 0.001,
+          "k": 0,
+          "lo": 1,
+          "hi": 100,
+          "R": 2000
+        },
+        "label": "Open the typo example"
+      }
+    },
+    {
+      "title": "Bernoulli's theorem and the number of trials",
+      "idea": "From (17), the frequency $m/n$ stays within $\\varepsilon$ of $p$ with probability tending to 1: a law of large numbers. For a finite $n$ formula (20) estimates that probability, or the $n$ needed for a given confidence.",
+      "formula": [
+        "\\lim_{n\\to\\infty} P\\!\\left(\\left|\\dfrac{m}{n} - p\\right| \\le \\varepsilon\\right) = 1 \\qquad (19)",
+        "P\\!\\left(\\left|\\dfrac{m}{n} - p\\right| \\le \\varepsilon\\right) \\approx 2\\Phi\\!\\left(\\varepsilon\\sqrt{\\dfrac{n}{pq}}\\right) - 1 \\qquad (20)"
+      ],
+      "example": "How many tosses of a fair coin make the frequency stay within 0.01 of 0.5 with probability 0.98? $\\Phi(z) = 0.99$, $z = 2.3263$, $n = (z/(2 \\cdot 0.01))^2 \\approx 13530$. The lecture reads $z \\approx 2.3$ from a table and gets 13225.",
+      "notes": "Chebyshev's inequality needs no normal approximation and asks for $pq/((1-\\gamma)\\varepsilon^2) = 125000$ tosses. Station check (seed 98): $n = 13530$, Chebyshev 125000; at $n = 13530$ the exact probability is 0.9802.",
+      "scientists": [
+        "bernoulli-jacob"
+      ],
+      "experiment": {
+        "station": "bernoulli",
+        "seed": 98,
+        "params": {
+          "view": 1,
+          "p": 0.5,
+          "eps": 0.01,
+          "gamma": 0.98
+        },
+        "label": "Find the number of tosses"
+      }
+    },
+    {
+      "title": "Check yourself",
+      "idea": "Three questions for the class.",
+      "example": "1. A die is rolled 12 times. What is the most probable number of sixes?\n2. 400 independent trials with $p = 0.5$. Estimate $P(190 \\le k \\le 210)$ with the integral theorem, with and without the continuity correction.\n3. 1 in 500 light bulbs is faulty. Estimate the probability that a box of 1000 has no faulty bulb.",
+      "notes": "Answers. 1: $(n+1)p = 13/6 \\approx 2.17$, so $k_0 = 2$. 2: $\\sqrt{npq} = 10$; without correction $2\\Phi(1) - 1 \\approx 0.6827$, with it $2\\Phi(1.05) - 1 \\approx 0.7063$; exact 0.7063. 3: $\\lambda = 2$, $e^{-2} \\approx 0.1353$ (exact $0.998^{1000} \\approx 0.1351$)."
+    }
+  ],
+  "status": "ready"
+}

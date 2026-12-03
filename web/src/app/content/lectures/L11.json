@@ -1,0 +1,287 @@
+{
+  "lecture": 11,
+  "title": "Point estimates and confidence intervals",
+  "status": "draft",
+  "story": true,
+  "scientists": [
+    "gosset"
+  ],
+  "steps": [
+    {
+      "title": "A sample and its mean",
+      "idea": "The true mean $a$ of the population is unknown. One sample of $n$ observations gives a point estimate of it: the sample mean $\\bar{x}$.",
+      "figure": {
+        "id": "ci-wall",
+        "beat": "sample",
+        "params": {
+          "n": 10,
+          "gamma": 0.95,
+          "law": 0,
+          "method": 0
+        }
+      },
+      "live": [
+        "\\lv{xbar}{\\bar{x}} = \\dfrac{1}{\\lval{n}} \\sum_{i=1}^{n} x_i = \\lres{xbar}"
+      ],
+      "whatIf": [
+        {
+          "label": "$n = 3$",
+          "params": {
+            "n": 3
+          }
+        },
+        {
+          "label": "$n = 50$",
+          "params": {
+            "n": 50
+          }
+        }
+      ],
+      "layers": {
+        "intuition": "Each violet dot is one observation. They collapse into their centre of mass: that point is $\\bar{x}$. A new sample gives a new $\\bar{x}$.",
+        "definition": "An estimate $\\tilde{a}$ is unbiased if $M\\tilde{a} = a$ and consistent if $\\tilde{a} \\to a$ in probability as $n \\to \\infty$. The sample mean is both."
+      }
+    },
+    {
+      "title": "A cloud of estimates",
+      "idea": "Repeat the experiment many times. Every sample gives its own $\\bar{x}$, and the means gather into a cloud around the true $a$. The larger $n$, the tighter the cloud: its spread is $\\sigma/\\sqrt{n}$.",
+      "figure": {
+        "id": "estimate-cloud",
+        "beat": "cloud",
+        "params": {
+          "n": 5,
+          "sigma": 1,
+          "law": 0
+        }
+      },
+      "live": [
+        "\\sqrt{D\\lv{xbar}{\\bar{x}}} = \\dfrac{\\lval{sigma}}{\\sqrt{\\lval{n}}} = \\lres{sdth}, \\qquad \\lv{sdx}{s_{\\bar{x}}} = \\lres{sdx}"
+      ],
+      "whatIf": [
+        {
+          "label": "$n = 2$",
+          "params": {
+            "n": 2
+          }
+        },
+        {
+          "label": "$n = 20$",
+          "params": {
+            "n": 20
+          }
+        },
+        {
+          "label": "$n = 50$",
+          "params": {
+            "n": 50
+          }
+        },
+        {
+          "label": "a skewed law",
+          "params": {
+            "law": 1
+          }
+        }
+      ],
+      "layers": {
+        "intuition": "Each violet brick is the mean of one whole sample. The cloud is centred on $a$ (no bias), and the ladder below shows the same experiment for $n = 2, 5, 10, 20, 50$: it narrows like $1/\\sqrt{n}$.",
+        "definition": "An estimate is consistent if it converges to the parameter in probability as $n \\to \\infty$. Here $D\\bar{x} = \\sigma^2/n \\to 0$, so by Chebyshev's inequality $P(|\\bar{x} - a| \\ge \\varepsilon) \\le \\dfrac{\\sigma^2}{n\\varepsilon^2} \\to 0$.",
+        "details": "Even for the skewed law the cloud of $\\bar{x}$ is close to normal: this is the central limit theorem from lecture 8 at work."
+      },
+      "portals": [
+        {
+          "lecture": 8,
+          "step": 5
+        },
+        {
+          "lecture": 10,
+          "step": 1
+        },
+        {
+          "lecture": 7,
+          "step": 3
+        }
+      ]
+    },
+    {
+      "title": "Unbiased variance",
+      "idea": "The same samples feed two formulas for the variance. Dividing by $n$ underestimates $\\sigma^2$ on average; dividing by $n - 1$ removes the bias.",
+      "formula": [
+        "s^2 = \\dfrac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar{x})^2"
+      ],
+      "experiment": {
+        "station": "estimation",
+        "seed": 1111,
+        "params": {
+          "n": 5,
+          "sigma": 1,
+          "law": 0,
+          "R": 2000,
+          "view": 0
+        }
+      },
+      "live": [
+        "\\lv{vn}{s_n^2} = \\dfrac{1}{\\lval{n}} \\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\lres{vn}",
+        "\\lv{vn1}{s^2} = \\dfrac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\lres{vn1}",
+        "\\overline{\\lv{mn}{s_n^2}} = \\lres{mn} \\approx \\dfrac{n-1}{n}\\,\\lv{s2}{\\sigma^2} = \\lres{mnth}, \\qquad \\overline{\\lv{mn1}{s^2}} = \\lres{mn1} \\approx \\lv{s2}{\\sigma^2}"
+      ],
+      "layers": {
+        "intuition": "Coral is divisor $n$, cyan is divisor $n - 1$. Both histograms are built from the very same samples, yet the coral mean stops short of the yellow line $\\sigma^2$, and the gap is about $\\sigma^2/n$.",
+        "details": "With divisor $n$ the expectation is $\\frac{n-1}{n}\\sigma^2$: the spread around $\\bar{x}$ is smaller than around the true $a$, because $\\bar{x}$ is fitted to the same data. Dividing by $n - 1$ cancels that factor."
+      },
+      "figure": {
+        "id": "estimate-cloud",
+        "beat": "race",
+        "params": {
+          "n": 5,
+          "sigma": 1,
+          "law": 0
+        }
+      },
+      "whatIf": [
+        {
+          "label": "$n = 2$",
+          "params": {
+            "n": 2
+          }
+        },
+        {
+          "label": "$n = 30$",
+          "params": {
+            "n": 30
+          }
+        },
+        {
+          "label": "$\\sigma = 2$",
+          "params": {
+            "sigma": 2
+          }
+        }
+      ]
+    },
+    {
+      "title": "Confidence interval for the mean",
+      "idea": "Widen the point into an interval that covers the true mean with a stated probability $\\gamma$. Its half-width grows with the spread $s$ and shrinks like $1/\\sqrt{n}$.",
+      "figure": {
+        "id": "ci-wall",
+        "beat": "interval",
+        "params": {
+          "n": 10,
+          "gamma": 0.95,
+          "law": 0,
+          "method": 0
+        }
+      },
+      "live": [
+        "\\lv{xbar}{\\bar{x}} \\pm \\lv{t}{t_{\\gamma}}\\,\\dfrac{\\lv{s}{s}}{\\sqrt{\\lval{n}}}, \\qquad \\lv{t}{t_{\\gamma}} = \\lres{t}",
+        "P\\!\\left(\\bar{x} - \\delta < \\lv{a}{a} < \\bar{x} + \\delta\\right) = \\lval{gamma}"
+      ],
+      "formula": [
+        "\\bar{x} \\pm t_{\\gamma,\\,n-1}\\, \\dfrac{s}{\\sqrt{n}}"
+      ],
+      "scientists": [
+        "gosset"
+      ],
+      "layers": {
+        "definition": "For normal data $\\frac{\\bar{x} - a}{s/\\sqrt{n}}$ has Student's law with $n - 1$ degrees of freedom; $t_{\\gamma}$ is its two-sided quantile, so the interval covers $a$ with probability exactly $\\gamma$."
+      },
+      "portals": [
+        {
+          "lecture": 8,
+          "step": 6
+        }
+      ]
+    },
+    {
+      "title": "A wall of intervals",
+      "idea": "Draw a new sample again and again. Each gives its own interval; some miss the true mean $a$ and turn coral. The share that covers $a$ settles near $\\gamma$: this is what “confidence” means.",
+      "figure": {
+        "id": "ci-wall",
+        "beat": "wall"
+      },
+      "live": [
+        "\\dfrac{\\lres{hits}}{\\lres{count}} = \\lv{cover}{\\lres{cover}} \\;\\approx\\; \\lv{gamma}{\\gamma} = \\lval{gamma}",
+        "\\text{mean width } = \\lres{width}"
+      ],
+      "whatIf": [
+        {
+          "label": "$\\gamma = 0.80$",
+          "params": {
+            "gamma": 0.8
+          }
+        },
+        {
+          "label": "$\\gamma = 0.99$",
+          "params": {
+            "gamma": 0.99
+          }
+        },
+        {
+          "label": "$n = 3$",
+          "params": {
+            "n": 3
+          }
+        },
+        {
+          "label": "$n = 100$",
+          "params": {
+            "n": 100
+          }
+        }
+      ],
+      "layers": {
+        "intuition": "The interval is random, the mean $a$ is not. “95%” is a promise about the procedure: of many intervals built this way, about 95 in 100 catch $a$.",
+        "details": "A thousand intervals here use exactly the samples of the Confidence Intervals station with the same seed, $n$ and $\\gamma$, so the two coverage counts agree to the last interval."
+      }
+    },
+    {
+      "title": "When the promise breaks",
+      "idea": "The $t$ interval is exact only for normal data. With a skewed law and a small sample its coverage drops below $\\gamma$. The normal quantile $z_{\\gamma}$ in place of $t_{\\gamma}$ makes small samples worse still.",
+      "figure": {
+        "id": "ci-wall",
+        "beat": "wall",
+        "params": {
+          "n": 5,
+          "law": 1
+        }
+      },
+      "live": [
+        "\\text{coverage } \\lv{cover}{\\lres{cover}} \\quad \\text{vs} \\quad \\lv{gamma}{\\gamma} = \\lval{gamma}, \\qquad n = \\lval{n}"
+      ],
+      "whatIf": [
+        {
+          "label": "normal data",
+          "params": {
+            "law": 0
+          }
+        },
+        {
+          "label": "skewed, $n = 50$",
+          "params": {
+            "law": 1,
+            "n": 50
+          }
+        },
+        {
+          "label": "$z_{\\gamma}$ instead of $t_{\\gamma}$",
+          "params": {
+            "method": 1
+          }
+        }
+      ]
+    },
+    {
+      "title": "Homogeneity of two series",
+      "idea": "Two series of trials give frequencies $m_1/n_1$ and $m_2/n_2$. Are they samples of one probability $p$? Pool them and compare the difference with its standard error.",
+      "formula": [
+        "z = \\dfrac{\\dfrac{m_1}{n_1} - \\dfrac{m_2}{n_2}}{\\sqrt{\\hat{p}\\,(1 - \\hat{p})\\left(\\dfrac{1}{n_1} + \\dfrac{1}{n_2}\\right)}}, \\qquad \\hat{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}",
+        "\\text{reject homogeneity when}\\quad |z| > z_{1-\\alpha/2}"
+      ],
+      "experiment": {
+        "station": "homogeneity",
+        "seed": 139,
+        "label": "Run the two-series test"
+      }
+    }
+  ]
+}

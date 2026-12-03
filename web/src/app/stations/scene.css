@@ -1,0 +1,2469 @@
+/* One scene: the program never scrolls the document. Only docked panels scroll inside themselves. */
+html:has(.orbital-lab),
+html:has(.orbital-lab) body {
+  height: 100%;
+  overflow: hidden;
+  color-scheme: dark;
+}
+@media (pointer: fine) {
+  html:has(.orbital-lab) {
+    overscroll-behavior: none;
+  }
+}
+.orbital-lab {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.orbital-lab > .lab-spread {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+}
+.orbital-lab .orbital-instruments {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+.orbital-lab .orbital-field {
+  height: auto;
+  min-height: 0;
+}
+.orbital-lab .orbit-heading {
+  padding: 14px 0 10px;
+}
+.orbital-lab .orbit-heading h1 {
+  font-size: clamp(34px, 3.6vw, 60px);
+}
+@media (max-height: 820px) {
+  .orbital-lab .orbit-heading h1 {
+    font-size: clamp(30px, 3vw, 46px);
+  }
+  .orbital-lab .orbit-heading p br {
+    display: none;
+  }
+}
+
+/* Lecture orbit switcher in the top bar. */
+.orbit-switch {
+  gap: clamp(10px, 1.7vw, 30px) !important;
+}
+.orbit-switch a b {
+  font: 500 10px var(--mono);
+  color: var(--quiet);
+  margin-right: 6px;
+  letter-spacing: 0.06em;
+}
+.orbit-switch a[aria-current] b {
+  color: var(--signal);
+}
+.lab-session .lab-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 12px var(--sans);
+  color: var(--grey);
+  transition: color 160ms var(--ease);
+}
+.lab-session .lab-tool:hover,
+.lab-session .lab-tool:focus-visible {
+  color: var(--ink);
+}
+.lab-session > i {
+  display: none;
+}
+/* The language switch: a quiet mono tag at the end of the tools; it names the language it switches to. */
+.lab-session .lab-lang {
+  min-width: 30px;
+  height: 22px;
+  justify-content: center;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid #ffffff1f;
+  border-radius: 999px;
+  font: 500 10px var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--quiet);
+}
+.lab-session .lab-lang:hover,
+.lab-session .lab-lang:focus-visible {
+  border-color: #e8e48566;
+  color: var(--signal);
+}
+
+/* Lecture station cards share the instrument preview frame. */
+.station-card {
+  justify-content: flex-start;
+  gap: 8px;
+}
+.station-card-summary {
+  flex: 1;
+  color: #bdbdbd;
+  font: 12px/1.38 var(--sans);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.station-card[data-ready='false'] .orbit-preview-provenance span:first-child {
+  color: var(--quiet);
+}
+.station-card[data-ready='true'] .orbit-preview-provenance span:first-child {
+  color: var(--signal);
+}
+
+/* The dock: a station opened inside the scene. The globe stays visible around it, dimmed. */
+.orbital-lab[data-dock='open'] .orbital-engine,
+.orbital-lab[data-dock='open'] .orbital-nodes {
+  opacity: 0.22;
+  transition: opacity 200ms var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbital-lab[data-dock='open'] .orbital-engine,
+  .orbital-lab[data-dock='open'] .orbital-nodes {
+    transition: none;
+  }
+}
+.scene-dock {
+  position: absolute;
+  z-index: 5;
+  inset: 10px clamp(8px, 4vw, 72px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: rgb(8 8 8 / 0.94);
+  border: 1px solid #454545;
+  border-top-color: #6a6a6a;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.55);
+  animation: dock-in 180ms var(--ease) both;
+}
+.scene-dock--end {
+  left: auto;
+  width: min(560px, 92%);
+  right: 0;
+}
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-dock {
+    animation: none;
+  }
+}
+.scene-dock-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.scene-dock-head .edition {
+  margin: 0 0 4px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+.scene-dock-head h2 {
+  margin: 0;
+  font: 450 clamp(24px, 2.2vw, 34px) / 1 var(--sans);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+  outline: none;
+}
+.scene-dock-lead {
+  margin: 6px 0 0;
+  max-width: 76ch;
+  color: #b8b8b8;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.dock-lecture {
+  margin-left: 6px;
+  color: var(--signal);
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.scene-dock-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--grey);
+  border: 1px solid #3c3c3c;
+  background: transparent;
+  transition: color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.scene-dock-close:hover,
+.scene-dock-close:focus-visible {
+  color: var(--ink);
+  border-color: #777;
+}
+.scene-dock-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px 18px;
+}
+
+/* Embedded prototype instruments inside the dock. */
+.station-legacy .instrument-grid {
+  margin-top: 0;
+}
+.station-legacy .workspace-title {
+  margin-top: 0;
+}
+.workspace-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+/* Kernel stations. */
+.station-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  gap: 14px;
+}
+.station-grid .parameter-body {
+  display: grid;
+  gap: 12px;
+}
+.station-status,
+.station-pending {
+  color: #c4c4c4;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.station-pending {
+  max-width: 64ch;
+}
+.station-pending .edition {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+.station-pending a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--signal);
+}
+.readouts {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.readouts :is(th, td) {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--faint);
+  text-align: right;
+}
+.readouts :is(thead th, tbody th) {
+  text-align: left;
+  font-weight: 400;
+  color: #cfcfcf;
+}
+.readouts thead th {
+  color: var(--quiet);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.readouts tbody th small {
+  display: block;
+  color: var(--quiet);
+  font-size: 10px;
+}
+.station-notes p {
+  color: #bdbdbd;
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 80ch;
+}
+.series-plot {
+  margin: 0;
+}
+.series-plot svg {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  font: 10px var(--mono);
+  fill: var(--quiet);
+}
+.series-plot .axis {
+  fill: none;
+  stroke: #4a4a4a;
+}
+.series-plot .series {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.series-plot .series--hist rect {
+  fill: #5d5d5d;
+  stroke: none;
+}
+.series-plot .series--pmf rect {
+  fill: var(--ink);
+  stroke: none;
+}
+.series-plot :is(.series--pdf, .series--cdf, .series--line) {
+  stroke: var(--signal);
+}
+.series-plot .series--points circle {
+  fill: var(--ink);
+  stroke: none;
+  opacity: 0.7;
+}
+.series-plot .series--band {
+  fill: rgb(232 228 133 / 0.14);
+  stroke: none;
+}
+.series-plot figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--quiet);
+  font: 10px var(--mono);
+}
+.series-plot .key i {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background: var(--ink);
+}
+.series-plot :is(.key--pdf, .key--cdf, .key--line) i {
+  background: var(--signal);
+}
+.series-plot .key--hist i {
+  height: 8px;
+  background: #5d5d5d;
+}
+
+/* Lab notes and the sample record as drawers. */
+.lab-notes-body h3 {
+  margin: 18px 0 6px;
+  font: 500 14px var(--sans);
+}
+.lab-notes-body p {
+  color: #bdbdbd;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.lab-notes-body a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--signal);
+}
+.scene-dock .orbital-record {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Narrow screens: the scene keeps one screen; the station rail scrolls inside the field. */
+@media (max-width: 760px) {
+  .orbital-lab .orbital-field {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .station-grid {
+    grid-template-columns: 1fr;
+  }
+  .orbit-switch a {
+    font-size: 0 !important;
+  }
+  .orbit-switch a b {
+    font-size: 11px;
+  }
+  .scene-dock {
+    inset: 4px 0;
+  }
+}
+.station-legacy .workspace-title {
+  justify-content: flex-end;
+}
+.station-legacy .workspace-title h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.scene-dock .specimen {
+  min-height: 330px;
+}
+
+/* Charts: one grammar for every station. Observed = ink, theory/reference = signal yellow,
+   context = grey, highlighted region = translucent signal. Labels are mono and tabular. */
+.chart {
+  margin: 0;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 10.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.chart-grid line {
+  stroke: #232323;
+  stroke-width: 1;
+}
+.chart-axis path {
+  fill: none;
+  stroke: #5a5a5a;
+}
+.chart-axis text {
+  fill: #9a9a9a;
+}
+.chart-axis .chart-title {
+  fill: #c9c9c9;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.chart-series {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.chart-series.tone-signal {
+  stroke: var(--signal);
+}
+.chart-series.tone-muted {
+  stroke: #7d7d7d;
+}
+.chart-series.tone-accent {
+  stroke: var(--signal);
+}
+.chart-series--line.tone-signal {
+  stroke-dasharray: 5 4;
+}
+.chart-series--hist rect {
+  fill: #cfcfcf;
+  stroke: none;
+}
+.chart-series--hist.tone-muted rect {
+  fill: #4b4b4b;
+}
+.chart-series--hist.tone-accent rect {
+  fill: var(--signal);
+}
+.chart-series--pmf circle {
+  fill: var(--ink);
+  stroke: none;
+}
+.chart-series--pmf.tone-muted circle {
+  fill: #7d7d7d;
+}
+.chart-series--pmf.tone-accent circle {
+  fill: var(--signal);
+}
+.chart-series--points circle {
+  fill: var(--ink);
+  stroke: none;
+  opacity: 0.75;
+}
+.chart-series--points.tone-muted circle {
+  fill: #6a6a6a;
+}
+.chart-series--points:is(.tone-accent, .tone-signal) circle {
+  fill: var(--signal);
+  opacity: 0.9;
+}
+.chart-series--band {
+  fill: rgb(244 244 242 / 0.08);
+  stroke: none;
+}
+.chart-series--band:is(.tone-signal, .tone-accent) {
+  fill: rgb(232 228 133 / 0.13);
+}
+.chart-series--rule line {
+  stroke-width: 1.25;
+}
+.chart-series--rule.tone-default line {
+  stroke-dasharray: 2 3;
+}
+.chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 6px;
+  color: #a8a8a8;
+  font: 10.5px var(--mono);
+}
+.chart-key i {
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  margin-right: 7px;
+  vertical-align: middle;
+  border-top: 1.5px solid var(--ink);
+}
+.chart-key:is(.tone-signal, .tone-accent) i {
+  border-color: var(--signal);
+}
+.chart-key.tone-muted i {
+  border-color: #7d7d7d;
+}
+.chart-key--line.tone-signal i {
+  border-top-style: dashed;
+}
+.chart-key--band i,
+.chart-key--hist i {
+  height: 8px;
+  border: 0;
+  background: rgb(244 244 242 / 0.18);
+}
+.chart-key--band:is(.tone-signal, .tone-accent) i {
+  background: rgb(232 228 133 / 0.3);
+}
+.chart-key--hist.tone-muted i {
+  background: #4b4b4b;
+}
+.chart-empty {
+  color: var(--quiet);
+  font: 12px var(--mono);
+}
+.method-station {
+  display: grid;
+  gap: 16px;
+}
+.method-station .method-desk {
+  margin-top: 0;
+}
+.chart-series.chart-series--band {
+  stroke: rgb(232 228 133 / 0.45);
+  stroke-width: 0.75;
+}
+.chart-series.chart-series--band.tone-default,
+.chart-series.chart-series--band.tone-muted {
+  stroke: none;
+}
+
+/* Card telemetry: readable at a glance on a projector. The value leads; labels are secondary. */
+@media (min-width: 761px) {
+  .orbital-lab .orbit-preview {
+    gap: 6px;
+    padding: 11px 13px 9px;
+  }
+  .orbital-lab .orbit-preview-label {
+    font-size: clamp(13px, 1.1vw, 16px);
+  }
+  .orbital-lab .orbit-preview-meta > span {
+    font-size: 10.5px;
+    color: #b4b4b4;
+  }
+  .orbital-lab .orbit-preview-value {
+    font-size: clamp(14px, 1.25vw, 19px);
+    letter-spacing: -0.01em;
+  }
+  .orbital-lab .orbit-preview-chart {
+    height: 46px;
+    color: #e2e2e2;
+  }
+  .orbital-lab .orbit-preview-provenance {
+    font-size: 10px;
+    color: #b9b9b9;
+  }
+  .orbital-lab .orbit-console {
+    font-size: 11px;
+    color: #c4c4c4;
+  }
+  .orbital-lab .orbit-console :is(strong, b) {
+    color: var(--ink);
+  }
+}
+@media (min-width: 761px) {
+  .orbital-lab .orbit-preview-meta {
+    flex-wrap: nowrap;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .orbital-lab .orbit-preview-meta > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .orbital-lab .orbit-preview-value {
+    flex: none;
+    white-space: nowrap;
+  }
+  .orbital-lab .orbit-preview[data-module='confidence'] .orbit-preview-value {
+    font-size: clamp(12px, 1vw, 15px);
+  }
+}
+
+/* Live preview line and the rotatable surface view (kernel stations with a joint density). */
+.live-note {
+  margin: 6px 0 0;
+  color: var(--quiet);
+  font: 11px var(--mono);
+}
+.surface {
+  margin: 0 0 12px;
+}
+.surface-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.surface-heading {
+  color: #c9c9c9;
+  font: 11px var(--mono);
+  letter-spacing: 0.02em;
+}
+.surface-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font: 10.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.surface-svg:active {
+  cursor: grabbing;
+}
+.surface-svg:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.surface-box path,
+.surface-box line {
+  fill: none;
+  stroke: #2c2c2c;
+}
+.surface-quad {
+  fill: color-mix(in srgb, var(--signal) calc(var(--h, 0) * 85%), #151515);
+  stroke: rgb(232 228 133 / 0.28);
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+.surface-quad[data-on],
+.surface-bar3d[data-on] path {
+  stroke: var(--ink);
+  stroke-width: 1.1;
+}
+/* #84: bars (P(k) over a grid), an approximation sheet laid over them, a wall curve and a point readout. */
+.surface-bar-side {
+  fill: color-mix(in srgb, var(--signal) calc(var(--h, 0) * 55%), #121212);
+  stroke: rgb(232 228 133 / 0.22);
+  stroke-width: 0.5;
+}
+.surface-bar-top {
+  fill: color-mix(in srgb, var(--signal) calc(25% + var(--h, 0) * 70%), #1a1a1a);
+  stroke: rgb(232 228 133 / 0.4);
+  stroke-width: 0.5;
+}
+.surface-overlay {
+  fill: rgb(244 244 242 / 0.07);
+  stroke: rgb(244 244 242 / 0.45);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.surface-wall-plane {
+  fill: rgb(255 255 255 / 0.025);
+  stroke: #2c2c2c;
+}
+.surface-wall-curve {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.surface-cursor line {
+  stroke: var(--ink);
+  stroke-dasharray: 2 3;
+}
+.surface-cursor circle {
+  fill: var(--black);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.surface-key-overlay i,
+.surface-key-wall i {
+  display: inline-block;
+  width: 14px;
+  height: 7px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border: 1px solid rgb(244 244 242 / 0.6);
+  background: rgb(244 244 242 / 0.1);
+}
+.surface-key-wall i {
+  height: 0;
+  border-width: 1px 0 0;
+  border-top: 2px solid var(--ink);
+  background: none;
+}
+.surface-readout {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.surface-readout:empty {
+  display: none;
+}
+.surface-stem line {
+  stroke: var(--ink);
+  stroke-width: 0.8;
+  opacity: 0.75;
+}
+.surface-stem circle {
+  fill: var(--ink);
+}
+.surface-axis path {
+  fill: none;
+  stroke: #5a5a5a;
+}
+.surface-axis text {
+  fill: #9a9a9a;
+}
+.surface-axis .surface-title {
+  fill: #c9c9c9;
+  font-size: 11px;
+}
+.surface figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  color: #b4b4b4;
+  font: 10.5px var(--mono);
+}
+.surface-key-sample i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.surface-hint {
+  color: var(--quiet);
+}
+
+/* Autoplay: experiments play by themselves; the bar only stops, steps or paces them. */
+.autoplay {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  padding: 10px 0 12px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 10px;
+}
+.autoplay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.autoplay button {
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 500 12px var(--sans);
+  transition: border-color var(--quick) var(--ease), background var(--quick) var(--ease), color var(--quick) var(--ease);
+}
+.autoplay button:hover {
+  border-color: #777;
+}
+.autoplay button:focus-visible,
+.choice-chips button:focus-visible,
+.range-typed:focus-visible,
+.readout-track button:focus-visible,
+.ridge-toggle:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+.autoplay-main {
+  min-width: 92px;
+  padding: 0 14px;
+}
+.autoplay[data-playing='false'] .autoplay-main {
+  color: #141414;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.autoplay-icon {
+  width: 34px;
+}
+.autoplay-speed {
+  display: inline-flex;
+  margin-left: auto;
+}
+.autoplay-speed button {
+  min-width: 38px;
+  font: 12px var(--mono);
+  color: var(--quiet);
+}
+.autoplay-speed button + button {
+  margin-left: -1px;
+}
+.autoplay-speed button[aria-checked='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+  position: relative;
+}
+.autoplay-status {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--quiet);
+  font: 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.autoplay-status kbd {
+  margin-left: auto;
+  font: 10px var(--mono);
+  color: #707070;
+  border: 1px solid var(--faint);
+  padding: 1px 5px;
+}
+.autoplay-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 1px;
+  width: calc(var(--p, 0) * 100%);
+  background: var(--signal);
+  transition: width 300ms var(--ease);
+}
+
+/* Typed values beside every slider. */
+.range-typed {
+  min-width: 0;
+  max-width: 11ch;
+  padding: 3px 6px;
+  border: 1px solid transparent;
+  border-bottom-color: #3a3a3a;
+  background: transparent;
+  color: var(--ink);
+  font: 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  cursor: text;
+}
+.range-typed:hover {
+  border-bottom-color: #777;
+}
+.range-typed:focus {
+  border-color: #555;
+  background: #121212;
+}
+.range-typed[aria-invalid='true'] {
+  border-color: var(--signal);
+}
+.range-note {
+  display: block;
+  margin-top: 4px;
+  color: var(--signal);
+  font: 11px var(--mono);
+}
+.parameter-hint {
+  margin: 4px 0 0;
+  color: #777;
+  font: 11px/1.5 var(--mono);
+}
+
+/* Named choices as chips. */
+.choice-field {
+  display: grid;
+  gap: 6px;
+}
+.choice-title {
+  font-size: 13px;
+}
+.choice-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.choice-chips button {
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: #bdbdbd;
+  padding: 4px 9px;
+  min-height: 28px;
+  font: 12px var(--sans);
+  transition: border-color var(--quick) var(--ease), color var(--quick) var(--ease), background var(--quick) var(--ease);
+}
+.choice-chips button:hover {
+  border-color: #777;
+  color: var(--ink);
+}
+.choice-chips button[aria-checked='true'] {
+  color: #141414;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* Following one readout across draws, and the stacked-draws 3D view. */
+.chart-stage {
+  position: relative;
+}
+.ridge-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--rule);
+  background: rgba(8, 8, 8, 0.7);
+  color: var(--quiet);
+  padding: 3px 8px;
+  font: 11px var(--mono);
+}
+.ridge-toggle:hover,
+.ridge-toggle[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.readout-track {
+  width: 30px;
+}
+.readout-track button {
+  width: 24px;
+  height: 24px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #5a5a5a;
+}
+.readout-track button:hover {
+  color: var(--ink);
+}
+.readout-track button[aria-pressed='true'] {
+  color: var(--signal);
+  border-color: #3a3a3a;
+}
+.readouts tr[data-tracked] th {
+  color: var(--ink);
+}
+.trace {
+  margin-top: 14px;
+  border-top: 1px solid var(--rule);
+  padding-top: 8px;
+}
+.trace-head {
+  margin: 0 0 4px;
+  color: var(--quiet);
+  font: 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.trace-head b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.trace-empty {
+  margin: 6px 0;
+  color: #777;
+  font: 11px var(--mono);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .autoplay-progress {
+    transition: none;
+  }
+}
+
+/* #136: the live formula above the chart carries the current α, β and power. */
+.live-formula {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 10px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--signal);
+  background: rgb(232 228 133 / 0.04);
+  overflow-x: auto;
+}
+.live-formula .tex-display {
+  margin: 0;
+  text-align: left;
+}
+.chart-series.chart-series--band.tone-default {
+  fill: rgb(244 244 242 / 0.2);
+}
+.chart-key--band.tone-default i {
+  background: rgb(244 244 242 / 0.36);
+}
+
+/* #137: the stream of decisions, four zones. */
+.decision-zones {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #262626;
+}
+.decision-zones-head {
+  margin: 0 0 8px;
+  color: #a8a8a8;
+  font: 11px var(--mono);
+}
+.decision-zones-head b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.decision-zones svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+.dz-cell rect {
+  fill: rgb(244 244 242 / 0.025);
+  stroke: #333;
+}
+.dz-cell--error rect {
+  fill: rgb(232 228 133 / 0.05);
+  stroke: rgb(232 228 133 / 0.35);
+}
+.dz-cell:not([data-active]) {
+  opacity: 0.55;
+}
+.dz-count {
+  fill: var(--ink);
+  font: 500 15px var(--mono);
+  text-anchor: end;
+}
+.dz-note {
+  fill: #9a9a9a;
+  font: 10.5px var(--mono);
+}
+.dz-col .svg-math-box,
+.dz-row .svg-math-box {
+  color: #cfcfcf;
+  font-size: 12px;
+}
+.dz-dot {
+  fill: var(--ink);
+  opacity: 0.85;
+  animation: dz-fly 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.dz-dot--error {
+  fill: var(--signal);
+}
+@keyframes dz-fly {
+  from {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+.decision-zones svg[data-reduced] .dz-dot {
+  animation: none;
+}
+.decision-shares {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font: 11.5px var(--mono);
+}
+.decision-shares th,
+.decision-shares td {
+  padding: 5px 8px;
+  border-bottom: 1px solid #222;
+  text-align: right;
+  font-weight: 400;
+}
+.decision-shares th[scope='row'],
+.decision-shares thead th:first-child {
+  text-align: left;
+}
+.decision-shares thead th {
+  color: #7d7d7d;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* #132: the expectation as a centre of mass. */
+.beam {
+  margin: 4px 0 14px;
+}
+.beam-head {
+  margin: 0 0 6px;
+  color: #a8a8a8;
+  font: 11px var(--mono);
+}
+.beam-head b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.beam svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  touch-action: none;
+}
+.beam-axis line {
+  stroke: #3a3a3a;
+}
+.beam-axis text {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+  text-anchor: middle;
+}
+.beam-bar {
+  stroke: var(--ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.beam-fulcrum {
+  fill: var(--signal);
+}
+.beam-xbar {
+  stroke: #7d7d7d;
+  stroke-dasharray: 3 4;
+}
+.beam-weight line {
+  stroke: #6a6a6a;
+}
+.beam-weight circle {
+  fill: rgb(244 244 242 / 0.16);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  cursor: grab;
+}
+.beam-weight circle:focus {
+  outline: none;
+}
+.beam-weight circle:hover,
+.beam-weight circle:focus-visible {
+  fill: rgb(244 244 242 / 0.3);
+  outline: none;
+  stroke: var(--signal);
+}
+.beam-mass {
+  fill: #bdbdbd;
+  font: 10.5px var(--mono);
+  text-anchor: middle;
+}
+.beam-mean-label .svg-math-box {
+  color: var(--signal);
+  font-size: 12px;
+}
+
+/* #131: outcomes of two dice flying to the values of X, and the right-continuous CDF markers. */
+.outcome-flight {
+  margin: 4px 0 12px;
+}
+.outcome-flight-head {
+  margin: 0 0 6px;
+  color: #a8a8a8;
+  font: 11px var(--mono);
+}
+.outcome-flight-head b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.outcome-flight svg {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+}
+.of-face text {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+  text-anchor: middle;
+}
+.of-axis-title .svg-math-box {
+  color: #bdbdbd;
+  font-size: 12px;
+}
+.of-cell rect {
+  fill: rgb(244 244 242 / 0.03);
+  stroke: #333;
+}
+.of-cell text {
+  fill: #9a9a9a;
+  font: 10.5px var(--mono);
+  text-anchor: middle;
+}
+.of-cell[data-in] rect {
+  fill: rgb(232 228 133 / 0.14);
+  stroke: rgb(232 228 133 / 0.55);
+}
+.of-cell[data-in] text {
+  fill: var(--ink);
+}
+.of-line {
+  stroke: #555;
+}
+.of-col text {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+  text-anchor: middle;
+}
+.of-col-sample {
+  fill: rgb(244 244 242 / 0.28);
+}
+.of-col[data-in] .of-col-sample {
+  fill: rgb(232 228 133 / 0.4);
+}
+.of-col-theory {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.2;
+}
+.of-bound {
+  stroke: var(--signal);
+  stroke-dasharray: 4 3;
+}
+.of-dot {
+  fill: var(--ink);
+  animation: dz-fly 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.of-dot[data-in] {
+  fill: var(--signal);
+}
+.outcome-flight svg[data-reduced] .of-dot {
+  animation: none;
+}
+.chart-series--points.chart-marker--open circle {
+  fill: #0b0b0b;
+  stroke: var(--signal);
+  stroke-width: 1.4;
+  opacity: 1;
+}
+.chart-series--points.chart-marker--dot circle {
+  stroke: none;
+}
+
+/* #129: the outcome space as objects; A solid, B dashed, the event shown filled. */
+.outcome-space {
+  margin: 4px 0 12px;
+}
+.outcome-space-head {
+  margin: 0 0 6px;
+  color: #a8a8a8;
+  font: 11px var(--mono);
+}
+.outcome-space-head b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.outcome-space-count {
+  color: var(--signal);
+}
+.outcome-space svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.os-box {
+  fill: rgb(244 244 242 / 0.03);
+  stroke: #2e2e2e;
+  stroke-width: 1;
+}
+.os-cell[data-e] .os-box {
+  fill: rgb(232 228 133 / 0.3);
+}
+.os-cell[data-a] .os-box {
+  stroke: #d8d8d8;
+  stroke-width: 1.6;
+}
+.os-cell[data-b] .os-box {
+  stroke: var(--signal);
+  stroke-dasharray: 4 3;
+  stroke-width: 1.6;
+}
+.os-cell[data-a][data-b] .os-box {
+  stroke: #d8d8d8;
+  stroke-dasharray: 10 3 3 3;
+}
+.os-die rect {
+  fill: #e9e9e6;
+  stroke: none;
+}
+.os-die circle {
+  fill: #151515;
+}
+.os-cell:not([data-e]) .os-die rect {
+  fill: #8d8d8a;
+}
+.os-coin circle {
+  fill: #2b2b2b;
+  stroke: #9a9a9a;
+}
+.os-coin[data-heads] circle {
+  fill: #d9d5a0;
+  stroke: none;
+}
+.os-coin text {
+  fill: #e6e6e6;
+  font: 600 11px var(--mono);
+  text-anchor: middle;
+}
+.os-coin[data-heads] text {
+  fill: #141414;
+}
+.os-card text {
+  fill: #e6e6e6;
+  text-anchor: middle;
+}
+.os-card[data-red] text {
+  fill: #f08a7e;
+}
+.os-rank {
+  font: 600 15px var(--mono);
+}
+.os-suit {
+  font: 17px system-ui, sans-serif;
+}
+.os-cell[data-flash] .os-box {
+  animation: os-flash 0.9s ease-out both;
+}
+@keyframes os-flash {
+  from {
+    fill: rgb(244 244 242 / 0.75);
+  }
+}
+.outcome-space svg[data-reduced] .os-cell[data-flash] .os-box {
+  animation: none;
+}
+
+/* #130: the combinatorics generator. */
+.constructions {
+  margin: 4px 0 12px;
+}
+.cx-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.constructions button.cx-var {
+  padding: 3px 8px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  cursor: default;
+}
+.constructions button.cx-var[data-on],
+.constructions button.cx-var:focus-visible {
+  border-color: var(--signal);
+  outline: none;
+}
+.cx-count {
+  color: var(--signal);
+}
+.cx-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  margin-bottom: 8px;
+  border: 1px dashed transparent;
+  border-radius: 6px;
+}
+.cx-pool[data-on] {
+  border-color: var(--signal);
+}
+.cx-obj,
+.cx-slot {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font: 600 11px var(--mono);
+  color: #111;
+}
+.cx-obj {
+  border: 0;
+  cursor: default;
+}
+.cx-obj[data-on],
+.cx-obj:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+.constructions [data-o='0'] { background: #e8e485; }
+.constructions [data-o='1'] { background: #9fd3c7; }
+.constructions [data-o='2'] { background: #f0a58f; }
+.constructions [data-o='3'] { background: #b7b2f0; }
+.constructions [data-o='4'] { background: #d9d9d6; }
+.constructions [data-o='5'] { background: #f2c97d; }
+.constructions [data-o='6'] { background: #9cc6f0; }
+.constructions [data-o='7'] { background: #d7a6d9; }
+.cx-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.cx-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border: 1px solid #2c2c2c;
+  border-radius: 5px;
+  animation: cx-in 0.35s ease-out both;
+}
+.cx-item[data-on] {
+  border-color: var(--signal);
+}
+.cx-item[data-dim] {
+  opacity: 0.3;
+}
+.constructions[data-focus='k'] .cx-slot {
+  box-shadow: 0 0 0 2px var(--signal);
+}
+.cx-br,
+.cx-empty {
+  color: #9a9a9a;
+  font: 16px var(--mono);
+}
+@keyframes cx-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+}
+.constructions[data-reduced] .cx-item {
+  animation: none;
+}
+
+/* #90: Buffon's needles and darts over a typed region. */
+.board {
+  margin: 4px 0 12px;
+}
+.board-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.board-head b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.board-count {
+  color: var(--signal);
+}
+.board svg {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+}
+.board--region svg {
+  max-width: 320px;
+}
+.board-rule {
+  stroke: #5a5a5a;
+  stroke-width: 1.2;
+}
+.board-needle line {
+  stroke: #9a9a9a;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.board-needle circle {
+  fill: #9a9a9a;
+}
+.board-needle[data-hit] line {
+  stroke: var(--signal);
+}
+.board-needle[data-hit] circle {
+  fill: var(--signal);
+}
+.board-needle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: board-fall 0.4s var(--ease) both;
+}
+@keyframes board-fall {
+  from {
+    opacity: 0;
+    transform: translateY(-36px) rotate(-70deg);
+  }
+}
+.board-square {
+  fill: none;
+  stroke: #5a5a5a;
+}
+.board-region {
+  fill: rgba(232, 228, 133, 0.16);
+}
+.board-dart {
+  fill: #8a8a8a;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: board-land 0.25s ease-out both;
+}
+.board-dart[data-hit] {
+  fill: var(--signal);
+}
+@keyframes board-land {
+  from {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+.board-tick {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+}
+.board[data-reduced] .board-needle,
+.board[data-reduced] .board-dart {
+  animation: none;
+}
+/* #119: the segment and the cube */
+.board--segment svg {
+  max-height: 140px;
+}
+.board-axis {
+  stroke: #5a5a5a;
+}
+.board--cube svg {
+  max-width: 400px;
+  max-height: 380px;
+  cursor: grab;
+  touch-action: none;
+}
+.board--cube svg:active {
+  cursor: grabbing;
+}
+.board--cube svg:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+}
+.cube-edge {
+  stroke: #6a6a6a;
+  stroke-width: 1;
+}
+.cube-edge[data-back] {
+  stroke: #353535;
+  stroke-dasharray: 3 3;
+}
+.board .cube-dot {
+  animation: none;
+  fill: #6f6f6f;
+  opacity: 0.45;
+}
+.board .cube-dot[data-hit] {
+  fill: var(--signal);
+  opacity: 0.95;
+}
+.board--cube g {
+  animation: cube-in 0.35s ease-out both;
+}
+.board[data-reduced].board--cube g {
+  animation: none;
+}
+.cube-axis-label {
+  font-style: italic;
+  font-family: var(--serif);
+  font-size: 13px;
+  fill: #b0b0b0;
+}
+@keyframes cube-in {
+  from {
+    opacity: 0.25;
+  }
+}
+.text-param {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.text-param label {
+  font-size: 13px;
+  color: var(--ink);
+}
+.text-param-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border: 1px solid #3a3a3a;
+  border-radius: 5px;
+  background: #0c0c0c;
+  color: var(--ink);
+  font: 13px var(--mono);
+}
+.text-param-input:focus-visible {
+  outline: none;
+  border-color: var(--signal);
+}
+.text-param-input[aria-invalid='true'] {
+  border-color: #e08a6f;
+}
+.text-param-error {
+  color: #f0a58f;
+  font-size: 12px;
+}
+.text-param-hint {
+  color: #8a8a8a;
+  font: 11px var(--mono);
+}
+.text-param-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.text-param button.text-param-preset {
+  padding: 3px 7px;
+  border: 1px solid #333;
+  border-radius: 4px;
+  background: transparent;
+  color: #c8c8c8;
+  font: 11px var(--mono);
+  cursor: pointer;
+}
+.text-param button.text-param-preset[aria-pressed='true'],
+.text-param button.text-param-preset:hover,
+.text-param button.text-param-preset:focus-visible {
+  border-color: var(--signal);
+  color: var(--ink);
+  outline: none;
+}
+
+/* #117: conditional probability as shrinking the world to B. */
+.event-square {
+  margin: 4px 0 12px;
+}
+.es-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.event-square button.es-given {
+  padding: 4px 10px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+.event-square button.es-given[aria-pressed='true'] {
+  border-color: var(--signal);
+  background: rgba(232, 228, 133, 0.12);
+}
+.event-square button.es-given:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.event-square button.es-given:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.es-indep {
+  color: var(--signal);
+}
+.es-dep {
+  color: #8a8a8a;
+}
+.event-square svg {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  touch-action: none;
+}
+.es-omega {
+  fill: #0d0d0d;
+  stroke: #5a5a5a;
+}
+.es-a,
+.es-b,
+.es-ab,
+.es-pt {
+  transition: x 0.6s var(--ease), y 0.6s var(--ease), width 0.6s var(--ease), height 0.6s var(--ease), cx 0.6s var(--ease), cy 0.6s var(--ease), opacity 0.4s;
+}
+.event-square[data-reduced] .es-a,
+.event-square[data-reduced] .es-b,
+.event-square[data-reduced] .es-ab,
+.event-square[data-reduced] .es-pt {
+  transition: none;
+}
+.es-a {
+  fill: rgba(159, 211, 199, 0.13);
+  stroke: #9fd3c7;
+  stroke-width: 1.2;
+}
+.es-b {
+  fill: rgba(183, 178, 240, 0.13);
+  stroke: #b7b2f0;
+  stroke-width: 1.2;
+  stroke-dasharray: 5 3;
+}
+.es-ab {
+  fill: rgba(232, 228, 133, 0.22);
+}
+.es-pt {
+  fill: #5c5c5c;
+}
+.es-pt[data-c='1'] {
+  fill: #9fd3c7;
+}
+.es-pt[data-c='2'] {
+  fill: #b7b2f0;
+}
+.es-pt[data-c='3'] {
+  fill: var(--signal);
+}
+.event-square[data-given] .es-pt[data-c='0'],
+.event-square[data-given] .es-pt[data-c='1'] {
+  opacity: 0;
+}
+.es-label {
+  fill: var(--ink);
+  font: italic 15px var(--serif);
+}
+.es-handle {
+  stroke: transparent;
+  stroke-width: 12;
+  cursor: ew-resize;
+  outline: none;
+}
+.es-handle:hover,
+.es-handle:focus-visible {
+  stroke: rgba(232, 228, 133, 0.55);
+}
+.es-handles line:last-child {
+  cursor: ns-resize;
+}
+.es-body {
+  fill: transparent;
+  stroke-width: 0;
+  cursor: grab;
+}
+.es-body:focus-visible,
+.es-body:hover {
+  fill: rgba(232, 228, 133, 0.06);
+}
+.es-tick,
+.es-omega-label {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+}
+
+/* #124: Bertrand's three circles; a circle in focus lights its line of the live formula. */
+.live-formula-line {
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+.live-formula-line[data-on] {
+  background: rgba(232, 228, 133, 0.14);
+}
+.chord-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 620px;
+}
+.chord-circle {
+  padding: 6px;
+  border: 1px solid #262626;
+  border-radius: 6px;
+  outline: none;
+}
+.chord-circle:hover,
+.chord-circle:focus-visible {
+  border-color: var(--signal);
+}
+.chord-circle svg {
+  display: block;
+  width: 100%;
+}
+.chord-disc {
+  fill: #0d0d0d;
+  stroke: #5a5a5a;
+}
+.chord-tri {
+  fill: none;
+  stroke: #3e3e3e;
+  stroke-dasharray: 3 3;
+}
+.chord {
+  stroke: #6a6a6a;
+  stroke-width: 1;
+  animation: chord-in 0.35s ease-out both;
+}
+.chord[data-long] {
+  stroke: var(--signal);
+  stroke-width: 1.4;
+}
+@keyframes chord-in {
+  from {
+    opacity: 0;
+  }
+}
+.board[data-reduced] .chord {
+  animation: none;
+}
+.chord-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin-top: 4px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.chord-share {
+  color: var(--signal);
+}
+.chord-share i {
+  color: #8a8a8a;
+  font-style: normal;
+}
+
+/* #116: a bundle of many paths as faint hairlines. */
+.chart-series.chart-series--thin {
+  stroke-width: 0.6;
+  opacity: 0.32;
+}
+
+/* #118: the living Bayes tree. */
+.bayes-tree {
+  margin: 4px 0 12px;
+}
+.bt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.bt-modes {
+  display: inline-flex;
+  gap: 4px;
+}
+.bayes-tree .bt-modes button {
+  padding: 4px 10px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: transparent;
+  color: #c8c8c8;
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+.bayes-tree .bt-modes button[aria-checked='true'] {
+  border-color: var(--signal);
+  color: var(--ink);
+  background: rgba(232, 228, 133, 0.12);
+}
+.bayes-tree .bt-modes button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.bt-count {
+  color: var(--signal);
+}
+.bayes-tree svg {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+}
+.bt-edge {
+  fill: none;
+  stroke: #3c3c3c;
+  stroke-linecap: round;
+  opacity: 0.85;
+  transition: stroke-width 0.6s var(--ease), d 0.6s var(--ease);
+}
+.bt-edge[data-tone='a'] {
+  stroke: rgba(232, 228, 133, 0.55);
+}
+.bt-edge[data-tone='h'] {
+  stroke: rgba(159, 211, 199, 0.45);
+}
+.bt-node circle {
+  fill: #0d0d0d;
+  stroke: #6a6a6a;
+}
+.bt-node,
+.bt-label {
+  transition: transform 0.6s var(--ease);
+}
+.bt-particle {
+  fill: #8a8a8a;
+}
+.bt-particle[data-a] {
+  fill: var(--signal);
+}
+.bt-leaf-count {
+  fill: #a8a8a8;
+  font: 11px var(--mono);
+}
+.bayes-tree[data-reduced] .bt-edge,
+.bayes-tree[data-reduced] .bt-node,
+.bayes-tree[data-reduced] .bt-label {
+  transition: none;
+}
+
+/* #121: the characteristic function on the complex plane. */
+.phasor {
+  margin: 4px 0 12px;
+}
+.ph-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.ph-t,
+.ph-emp {
+  color: var(--signal);
+}
+.ph-exact {
+  color: #9fd3c7;
+}
+.phasor svg {
+  display: block;
+  width: 100%;
+  max-width: 880px;
+  touch-action: none;
+}
+.ph-axis {
+  stroke: #3a3a3a;
+}
+.ph-grid {
+  stroke: #262626;
+  stroke-dasharray: 2 4;
+}
+.ph-unit {
+  fill: none;
+  stroke: #4a4a4a;
+}
+.ph-tick {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+}
+.ph-vectors line {
+  stroke: rgba(200, 200, 200, 0.13);
+  stroke-width: 0.8;
+}
+.ph-tips circle {
+  fill: rgba(220, 220, 220, 0.55);
+}
+.ph-curve {
+  fill: none;
+  stroke: rgba(159, 211, 199, 0.5);
+  stroke-width: 1.2;
+}
+.ph-exact-dot {
+  fill: none;
+  stroke: #9fd3c7;
+  stroke-width: 1.6;
+}
+.ph-mean {
+  stroke: var(--signal);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.ph-mean-dot {
+  fill: var(--signal);
+}
+.ph-strip-re {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.3;
+  opacity: 0.7;
+}
+.ph-strip-im {
+  fill: none;
+  stroke: #9fd3c7;
+  stroke-width: 1.3;
+  opacity: 0.8;
+}
+.ph-cursor {
+  stroke: #6a6a6a;
+}
+.ph-hit {
+  fill: transparent;
+  cursor: ew-resize;
+}
+.ph-hit:focus-visible {
+  outline: none;
+  stroke: var(--signal);
+  stroke-width: 1;
+}
+
+/* #122: the factors of φ_X φ_Y. */
+.ph-factor[data-part='X'] {
+  color: #9a9a9a;
+}
+.ph-factor[data-part='Y'] {
+  color: #e6e6e6;
+}
+.ph-factor-arrow line {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.ph-factor-arrow[data-part='X'] line {
+  stroke: #8a8a8a;
+}
+.ph-factor-arrow[data-part='Y'] line {
+  stroke: #e6e6e6;
+}
+.ph-factor-arrow[data-part='X'] circle {
+  fill: #8a8a8a;
+}
+.ph-factor-arrow[data-part='Y'] circle {
+  fill: #e6e6e6;
+}
+.ph-factor-arrow text {
+  fill: #c8c8c8;
+  font: 11px var(--mono);
+}
+.ph-strip-part {
+  fill: none;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.ph-strip-part[data-part='X'] {
+  stroke: #8a8a8a;
+}
+.ph-strip-part[data-part='Y'] {
+  stroke: #e6e6e6;
+  stroke-dasharray: 3 3;
+}
+
+/* #115: the independent-trials machine. */
+.trials-machine {
+  margin: 4px 0 12px;
+}
+.tm-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 6px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.tm-total {
+  color: var(--signal);
+}
+.trials-machine svg {
+  display: block;
+  width: 100%;
+  max-width: 880px;
+  overflow: visible;
+}
+.tm-row {
+  transition: opacity 0.17s linear;
+}
+.tm-enter {
+  animation: tm-row-in 0.17s linear both;
+}
+@keyframes tm-row-in {
+  from {
+    opacity: 0;
+  }
+}
+.tm-cell {
+  fill: #262626;
+  animation: tm-cell-in 0.12s ease-out both;
+}
+.tm-hit {
+  fill: var(--signal);
+}
+@keyframes tm-cell-in {
+  from {
+    opacity: 0;
+  }
+}
+.tm-k {
+  fill: #c8c8c8;
+  font: 10px var(--mono);
+}
+.tm-ball {
+  fill: var(--signal);
+  animation: tm-drop 0.56s cubic-bezier(0.5, 0, 0.75, 0.4) 0.1s both;
+}
+@keyframes tm-drop {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+}
+.tm-pile {
+  fill: #8a8a8a;
+  transition: y 0.2s ease-out, height 0.2s ease-out;
+}
+.tm-exact {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+.tm-axis {
+  stroke: #3a3a3a;
+}
+.tm-tick {
+  fill: #8a8a8a;
+  font: 10px var(--mono);
+}
+.trials-machine[data-reduced] .tm-row,
+.trials-machine[data-reduced] .tm-cell,
+.trials-machine[data-reduced] .tm-pile {
+  animation: none;
+  transition: none;
+}
+
+/* #113: typed pace and the time machine row. */
+.autoplay-pace,
+.autoplay-draw {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 11px var(--mono);
+  color: #a8a8a8;
+}
+.autoplay-pace input,
+.autoplay-draw input {
+  width: 46px;
+  padding: 4px 6px;
+  border: 1px solid #3a3a3a;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 12px var(--mono);
+  text-align: right;
+}
+.autoplay-pace input:focus-visible,
+.autoplay-draw input:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+.autoplay-timeline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.autoplay-scrub {
+  flex: 1;
+  min-width: 80px;
+  accent-color: var(--signal);
+}
+.autoplay-reach {
+  font: 11px var(--mono);
+  color: #8a8a8a;
+}
+
+/* ---- snapshots (#114): ghosts of saved draws under the live chart, one colour per slot */
+.chart-series[class*='tone-ghost-'],
+.snap-chip,
+.chart-key[class*='tone-ghost-'] {
+  --ghost: #8cc7e6;
+}
+.chart-series.tone-ghost-b,
+.chart-key.tone-ghost-b,
+.snap-chip[data-slot='b'] {
+  --ghost: #ec9a86;
+}
+.chart-series.tone-ghost-c,
+.chart-key.tone-ghost-c,
+.snap-chip[data-slot='c'] {
+  --ghost: #b9a2f2;
+}
+.chart-series.tone-ghost-d,
+.chart-key.tone-ghost-d,
+.snap-chip[data-slot='d'] {
+  --ghost: #93dcae;
+}
+.chart-series[class*='tone-ghost-'] {
+  stroke: var(--ghost);
+  stroke-width: 1.35;
+  opacity: 0.9;
+}
+.chart-series--hist[class*='tone-ghost-'] rect {
+  fill: color-mix(in srgb, var(--ghost) 14%, transparent);
+  stroke: var(--ghost);
+  stroke-width: 1;
+}
+.chart-series--pmf[class*='tone-ghost-'] circle,
+.chart-series--points[class*='tone-ghost-'] circle {
+  fill: var(--ghost);
+}
+.chart-key[class*='tone-ghost-'] i {
+  border-color: var(--ghost);
+}
+.chart-key--hist[class*='tone-ghost-'] i {
+  background: color-mix(in srgb, var(--ghost) 30%, transparent);
+  outline: 1px solid var(--ghost);
+}
+.snap-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 10px 0 4px;
+  font: 11px var(--mono);
+  color: var(--quiet);
+}
+.snap-take,
+.snap-toggle,
+.snap-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--grey);
+  font: inherit;
+  cursor: pointer;
+}
+.snap-take {
+  padding: 0 10px;
+}
+.snap-take kbd {
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  font: 10px var(--mono);
+  color: var(--quiet);
+}
+.snap-take:hover:not(:disabled),
+.snap-toggle:hover,
+.snap-icon:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.snap-take:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.snap-take:focus-visible,
+.snap-toggle:focus-visible,
+.snap-icon:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 1px;
+}
+.snap-hint {
+  color: #7a7a7a;
+}
+.snap-chip {
+  display: inline-flex;
+  align-items: center;
+  animation: snap-in 260ms var(--ease) both;
+}
+.snap-chip > button + button {
+  border-left: 0;
+}
+.snap-toggle {
+  padding: 0 9px 0 8px;
+  border-color: color-mix(in srgb, var(--ghost) 55%, var(--rule));
+  color: var(--ink);
+}
+.snap-toggle i {
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--ghost);
+}
+.snap-toggle b {
+  color: var(--ghost);
+  font-weight: 600;
+}
+.snap-toggle small {
+  color: var(--quiet);
+  font-size: 10px;
+}
+.snap-icon {
+  justify-content: center;
+  width: 28px;
+  padding: 0;
+}
+.snap-chip[data-hidden] .snap-toggle {
+  color: var(--quiet);
+  border-style: dashed;
+}
+.snap-chip[data-hidden] .snap-toggle i {
+  border-top-style: dashed;
+  opacity: 0.6;
+}
+.snap-chip[data-elsewhere] .snap-toggle i {
+  opacity: 0.35;
+}
+@keyframes snap-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .snap-chip {
+    animation: none;
+  }
+}
+
+/* ---- #128: exact, approximate and simulated values, and the chart series they light */
+.meet {
+  margin: 4px 0 14px;
+  padding: 10px 12px 4px;
+  border: 1px solid var(--rule);
+  background: rgb(255 255 255 / 0.015);
+}
+.meet-head {
+  margin: 0 0 8px;
+  color: var(--grey);
+  font: 12px var(--mono);
+}
+.meet-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.meet-cell {
+  display: grid;
+  gap: 2px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--rule);
+  outline: none;
+  cursor: default;
+  transition: background var(--quick) ease, border-color var(--quick) ease;
+}
+.meet-cell[data-kind='exact'] {
+  border-left-color: var(--signal);
+}
+.meet-cell[data-kind='approx'] {
+  border-left-color: var(--ink);
+}
+.meet-cell[data-kind='sim'] {
+  border-left-color: #8a8a8a;
+}
+.meet-cell:hover,
+.meet-cell:focus-visible {
+  background: rgb(255 255 255 / 0.05);
+}
+.meet-cell:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--signal);
+}
+.meet-kind {
+  color: var(--quiet);
+  font: 10.5px var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.meet-value {
+  color: var(--ink);
+  font: 500 20px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.meet-cell[data-kind='exact'] .meet-value {
+  color: var(--signal);
+}
+.meet-note {
+  color: #9a9a9a;
+  font-size: 12px;
+}
+.meet-gap {
+  color: var(--quiet);
+  font: 11px var(--mono);
+}
+.meet-line {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 4px;
+}
+.meet-axis {
+  stroke: #3a3a3a;
+}
+.meet-span {
+  stroke-width: 2;
+  stroke: #6a6a6a;
+}
+.meet-span[data-kind='approx'] {
+  stroke: #cfcfcf;
+}
+.meet-mark {
+  transition: transform 420ms var(--ease);
+}
+.meet-mark[data-kind='exact'] path {
+  fill: var(--signal);
+}
+.meet-mark[data-kind='approx'] circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.meet-mark[data-kind='sim'] circle {
+  fill: #a8a8a8;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meet-mark {
+    transition: none;
+  }
+}
+.chart svg[data-focus] .chart-series {
+  opacity: 0.16;
+  transition: opacity var(--quick) ease;
+}
+.chart svg[data-focus] .chart-series.chart-series--lit {
+  opacity: 1;
+  stroke-width: 2.4;
+}

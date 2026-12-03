@@ -1,0 +1,298 @@
+{
+  "note": "Roster checked against the text of the 12 course lectures (names found in each lecture). The PDFs are not in this repository; #51-#53 add anyone a script names.",
+  "scientists": [
+    {
+      "slug": "pascal",
+      "name": "Blaise Pascal",
+      "years": "1623–1662",
+      "lectures": [
+        1
+      ],
+      "contribution": "With Fermat, founded probability in the 1654 letters on games of chance."
+    },
+    {
+      "slug": "fermat",
+      "name": "Pierre de Fermat",
+      "years": "1601–1665",
+      "lectures": [
+        1
+      ],
+      "contribution": "Pascal's correspondent; counted outcomes of interrupted games."
+    },
+    {
+      "slug": "huygens",
+      "name": "Christiaan Huygens",
+      "years": "1629–1695",
+      "lectures": [
+        6
+      ],
+      "contribution": "The first book on probability and the value of a chance: the expectation.",
+      "more": "In 1657 he published On reasoning in games of chance, the first printed book on probability. He defined the value of a chance as what a fair player would pay to play, $\\sum_i x_i p_i$ in today's notation, and solved Pascal's and Fermat's problems with it."
+    },
+    {
+      "slug": "newton",
+      "name": "Isaac Newton",
+      "years": "1643–1727",
+      "lectures": [
+        1,
+        3
+      ],
+      "contribution": "The binomial theorem behind the binomial coefficients."
+    },
+    {
+      "slug": "bernoulli-jacob",
+      "name": "Jacob Bernoulli",
+      "years": "1655–1705",
+      "lectures": [
+        1,
+        3,
+        7,
+        8,
+        11
+      ],
+      "contribution": "Bernoulli scheme and the first law of large numbers.",
+      "more": "His book Ars Conjectandi, published in 1713 after his death, proved that the relative frequency of an event converges to its probability. He called it his golden theorem; it took him about twenty years."
+    },
+    {
+      "slug": "de-moivre",
+      "name": "Abraham de Moivre",
+      "years": "1667–1754",
+      "lectures": [
+        1,
+        3,
+        8,
+        9
+      ],
+      "contribution": "Normal approximation to the binomial law."
+    },
+    {
+      "slug": "laplace",
+      "name": "Pierre-Simon Laplace",
+      "years": "1749–1827",
+      "lectures": [
+        1,
+        3,
+        6,
+        8,
+        9,
+        12
+      ],
+      "contribution": "Classical probability and the integral limit theorem.",
+      "more": "He proved that the sum of many small independent errors is nearly normal, the first central limit theorem, and with de Moivre the integral theorem for the binomial law. His Analytic theory of probabilities (1812) gathered the field into one book."
+    },
+    {
+      "slug": "gauss",
+      "name": "Carl Friedrich Gauss",
+      "years": "1777–1855",
+      "lectures": [
+        1,
+        3,
+        6
+      ],
+      "contribution": "The normal law and its bell curve.",
+      "more": "He derived the normal law in 1809 from the rule that the arithmetic mean is the most probable value of a measured quantity, and used it in the method of least squares. The bell curve $\\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-(x-a)^2/(2\\sigma^2)}$ carries his name."
+    },
+    {
+      "slug": "poisson",
+      "name": "Siméon Denis Poisson",
+      "years": "1781–1840",
+      "lectures": [
+        1,
+        3,
+        5,
+        6,
+        7,
+        8
+      ],
+      "contribution": "Law of rare events and his law of large numbers.",
+      "more": "He extended Bernoulli's law of large numbers to trials whose success probabilities change from trial to trial, and named the law of large numbers. His law of rare events describes counts of unlikely events in many trials."
+    },
+    {
+      "slug": "bayes",
+      "name": "Thomas Bayes",
+      "years": "1701–1761",
+      "lectures": [
+        2
+      ],
+      "contribution": "Inverse probability: posterior from prior and likelihood."
+    },
+    {
+      "slug": "buffon",
+      "name": "Georges-Louis Leclerc de Buffon",
+      "years": "1707–1788",
+      "lectures": [
+        1,
+        4
+      ],
+      "contribution": "Coin-toss runs and the needle problem.",
+      "more": "Naturalist and director of the King's Garden in Paris. In 1777 he posed the needle problem, the first question of geometric probability, and solved it: a needle of length $l$ crosses one of the lines $d$ apart with probability $2l/(\\pi d)$."
+    },
+    {
+      "slug": "bertrand",
+      "name": "Joseph Bertrand",
+      "years": "1822–1900",
+      "lectures": [
+        1,
+        4
+      ],
+      "contribution": "The chord paradox: 'random' needs a stated scheme.",
+      "more": "In his Calculus of probabilities (1889) he asked for the chance that a random chord is longer than the side of the inscribed triangle and showed three answers. The paradox taught that a geometric probability must name the law by which the point is thrown."
+    },
+    {
+      "slug": "bernstein",
+      "name": "Sergei Bernstein",
+      "years": "1880–1968",
+      "lectures": [
+        1,
+        2
+      ],
+      "contribution": "Pairwise but not mutual independence example."
+    },
+    {
+      "slug": "chebyshev",
+      "name": "Pafnuty Chebyshev",
+      "years": "1821–1894",
+      "lectures": [
+        1,
+        7,
+        9,
+        11
+      ],
+      "contribution": "Chebyshev inequality and law of large numbers.",
+      "more": "In 1867 he proved the inequality $P(|X - MX| \\ge \\varepsilon) \\le DX/\\varepsilon^2$ and with it the law of large numbers for independent variables with bounded variances. He founded the St Petersburg school of probability; Markov and Lyapunov were his students."
+    },
+    {
+      "slug": "markov",
+      "name": "Andrey Markov",
+      "years": "1856–1922",
+      "lectures": [
+        1,
+        7
+      ],
+      "contribution": "Markov inequality and his form of the law of large numbers.",
+      "more": "A student of Chebyshev. He extended the law of large numbers to dependent variables and, doing so, invented the chains that bear his name. His inequality $P(X \\ge a) \\le MX/a$ holds for any nonnegative $X$."
+    },
+    {
+      "slug": "lyapunov",
+      "name": "Aleksandr Lyapunov",
+      "years": "1857–1918",
+      "lectures": [
+        1,
+        8,
+        9
+      ],
+      "contribution": "Central limit theorem under the Lyapunov condition.",
+      "more": "In 1901 he proved the central limit theorem for independent terms with different laws, using characteristic functions. His condition asks the third absolute moments to grow slower than the variance, so that no single term dominates the sum."
+    },
+    {
+      "slug": "khinchin",
+      "name": "Aleksandr Khinchin",
+      "years": "1894–1959",
+      "lectures": [
+        1,
+        7
+      ],
+      "contribution": "Law of large numbers without finite variance.",
+      "more": "In 1929 he showed that for independent identically distributed terms the law of large numbers needs only a finite mean, not a finite variance. With Kolmogorov he built the Moscow school of probability."
+    },
+    {
+      "slug": "kolmogorov",
+      "name": "Andrey Kolmogorov",
+      "years": "1903–1987",
+      "lectures": [
+        1,
+        4,
+        10,
+        11,
+        12
+      ],
+      "contribution": "Axioms of probability and the goodness-of-fit test.",
+      "more": "His 1933 book gave probability its axioms through measure theory. The same year he found the limit law of $\\sqrt{n}\\,\\sup_x |F_n(x) - F(x)|$, the basis of the Kolmogorov goodness-of-fit test."
+    },
+    {
+      "slug": "lindeberg",
+      "name": "Jarl Waldemar Lindeberg",
+      "years": "1876–1932",
+      "lectures": [
+        8
+      ],
+      "contribution": "Central limit theorem for i.i.d. sums (with Lévy).",
+      "more": "In 1922 he proved the central limit theorem under a condition on the tails of the terms that now bears his name. For identically distributed terms the condition always holds, so the theorem needs nothing beyond $\\sigma^2 < \\infty$."
+    },
+    {
+      "slug": "levy",
+      "name": "Paul Lévy",
+      "years": "1886–1971",
+      "lectures": [
+        8
+      ],
+      "contribution": "Central limit theorem for i.i.d. sums (with Lindeberg).",
+      "more": "He studied sums of independent variables through characteristic functions and found every law that can appear as their limit: the stable laws. His continuity theorem is the standard tool for proving limit theorems."
+    },
+    {
+      "slug": "cauchy",
+      "name": "Augustin-Louis Cauchy",
+      "years": "1789–1857",
+      "lectures": [
+        7,
+        8
+      ],
+      "contribution": "A law whose running means never settle.",
+      "more": "He gave analysis its rigour: limits, continuity and convergent series. The law named after him, with density $\\dfrac{1}{\\pi(1 + x^2)}$, is the classic counterexample: it has no mean, and the mean of $n$ of its draws has the same law as one draw."
+    },
+    {
+      "slug": "pearson",
+      "name": "Karl Pearson",
+      "years": "1857–1936",
+      "lectures": [
+        1,
+        10,
+        12
+      ],
+      "contribution": "The $\\chi^2$ goodness-of-fit test; long coin-toss runs.",
+      "more": "In 1900 he introduced the statistic $\\chi^2 = \\sum \\dfrac{(n_i - np_i)^2}{np_i}$ and its limit law: the first general goodness-of-fit test. He also founded the journal Biometrika and, in London, the first university department of statistics."
+    },
+    {
+      "slug": "glivenko",
+      "name": "Valery Glivenko",
+      "years": "1897–1940",
+      "lectures": [
+        10
+      ],
+      "contribution": "The empirical distribution function converges to the true one.",
+      "more": "In 1933 he proved that the empirical distribution function converges to the true one uniformly, with probability one. Generalised by Cantelli, the result is often called the fundamental theorem of mathematical statistics."
+    },
+    {
+      "slug": "gosset",
+      "name": "William Sealy Gosset (Student)",
+      "years": "1876–1937",
+      "lectures": [
+        8,
+        11,
+        12
+      ],
+      "contribution": "The t distribution for small samples.",
+      "more": "A chemist at the Guinness brewery in Dublin, he worked with very small samples of barley and malt. In 1908 he published the law of $\\dfrac{\\bar{x} - a}{s/\\sqrt{n}}$ under the pen name Student, because the brewery did not let its staff publish."
+    },
+    {
+      "slug": "fisher",
+      "name": "Ronald Fisher",
+      "years": "1890–1962",
+      "lectures": [
+        12
+      ],
+      "contribution": "The F distribution for comparing variances (with Snedecor).",
+      "more": "He built much of modern statistics: maximum likelihood, the analysis of variance and the design of experiments. The F law for the ratio of two sample variances is named after him; Snedecor tabulated it."
+    },
+    {
+      "slug": "snedecor",
+      "name": "George W. Snedecor",
+      "years": "1881–1974",
+      "lectures": [
+        12
+      ],
+      "contribution": "Tabulated and named the F distribution (with Fisher).",
+      "more": "An American statistician at Iowa State College. In 1934 he tabulated the law of the ratio of two variances for everyday use and named it $F$ in honour of Fisher."
+    }
+  ]
+}
