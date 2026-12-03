@@ -123,7 +123,8 @@
       "years": "1707–1788",
       "lectures": [
         1,
-        4
+        4,
+        10
       ],
       "contribution": "Coin-toss runs and the needle problem.",
       "more": "Naturalist and director of the King's Garden in Paris. In 1777 he posed the needle problem, the first question of geometric probability, and solved it: a needle of length $l$ crosses one of the lines $d$ apart with probability $2l/(\\pi d)$."
@@ -320,7 +321,8 @@
       "name": "John Kerrich",
       "years": "1903–1985",
       "lectures": [
-        1
+        1,
+        10
       ],
       "contribution": "Tossed a coin 10 000 times in internment in 1940s Denmark: 5067 heads.",
       "more": "Interned in Denmark during the Second World War, he tossed a coin $10\\,000$ times and got $5067$ heads. The relative frequency $W = 0{.}5067$ became a classic illustration of statistical probability."
@@ -349,7 +351,9 @@
       "slug": "quetelet",
       "name": "Adolphe Quetelet",
       "years": "1796–1874",
-      "lectures": [],
+      "lectures": [
+        10
+      ],
       "contribution": "Brought the normal law and the «average man» into the statistics of society.",
       "more": "He applied the normal law to people: the chest measurements of $5738$ Scottish soldiers fitted the bell curve. His \"average man\" made statistics a tool of the social sciences."
     },
