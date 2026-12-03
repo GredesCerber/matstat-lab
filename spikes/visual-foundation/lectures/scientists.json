@@ -8,7 +8,8 @@
       "lectures": [
         1
       ],
-      "contribution": "With Fermat, founded probability in the 1654 letters on games of chance."
+      "contribution": "With Fermat, founded probability in the 1654 letters on games of chance.",
+      "more": "In letters to Fermat in 1654 he solved the problem of points: how to divide the stakes of an interrupted game. His arithmetic triangle gives the numbers $C_n^m$."
     },
     {
       "slug": "fermat",
@@ -17,7 +18,8 @@
       "lectures": [
         1
       ],
-      "contribution": "Pascal's correspondent; counted outcomes of interrupted games."
+      "contribution": "Pascal's correspondent; counted outcomes of interrupted games.",
+      "more": "In the correspondence of 1654 he solved the problem of points by listing all equally possible continuations of the game: the classical definition of probability in action."
     },
     {
       "slug": "huygens",
@@ -38,7 +40,8 @@
         1,
         3
       ],
-      "contribution": "The binomial theorem behind the binomial coefficients."
+      "contribution": "The binomial theorem behind the binomial coefficients.",
+      "more": "He proved the binomial expansion $(a + b)^n = \\sum_{m=0}^{n} C_n^m a^m b^{n-m}$ for any exponent. Its coefficients count combinations and give the Bernoulli formula."
     },
     {
       "slug": "bernoulli-jacob",
@@ -59,9 +62,11 @@
       "lectures": [
         1,
         3,
+        8,
         9
       ],
-      "contribution": "Normal approximation to the binomial law."
+      "contribution": "Normal approximation to the binomial law.",
+      "more": "In \"The Doctrine of Chances\" (1718) he solved many problems of games of chance. In 1733 he found that the binomial probabilities for a fair coin follow the curve $e^{-x^2/2}$: the first form of the central limit theorem, later generalized by Laplace."
     },
     {
       "slug": "laplace",
@@ -71,6 +76,7 @@
         1,
         3,
         6,
+        8,
         9,
         12
       ],
@@ -108,7 +114,8 @@
       "lectures": [
         2
       ],
-      "contribution": "Inverse probability: posterior from prior and likelihood."
+      "contribution": "Inverse probability: posterior from prior and likelihood.",
+      "more": "His essay, published after his death in 1763, showed how to turn the probability of an event given a hypothesis into the probability of the hypothesis given the event."
     },
     {
       "slug": "buffon",
@@ -140,7 +147,8 @@
         1,
         2
       ],
-      "contribution": "Pairwise but not mutual independence example."
+      "contribution": "Pairwise but not mutual independence example.",
+      "more": "In 1917 he was the first to build probability theory on axioms. He also showed that pairwise independence of events does not imply their independence in total."
     },
     {
       "slug": "chebyshev",
@@ -330,7 +338,9 @@
       "slug": "galton",
       "name": "Francis Galton",
       "years": "1822–1911",
-      "lectures": [],
+      "lectures": [
+        8
+      ],
       "contribution": "The Galton board shows the normal law built from many small deviations; introduced regression and correlation.",
       "more": "He built the board of pins, now called the Galton board, on which falling balls pile up into a bell-shaped curve. He also introduced regression and correlation while studying the heights of parents and children."
     },

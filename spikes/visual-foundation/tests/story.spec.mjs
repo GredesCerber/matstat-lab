@@ -14,7 +14,7 @@ test('L8 reads as a story: text beside a live figure, and the hash follows the s
   const player = page.getByTestId('lecture-player');
   await expect(page.getByTestId('lecture-dock')).toHaveClass(/scene-dock--story/);
   await expect(player.locator('canvas.figure-canvas')).toBeVisible();
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 1 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 1 / 9');
   await expect(page.getByTestId('story-beat')).toHaveText('One term');
   expect(await fits(page)).toBe(true);
 
@@ -36,7 +36,7 @@ test('L8 reads as a story: text beside a live figure, and the hash follows the s
 
   // a deep link opens at its step
   await page.goto('/#lecture/8/6');
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 9');
   await expect(page.getByTestId('story-beat')).toHaveText('The normal law appears');
 });
 
@@ -107,7 +107,7 @@ test('the figure expands into its full station, and Esc folds back to the same s
   await expect(page.getByTestId('station-dock')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#lecture\/8\/6$/);
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 9');
   // A Bernoulli source has no full station: the button says so instead of linking
   await page.locator('[data-step="6"]').getByRole('button', { name: /rare coin/ }).click();
   await expect(page.getByTestId('story-open-station')).toHaveCount(0);
@@ -180,7 +180,7 @@ test('a math portal previews another lecture live over the figure; Esc comes bac
   await page.getByTestId('story-portal-go').click();
   await expect(page).toHaveURL(/#lecture\/8\/6$/);
   await expect(page.getByTestId('story-beat')).toHaveText('The normal law appears');
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 9');
   await expect(page.locator('[data-step="6"]').getByTestId('story-portal')).toHaveAccessibleName(/Lecture 11, A wall of intervals/);
   expect(await fits(page)).toBe(true);
 });
