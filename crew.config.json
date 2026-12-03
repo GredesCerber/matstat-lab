@@ -215,11 +215,11 @@
       "env_from": []
     }
   },
-  "captain": "punyzxc",
+  "captain": "GredesCerber",
   "captain_handover": {
     "mode": "deputies",
     "deputies": [
-      "GredesCerber"
+      "punyzxc"
     ],
     "fallback_hours": 48
   }
