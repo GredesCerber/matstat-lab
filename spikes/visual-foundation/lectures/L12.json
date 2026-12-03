@@ -144,8 +144,7 @@
         "intuition": "Shrinking $\\alpha$ moves the border right: fewer innocent convictions, but more of the cyan law stays outside $\\mathcal{K}$ and $\\beta$ grows. Only a larger $n$ lowers both, because it pulls the two laws apart."
       },
       "scientists": [
-        "neyman",
-        "pearson"
+        "neyman"
       ],
       "experiment": {
         "station": "testing",
