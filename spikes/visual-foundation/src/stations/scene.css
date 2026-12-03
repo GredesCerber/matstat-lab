@@ -489,6 +489,24 @@ html:has(.orbital-lab) body {
   fill: var(--signal);
   opacity: 0.9;
 }
+/* A dense cloud: one path of round dots, the same 1.8 radius and colours as the circles above. */
+.chart-series--cloud path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.chart-series--cloud.tone-muted path {
+  stroke: #6a6a6a;
+}
+.chart-series--cloud:is(.tone-accent, .tone-signal) path {
+  stroke: var(--signal);
+  opacity: 0.9;
+}
+.chart-series--cloud[class*='tone-ghost-'] path {
+  stroke: var(--ghost);
+}
 .chart-series--band {
   fill: rgb(244 244 242 / 0.08);
   stroke: none;
@@ -634,7 +652,23 @@ html:has(.orbital-lab) body {
   font: 11px var(--mono);
   letter-spacing: 0.02em;
 }
+/* The surface is three stacked layers of one size: box and wall (SVG), the surface itself (canvas), labels (SVG). */
+.surface-stage {
+  position: relative;
+}
+.surface-under,
+.surface-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.surface-under {
+  overflow: visible;
+}
 .surface-svg {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;

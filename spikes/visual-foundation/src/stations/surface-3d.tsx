@@ -1,12 +1,11 @@
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { touchDragDirection } from '../touch-drag';
 import { useStationReducedMotion } from '../motion-preference';
 import { MathText, SvgMathText, mathToPlain } from '../math';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '../ui';
 import type { Surface } from './kernel-contract';
-import { clamp, lerpArray, lerpGrid, niceTicks, project, quadsByDepth, unit } from './surface-math.mjs';
-import { useTween } from './use-tween';
+import { clamp, easeOutCubic, lerpArray, lerpGrid, niceTicks, projector, quadsByDepth, unit } from './surface-math.mjs';
 import { locale, t } from '../i18n';
 
 const W = 680, H = 340;
@@ -33,9 +32,18 @@ function mixSurface(a: Surface, b: Surface, t: number): Surface | null {
   };
 }
 
+/** Tick labels repeat every frame of a turn: each is formatted once per language (toLocaleString is slow). */
+const labelCache = new Map<string, string>();
 const fmt = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
-  return v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).replace('-', '−');
+  const key = `${locale()}|${digits}|${v}`;
+  let out = labelCache.get(key);
+  if (out === undefined) {
+    if (labelCache.size > 2000) labelCache.clear();
+    out = v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).replace('-', '−');
+    labelCache.set(key, out);
+  }
+  return out;
 };
 const stepOf = (t: number[]) => (t.length > 1 ? t[1] - t[0] : 1);
 const finiteMin = (a: number[]) => a.reduce((m, v) => (Number.isFinite(v) && v < m ? v : m), Infinity);
@@ -45,6 +53,10 @@ const pathOf = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L'
 type Item = { points: number[][]; bias?: number; kind: 'quad' | 'stem' | 'bar' | 'overlay'; h: number; cell?: [number, number]; faces?: number[][][] };
 /** #84: idle turn speed (radians per millisecond), and how long a drag or a key holds the camera before it turns again. */
 const SPIN = 0.00016, HOLD_MS = 4000;
+/** How long a new surface glides from the one on screen (the same 280 ms as the charts' tween). */
+const TWEEN_MS = 280;
+/** The shortest gap between two paints (about 30 a second), shared by the turn and the glide. */
+const FRAME_MS = 33;
 const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)).toLocaleString(locale(), { maximumSignificantDigits: 4, useGrouping: false }).replace('-', '−') : '—');
 
 type View = { yaw: number; pitch: number };
@@ -73,46 +85,52 @@ type Model = {
   wall: Surface['wall']; cursor: [number, number] | null;
 };
 
-/** Frames painted and React commits of each surface, read by the e2e specs (`svg.__paints`, `svg.__commits`). */
-type CountedSvg = SVGSVGElement & { __paints?: number; __commits?: number };
+/** Frames painted, React commits and the items of the last frame by kind, read by the e2e specs (`svg.__paints`, …). */
+type CountedSvg = SVGSVGElement & { __paints?: number; __commits?: number; __items?: Record<Item['kind'], number> };
 
-/**
- * A rotatable SVG joint-density surface: theory as shaded quads, sample density as stems.
- * #196: React renders the frame of the chart and the typeset labels; the geometry that moves with the camera
- * (box, wall, quads, bars, stems, cursor, axes and ticks) is written straight into the SVG by `paint`, so the
- * idle turn costs no React render. React renders only when the surface, the cursor or the labels change.
- */
-function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: string }) {
-  const shown = useTween(surface, mixSurface);
-  const view = useRef<View>(DEFAULT_VIEW);
-  const drag = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
-  const hintId = useId();
-  const { x: xs, y: ys, z, zSample, labels, overlay, wall } = shown;
+/** A painted quad or bar: its cell and its outline(s) on screen, for picking the cell under the pointer. */
+type Pick = { cell: [number, number]; polys: { x: number; y: number }[][] };
+const inside = (pts: { x: number; y: number }[], x: number, y: number) => {
+  let hit = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if (a.y > y !== b.y > y && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) hit = !hit;
+  }
+  return hit;
+};
+/** `color-mix(in srgb, a share, b)` of scene.css, for the canvas. */
+type Rgb = [number, number, number];
+const hex = (v: string): Rgb => {
+  const s = v.trim().replace('#', '');
+  const f = s.length === 3 ? s.split('').map((c) => c + c).join('') : s.slice(0, 6);
+  const n = parseInt(f, 16);
+  return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [244, 244, 242];
+};
+/** Blends are quantised to 1/256 and their CSS strings kept, so a frame of 1,000 faces builds no colour strings. */
+const blends = new Map<Rgb, Map<Rgb, string[]>>();
+const mix = (a: Rgb, b: Rgb, share: number) => {
+  const q = Math.round(clamp(share, 0, 1) * 256);
+  let byBase = blends.get(a);
+  if (!byBase) blends.set(a, (byBase = new Map()));
+  let row = byBase.get(b);
+  if (!row) byBase.set(b, (row = []));
+  return (row[q] ??= `rgb(${a.map((c, i) => Math.round((c * q + b[i] * (256 - q)) / 256)).join(' ')})`);
+};
+const QUAD_BASE: Rgb = [0x15, 0x15, 0x15], BAR_SIDE_BASE: Rgb = [0x12, 0x12, 0x12], BAR_TOP_BASE: Rgb = [0x1a, 0x1a, 0x1a];
+
+/** The geometry of one (possibly tweened) surface in world units: what `paint` draws for any camera. */
+function geometry(shown: Surface): Omit<Model, 'cursor'> {
+  const { x: xs, y: ys, z, zSample, overlay, wall } = shown;
   const bars = Boolean(shown.bars);
-  /** #84: the camera turns by itself while idle and on screen; a drag or a key holds it for HOLD_MS; reduced motion keeps a still 3/4 view. */
-  const reduced = useStationReducedMotion();
-  const heldUntil = useRef(0);
-  const hold = () => { heldUntil.current = performance.now() + HOLD_MS; };
-  const svgRef = useRef<CountedSvg | null>(null);
-  const layer = { box: useRef<SVGGElement>(null), wall: useRef<SVGGElement>(null), items: useRef<SVGGElement>(null), cursor: useRef<SVGGElement>(null), axis: useRef<SVGGElement>(null) };
-  const title = { x: useRef<SVGGElement>(null), y: useRef<SVGGElement>(null), z: useRef<SVGGElement>(null) };
-  /** The cell under the pointer or the keyboard cursor (Shift + arrows): its x, y and z are read out. */
-  const [cursor, setCursorState] = useState<[number, number] | null>(null);
-  const setCursor = (c: [number, number] | null | ((c: [number, number] | null) => [number, number] | null)) =>
-    setCursorState((prev) => {
-      const next = typeof c === 'function' ? c(prev) : c;
-      return prev && next && prev[0] === next[0] && prev[1] === next[1] ? prev : next;
-    });
-
-  const { x0, x1, y0, y1, zmax } = useMemo(() => {
+  const { x0, x1, y0, y1, zmax } = (() => {
     const zTop = Math.max(finiteMax(z.flat()), zSample ? finiteMax(zSample.flat()) : 0, overlay ? finiteMax(overlay.flat()) : 0, wall ? finiteMax(wall.z) : 0);
     return {
       x0: finiteMin(xs), x1: finiteMax(xs), y0: finiteMin(ys), y1: finiteMax(ys),
       zmax: Math.min(Number.isFinite(zTop) && zTop > 0 ? zTop : 1, shown.zCeil ?? Infinity) * 1.05,
     };
-  }, [xs, ys, z, zSample, overlay, wall, shown.zCeil]);
+  })();
 
-  const items = useMemo(() => {
+  const items = (() => {
     const out: Item[] = [];
     const node = (g: number[][], i: number, j: number) => [unit(xs[i], x0, x1), unit(ys[j], y0, y1), ZLO + clamp(g[j][i] / zmax, 0, 1.2)];
     if (bars) {
@@ -153,17 +171,61 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
           out.push({ kind: 'stem', h: 0, bias: 0.02, points: [[px, py, ZLO], [px, py, ZLO + clamp(v / zmax, 0, 1.2)]] });
         }
     return out;
-  }, [xs, ys, z, zSample, overlay, bars, x0, x1, y0, y1, zmax]);
+  })();
+  return { items, xs, ys, z, zmax, x0, x1, y0, y1, wall };
+}
+
+/**
+ * A rotatable SVG joint-density surface: theory as shaded quads, sample density as stems.
+ * #196: React renders the frame of the chart and the typeset labels; the geometry that moves with the camera
+ * (box, wall, quads, bars, stems, cursor, axes and ticks) is written straight into the SVG by `paint`, so the
+ * idle turn costs no React render. React renders only when the surface, the cursor or the labels change.
+ */
+function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: string }) {
+  const shown = surface;
+  const view = useRef<View>(DEFAULT_VIEW);
+  const drag = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  const hintId = useId();
+  const { x: xs, y: ys, z, zSample, labels, overlay, wall } = shown;
+  /** #84: the camera turns by itself while idle and on screen; a drag or a key holds it for HOLD_MS; reduced motion keeps a still 3/4 view. */
+  const reduced = useStationReducedMotion();
+  const heldUntil = useRef(0);
+  const hold = () => { heldUntil.current = performance.now() + HOLD_MS; };
+  const svgRef = useRef<CountedSvg | null>(null);
+  const layer = { box: useRef<SVGGElement>(null), wall: useRef<SVGGElement>(null), cursor: useRef<SVGGElement>(null), axis: useRef<SVGGElement>(null) };
+  const title = { x: useRef<SVGGElement>(null), y: useRef<SVGGElement>(null), z: useRef<SVGGElement>(null) };
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** The theme colours the canvas paints with, read from the page once (scene.css: --ink and --signal). */
+  const colors = useRef<{ ink: string; signal: Rgb }>({ ink: '#f4f4f2', signal: [0xe8, 0xe4, 0x85] });
+  const painted = useRef<Pick[]>([]);
+  const lastPaint = useRef(0);
+  /** The cell under the pointer or the keyboard cursor (Shift + arrows): its x, y and z are read out. */
+  const [cursor, setCursorState] = useState<[number, number] | null>(null);
+  const setCursor = (c: [number, number] | null | ((c: [number, number] | null) => [number, number] | null)) =>
+    setCursorState((prev) => {
+      const next = typeof c === 'function' ? c(prev) : c;
+      return prev && next && prev[0] === next[0] && prev[1] === next[1] ? prev : next;
+    });
 
   const model = useRef<Model | null>(null);
-  model.current = { items, xs, ys, z, zmax, x0, x1, y0, y1, wall, cursor };
+  /** The surface on screen: the target, or a blend on its way there. A change glides over TWEEN_MS without React renders. */
+  const onScreen = useRef<Surface | null>(null);
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
+  const show = (s: Surface) => {
+    if (onScreen.current !== s) {
+      onScreen.current = s;
+      model.current = { ...geometry(s), cursor: cursorRef.current };
+    } else if (model.current) model.current = { ...model.current, cursor: cursorRef.current };
+  };
+  show(onScreen.current ?? surface);
 
   /** Writes every view-dependent element for the current camera. Called after each React commit and by the turn. */
   const paint = useRef(() => {
     const m = model.current, svg = svgRef.current;
     if (!m || !svg) return;
     const v = view.current;
-    const P = (x: number, y: number, zz: number) => project([x, y, zz], v, VIEWPORT);
+    const P = projector(v, VIEWPORT);
     const wx = (q: number) => unit(q, m.x0, m.x1), wy = (q: number) => unit(q, m.y0, m.y1), wz = (q: number) => ZLO + clamp(q / m.zmax, 0, 1.2);
     const on = (cell?: [number, number]) => (m.cursor && cell && m.cursor[0] === cell[0] && m.cursor[1] === cell[1] ? ' data-on="true"' : '');
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
@@ -197,21 +259,63 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       layer.wall.current.innerHTML = html;
     }
 
-    if (layer.items.current) {
-      const parts: string[] = [];
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (canvas && ctx) {
+      // The items (up to ~1,700 quads, bar faces and stems) are painted on a canvas between the two SVG layers: rewriting
+      // that many SVG elements 30 times a second cost a full style and layout pass per frame. Colours follow scene.css.
+      const scale = canvas.width / W;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.lineJoin = 'round';
+      const { ink, signal } = colors.current;
+      const shape = (pts: { x: number; y: number }[], fill: string, stroke: string, width: number) => {
+        ctx.beginPath();
+        pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = width;
+        ctx.stroke();
+      };
+      const picks: Pick[] = [];
+      const counts = { quad: 0, bar: 0, overlay: 0, stem: 0 };
       for (const { item, points } of quadsByDepth(m.items, v, VIEWPORT)) {
-        const cell = item.cell ? ` data-i="${item.cell[0]}" data-j="${item.cell[1]}"` : '';
-        if (item.kind === 'quad') parts.push(`<path class="surface-quad"${cell}${on(item.cell)} style="--h: ${clamp(item.h, 0, 1)}" d="${pathOf(points)}Z"/>`);
-        else if (item.kind === 'overlay') parts.push(`<path class="surface-overlay" d="${pathOf(points)}Z"/>`);
+        counts[item.kind]++;
+        const lit = Boolean(on(item.cell));
+        const h = clamp(item.h, 0, 1);
+        if (item.kind === 'quad') {
+          shape(points, mix(signal, QUAD_BASE, h * 0.85), lit ? ink : 'rgb(232 228 133 / 0.28)', lit ? 1.1 : 0.5);
+          picks.push({ cell: item.cell!, polys: [points] });
+        } else if (item.kind === 'overlay') shape(points, 'rgb(244 244 242 / 0.07)', 'rgb(244 244 242 / 0.45)', 0.6);
         else if (item.kind === 'bar') {
-          // Only the two sides that face the camera, then the top: a box needs no more.
+          // Only the sides that face the camera, then the top: a box needs no more.
           const faces = item.faces!.map((f, k) => ({ k, pts: f.map((q) => P(q[0], q[1], q[2])) }))
-            .filter(({ k, pts }) => k === 4 || pts.reduce((sum, q) => sum + q.depth, 0) / 4 < points[0].depth)
-            .map(({ k, pts }) => `<path class="${k === 4 ? 'surface-bar-top' : 'surface-bar-side'}" d="${pathOf(pts)}Z"/>`).join('');
-          parts.push(`<g class="surface-bar3d"${cell}${on(item.cell)} style="--h: ${clamp(item.h, 0, 1)}">${faces}</g>`);
-        } else parts.push(`<g class="surface-stem"><line x1="${points[0].x}" y1="${points[0].y}" x2="${points[1].x}" y2="${points[1].y}"/><circle cx="${points[1].x}" cy="${points[1].y}" r="1.8"/></g>`);
+            .filter(({ k, pts }) => k === 4 || pts.reduce((sum, q) => sum + q.depth, 0) / 4 < points[0].depth);
+          for (const { k, pts } of faces) {
+            if (k === 4) shape(pts, mix(signal, BAR_TOP_BASE, 0.25 + h * 0.7), lit ? ink : 'rgb(232 228 133 / 0.4)', lit ? 1.1 : 0.5);
+            else shape(pts, mix(signal, BAR_SIDE_BASE, h * 0.55), lit ? ink : 'rgb(232 228 133 / 0.22)', lit ? 1.1 : 0.5);
+          }
+          picks.push({ cell: item.cell!, polys: faces.map((f) => f.pts) });
+        } else {
+          ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(points[0].x, points[0].y);
+          ctx.lineTo(points[1].x, points[1].y);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(points[1].x, points[1].y, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = ink;
+          ctx.fill();
+        }
       }
-      layer.items.current.innerHTML = parts.join('');
+      painted.current = picks;
+      svg.__items = counts;
     }
 
     if (layer.cursor.current) {
@@ -243,12 +347,59 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     placeMath(title.z.current, zHead.x + (zLeft ? -7 : 7), zHead.y - 10, zLeft ? 'end' : 'start', 200);
     svg.setAttribute('data-yaw', v.yaw.toFixed(3));
     svg.__paints = (svg.__paints ?? 0) + 1;
+    lastPaint.current = performance.now();
   });
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (svg) svg.__commits = (svg.__commits ?? 0) + 1;
     paint.current();
   });
+
+  /** A new surface glides from what is on screen over TWEEN_MS (ease-out), painted straight from a frame loop: no React
+   * render per frame. A different grid, or reduced motion, snaps. */
+  useLayoutEffect(() => {
+    const from = onScreen.current;
+    if (reduced || !from || from === surface || !mixSurface(from, surface, 0)) {
+      show(surface);
+      paint.current();
+      return;
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / TWEEN_MS);
+      show(k >= 1 ? surface : mixSurface(from, surface, easeOutCubic(k)) ?? surface);
+      // The glide and the turn share one cadence of about 30 paints a second; the last step always lands.
+      if (k >= 1 || now - lastPaint.current >= FRAME_MS) paint.current();
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    // Interrupted (a newer surface or unmount): the next glide starts from the blend now on screen.
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [surface, reduced]);
+
+  /** The canvas backing store follows the SVG's size on screen (at most 2× the CSS pixels), and the theme colours. */
+  useLayoutEffect(() => {
+    const svg = svgRef.current, canvas = canvasRef.current;
+    if (!svg || !canvas) return;
+    const style = getComputedStyle(svg);
+    const ink = style.getPropertyValue('--ink').trim(), signal = style.getPropertyValue('--signal').trim();
+    colors.current = { ink: ink || colors.current.ink, signal: signal ? hex(signal) : colors.current.signal };
+    const fit = () => {
+      const width = svg.getBoundingClientRect().width;
+      const px = Math.max(1, Math.round(width * Math.min(devicePixelRatio || 1, 2)));
+      if (canvas.width === px) return;
+      canvas.width = px;
+      canvas.height = Math.round((px * H) / W);
+      paint.current();
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(fit);
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, []);
 
   /** The idle turn: a rAF loop only while on screen, in a visible tab, not reduced and not held; it paints without React. */
   useEffect(() => {
@@ -263,8 +414,8 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       last = now;
       if (!drag.current && now >= heldUntil.current) {
         acc += dt;
-        // About 30 frames a second: smooth for a slow turn, half the work of 60.
-        if (acc >= 33) {
+        // About 30 frames a second: smooth for a slow turn, half the work of 60. A glide's paint counts as one.
+        if (now - lastPaint.current >= FRAME_MS) {
           const step = Math.min(acc, 100);
           acc = 0;
           view.current = { ...view.current, yaw: view.current.yaw + step * SPIN };
@@ -324,11 +475,19 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       drag.current = null;
     }
   };
-  /** The hovered quad or bar sets the cursor (one listener for the whole layer). */
-  const onItemOver = (e: PointerEvent<SVGGElement>) => {
-    if (drag.current) return;
-    const el = (e.target as Element).closest?.('[data-i]');
-    if (el) setCursor([Number(el.getAttribute('data-i')), Number(el.getAttribute('data-j'))]);
+  /** The quad or bar under a hovering pointer sets the cursor: the frontmost painted outline that contains it. */
+  const pick = (e: PointerEvent<SVGSVGElement>) => {
+    if (drag.current || e.pointerType === 'touch') return;
+    const box = e.currentTarget.getBoundingClientRect();
+    if (!box.width) return;
+    const x = ((e.clientX - box.left) * W) / box.width, y = ((e.clientY - box.top) * H) / box.height;
+    const list = painted.current;
+    for (let i = list.length - 1; i >= 0; i--) {
+      if (list[i].polys.some((p) => inside(p, x, y))) {
+        setCursor(list[i].cell);
+        return;
+      }
+    }
   };
   const onKeyDown = (e: KeyboardEvent<SVGSVGElement>) => {
     if (e.key === 'Escape' && cursor) { setCursor(null); return; }
@@ -367,14 +526,18 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
         <span className="surface-heading"><MathText text={heading} /></span>
         <Button variant="ghost" onClick={() => setView(DEFAULT_VIEW)}><RotateCcw size={14} aria-hidden /> {t('Reset view', 'Сбросить вид')}</Button>
       </div>
+      <div className="surface-stage">
+      {/* Back to front: the box and the wall (SVG), the surface itself (canvas), then the cursor, axes and labels (SVG). */}
+      <svg className="surface-under" viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <g ref={layer.box} className="surface-box" />
+        <g ref={layer.wall} />
+      </svg>
+      <canvas ref={canvasRef} className="surface-canvas" aria-hidden="true" />
       <svg
         ref={svgRef} className="surface-svg" viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0} aria-label={aria} aria-describedby={hintId}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
-        onLostPointerCapture={endDrag} onKeyDown={onKeyDown}
+        onPointerDown={onPointerDown} onPointerMove={(e) => { onPointerMove(e); pick(e); }} onPointerUp={endDrag} onPointerCancel={endDrag}
+        onPointerLeave={() => { if (!drag.current) setCursor(null); }} onLostPointerCapture={endDrag} onKeyDown={onKeyDown}
       >
-        <g ref={layer.box} className="surface-box" aria-hidden="true" />
-        <g ref={layer.wall} aria-hidden="true" />
-        <g ref={layer.items} aria-hidden="true" onPointerOver={onItemOver} onPointerLeave={() => setCursor(null)} />
         <g ref={layer.cursor} aria-hidden="true" />
         <g className="surface-axis" aria-hidden="true">
           <g ref={layer.axis} />
@@ -383,6 +546,7 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
           <g ref={title.z}><SvgMathText className="surface-title" x={0} y={0} text={labels.z} width={200} /></g>
         </g>
       </svg>
+      </div>
       <figcaption>
         <span className="chart-key chart-key--line tone-signal"><i /><MathText text={keyLabel ?? shown.keyLabel ?? t(`Theory ${labels.z}`, `Теория ${labels.z}`)} /></span>
         {zSample && <span className="surface-key-sample"><i /><MathText text={shown.sampleLabel ?? t('Sample density (2D histogram)', 'Выборочная плотность (двумерная гистограмма)')} /></span>}

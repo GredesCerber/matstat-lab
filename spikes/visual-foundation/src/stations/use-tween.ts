@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useStationReducedMotion } from '../motion-preference';
 import { easeOutCubic } from './surface-math.mjs';
 
+/** The shortest gap between two rendered steps of a glide. */
+const FRAME_MS = 33;
+
 /**
  * Returns `target`, but when it changes, glides from the value currently shown to the new one over
  * `duration` ms with an ease-out. `mix(from, to, t)` returns the blend, or null when the two are not
@@ -26,10 +29,15 @@ export function useTween<T>(target: T, mix: (from: T, to: T, t: number) => T | n
       return;
     }
     const t0 = performance.now();
+    let last = 0;
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / duration);
       if (k >= 1) return commit(target);
-      commit(mixRef.current(from, target, easeOutCubic(k)) ?? target);
+      // Each step is a React render of the whole chart: about 30 a second reads as smooth for a 280 ms glide.
+      if (now - last >= FRAME_MS) {
+        last = now;
+        commit(mixRef.current(from, target, easeOutCubic(k)) ?? target);
+      }
       frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
