@@ -1,0 +1,916 @@
+{
+  "schema": "statum-demo-reference/v1",
+  "provenance": {
+    "date": "2026-12-03",
+    "tool": "Node.js",
+    "version": "v24.15.0",
+    "arithmetic": "ECMAScript binary64 Math; exact BigInt probability sums and independent modular counter evaluation; Simpson normal integration/bisection; not interval arithmetic.",
+    "baseline": "e77ba18",
+    "independence": "Generator imports only node:fs/promises; no project kernel/RNG import, recorded application output, network service, or external package. The declared fixture counter mapping is independently evaluated in BigInt for one aggregate coverage witness.",
+    "purpose": "Numerical reference anchors and one seed-specific aggregate coverage witness, not certification of every parameter, random-source independence, or complete Monte Carlo trajectories."
+  },
+  "cases": [
+    {
+      "id": "distribution-uniform",
+      "kernel": "lecture-distribution-explorer",
+      "adapter": "law",
+      "input": {
+        "params": {
+          "law": 1,
+          "lo": -2,
+          "hi": 4
+        },
+        "x": [
+          -3,
+          -1,
+          1,
+          5
+        ]
+      },
+      "expected": {
+        "mean": 1,
+        "variance": 3,
+        "cdf": [
+          0,
+          0.16666666666666666,
+          0.5,
+          1
+        ],
+        "pdf": [
+          0,
+          0.16666666666666666,
+          0.16666666666666666,
+          0
+        ]
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Integrate the constant density 1/6 over [-2,4]; moments by polynomial integration."
+    },
+    {
+      "id": "distribution-exponential-rate-2",
+      "kernel": "lecture-distribution-explorer",
+      "adapter": "law",
+      "input": {
+        "params": {
+          "law": 2,
+          "lambda": 2
+        },
+        "x": [
+          -1,
+          0,
+          0.5,
+          1
+        ]
+      },
+      "expected": {
+        "mean": 0.5,
+        "variance": 0.25,
+        "cdf": [
+          0,
+          0,
+          0.6321205588285577,
+          0.8646647167633873
+        ],
+        "pdf": [
+          0,
+          2,
+          0.7357588823428847,
+          0.2706705664732254
+        ]
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "NIST exponential: rate lambda, F=1-exp(-lambda*x), mean=1/lambda, variance=1/lambda^2."
+    },
+    {
+      "id": "distribution-normal-centre",
+      "kernel": "lecture-distribution-explorer",
+      "adapter": "law",
+      "input": {
+        "params": {
+          "law": 0,
+          "a": 3,
+          "sigma": 2
+        },
+        "x": [
+          3
+        ]
+      },
+      "expected": {
+        "mean": 3,
+        "variance": 4,
+        "cdf": [
+          0.5
+        ],
+        "pdf": [
+          0.19947114020071635
+        ]
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Symmetry of N(3,4) and normalized normal density at its centre."
+    },
+    {
+      "id": "chebyshev-100",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "chebyshevBound",
+      "input": {
+        "args": [
+          1,
+          100,
+          0.5
+        ]
+      },
+      "expected": 0.04,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Chebyshev: min(1, variance/(n*epsilon^2)); variance=1."
+    },
+    {
+      "id": "chebyshev-4",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "chebyshevBound",
+      "input": {
+        "args": [
+          1,
+          4,
+          0.25
+        ]
+      },
+      "expected": 1,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Chebyshev: min(1, variance/(n*epsilon^2)); variance=1."
+    },
+    {
+      "id": "chebyshev-25",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "chebyshevBound",
+      "input": {
+        "args": [
+          1,
+          25,
+          0.4
+        ]
+      },
+      "expected": 0.25,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Chebyshev: min(1, variance/(n*epsilon^2)); variance=1."
+    },
+    {
+      "id": "lln-prefix-linear",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "prefix",
+      "input": {
+        "draws": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "expected": {
+        "ns": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "paths": [
+          [
+            1,
+            1.5,
+            2,
+            2.5
+          ]
+        ]
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Hand-added prefix sums [1,3,6,10] divided by [1,2,3,4]. Injected deterministic draw trace, not a stochastic convergence claim."
+    },
+    {
+      "id": "lln-prefix-alternating",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "prefix",
+      "input": {
+        "draws": [
+          1,
+          -1,
+          1,
+          -1
+        ]
+      },
+      "expected": {
+        "ns": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "paths": [
+          [
+            1,
+            0,
+            0.3333333333333333,
+            0
+          ]
+        ]
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Hand-added prefix sums [1,0,1,0]."
+    },
+    {
+      "id": "clt-standardization-ridge",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "ridge",
+      "input": {
+        "n": 3,
+        "R": 3
+      },
+      "expected": [
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1.4142135623730951,
+          2.8284271247461903,
+          4.242640687119286
+        ],
+        [
+          1.7320508075688772,
+          3.4641016151377544,
+          5.196152422706632
+        ]
+      ],
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Injected path r repeats value r+1, with declared centre=0 and scale=1; standardized sum is sqrt(n)*(r+1). Arithmetic witness, not i.i.d. random paths or a proof of CLT."
+    },
+    {
+      "id": "convolution-pdf-2-0.5",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "irwinHallPdf",
+      "input": {
+        "args": [
+          0.5,
+          2
+        ]
+      },
+      "expected": 0.5,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Independent uniform-sum slice volumes: triangular density for m=2; exact rational 23/48 for m=4 at 3/2 and 5/2."
+    },
+    {
+      "id": "convolution-pdf-2-1.5",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "irwinHallPdf",
+      "input": {
+        "args": [
+          1.5,
+          2
+        ]
+      },
+      "expected": 0.5,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Independent uniform-sum slice volumes: triangular density for m=2; exact rational 23/48 for m=4 at 3/2 and 5/2."
+    },
+    {
+      "id": "convolution-pdf-4-1.5",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "irwinHallPdf",
+      "input": {
+        "args": [
+          1.5,
+          4
+        ]
+      },
+      "expected": 0.4791666666666667,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Independent uniform-sum slice volumes: triangular density for m=2; exact rational 23/48 for m=4 at 3/2 and 5/2."
+    },
+    {
+      "id": "convolution-pdf-4-2.5",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "irwinHallPdf",
+      "input": {
+        "args": [
+          2.5,
+          4
+        ]
+      },
+      "expected": 0.4791666666666667,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Independent uniform-sum slice volumes: triangular density for m=2; exact rational 23/48 for m=4 at 3/2 and 5/2."
+    },
+    {
+      "id": "convolution-cdf-midpoint",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "irwinHallCdf",
+      "input": {
+        "args": [
+          2,
+          4
+        ]
+      },
+      "expected": 0.5,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Reflection symmetry of the sum of four U(0,1) variables."
+    },
+    {
+      "id": "poisson-lemma-finite-1",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "poissonLemmaSum",
+      "input": {
+        "args": [
+          1
+        ]
+      },
+      "expected": 0.7357588823428847,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exact BigInt numerator of sum(k=0..n,n^k/k!), then multiply by exp(-n). Finite inclusive tail, not the 1/2 limit."
+    },
+    {
+      "id": "poisson-lemma-finite-2",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "poissonLemmaSum",
+      "input": {
+        "args": [
+          2
+        ]
+      },
+      "expected": 0.6766764161830635,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exact BigInt numerator of sum(k=0..n,n^k/k!), then multiply by exp(-n). Finite inclusive tail, not the 1/2 limit."
+    },
+    {
+      "id": "poisson-lemma-finite-10",
+      "kernel": "lecture-limit-theorems",
+      "adapter": "call",
+      "fn": "poissonLemmaSum",
+      "input": {
+        "args": [
+          10
+        ]
+      },
+      "expected": 0.5830397501929855,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exact BigInt numerator of sum(k=0..n,n^k/k!), then multiply by exp(-n). Finite inclusive tail, not the 1/2 limit."
+    },
+    {
+      "id": "sample-mean",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "mean",
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 2.5,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exact arithmetic on four integer observations."
+    },
+    {
+      "id": "sample-squared-deviations",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "sumSquares",
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ]
+        ]
+      },
+      "expected": 5,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Squared centred values: 9/4+1/4+1/4+9/4."
+    },
+    {
+      "id": "sample-variance-n",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "variance",
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          "n"
+        ]
+      },
+      "expected": 1.25,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Sum of squared deviations 5, divide by n=4."
+    },
+    {
+      "id": "sample-variance-n-minus-1",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "variance",
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          "n-1"
+        ]
+      },
+      "expected": 1.6666666666666667,
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Sum of squared deviations 5, divide by n-1=3."
+    },
+    {
+      "id": "normal-estimator-risk",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "oracles",
+      "input": {
+        "args": [
+          5,
+          4,
+          0
+        ]
+      },
+      "expected": {
+        "mean": {
+          "bias": 0,
+          "variance": 0.8,
+          "mse": 0.8
+        },
+        "var-n-1": {
+          "bias": 0,
+          "variance": 8,
+          "mse": 8
+        },
+        "var-n": {
+          "bias": -0.8,
+          "variance": 5.12,
+          "mse": 5.76
+        }
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Normal fourth central moment 3*sigma^4, n=5, sigma^2=4; exact risk identities independently evaluated as rational constants."
+    },
+    {
+      "id": "skewed-estimator-risk",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "oracles",
+      "input": {
+        "args": [
+          5,
+          4,
+          6
+        ]
+      },
+      "expected": {
+        "mean": {
+          "bias": 0,
+          "variance": 0.8,
+          "mse": 0.8
+        },
+        "var-n-1": {
+          "bias": 0,
+          "variance": 27.2,
+          "mse": 27.2
+        },
+        "var-n": {
+          "bias": -0.8,
+          "variance": 17.408,
+          "mse": 18.048
+        }
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exponential excess kurtosis=6: Var(s^2)=sigma^4*(2/(n-1)+6/n); MSE=variance+bias^2."
+    },
+    {
+      "id": "student-interval-df2",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "tMeanInterval",
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          0.95
+        ]
+      },
+      "expected": {
+        "lower": -0.4841377117503307,
+        "upper": 4.48413771175033,
+        "estimate": 2,
+        "critical": 4.302652729749463,
+        "df": 2
+      },
+      "tolerance": {
+        "absolute": 1e-8,
+        "relative": 1e-10
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Integrate Student t density at df=2: F(t)=1/2+t/(2*sqrt(t^2+2)); invert analytically. Sample [1,2,3] has mean 2 and corrected variance 1."
+    },
+    {
+      "id": "variance-interval-df2",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "chiSquareVarianceInterval",
+      "input": {
+        "args": [
+          [
+            1,
+            2,
+            3
+          ],
+          0.95
+        ]
+      },
+      "expected": {
+        "lower": 0.2710850306818169,
+        "upper": 39.49789020520718,
+        "estimate": 1,
+        "critical": [
+          0.050635615968579795,
+          7.377758908227871
+        ],
+        "df": 2
+      },
+      "tolerance": {
+        "absolute": 1e-8,
+        "relative": 1e-10
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Chi-square(df=2) is exponential with scale 2: Q(p)=-2*ln(1-p); exact normal-sample variance pivot. This is not an exact interval for skewed data."
+    },
+    {
+      "id": "coverage-count-band-100",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "acceptanceBand",
+      "input": {
+        "args": [
+          100,
+          0.95,
+          0.001
+        ]
+      },
+      "expected": {
+        "lo": 87,
+        "hi": 100
+      },
+      "tolerance": {
+        "absolute": 0,
+        "relative": 0
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exact BigInt enumeration of Binomial(R,19/20) masses with denominator 20^R. Each excluded tail <=1/2000 (0.0005); inclusive integer hit-count acceptance region."
+    },
+    {
+      "id": "coverage-count-band-1000",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "acceptanceBand",
+      "input": {
+        "args": [
+          1000,
+          0.95,
+          0.001
+        ]
+      },
+      "expected": {
+        "lo": 926,
+        "hi": 971
+      },
+      "tolerance": {
+        "absolute": 0,
+        "relative": 0
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Exact BigInt enumeration of Binomial(R,19/20) masses with denominator 20^R. Each excluded tail <=1/2000 (0.0005); inclusive integer hit-count acceptance region."
+    },
+    {
+      "id": "coverage-zero-boundary",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "acceptanceBand",
+      "input": {
+        "args": [
+          100,
+          0,
+          0.001
+        ]
+      },
+      "expected": {
+        "lo": 0,
+        "hi": 0
+      },
+      "tolerance": {
+        "absolute": 0,
+        "relative": 0
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Degenerate binomial distribution p=0."
+    },
+    {
+      "id": "coverage-one-boundary",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "acceptanceBand",
+      "input": {
+        "args": [
+          100,
+          1,
+          0.001
+        ]
+      },
+      "expected": {
+        "lo": 100,
+        "hi": 100
+      },
+      "tolerance": {
+        "absolute": 0,
+        "relative": 0
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Degenerate binomial distribution p=1."
+    },
+    {
+      "id": "lecture10-ties-ecdf",
+      "kernel": "lecture-sampling-goodness-of-fit",
+      "adapter": "call",
+      "fn": "ecdf",
+      "input": {
+        "args": [
+          [
+            0,
+            0,
+            1,
+            2
+          ]
+        ]
+      },
+      "expected": {
+        "x": [
+          0,
+          1,
+          2
+        ],
+        "y": [
+          0.5,
+          0.75,
+          1
+        ]
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Enumerate counts <= x, retaining one right-continuous jump per distinct value."
+    },
+    {
+      "id": "lecture10-histogram-endpoint",
+      "kernel": "lecture-sampling-goodness-of-fit",
+      "adapter": "call",
+      "fn": "frequencyTable",
+      "input": {
+        "args": [
+          [
+            0,
+            0,
+            1,
+            2
+          ],
+          2
+        ]
+      },
+      "expected": {
+        "edges": [
+          0,
+          1,
+          2
+        ],
+        "h": 1,
+        "counts": [
+          2,
+          2
+        ],
+        "freq": [
+          0.5,
+          0.5
+        ],
+        "height": [
+          0.5,
+          0.5
+        ],
+        "area": 1
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Hand membership: bins [0,1) and [1,2], final endpoint included."
+    },
+    {
+      "id": "lecture10-all-ties",
+      "kernel": "lecture-sampling-goodness-of-fit",
+      "adapter": "call",
+      "fn": "frequencyTable",
+      "input": {
+        "args": [
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          2
+        ]
+      },
+      "expected": {
+        "edges": [
+          1.5,
+          2,
+          2.5
+        ],
+        "h": 0.5,
+        "counts": [
+          0,
+          4
+        ],
+        "freq": [
+          0,
+          1
+        ],
+        "height": [
+          0,
+          2
+        ],
+        "area": 1
+      },
+      "tolerance": {
+        "absolute": 1e-12,
+        "relative": 1e-12
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Declared all-ties convention: one-unit support centred on 2, two half-width bins. This support expansion is a project convention, not a probability theorem."
+    },
+    {
+      "id": "observed-coverage-skewed-seed7",
+      "kernel": "lecture-estimation-intervals",
+      "adapter": "call",
+      "fn": "coverageAt",
+      "input": {
+        "args": [
+          {
+            "n": 3,
+            "R": 1000,
+            "gamma": 0.95,
+            "law": 1,
+            "mu": 0,
+            "sigma": 1,
+            "target": "mean",
+            "seed": 7
+          }
+        ]
+      },
+      "expected": [
+        {
+          "hits": 744,
+          "R": 1000,
+          "coverage": 0.744,
+          "meanWidth": 1.82467511357166
+        },
+        {
+          "hits": 880,
+          "R": 1000,
+          "coverage": 0.88,
+          "meanWidth": 4.005656950965578
+        }
+      ],
+      "tolerance": {
+        "absolute": 1e-8,
+        "relative": 1e-10
+      },
+      "units": "dimensionless synthetic examples",
+      "method": "Independent BigInt fixture-mix32-v1 counter evaluation (namespace 0x4611, stream 103, stride 4096), exponential inverse CDF, Welford variance, independent Simpson normal integral/bisection and analytic df=2 Student quantile. Method order: normal approximation, Student t. Skewed law violates exact normal-sample t coverage assumptions. Nearest interval endpoint to truth: 0.0010683381843947237"
+    }
+  ]
+}
