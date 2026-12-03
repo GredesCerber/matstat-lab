@@ -27,9 +27,8 @@ import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNA
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
-const sources = import.meta.glob('../../../*/kernel.mjs');
-const keyFor = (kernel: string) => `../../../${kernel}/kernel.mjs`;
-export const kernelAvailable = (kernel: string) => keyFor(kernel) in sources;
+import { kernelAvailable, keyFor, sources } from './kernel-sources';
+export { kernelAvailable };
 
 const formats = new Map<string, Intl.NumberFormat>();
 const format = (v: number) => {

@@ -16,9 +16,18 @@ export function ticks(lo: number, hi: number, target = 5) {
   for (let i = first; i <= last; i++) out.push(Number((i * step).toPrecision(12)) || 0);
   return out;
 }
+/** Tick labels: each formatted once per language and precision (toLocaleString is slow, a glide repeats them). */
+const tickTexts = new Map<string, string>();
 const tickText = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
-  return v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
+  const key = `${locale()}|${digits}|${v}`;
+  let out = tickTexts.get(key);
+  if (out === undefined) {
+    if (tickTexts.size > 2000) tickTexts.clear();
+    out = v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
+    tickTexts.set(key, out);
+  }
+  return out;
 };
 
 /**

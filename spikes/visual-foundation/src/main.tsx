@@ -4,18 +4,22 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './style.css';
 import './i18n-tables';
-import { StrictMode, useCallback, useEffect, useState } from 'react';
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
 import { Observatory, SampleRecord } from './observatory';
-import { MethodPreview } from './method-preview';
 import { historyPrefix, readLastResults, readLastVisited, writeLastResult, writeLastVisited, type LastResult } from './last-results';
 import type { ModuleId } from './modules';
 import { LabNotesContent } from './lab-shell';
 import { findStation, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
-import { KernelStation } from './stations/kernel-station';
 import { lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
-import { findLecture, LectureList, LecturePlayer } from './lectures/player';
+import { findLecture } from './lectures/catalog';
+// The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
+// or the lecture list opens: the scene itself starts with neither.
+const KernelStation = lazy(() => import('./stations/kernel-station').then((m) => ({ default: m.KernelStation })));
+const MethodPreview = lazy(() => import('./method-preview').then((m) => ({ default: m.MethodPreview })));
+const LecturePlayer = lazy(() => import('./lectures/player').then((m) => ({ default: m.LecturePlayer })));
+const LectureList = lazy(() => import('./lectures/player').then((m) => ({ default: m.LectureList })));
 import { SceneDock } from './stations/station-dock';
 import { lectureText, t, useLang } from './i18n';
 import { initialSettings, sources, type Distribution, type RunSettings } from './statistics.ts';
@@ -134,7 +138,7 @@ function StationApp() {
       {backHash && <a className="dock-back" href={backHash}>{t(`← Back to lecture ${back!.n}, step ${back!.step}`, `← Назад к лекции ${back!.n}, шаг ${back!.step}`)}</a>}</>;
     overlay = (
       <SceneDock key={station.id} title={station.name} eyebrow={<><i /> {t('STATION · ORBIT', 'СТАНЦИЯ · ОРБИТА')} {orbits.find(o => o.id === station.orbit)!.numeral}</>} lead={lead} onClose={close} testId="station-dock">
-        {station.kind === 'kernel' ? (
+        <Suspense fallback={null}>{station.kind === 'kernel' ? (
           <KernelStation station={station} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps}
             onState={(seed, params, texts, snaps) => {
               // Replace, not push: autoplay draws must not flood the back button, and no hashchange re-mounts the station.
@@ -145,20 +149,20 @@ function StationApp() {
           <MethodPreview id={station.module} activeSettings={legacy}
             lastResult={pinned(route) ? undefined : results[station.module]}
             onComplete={result => complete(station.module, result)} />
-        )}
+        )}</Suspense>
       </SceneDock>
     );
   } else if (lecture && route.lecture) {
     overlay = (
       <SceneDock key="lecture" className={`scene-dock--lecture${lecture.story ? ' scene-dock--story' : ''}`} title={lectureText(lecture.lecture, lecture.title)} testId="lecture-dock"
         eyebrow={<><i /> {t('LECTURE', 'ЛЕКЦИЯ')} {lecture.lecture}{lecture.status !== 'ready' ? t(' · DRAFT SCRIPT', ' · ЧЕРНОВИК СЦЕНАРИЯ') : ''}</>} onClose={close}>
-        <LecturePlayer lecture={lecture} step={route.lecture.step} present={route.present} />
+        <Suspense fallback={null}><LecturePlayer lecture={lecture} step={route.lecture.step} present={route.present} /></Suspense>
       </SceneDock>
     );
   } else if (route.drawer === 'lectures') {
     overlay = (
       <SceneDock key="lectures" side="end" title={t('Lectures', 'Лекции')} lead={t('Walk through a lecture step by step and open its experiments.', 'Пройдите лекцию шаг за шагом и откройте её эксперименты.')} onClose={close} testId="drawer-lectures">
-        <LectureList />
+        <Suspense fallback={null}><LectureList /></Suspense>
       </SceneDock>
     );
   } else if (route.drawer) {
