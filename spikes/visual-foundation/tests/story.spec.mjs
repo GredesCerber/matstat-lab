@@ -22,7 +22,7 @@ test('L8 reads as a story: text beside a live figure, and the hash follows the s
   await expect(page).toHaveURL(/#lecture\/8\/2$/);
   await expect(page.getByTestId('story-beat')).toContainText('independent terms');
   await page.keyboard.press('End');
-  await expect(page).toHaveURL(/#lecture\/8\/8$/);
+  await expect(page).toHaveURL(/#lecture\/8\/9$/);
   await page.keyboard.press('Home');
   await expect(page).toHaveURL(/#lecture\/8\/1$/);
 
@@ -378,9 +378,9 @@ test('L5 random variable: outcomes carry values, the staircase sums the stems le
   await page.goto('/#lecture/5/2');
   await expect(page.getByTestId('story-beat')).toHaveText('The staircase of a discrete law');
   const two = page.locator('[data-step="2"]').getByTestId('live-formula');
-  // seed 505: 355 of the 600 sums are at most 7, as on the Distribution function station
-  await expect(two.nth(0).locator('[data-v="F"][data-role="res"]')).toHaveText('0.5833');
-  await expect(two.nth(1).locator('[data-v="Fn"][data-role="res"]')).toHaveText('0.5917');
+  // seed 505: 263 of the 600 sums are less than 7, as on the Distribution function station
+  await expect(two.nth(0).locator('[data-v="F"][data-role="res"]')).toHaveText('0.4167');
+  await expect(two.nth(1).locator('[data-v="Fn"][data-role="res"]')).toHaveText('0.4383');
   await two.nth(0).locator('[data-v="x"][data-role="edit"]').click();
   await page.locator('[data-step="2"]').getByRole('textbox').fill('6.5');
   await page.locator('[data-step="2"]').getByRole('textbox').press('Enter');
