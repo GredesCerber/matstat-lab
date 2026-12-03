@@ -173,7 +173,7 @@ test('a math portal previews another lecture live over the figure; Esc comes bac
   await page.keyboard.press('Escape');
   await expect(portal).toHaveCount(0);
   await expect(page).toHaveURL(/#lecture\/11\/4$/);
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 4 / 7');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 4 / 8');
   await expect(link).toBeFocused();
 
   await link.click();

@@ -158,7 +158,8 @@
       "lectures": [
         1,
         7,
-        9
+        9,
+        11
       ],
       "contribution": "Chebyshev inequality and law of large numbers.",
       "more": "In 1867 he proved the inequality $P(|X - MX| \\ge \\varepsilon) \\le DX/\\varepsilon^2$ and with it the law of large numbers for independent variables with bounded variances. He founded the St Petersburg school of probability; Markov and Lyapunov were his students."
@@ -361,7 +362,9 @@
       "slug": "smirnov",
       "name": "Nikolai Smirnov",
       "years": "1900–1966",
-      "lectures": [],
+      "lectures": [
+        11
+      ],
       "contribution": "The Smirnov test for the homogeneity of two samples; tables of mathematical statistics.",
       "more": "He found the distribution of the largest gap between an empirical and a theoretical distribution function and built the test of whether two samples come from one population."
     },
@@ -369,7 +372,9 @@
       "slug": "neyman",
       "name": "Jerzy Neyman",
       "years": "1894–1981",
-      "lectures": [],
+      "lectures": [
+        11
+      ],
       "contribution": "Confidence intervals and, with E. Pearson, the theory of testing hypotheses: errors of the first and second kind.",
       "more": "In 1937 he introduced confidence intervals, and with Egon Pearson he built the theory of testing hypotheses: errors of the first and second kind, significance level and power of a test."
     }
