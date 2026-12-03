@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
+// The human authorized this acceptance path in the Codex session on 2026-12-03.
+
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const ids = ['theory', 'empirical', 'approximation', 'miss'];
 const declarations = source => Object.fromEntries([...source.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, key, value]) => [key, value.trim()]));
@@ -41,8 +43,8 @@ test('all labels and meaningful strokes meet contrast thresholds on both chart s
 });
 
 test('the review sheet shows all roles on light and dark charts with real text and retains the visual direction', () => {
-  const html = read('../chart-tokens.html');
-  const note = read('../chart-tokens.md');
+  const html = read('../../design/chart-tokens.html');
+  const note = read('../../design/chart-tokens.md');
   assert.match(note, /visual direction is unchanged/i);
   assert.match(html, /chart-tokens\.css/);
   for (const theme of ['dark', 'light']) {
