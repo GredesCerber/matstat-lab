@@ -34,7 +34,7 @@ The first command may download the interpreter/packages. The two generation comm
 
 ## Variance estimation
 
-**Assumption:** independent normal observations with unknown mean and population variance σ²=4. Write Q=Σ(Xᵢ−X̄)²/σ². Then Q has χ²(n−1) distribution. For divisor d∈{n−1,n,n+1}, the estimate is σ²Q/d. The generator takes the pivot mean/variance from [SciPy chi2](https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.chi2.html) and computes:
+**Assumption:** independent normal observations with unknown mean and population variance σ²=4. Write Q=Σ(Xᵢ−X̄)²/σ². This is the [normal variance pivot documented by NIST](https://www.itl.nist.gov/div898/handbook/eda/section3/eda358.htm), with χ²(n−1) distribution. For divisor d∈{n−1,n,n+1}, the estimate is σ²Q/d. The generator takes the pivot mean/variance from [SciPy chi2](https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.chi2.html) and computes:
 
 `bias = σ²((n−1)/d − 1)`, `variance = 2σ⁴(n−1)/d²`, `MSE = variance + bias²`.
 
@@ -42,7 +42,7 @@ The first command may download the interpreter/packages. The two generation comm
 
 ## Interval coverage and Monte Carlo uncertainty
 
-**Assumptions:** iid observations; S uses divisor n−1. `z-known` uses known population σ; `z-estimated` substitutes S into a normal critical value; `student-t` uses S and t(n−1); `chebyshev-known` uses known population σ and critical value 1/√(1−confidence). Chebyshev's finite-variance bound remains valid under the sampled exponential population. Substituting S into this bound would not preserve that guarantee and is not done here.
+**Assumptions:** iid observations; S uses divisor n−1. `z-known` uses known population σ; `z-estimated` substitutes S into a normal critical value; `student-t` uses S and t(n−1), as in [NIST's normal-mean interval](https://www.itl.nist.gov/div898/handbook/eda/section3/eda352.htm); `chebyshev-known` uses known population σ and critical value 1/√(1−confidence). Chebyshev's finite-variance bound remains valid under the sampled exponential population. Substituting S into this bound would not preserve that guarantee and is not done here.
 
 **Fact:** exact normal coverage is computed for n∈{5,20,100} at 90%, 95% and 99%. The first two estimated-scale methods have a [Student pivot](https://docs.scipy.org/doc/scipy-1.17.0/reference/generated/scipy.stats.t.html); `z-estimated` therefore has actual coverage `2 F_t(zcrit)−1`, not its nominal level. Normal known-scale and Chebyshev-known coverage use the normal CDF. Expected widths use E[S]=σ√(2/(n−1))Γ(n/2)/Γ((n−1)/2). `tailProbability` retains small excluded probabilities even when `1−tailProbability` rounds to 1 in binary64.
 
