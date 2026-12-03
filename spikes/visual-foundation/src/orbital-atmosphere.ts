@@ -85,15 +85,25 @@ function orbitPoint(s: Scene, node: (typeof craft)[number], angle: number): Poin
 /** `inner` is a width the drawing needs to place things beside the sprite (the art without its label). */
 export type Sprite = { image: CanvasImageSource; width: number; height: number; inner: number };
 const sprites = new Map<string, Sprite>();
+let spriteDpr = 0;
+function dropSprites() {
+  for (const s of sprites.values()) if ('close' in s.image) s.image.close();
+  sprites.clear();
+}
 // A sprite drawn before the web font arrived used the fallback face: draw it again once the fonts have loaded.
-if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', () => sprites.clear());
+if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', dropSprites);
 export function sprite(
   key: string,
   dpr: number,
   measure: (ctx: CanvasRenderingContext2D) => { width: number; height: number; inner?: number },
   draw: (ctx: CanvasRenderingContext2D) => void,
 ): Sprite {
-  const id = key + '@' + dpr;
+  // The canvas's pixel ratio changes with its size (it is capped in pixels): keep the sprites of the current one only.
+  if (dpr !== spriteDpr) {
+    dropSprites();
+    spriteDpr = dpr;
+  }
+  const id = key;
   const hit = sprites.get(id);
   if (hit) return hit;
   const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
