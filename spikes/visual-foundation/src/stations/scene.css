@@ -557,6 +557,33 @@ html:has(.orbital-lab) body {
 .chart-key--hist.tone-muted i {
   background: #4b4b4b;
 }
+/* A key looks like its mark: points and pmf are dots (centred in the 14 px a line key takes), a dashed rule is dashed. */
+.chart-key:is(.chart-key--points, .chart-key--pmf) i {
+  width: 6px;
+  height: 6px;
+  margin: 0 11px 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.chart-key:is(.chart-key--points, .chart-key--pmf):is(.tone-signal, .tone-accent) i {
+  background: var(--signal);
+}
+.chart-key:is(.chart-key--points, .chart-key--pmf).tone-muted i {
+  background: #7d7d7d;
+}
+.chart-key:is(.chart-key--points, .chart-key--pmf)[class*='tone-ghost-'] i {
+  background: var(--ghost);
+}
+.chart-key--points.chart-marker--open i {
+  width: 7px;
+  height: 7px;
+  background: none;
+  border: 1.4px solid var(--signal);
+}
+.chart-key--rule.tone-default i {
+  border-top-style: dashed;
+}
 .chart-empty {
   color: var(--quiet);
   font: 12px var(--mono);
@@ -2212,16 +2239,18 @@ html:has(.orbital-lab) body {
 .autoplay-draw {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 5px;
   font: 11px var(--mono);
   color: #a8a8a8;
 }
+/* The typed fields stand in the same row as the pace buttons: same height, square corners and rule colour. */
 .autoplay-pace input,
 .autoplay-draw input {
   width: 46px;
-  padding: 4px 6px;
-  border: 1px solid #3a3a3a;
-  border-radius: 4px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   font: 12px var(--mono);
