@@ -1,0 +1,6 @@
+{
+  "theory": { "ru": "Теория", "en": "Theory" },
+  "empirical": { "ru": "Эксперимент", "en": "Experiment" },
+  "approximation": { "ru": "Приближение", "en": "Approximation" },
+  "miss": { "ru": "Непопадание", "en": "Miss" }
+}
