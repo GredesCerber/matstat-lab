@@ -75,8 +75,8 @@ test('the roster lists every scientist the lectures name, with name, years, lect
 });
 
 test('every scientist has a portrait slot file and the folder has a README', () => {
-  for (const slug of slugs) assert.ok(existsSync(root + `public/portraits/${slug}.txt`), slug);
-  assert.match(readFileSync(root + 'public/portraits/README.md', 'utf8'), /40 columns × 20 lines/);
+  for (const slug of slugs) assert.ok(existsSync(root + `../../web/public/portraits/${slug}.txt`), slug);
+  assert.match(readFileSync(root + '../../web/public/portraits/README.md', 'utf8'), /40 columns × 20 lines/);
 });
 
 test('portraits are fitted to the slot; empty files and HTML fallbacks become placeholders', () => {
