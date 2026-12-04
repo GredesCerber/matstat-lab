@@ -20,12 +20,17 @@ const KernelStation = lazy(() => import('./stations/kernel-station').then((m) =>
 const MethodPreview = lazy(() => import('./method-preview').then((m) => ({ default: m.MethodPreview })));
 const LecturePlayer = lazy(() => import('./lectures/player').then((m) => ({ default: m.LecturePlayer })));
 const LectureList = lazy(() => import('./lectures/player').then((m) => ({ default: m.LectureList })));
-// Once the scene has settled, fetch the station UI in the background, so the first station opens without an empty dock.
-const idle = (run: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 0));
-window.addEventListener('load', () => setTimeout(() => idle(() => void import('./stations/kernel-station')), 2500), { once: true });
 import { SceneDock } from './stations/station-dock';
 import { lectureText, t, useLang } from './i18n';
 import { initialSettings, sources, type Distribution, type RunSettings } from './statistics.ts';
+
+// Once the scene has settled, fetch the station UI when the main thread is idle (no deadline, so it never interrupts a
+// busy frame), so the first station opens without an empty dock.
+window.addEventListener('load', () => setTimeout(() => {
+  const warm = () => void import('./stations/kernel-station');
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm);
+  else warm();
+}, 2500), { once: true });
 
 /** Legacy stations take `n` (sample size), `scale` and `dist` (0 normal, 1 uniform, 2 exponential) from the hash, clamped to their sliders. */
 const distributions = Object.keys(sources) as Distribution[];

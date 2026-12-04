@@ -28,7 +28,6 @@ import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
 import { kernelAvailable, keyFor, sources } from './kernel-sources';
-export { kernelAvailable };
 
 const formats = new Map<string, Intl.NumberFormat>();
 const format = (v: number) => {

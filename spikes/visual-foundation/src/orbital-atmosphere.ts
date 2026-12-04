@@ -85,7 +85,8 @@ function orbitPoint(s: Scene, node: (typeof craft)[number], angle: number): Poin
 /** `inner` is a width the drawing needs to place things beside the sprite (the art without its label). */
 export type Sprite = { image: CanvasImageSource; width: number; height: number; inner: number };
 const sprites = new Map<string, Sprite>();
-let spriteDpr = 0;
+/** More than the scene ever needs at once (two globes of different pixel ratios, a few sizes each): past it, start over. */
+const MAX_SPRITES = 48;
 function dropSprites() {
   for (const s of sprites.values()) if ('close' in s.image) s.image.close();
   sprites.clear();
@@ -98,14 +99,12 @@ export function sprite(
   measure: (ctx: CanvasRenderingContext2D) => { width: number; height: number; inner?: number },
   draw: (ctx: CanvasRenderingContext2D) => void,
 ): Sprite {
-  // The canvas's pixel ratio changes with its size (it is capped in pixels): keep the sprites of the current one only.
-  if (dpr !== spriteDpr) {
-    dropSprites();
-    spriteDpr = dpr;
-  }
-  const id = key;
+  // Each canvas has its own pixel ratio (it is capped in pixels, so it changes with the canvas's size): the ratio is part of
+  // the key, so two globes on one page share the cache instead of evicting each other's bitmaps every frame.
+  const id = dpr + '|' + key;
   const hit = sprites.get(id);
   if (hit) return hit;
+  if (sprites.size >= MAX_SPRITES) dropSprites();
   const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
   const { width, height, inner = width } = measure(ctx);

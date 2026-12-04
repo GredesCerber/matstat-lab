@@ -717,35 +717,8 @@ html:has(.orbital-lab) body {
   fill: none;
   stroke: #2c2c2c;
 }
-.surface-quad {
-  fill: color-mix(in srgb, var(--signal) calc(var(--h, 0) * 85%), #151515);
-  stroke: rgb(232 228 133 / 0.28);
-  stroke-width: 0.5;
-  stroke-linejoin: round;
-}
-.surface-quad[data-on],
-.surface-bar3d[data-on] path {
-  stroke: var(--ink);
-  stroke-width: 1.1;
-}
-/* #84: bars (P(k) over a grid), an approximation sheet laid over them, a wall curve and a point readout. */
-.surface-bar-side {
-  fill: color-mix(in srgb, var(--signal) calc(var(--h, 0) * 55%), #121212);
-  stroke: rgb(232 228 133 / 0.22);
-  stroke-width: 0.5;
-}
-.surface-bar-top {
-  fill: color-mix(in srgb, var(--signal) calc(25% + var(--h, 0) * 70%), #1a1a1a);
-  stroke: rgb(232 228 133 / 0.4);
-  stroke-width: 0.5;
-}
-.surface-overlay {
-  fill: rgb(244 244 242 / 0.07);
-  stroke: rgb(244 244 242 / 0.45);
-  stroke-width: 0.6;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
+/* #84: the surface, its bars and the approximation sheet are painted on a canvas (surface-3d.tsx takes their colours
+   from --ink and --signal); the wall curve and the point readout stay SVG. */
 .surface-wall-plane {
   fill: rgb(255 255 255 / 0.025);
   stroke: #2c2c2c;
@@ -787,14 +760,6 @@ html:has(.orbital-lab) body {
 }
 .surface-readout:empty {
   display: none;
-}
-.surface-stem line {
-  stroke: var(--ink);
-  stroke-width: 0.8;
-  opacity: 0.75;
-}
-.surface-stem circle {
-  fill: var(--ink);
 }
 .surface-axis path {
   fill: none;

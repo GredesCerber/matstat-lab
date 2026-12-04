@@ -7,6 +7,7 @@ import { Button } from '../ui';
 import type { Surface } from './kernel-contract';
 import { clamp, easeOutCubic, lerpArray, lerpGrid, niceTicks, projector, quadsByDepth, unit } from './surface-math.mjs';
 import { locale, t } from '../i18n';
+import { FRAME_MS, TWEEN_MS } from './use-tween';
 
 const W = 680, H = 340;
 const VIEWPORT = { cx: 340, cy: 180, scale: 112 };
@@ -53,10 +54,6 @@ const pathOf = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L'
 type Item = { points: number[][]; bias?: number; kind: 'quad' | 'stem' | 'bar' | 'overlay'; h: number; cell?: [number, number]; faces?: number[][][] };
 /** #84: idle turn speed (radians per millisecond), and how long a drag or a key holds the camera before it turns again. */
 const SPIN = 0.00016, HOLD_MS = 4000;
-/** How long a new surface glides from the one on screen (the same 280 ms as the charts' tween). */
-const TWEEN_MS = 280;
-/** The shortest gap between two paints (about 30 a second), shared by the turn and the glide. */
-const FRAME_MS = 33;
 const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)).toLocaleString(locale(), { maximumSignificantDigits: 4, useGrouping: false }).replace('-', '−') : '—');
 
 type View = { yaw: number; pitch: number };
@@ -100,11 +97,17 @@ const inside = (pts: { x: number; y: number }[], x: number, y: number) => {
 };
 /** `color-mix(in srgb, a share, b)` of scene.css, for the canvas. */
 type Rgb = [number, number, number];
+/** One array per colour value: the blend cache below is keyed by these arrays, so a remount must not make new ones. */
+const parsed = new Map<string, Rgb>();
 const hex = (v: string): Rgb => {
-  const s = v.trim().replace('#', '');
-  const f = s.length === 3 ? s.split('').map((c) => c + c).join('') : s.slice(0, 6);
-  const n = parseInt(f, 16);
-  return Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [244, 244, 242];
+  let out = parsed.get(v);
+  if (!out) {
+    const s = v.trim().replace('#', '');
+    const n = parseInt(s.length === 3 ? s.split('').map((c) => c + c).join('') : s.slice(0, 6), 16);
+    out = Number.isFinite(n) ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [244, 244, 242];
+    parsed.set(v, out);
+  }
+  return out;
 };
 /** Blends are quantised to 1/256 and their CSS strings kept, so a frame of 1,000 faces builds no colour strings. */
 const blends = new Map<Rgb, Map<Rgb, string[]>>();
@@ -182,11 +185,10 @@ function geometry(shown: Surface): Omit<Model, 'cursor'> {
  * idle turn costs no React render. React renders only when the surface, the cursor or the labels change.
  */
 function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: string }) {
-  const shown = surface;
   const view = useRef<View>(DEFAULT_VIEW);
   const drag = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
   const hintId = useId();
-  const { x: xs, y: ys, z, zSample, labels, overlay, wall } = shown;
+  const { x: xs, y: ys, z, zSample, labels, overlay, wall } = surface;
   /** #84: the camera turns by itself while idle and on screen; a drag or a key holds it for HOLD_MS; reduced motion keeps a still 3/4 view. */
   const reduced = useStationReducedMotion();
   const heldUntil = useRef(0);
@@ -227,7 +229,7 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     const v = view.current;
     const P = projector(v, VIEWPORT);
     const wx = (q: number) => unit(q, m.x0, m.x1), wy = (q: number) => unit(q, m.y0, m.y1), wz = (q: number) => ZLO + clamp(q / m.zmax, 0, 1.2);
-    const on = (cell?: [number, number]) => (m.cursor && cell && m.cursor[0] === cell[0] && m.cursor[1] === cell[1] ? ' data-on="true"' : '');
+    const isLit = (cell?: [number, number]) => Boolean(m.cursor && cell && m.cursor[0] === cell[0] && m.cursor[1] === cell[1]);
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
     const floor = corners.map(([x, y]) => P(x, y, ZLO));
     const centre = P(0, 0, 0);
@@ -284,10 +286,11 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       const counts = { quad: 0, bar: 0, overlay: 0, stem: 0 };
       for (const { item, points } of quadsByDepth(m.items, v, VIEWPORT)) {
         counts[item.kind]++;
-        const lit = Boolean(on(item.cell));
+        const lit = isLit(item.cell);
+        const edge = (quiet: string) => [lit ? ink : quiet, lit ? 1.1 : 0.5] as const;
         const h = clamp(item.h, 0, 1);
         if (item.kind === 'quad') {
-          shape(points, mix(signal, QUAD_BASE, h * 0.85), lit ? ink : 'rgb(232 228 133 / 0.28)', lit ? 1.1 : 0.5);
+          shape(points, mix(signal, QUAD_BASE, h * 0.85), ...edge('rgb(232 228 133 / 0.28)'));
           picks.push({ cell: item.cell!, polys: [points] });
         } else if (item.kind === 'overlay') shape(points, 'rgb(244 244 242 / 0.07)', 'rgb(244 244 242 / 0.45)', 0.6);
         else if (item.kind === 'bar') {
@@ -295,8 +298,8 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
           const faces = item.faces!.map((f, k) => ({ k, pts: f.map((q) => P(q[0], q[1], q[2])) }))
             .filter(({ k, pts }) => k === 4 || pts.reduce((sum, q) => sum + q.depth, 0) / 4 < points[0].depth);
           for (const { k, pts } of faces) {
-            if (k === 4) shape(pts, mix(signal, BAR_TOP_BASE, 0.25 + h * 0.7), lit ? ink : 'rgb(232 228 133 / 0.4)', lit ? 1.1 : 0.5);
-            else shape(pts, mix(signal, BAR_SIDE_BASE, h * 0.55), lit ? ink : 'rgb(232 228 133 / 0.22)', lit ? 1.1 : 0.5);
+            if (k === 4) shape(pts, mix(signal, BAR_TOP_BASE, 0.25 + h * 0.7), ...edge('rgb(232 228 133 / 0.4)'));
+            else shape(pts, mix(signal, BAR_SIDE_BASE, h * 0.55), ...edge('rgb(232 228 133 / 0.22)'));
           }
           picks.push({ cell: item.cell!, polys: faces.map((f) => f.pts) });
         } else {
@@ -368,9 +371,12 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     const t0 = performance.now();
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / TWEEN_MS);
-      show(k >= 1 ? surface : mixSurface(from, surface, easeOutCubic(k)) ?? surface);
-      // The glide and the turn share one cadence of about 30 paints a second; the last step always lands.
-      if (k >= 1 || now - lastPaint.current >= FRAME_MS) paint.current();
+      // The glide and the turn share one cadence of about 30 paints a second; the last step always lands. A step that
+      // does not paint does not blend either.
+      if (k >= 1 || now - lastPaint.current >= FRAME_MS) {
+        show(k >= 1 ? surface : mixSurface(from, surface, easeOutCubic(k)) ?? surface);
+        paint.current();
+      }
       if (k < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -470,6 +476,8 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
   };
   const endDrag = (e: PointerEvent<SVGSVGElement>) => {
     if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
+    // A touch that never became a turn is a tap: it reads the point under the finger, as hovering does with a mouse.
+    if (e.type === 'pointerup' && e.pointerType === 'touch' && drag.current?.id === e.pointerId && !drag.current.active) hit(e);
     if (drag.current?.id === e.pointerId) {
       if (drag.current.active) hold();
       drag.current = null;
@@ -477,7 +485,9 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
   };
   /** The quad or bar under a hovering pointer sets the cursor: the frontmost painted outline that contains it. */
   const pick = (e: PointerEvent<SVGSVGElement>) => {
-    if (drag.current || e.pointerType === 'touch') return;
+    if (!drag.current && e.pointerType !== 'touch') hit(e);
+  };
+  const hit = (e: PointerEvent<SVGSVGElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
     if (!box.width) return;
     const x = ((e.clientX - box.left) * W) / box.width, y = ((e.clientY - box.top) * H) / box.height;
@@ -536,7 +546,7 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       <svg
         ref={svgRef} className="surface-svg" viewBox={`0 0 ${W} ${H}`} role="img" tabIndex={0} aria-label={aria} aria-describedby={hintId}
         onPointerDown={onPointerDown} onPointerMove={(e) => { onPointerMove(e); pick(e); }} onPointerUp={endDrag} onPointerCancel={endDrag}
-        onPointerLeave={() => { if (!drag.current) setCursor(null); }} onLostPointerCapture={endDrag} onKeyDown={onKeyDown}
+        onPointerLeave={(e) => { if (!drag.current && e.pointerType !== 'touch') setCursor(null); }} onLostPointerCapture={endDrag} onKeyDown={onKeyDown}
       >
         <g ref={layer.cursor} aria-hidden="true" />
         <g className="surface-axis" aria-hidden="true">
@@ -548,13 +558,13 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       </svg>
       </div>
       <figcaption>
-        <span className="chart-key chart-key--line tone-signal"><i /><MathText text={keyLabel ?? shown.keyLabel ?? t(`Theory ${labels.z}`, `Теория ${labels.z}`)} /></span>
-        {zSample && <span className="surface-key-sample"><i /><MathText text={shown.sampleLabel ?? t('Sample density (2D histogram)', 'Выборочная плотность (двумерная гистограмма)')} /></span>}
-        {overlay && <span className="surface-key-overlay"><i /><MathText text={shown.overlayLabel ?? t('Approximation', 'Приближение')} /></span>}
+        <span className="chart-key chart-key--line tone-signal"><i /><MathText text={keyLabel ?? surface.keyLabel ?? t(`Theory ${labels.z}`, `Теория ${labels.z}`)} /></span>
+        {zSample && <span className="surface-key-sample"><i /><MathText text={surface.sampleLabel ?? t('Sample density (2D histogram)', 'Выборочная плотность (двумерная гистограмма)')} /></span>}
+        {overlay && <span className="surface-key-overlay"><i /><MathText text={surface.overlayLabel ?? t('Approximation', 'Приближение')} /></span>}
         {wall && <span className="surface-key-wall"><i /><MathText text={wall.label} /></span>}
         <span className="surface-readout" aria-live="polite">
           {cursor && cursor[0] < xs.length && cursor[1] < ys.length
-            ? <MathText text={`$${labels.x.replace(/\$/g, '')} = ${sig4(xs[cursor[0]])}$, $${labels.y.replace(/\$/g, '')} = ${sig4(ys[cursor[1]])}$, ${labels.z.includes('$') ? labels.z : `$${labels.z}$`} $= ${sig4(z[cursor[1]][cursor[0]])}$${shown.rowNotes?.[cursor[1]] ? `; ${shown.rowNotes[cursor[1]]}` : ''}`} />
+            ? <MathText text={`$${labels.x.replace(/\$/g, '')} = ${sig4(xs[cursor[0]])}$, $${labels.y.replace(/\$/g, '')} = ${sig4(ys[cursor[1]])}$, ${labels.z.includes('$') ? labels.z : `$${labels.z}$`} $= ${sig4(z[cursor[1]][cursor[0]])}$${surface.rowNotes?.[cursor[1]] ? `; ${surface.rowNotes[cursor[1]]}` : ''}`} />
             : null}
         </span>
         <span id={hintId} className="surface-hint">{t('Drag or arrow keys turn it; Shift + arrows or the pointer read a point.', 'Поворачивайте перетаскиванием или стрелками; Shift + стрелки или указатель показывают значения в точке.')}</span>

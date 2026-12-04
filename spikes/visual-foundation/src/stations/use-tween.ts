@@ -2,15 +2,17 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { useStationReducedMotion } from '../motion-preference';
 import { easeOutCubic } from './surface-math.mjs';
 
-/** The shortest gap between two rendered steps of a glide. */
-const FRAME_MS = 33;
+/** The shortest gap between two rendered steps of a glide (about 30 a second); the 3D surface paints at the same cadence. */
+export const FRAME_MS = 33;
+/** How long a glide takes. */
+export const TWEEN_MS = 280;
 
 /**
  * Returns `target`, but when it changes, glides from the value currently shown to the new one over
  * `duration` ms with an ease-out. `mix(from, to, t)` returns the blend, or null when the two are not
  * comparable (then the value snaps). Reduced motion snaps. The frame loop is cancelled on unmount.
  */
-export function useTween<T>(target: T, mix: (from: T, to: T, t: number) => T | null, duration = 280): T {
+export function useTween<T>(target: T, mix: (from: T, to: T, t: number) => T | null, duration = TWEEN_MS): T {
   const reduced = useStationReducedMotion();
   const [value, setValue] = useState(target);
   const shown = useRef(target);
