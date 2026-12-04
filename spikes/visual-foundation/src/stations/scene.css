@@ -489,6 +489,24 @@ html:has(.orbital-lab) body {
   fill: var(--signal);
   opacity: 0.9;
 }
+/* A dense cloud: one path of round dots, the same 1.8 radius and colours as the circles above. */
+.chart-series--cloud path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.chart-series--cloud.tone-muted path {
+  stroke: #6a6a6a;
+}
+.chart-series--cloud:is(.tone-accent, .tone-signal) path {
+  stroke: var(--signal);
+  opacity: 0.9;
+}
+.chart-series--cloud[class*='tone-ghost-'] path {
+  stroke: var(--ghost);
+}
 .chart-series--band {
   fill: rgb(244 244 242 / 0.08);
   stroke: none;
@@ -538,6 +556,33 @@ html:has(.orbital-lab) body {
 }
 .chart-key--hist.tone-muted i {
   background: #4b4b4b;
+}
+/* A key looks like its mark: points and pmf are dots (centred in the 14 px a line key takes), a dashed rule is dashed. */
+.chart-key:is(.chart-key--points, .chart-key--pmf) i {
+  width: 6px;
+  height: 6px;
+  margin: 0 11px 0 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.chart-key:is(.chart-key--points, .chart-key--pmf):is(.tone-signal, .tone-accent) i {
+  background: var(--signal);
+}
+.chart-key:is(.chart-key--points, .chart-key--pmf).tone-muted i {
+  background: #7d7d7d;
+}
+.chart-key:is(.chart-key--points, .chart-key--pmf)[class*='tone-ghost-'] i {
+  background: var(--ghost);
+}
+.chart-key--points.chart-marker--open i {
+  width: 7px;
+  height: 7px;
+  background: none;
+  border: 1.4px solid var(--signal);
+}
+.chart-key--rule.tone-default i {
+  border-top-style: dashed;
 }
 .chart-empty {
   color: var(--quiet);
@@ -634,7 +679,23 @@ html:has(.orbital-lab) body {
   font: 11px var(--mono);
   letter-spacing: 0.02em;
 }
+/* The surface is three stacked layers of one size: box and wall (SVG), the surface itself (canvas), labels (SVG). */
+.surface-stage {
+  position: relative;
+}
+.surface-under,
+.surface-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.surface-under {
+  overflow: visible;
+}
 .surface-svg {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
@@ -656,35 +717,8 @@ html:has(.orbital-lab) body {
   fill: none;
   stroke: #2c2c2c;
 }
-.surface-quad {
-  fill: color-mix(in srgb, var(--signal) calc(var(--h, 0) * 85%), #151515);
-  stroke: rgb(232 228 133 / 0.28);
-  stroke-width: 0.5;
-  stroke-linejoin: round;
-}
-.surface-quad[data-on],
-.surface-bar3d[data-on] path {
-  stroke: var(--ink);
-  stroke-width: 1.1;
-}
-/* #84: bars (P(k) over a grid), an approximation sheet laid over them, a wall curve and a point readout. */
-.surface-bar-side {
-  fill: color-mix(in srgb, var(--signal) calc(var(--h, 0) * 55%), #121212);
-  stroke: rgb(232 228 133 / 0.22);
-  stroke-width: 0.5;
-}
-.surface-bar-top {
-  fill: color-mix(in srgb, var(--signal) calc(25% + var(--h, 0) * 70%), #1a1a1a);
-  stroke: rgb(232 228 133 / 0.4);
-  stroke-width: 0.5;
-}
-.surface-overlay {
-  fill: rgb(244 244 242 / 0.07);
-  stroke: rgb(244 244 242 / 0.45);
-  stroke-width: 0.6;
-  stroke-linejoin: round;
-  pointer-events: none;
-}
+/* #84: the surface, its bars and the approximation sheet are painted on a canvas (surface-3d.tsx takes their colours
+   from --ink and --signal); the wall curve and the point readout stay SVG. */
 .surface-wall-plane {
   fill: rgb(255 255 255 / 0.025);
   stroke: #2c2c2c;
@@ -726,14 +760,6 @@ html:has(.orbital-lab) body {
 }
 .surface-readout:empty {
   display: none;
-}
-.surface-stem line {
-  stroke: var(--ink);
-  stroke-width: 0.8;
-  opacity: 0.75;
-}
-.surface-stem circle {
-  fill: var(--ink);
 }
 .surface-axis path {
   fill: none;
@@ -2178,16 +2204,18 @@ html:has(.orbital-lab) body {
 .autoplay-draw {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 5px;
   font: 11px var(--mono);
   color: #a8a8a8;
 }
+/* The typed fields stand in the same row as the pace buttons: same height, square corners and rule colour. */
 .autoplay-pace input,
 .autoplay-draw input {
   width: 46px;
-  padding: 4px 6px;
-  border: 1px solid #3a3a3a;
-  border-radius: 4px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
   background: transparent;
   color: var(--ink);
   font: 12px var(--mono);

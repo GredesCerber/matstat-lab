@@ -74,7 +74,7 @@ test('Sum view: histogram of X + Y, factor arrows, and the product matches the s
   expect(xs).toHaveLength(2);
   expect(xs[0]).toBe(xs[1]);
 
-  await page.goto('/#lecture/9/2');
+  await page.goto('/#lecture/9/3');
   await page.getByRole('link', { name: /Multiply two characteristic functions/ }).first().click();
   await expect(page).toHaveURL(/#station\/charfn\?seed=122&/);
   await expect(page).toHaveURL(/view=1/);
