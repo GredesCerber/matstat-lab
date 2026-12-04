@@ -2,10 +2,12 @@
   "lecture": 7,
   "title": "The law of large numbers",
   "scientists": [
+    "cardano",
+    "bernoulli-jacob",
     "chebyshev",
     "markov",
     "khinchin",
-    "bernoulli-jacob",
+    "kolmogorov",
     "poisson",
     "cauchy"
   ],
@@ -13,8 +15,8 @@
   "story": true,
   "steps": [
     {
-      "title": "Chebyshev inequality",
-      "idea": "Draw one random variable again and again. How often does it land far from its mean? Chebyshev's answer needs nothing but the variance: at least $k$ standard deviations away happens with probability at most $1/k^2$, whatever the law.",
+      "title": "Markov and Chebyshev inequalities",
+      "idea": "The **law of large numbers** is a fundamental principle describing how averages behave as the number of trials grows: the difference between the expected and the actual value decreases. Its tools are two inequalities. Draw one random variable again and again: how often does it land far from its mean? Chebyshev's answer needs nothing but the variance: at least $k$ standard deviations away happens with probability at most $1/k^2$, whatever the law.",
       "figure": {
         "id": "lln-corridor",
         "beat": "tail",
@@ -53,10 +55,11 @@
           }
         }
       ],
+      "example": "Class experiment (teacher's task). Take an online reaction-time test 5 times and write down the results in milliseconds. Compute your mean reaction, then pool the group's data and find the mean of all participants. Whose mean is more stable: one student's (5 values) or the group's (about 100)? This lecture explains why.\n\nExample. The mean weight of a potato tuber is 120 g. Estimate the probability that a tuber taken at random weighs at most 360 g.\nSolution. Experiment: take a tuber at random. Variable $X$: its weight, $X \\ge 0$, $M(X) = 120$. Event: $X \\le 360$. By Markov's inequality $P(X \\le 360) \\ge 1 - \\dfrac{120}{360} = \\dfrac23$.\nAnswer: at least $2/3$.",
       "layers": {
         "intuition": "The coral bars are the draws that strayed far. The yellow bar is what Chebyshev promises at worst. The promise always holds, but for a bell-shaped law it is many times too generous.",
-        "definition": "Chebyshev's inequality: if $D\\xi$ is finite, then for every $\\varepsilon > 0$, $P\\bigl(|\\xi - M\\xi| \\ge \\varepsilon\\bigr) \\le \\dfrac{D\\xi}{\\varepsilon^2}$. With $\\varepsilon = k\\sigma$ the bound is $1/k^2$.",
-        "details": "It follows from Markov's inequality $P(\\eta \\ge t) \\le M\\eta / t$ for $\\eta \\ge 0$, applied to $\\eta = (\\xi - M\\xi)^2$ and $t = \\varepsilon^2$."
+        "definition": "**Theorem (Markov's inequality).** If $X$ takes only non-negative values and has the expectation $M(X)$, then for any $A > 0$: $P(X > A) \\le \\dfrac{M(X)}{A}$, that is $P(X \\le A) \\ge 1 - \\dfrac{M(X)}{A}$. **Theorem (Chebyshev's inequality).** If $X$ has $M(X) = a$ and the variance $D(X)$, then for any $\\varepsilon > 0$: $P(|X - a| \\ge \\varepsilon) \\le \\dfrac{D(X)}{\\varepsilon^2}$, that is $P(|X - a| < \\varepsilon) \\ge 1 - \\dfrac{D(X)}{\\varepsilon^2}$.",
+        "details": "Chebyshev's inequality follows from Markov's applied to $(X - a)^2$ and $A = \\varepsilon^2$. With $\\varepsilon = k\\sigma$ the bound is $1/k^2$."
       },
       "scientists": [
         "chebyshev",
@@ -65,7 +68,7 @@
     },
     {
       "title": "Running means settle",
-      "idea": "Now average: after each new draw, take the mean of all draws so far. Five independent sequences start wild, but as $n$ grows each running mean is pulled towards the same line, the expectation $a$.",
+      "idea": "Now average: after each new draw, take the mean of all draws so far. Five independent sequences start wild, but as $n$ grows each running mean is pulled to the same line, the expectation $a$. G. Cardano (1501–1576, Italy) noticed that the accuracy of empirical statistics improves with the number of trials; J. Bernoulli (1655–1705, Switzerland) in *The Art of Conjecturing* (1713) made the first attempt to state the law; P. L. Chebyshev (1821–1894, Russia) gave a rigorous proof and a generalisation.",
       "figure": {
         "id": "lln-corridor",
         "beat": "paths",
@@ -100,6 +103,18 @@
           }
         }
       ],
+      "layers": {
+        "intuition": "The axis of $n$ is logarithmic: the first ten draws take as much room as the next ninety. That is where the paths are wild; later they barely move.",
+        "details": "A. A. Markov (1856–1922, Russia) continued Chebyshev's work and proved the law for some kinds of dependent variables. In the 20th century A. Ya. Khinchin (1894–1959) and A. N. Kolmogorov (1903–1987) continued the research and created the general theory of random processes."
+      },
+      "scientists": [
+        "cardano",
+        "bernoulli-jacob",
+        "chebyshev",
+        "markov",
+        "khinchin",
+        "kolmogorov"
+      ],
       "experiment": {
         "station": "convergence",
         "seed": 707,
@@ -109,14 +124,11 @@
           "scale": 1
         },
         "label": "Watch the running mean"
-      },
-      "layers": {
-        "intuition": "The axis of $n$ is logarithmic: the first ten draws take as much room as the next ninety. That is where the paths are wild; later they barely move."
       }
     },
     {
-      "title": "A corridor of many paths",
-      "idea": "Draw a corridor $a \\pm \\varepsilon$ and run two hundred paths. At each $n$ count the paths outside it. Chebyshev's inequality for the mean, whose variance is $\\sigma^2/n$, bounds that share by $\\sigma^2/(n\\varepsilon^2)$, and the bound falls to zero.",
+      "title": "Chebyshev's theorem: a corridor of many paths",
+      "idea": "Draw a corridor $a \\pm \\varepsilon$ and run two hundred paths. At each $n$ count the paths outside it. The mean $\\bar X_n$ has the variance $\\sigma^2/n$, so Chebyshev's inequality bounds that share by $\\sigma^2/(n\\varepsilon^2)$, and the bound falls to zero: this is **Chebyshev's theorem**.",
       "figure": {
         "id": "lln-corridor",
         "beat": "paths",
@@ -151,8 +163,9 @@
           }
         }
       ],
+      "example": "Example. How many measurements of tree cross-sections are needed so that, with probability at least 0.95, the mean diameter differs from the true value $a$ by at most 2 cm, if the standard deviation does not exceed 10 cm?\nSolution. Experiment: measure a tree chosen at random; $n$ — the number of trees. Variable $X_i$: the diameter at the $i$-th measurement, $\\sigma(X_i) \\le 10$. Event: $|\\bar X_n - a| < 2$.\n$P \\ge 1 - \\dfrac{\\sigma^2}{n\\varepsilon^2} = 1 - \\dfrac{100}{4n} \\ge 0.95$, so $n \\ge \\dfrac{100}{4 \\cdot 0.05} = 500$.\nAnswer: at least 500 measurements.",
       "layers": {
-        "definition": "Chebyshev's theorem: if $X_1, X_2, \\dots$ are independent with the same mean $a$ and variances bounded by one constant, then $\\bar X_n \\to a$ in probability: $P\\bigl(|\\bar X_n - a| \\ge \\varepsilon\\bigr) \\to 0$ for every $\\varepsilon > 0$."
+        "definition": "**Theorem (Chebyshev).** If the variances of $n$ independent random variables $X_1, X_2, \\ldots, X_n$ are bounded by one and the same constant $C$, then as $n$ grows without bound the arithmetic mean of the variables converges in probability to the arithmetic mean of their expectations: $\\lim\\limits_{n\\to\\infty} P\\Bigl(\\Bigl|\\dfrac{1}{n}\\sum X_i - \\dfrac{1}{n}\\sum a_i\\Bigr| < \\varepsilon\\Bigr) = 1$. **Corollary.** If moreover all $M(X_i) = a$, then $\\bar X_n \\to a$ in probability."
       },
       "scientists": [
         "chebyshev"
@@ -165,8 +178,8 @@
       ]
     },
     {
-      "title": "The bound against reality",
-      "idea": "Lay the two curves side by side. The dashed curve is Chebyshev's bound; the coral area is the real share of paths outside the corridor. The real share falls much faster: the bound is a guarantee for every law, not a forecast.",
+      "title": "Bernoulli's theorem. The bound against reality",
+      "idea": "Lay the two curves side by side. The dashed curve is Chebyshev's bound; the coral area is the real share of paths outside the corridor. The real share falls much faster: the bound is a guarantee for every law, not a forecast. For the relative frequency of an event the same law is **Bernoulli's theorem**.",
       "figure": {
         "id": "lln-corridor",
         "beat": "share",
@@ -201,17 +214,20 @@
           }
         }
       ],
+      "example": "Example. When stamping plastic plates, 3% are defective. Estimate the probability that in a batch of 1000 plates the share of defects deviates from 3% by less than 1%.\nSolution. Experiment: check a plate at random; $n = 1000$. Event $A$: the plate is defective, $p = 0.03$, $q = 0.97$. Event: $|m/n - 0.03| < 0.01$.\n$P \\ge 1 - \\dfrac{0.03 \\cdot 0.97}{1000 \\cdot 0.01^2} = 1 - 0.291 = 0.709$.\nAnswer: at least 0.709 (the integral de Moivre–Laplace theorem gives about 0.94).",
       "layers": {
-        "details": "Khinchin showed that a finite mean is enough: for independent identically distributed $X_i$ with $MX_i = a$, $\\bar X_n \\to a$ in probability even without a variance. For a share of successes in Bernoulli trials the same law is Bernoulli's theorem: the frequency $m/n$ tends to $p$."
+        "definition": "**Theorem (Bernoulli).** The relative frequency of an event in $n$ repeated independent trials, in each of which it occurs with the same probability $p$, converges in probability to $p$ as $n$ grows: $P\\Bigl(\\Bigl|\\dfrac{m}{n} - p\\Bigr| < \\varepsilon\\Bigr) \\ge 1 - \\dfrac{pq}{n\\varepsilon^2} \\to 1$. It is a special case of Chebyshev's theorem. **Theorem (Poisson).** If the probabilities in the trials are $p_1, \\ldots, p_n$, the relative frequency converges to their mean $\\frac1n\\sum p_i$.",
+        "details": "The meaning (teacher's slide): with a large number $n$ of trials it is practically certain that the relative frequency $m/n$, a random quantity, differs as little as we like from the non-random $p$, that is, it practically stops being random. Bernoulli's theorem justifies replacing an unknown probability by the relative frequency. A. Ya. Khinchin showed that a finite mean is enough: for independent identically distributed $X_i$ the law holds even without a variance."
       },
       "scientists": [
-        "khinchin",
-        "bernoulli-jacob"
+        "bernoulli-jacob",
+        "poisson",
+        "khinchin"
       ]
     },
     {
-      "title": "When it fails",
-      "idea": "The Cauchy law has no mean: the integral for it diverges. The mean of $n$ Cauchy draws is again Cauchy with the same spread, so the running means never settle. However large $n$ gets, the share of paths outside the corridor stays.",
+      "title": "When the law fails",
+      "idea": "Every theorem above needs a finite expectation. The Cauchy law has none: its integral diverges. The mean of $n$ Cauchy values is again Cauchy with the same spread, so the running means never settle. However large $n$ grows, the share of paths outside the corridor does not shrink.",
       "figure": {
         "id": "lln-corridor",
         "beat": "paths",
@@ -246,6 +262,7 @@
           }
         }
       ],
+      "example": "Trap: «more data always helps». Only if the law has a finite mean. Before averaging, check the conditions of the theorem: independence, a common bound on the variances, a finite expectation.",
       "scientists": [
         "cauchy",
         "poisson"
@@ -256,6 +273,20 @@
           "step": 6
         }
       ]
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "Markov's and Chebyshev's inequalities bound the probability of large deviations using only $M(X)$ and $D(X)$. Chebyshev's theorem: the arithmetic mean of many independent variables with bounded variances practically stops being random. Bernoulli's theorem: the relative frequency tends to the probability, which justifies the statistical definition. The bounds are guarantees, not forecasts, and they need a finite mean. Next: not only where the mean goes, but what shape its deviations take — the central limit theorem.",
+      "figure": {
+        "id": "lln-corridor",
+        "beat": "tail",
+        "params": {
+          "law": 0,
+          "k": 2
+        }
+      },
+      "example": "1. The mean daily water consumption of a village is 50 000 l. Estimate the probability that on a given day it does not exceed 150 000 l.\n2. $D(X) = 0.001$. Estimate $P(|X - M(X)| < 0.1)$.\n3. How many times must a coin be tossed so that by Chebyshev's inequality the relative frequency of heads differs from 0.5 by less than 0.1 with probability at least 0.9?",
+      "notes": "Answers. 1: Markov, $\\ge 1 - 50/150 = 2/3$. 2: $\\ge 1 - 0.001/0.01 = 0.9$. 3: $1 - \\dfrac{0.25}{0.01n} \\ge 0.9$, $n \\ge 250$."
     }
   ]
 }

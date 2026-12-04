@@ -16,9 +16,18 @@ export function ticks(lo: number, hi: number, target = 5) {
   for (let i = first; i <= last; i++) out.push(Number((i * step).toPrecision(12)) || 0);
   return out;
 }
+/** Tick labels: each formatted once per language and precision (toLocaleString is slow, a glide repeats them). */
+const tickTexts = new Map<string, string>();
 const tickText = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
-  return v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
+  const key = `${locale()}|${digits}|${v}`;
+  let out = tickTexts.get(key);
+  if (out === undefined) {
+    if (tickTexts.size > 2000) tickTexts.clear();
+    out = v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
+    tickTexts.set(key, out);
+  }
+  return out;
 };
 
 /**
@@ -27,6 +36,9 @@ const tickText = (v: number, step: number) => {
  * points, band (area between y and y2), rule (vertical marker at x[0]). `tone` picks the colour.
  */
 type Frame = { series: Series[]; ext: [number, number, number, number] | null };
+/** Above this many points (without a marker) a points series is drawn as one path; below it, one circle per point. */
+const DENSE_POINTS = 150;
+const CLOUD_PATHS = 12;
 
 /** Axis extents [x0, x1, y0, y1] for a series list, honouring fixed domains; null when there is nothing to plot. */
 function extents(series: Series[], dx?: [number, number], dy?: [number, number]): Frame['ext'] {
@@ -142,7 +154,18 @@ export function Chart({
                 <g key={i}><line x1={sx(x)} x2={sx(x)} y1={base} y2={sy(y)} />{r > 0 && <circle cx={sx(x)} cy={sy(y)} r={r} />}</g>
               ))}</g>;
             }
-            if (s.kind === 'points') return <g key={s.id + si} className={`${cls}${s.marker ? ` chart-marker--${s.marker}` : ''}`}>{pts(s).map(([x, y], i) => <circle key={i} cx={sx(x)} cy={sy(y)} r={s.marker ? 3.6 : 1.8} />)}</g>;
+            if (s.kind === 'points') {
+              const p = pts(s);
+              // A dense cloud is drawn as round dots (a zero-length segment each) in CLOUD_PATHS paths, point i in path
+              // i mod CLOUD_PATHS: a few elements to update per glide step instead of hundreds of circles, which made every
+              // frame of a glide a full style and paint pass. Dots in different paths still add up where the cloud is dense.
+              if (!s.marker && p.length > DENSE_POINTS) {
+                const d = Array.from({ length: CLOUD_PATHS }, () => '');
+                p.forEach(([x, y], i) => (d[i % CLOUD_PATHS] += `M${sx(x).toFixed(1)},${sy(y).toFixed(1)}h0`));
+                return <g key={s.id + si} className={`${cls} chart-series--cloud`}>{d.map((path, i) => <path key={i} d={path} />)}</g>;
+              }
+              return <g key={s.id + si} className={`${cls}${s.marker ? ` chart-marker--${s.marker}` : ''}`}>{p.map(([x, y], i) => <circle key={i} cx={sx(x)} cy={sy(y)} r={s.marker ? 3.6 : 1.8} />)}</g>;
+            }
             if (s.kind === 'rule') return <g key={s.id + si} className={cls}>{s.x.filter(finite).map((x, i) => <line key={i} x1={sx(x)} x2={sx(x)} y1={T} y2={H - B} />)}</g>;
             return <path key={s.id + si} className={cls} d={s.kind === 'ecdf' ? steps(s) : poly(s)} />;
           })}
@@ -157,7 +180,7 @@ export function Chart({
       </svg>
       <figcaption>
         {series.filter((s, i) => s.label && series.findIndex((t) => t.label === s.label && t.kind === s.kind && t.tone === s.tone) === i).map((s, si) => (
-          <span key={s.id + si} className={`chart-key chart-key--${s.kind} tone-${s.tone ?? 'default'}`}><i /><MathText text={s.label} /></span>
+          <span key={s.id + si} className={`chart-key chart-key--${s.kind} tone-${s.tone ?? 'default'}${s.marker ? ` chart-marker--${s.marker}` : ''}`}><i /><MathText text={s.label} /></span>
         ))}
       </figcaption>
     </figure>
