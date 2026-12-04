@@ -22,7 +22,7 @@ for (const language of ['en', 'ru']) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/?lang=${language}#orbit/probability`);
     // Check the complete live inventory, so adding a station requires a reviewed mapping.
-    const ids = await page.evaluate(async () => (await import('/src/stations/catalog.ts')).stations.map(s => s.id));
+    const ids = await page.evaluate(async () => (await import('/src/app/stations/catalog.ts')).stations.map(s => s.id));
     expect([...ids].sort()).toEqual(Object.keys(expected).sort());
     for (const [id, tag] of Object.entries(expected)) {
       await page.goto(`/?lang=${language}#station/${id}`);

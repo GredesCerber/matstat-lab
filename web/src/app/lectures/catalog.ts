@@ -1,7 +1,7 @@
 import type { FigureRef, Lecture, Step } from './script';
 
-/** Every lecture script in `spikes/visual-foundation/lectures/LNN.json`, bundled at build time. */
-const files = import.meta.glob<Lecture>('../../lectures/L[0-9][0-9].json', { eager: true, import: 'default' });
+/** Every lecture script in `web/src/app/content/lectures/LNN.json`, bundled at build time. */
+const files = import.meta.glob<Lecture>('../content/lectures/L[0-9][0-9].json', { eager: true, import: 'default' });
 export const lectures: Lecture[] = Object.values(files).sort((a, b) => a.lecture - b.lecture);
 export const findLecture = (n: number) => lectures.find((l) => l.lecture === n) ?? null;
 

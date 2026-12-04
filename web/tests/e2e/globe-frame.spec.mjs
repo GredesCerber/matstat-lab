@@ -7,7 +7,7 @@ const FRAME = { width: 1920, height: 1080, dpr: 1.75, yaw: 0, mesh: false, cue: 
 test('static layers make no gradients after the first frame', async ({ page }) => {
   await page.goto('/#about');
   const calls = await page.evaluate(async (frame) => {
-    const { earthPlate } = await import('/src/globe.tsx');
+    const { earthPlate } = await import('/src/app/globe.tsx');
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(frame.width * frame.dpr);
     canvas.height = Math.round(frame.height * frame.dpr);
@@ -42,7 +42,7 @@ test('paint() at 1920×1080, DPR 1.75 costs the main thread at most 70% of main'
     document.body.append(canvas);
     const painters = {
       before: (await import('/tests/fixtures/globe-main/globe.tsx')).earthPlate(canvas),
-      after: (await import('/src/globe.tsx')).earthPlate(canvas),
+      after: (await import('/src/app/globe.tsx')).earthPlate(canvas),
     };
     const times = { before: [], after: [] };
     const round = (key) => new Promise((done) => {
@@ -79,7 +79,7 @@ test('the globe looks the same as on main', async ({ page }) => {
     let worst = 0;
     for (const [time, yaw] of [[0, 0], [7.3, 1.1], [19, -2.4]]) {
       const a = await draw('/tests/fixtures/globe-main/globe.tsx', time, yaw);
-      const b = await draw('/src/globe.tsx', time, yaw);
+      const b = await draw('/src/app/globe.tsx', time, yaw);
       // compared as the eye sees it: each channel premultiplied (as composited) and averaged over 4×4 pixel blocks,
       // then the largest difference of the four channel means. An edge anti-aliased a little differently (one path
       // per tone instead of one fillRect each, GPU or CPU raster) does not count; a moved, missing or recoloured

@@ -11,7 +11,7 @@ export * from './i18n-core';
 
 // ---------------------------------------------------------------- kernel text
 type Dict = ReturnType<typeof compileDictionary>;
-const kernelFiles = import.meta.glob<Record<string, string>>('../i18n/ru/kernels/*.json', { eager: true, import: 'default' });
+const kernelFiles = import.meta.glob<Record<string, string>>('./content/i18n/ru/kernels/*.json', { eager: true, import: 'default' });
 const kernelDicts = new Map<string, Dict>();
 /** Text a station kernel computed, in the current language. */
 export function kernelText(kernel: string, text: string): string;
@@ -20,14 +20,14 @@ export function kernelText(kernel: string, text: string | undefined) {
   if (getLang() === 'en' || !text) return text;
   let dict = kernelDicts.get(kernel);
   if (!dict) {
-    dict = compileDictionary(commonKernels as Record<string, string>, kernelFiles[`../i18n/ru/kernels/${kernel}.json`]);
+    dict = compileDictionary(commonKernels as Record<string, string>, kernelFiles[`./content/i18n/ru/kernels/${kernel}.json`]);
     kernelDicts.set(kernel, dict);
   }
   return translateText(text, dict);
 }
 
 // ---------------------------------------------------------------- lectures and scientists
-const lectureFiles = import.meta.glob<Record<string, string>>('../i18n/ru/lectures/L[0-9][0-9].json', { eager: true, import: 'default' });
+const lectureFiles = import.meta.glob<Record<string, string>>('./content/i18n/ru/lectures/L[0-9][0-9].json', { eager: true, import: 'default' });
 const lectureDicts = new Map<number, Dict>();
 /** A lecture script's text (title, step, example, notes, a formula line) in the current language. */
 export function lectureText(n: number, text: string): string;
@@ -36,7 +36,7 @@ export function lectureText(n: number, text: string | undefined) {
   if (getLang() === 'en' || !text) return text;
   let dict = lectureDicts.get(n);
   if (!dict) {
-    dict = compileDictionary(lectureFiles[`../i18n/ru/lectures/L${String(n).padStart(2, '0')}.json`]);
+    dict = compileDictionary(lectureFiles[`./content/i18n/ru/lectures/L${String(n).padStart(2, '0')}.json`]);
     lectureDicts.set(n, dict);
   }
   return translateText(text, dict);
