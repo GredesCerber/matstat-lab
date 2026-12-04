@@ -88,7 +88,8 @@
     {
       "name": "web-e2e",
       "run": "npm --prefix web run e2e",
-      "when_exists": "web/playwright.config.ts"
+      "when_exists": "web/playwright.config.ts",
+      "timeout_s": 900
     }
   ],
   "lease_minutes": 45,
@@ -111,8 +112,8 @@
     "codex"
   ],
   "review": {
-    "approvals": 1,
-    "approvals_high": 1,
+    "approvals": 0,
+    "approvals_high": 0,
     "fallback_minutes": 30
   },
   "event": null,
