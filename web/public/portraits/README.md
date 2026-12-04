@@ -1,6 +1,6 @@
 # Scientist portraits (owner's ASCII art)
 
-One plain-text file per scientist: `<slug>.txt`, slugs from `spikes/visual-foundation/lectures/scientists.json`.
+One plain-text file per scientist: `<slug>.txt`, slugs from `web/src/app/content/lectures/scientists.json`.
 An empty file shows a labelled placeholder (name, years, one-line contribution).
 
 Slot size: **40 columns × 20 lines** at full size, UTF-8, monospace characters only (a tab counts as 4 spaces).
