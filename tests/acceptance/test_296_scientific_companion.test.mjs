@@ -16,7 +16,7 @@ const stations = [...catalogue.matchAll(/\{ kind: '(\w+)', id: '([^']+)'[^\n]*?(
   .map(m => ({ kind: m[1], id: m[2], kernel: m[3], module: m[4] }));
 const words = text => text.trim().split(/\s+/).length;
 const sorted = xs => [...xs].sort();
-const hash = text => createHash('sha256').update(text).digest('hex');
+const hash = text => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
 function stationHref(e) {
   const pairs = [...(e.seed == null ? [] : [['seed', e.seed]]), ...Object.entries(e.params ?? {})];
   return `#station/${e.station}${pairs.length ? '?' + pairs.map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`).join('&') : ''}`;
@@ -134,6 +134,11 @@ function checkExamples(data) {
 }
 
 test('#296: all stations and all 12 scripts retain truthful source steps and exact deep links', () => checkCoverage(fixture()));
+test('#296: source digests ignore checkout line endings while retaining text changes', () => {
+  assert.equal(hash('source\r\ntext\r\n'), hash('source\ntext\n'));
+  assert.notEqual(hash('source\r\ntext\r\n'), hash('source\nchanged\n'));
+  assert.equal(fixture().provenance.hashEncoding, 'UTF-8 text normalized to LF');
+});
 test('#296: short and optional layers, formulas, assumptions and actual parameter names', async () => checkContent(fixture()));
 test('#296: every worked example has fixed inputs and an independent numerical check', () => checkExamples(fixture()));
 test('#296: selected worked references also match existing numerical kernel boundaries', async () => {

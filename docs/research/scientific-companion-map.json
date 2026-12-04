@@ -3,10 +3,11 @@
   "provenance": {
     "sourceCommit": "4e1ca14a3aa20155bd303cd3185af12ec308c3bc",
     "cataloguePath": "spikes/visual-foundation/src/stations/catalog.ts",
-    "catalogueSha256": "3de3d6c1eceafcba2c578feab79bde51084f165dde61f8cd38dc734bc4c57d21",
+    "catalogueSha256": "2d3fc5ee0ae765feb2d9b744cab89a6f4b51c840643f82bd017b2452deb7495b",
     "lectureRoot": "spikes/visual-foundation/lectures",
     "referenceGuide": "https://github.com/GredesCerber/matstat-lab/blob/79d48dbee1bd152bb014e9ccbf785b827a36dd12/design/scientific-instrument/REFERENCES.md",
-    "checkedWith": "Node.js v24.15.0; no generated Monte Carlo results in this content map"
+    "checkedWith": "Node.js v24.15.0; no generated Monte Carlo results in this content map",
+    "hashEncoding": "UTF-8 text normalized to LF"
   },
   "readingContract": {
     "language": "en",
@@ -33,7 +34,7 @@
       "lecture": 1,
       "title": "The notion of probability",
       "status": "ready",
-      "sha256": "5c5db92ca39f7f7aff79f8f014e61a58f28b52b0aa71732266fe47e46e422740",
+      "sha256": "aeb2af7659bd568ddd7e07d84f49ac45991077f67546437176a5bce31db2d4a8",
       "steps": [
         {
           "step": 1,
@@ -304,7 +305,7 @@
       "lecture": 2,
       "title": "Conditional probability and independence",
       "status": "ready",
-      "sha256": "a74ef3cd8c31b564f262fd42a2c4cfd5270b18b2ff54dc82f7a1072428a82fad",
+      "sha256": "8fbb8940183e4cc781db328412d3fb34572d6c51d32a2498f23d08ade8cdfc91",
       "steps": [
         {
           "step": 1,
@@ -408,7 +409,7 @@
       "lecture": 3,
       "title": "The Bernoulli scheme and its approximations",
       "status": "ready",
-      "sha256": "76fd1511c274a9b5fe876608f5535f0346157d448febd71cf5317aff83daf219",
+      "sha256": "2a1657b50ba4f122762b0e8b10fd073d3a35ddca1b41f6ddc34e2c3c4494ec8c",
       "steps": [
         {
           "step": 1,
@@ -608,7 +609,7 @@
       "lecture": 4,
       "title": "Axioms of probability and geometric probability",
       "status": "draft",
-      "sha256": "82a46d0cf669d839a5c4285461d63cfa75bc41b70990bd15ac03d90461ccdcc2",
+      "sha256": "3615e8e60c9960d3defae087b3bed3ca7bdc87ec888684c5f373a267560c5756",
       "steps": [
         {
           "step": 1,
@@ -641,7 +642,7 @@
       "lecture": 5,
       "title": "Random variables and their distributions",
       "status": "draft",
-      "sha256": "414fb9bba23cd0c708c64af0a3934816d21d83bc9fea63d709edb4da7ecf288e",
+      "sha256": "655c567206dac79641dfc7e5b923bd3038c8cbf25b21ed4161aec516a10630c6",
       "steps": [
         {
           "step": 1,
@@ -679,7 +680,7 @@
       "lecture": 6,
       "title": "Numerical characteristics, functions and sums of random variables",
       "status": "draft",
-      "sha256": "c14fbbaaa9964a4328dcab6406880a6e83d30013c590656047486c972d4d158c",
+      "sha256": "5fc988c3c47194c805e3d4b547ce60a6b5e568689a167a078adfc4ee2432b663",
       "steps": [
         {
           "step": 1,
@@ -712,7 +713,7 @@
       "lecture": 7,
       "title": "The law of large numbers",
       "status": "draft",
-      "sha256": "439ed5f0d836e618316e5068b4ae35f6b50b613cf96d407d2d45671840c96ab0",
+      "sha256": "c6437b646f7d291996204e37bb9d65978b7220f24fb64d2e7ac3f475c94d87a5",
       "steps": [
         {
           "step": 1,
@@ -756,7 +757,7 @@
       "lecture": 8,
       "title": "The central limit theorem",
       "status": "draft",
-      "sha256": "c8f61982517540bd6d57f9f2f443f7dfd7c57ec5bb53165ac456a1a04434ac11",
+      "sha256": "c5bab6253d6c864421ec6df2abafd65e80232164ee1c50e9d6cbf18d922d21aa",
       "steps": [
         {
           "step": 1,
@@ -816,7 +817,7 @@
       "lecture": 9,
       "title": "Characteristic functions and the de Moivre–Laplace theorem",
       "status": "draft",
-      "sha256": "f3e3cfbfb6f31bde1678579f1327aea6842fd79681a030d5807b23db0aaad891",
+      "sha256": "3242ed0ecdc15567af461548d84b20a9f8554eca0a7c6cd0ca1bb0d2b6db59f1",
       "steps": [
         {
           "step": 1,
@@ -879,7 +880,7 @@
       "lecture": 10,
       "title": "Samples and goodness of fit",
       "status": "draft",
-      "sha256": "eee0436c26ae98a84fc956d9ad6a1197af1ec6f5cee6ecb8037451e42bced1a3",
+      "sha256": "b6d90cc10a101fbd8eecb8e0842a09ef4a081c303c4e972be9553a578e995f3e",
       "steps": [
         {
           "step": 1,
@@ -938,7 +939,7 @@
       "lecture": 11,
       "title": "Point estimates and confidence intervals",
       "status": "draft",
-      "sha256": "bf22278de5714492bdc866c764102a2e64cc5ebf146b0d5ef00b4c8442678264",
+      "sha256": "43469e012201b1b6c771c3cce92b4a56c21ee9327622f8b1391ef404b69c8836",
       "steps": [
         {
           "step": 1,
@@ -999,7 +1000,7 @@
       "lecture": 12,
       "title": "Testing statistical hypotheses",
       "status": "draft",
-      "sha256": "6ab31a04418528fe4a57a3dd0f56a2ffeceeea8f3cc8eca4f9d20c2e527052a5",
+      "sha256": "0f8e3519ef95e67cee84c62e0bafa06316bcee1fcac382e7f1a04a5cc005ddb0",
       "steps": [
         {
           "step": 1,
