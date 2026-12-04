@@ -111,8 +111,8 @@
     "codex"
   ],
   "review": {
-    "approvals": 1,
-    "approvals_high": 1,
+    "approvals": 0,
+    "approvals_high": 0,
     "fallback_minutes": 30
   },
   "event": null,
