@@ -32,23 +32,23 @@
   "lectures": [
     {
       "lecture": 1,
-      "title": "The notion of probability",
+      "title": "Basic notions of probability theory",
       "status": "ready",
-      "sha256": "aeb2af7659bd568ddd7e07d84f49ac45991077f67546437176a5bce31db2d4a8",
+      "sha256": "09d92e7144bf1b456cc5d847db1a8761c51f43166563d14c291e6efb4e6dca57",
       "steps": [
         {
           "step": 1,
-          "title": "What a random event is",
+          "title": "Trial and event",
           "href": "#lecture/1/1"
         },
         {
           "step": 2,
-          "title": "Where probability began",
+          "title": "Where probability theory began",
           "href": "#lecture/1/2"
         },
         {
           "step": 3,
-          "title": "Outcomes and operations on events",
+          "title": "Kinds of events. A complete group",
           "href": "#lecture/1/3",
           "experiment": {
             "station": "events",
@@ -59,22 +59,17 @@
               "a": 9,
               "relB": 1,
               "b": 6,
-              "op": 2,
+              "op": 4,
               "n": 3600
             },
-            "label": "Light up $A \\cup B$ on two dice"
+            "label": "Light up the opposite event $\\bar A$"
           },
-          "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=2&n=3600"
+          "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=4&n=3600"
         },
         {
           "step": 4,
-          "title": "Kolmogorov's axioms",
-          "href": "#lecture/1/4"
-        },
-        {
-          "step": 5,
-          "title": "Consequences of the axioms",
-          "href": "#lecture/1/5",
+          "title": "Space of elementary events. Operations on events",
+          "href": "#lecture/1/4",
           "experiment": {
             "station": "events",
             "seed": 101,
@@ -87,34 +82,14 @@
               "op": 2,
               "n": 3600
             },
-            "label": "Check the addition theorem"
+            "label": "Light up $A + B$ on two dice"
           },
           "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=2&n=3600"
         },
         {
-          "step": 6,
-          "title": "Independent events",
-          "href": "#lecture/1/6",
-          "experiment": {
-            "station": "events",
-            "seed": 7,
-            "params": {
-              "experiment": 0,
-              "relA": 1,
-              "a": 7,
-              "relB": 1,
-              "b": 6,
-              "op": 3,
-              "n": 3600
-            },
-            "label": "Compare $P(AB)$ with $P(A)\\,P(B)$"
-          },
-          "stationHref": "#station/events?seed=7&experiment=0&relA=1&a=7&relB=1&b=6&op=3&n=3600"
-        },
-        {
-          "step": 7,
-          "title": "Counting: vectors, arrangements, permutations",
-          "href": "#lecture/1/7",
+          "step": 5,
+          "title": "Combinatorics. Arrangements and permutations",
+          "href": "#lecture/1/5",
           "experiment": {
             "station": "combinatorics",
             "seed": 3,
@@ -122,14 +97,14 @@
               "scheme": 0,
               "n": 3
             },
-            "label": "List the permutations of three volumes"
+            "label": "List the permutations of three exams"
           },
           "stationHref": "#station/combinatorics?seed=3&scheme=0&n=3"
         },
         {
-          "step": 8,
+          "step": 6,
           "title": "Combinations",
-          "href": "#lecture/1/8",
+          "href": "#lecture/1/6",
           "experiment": {
             "station": "combinatorics",
             "seed": 130,
@@ -143,9 +118,9 @@
           "stationHref": "#station/combinatorics?seed=130&scheme=1&n=4&k=2"
         },
         {
-          "step": 9,
-          "title": "The urn scheme",
-          "href": "#lecture/1/9",
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
           "experiment": {
             "station": "urn",
             "seed": 101,
@@ -161,9 +136,9 @@
           "stationHref": "#station/urn?seed=101&view=1&scheme=3&n=3&k=2&R=2000"
         },
         {
-          "step": 10,
-          "title": "Combinations with repetition: the lecture's slip",
-          "href": "#lecture/1/10",
+          "step": 8,
+          "title": "Combinations with repetition: a trap",
+          "href": "#lecture/1/8",
           "experiment": {
             "station": "urn",
             "seed": 6,
@@ -179,14 +154,14 @@
           "stationHref": "#station/urn?seed=6&view=1&scheme=3&n=2&k=3&R=4000"
         },
         {
-          "step": 11,
-          "title": "Newton's binomial and binomial coefficients",
-          "href": "#lecture/1/11"
+          "step": 9,
+          "title": "Newton's binomial",
+          "href": "#lecture/1/9"
         },
         {
-          "step": 12,
-          "title": "Classical probability",
-          "href": "#lecture/1/12",
+          "step": 10,
+          "title": "Classical definition of probability",
+          "href": "#lecture/1/10",
           "experiment": {
             "station": "events",
             "seed": 36,
@@ -204,14 +179,14 @@
           "stationHref": "#station/events?seed=36&experiment=0&relA=0&a=9&relB=1&b=6&op=0&n=3600"
         },
         {
-          "step": 13,
+          "step": 11,
           "title": "Samples with a given number of red balls",
-          "href": "#lecture/1/13"
+          "href": "#lecture/1/11"
         },
         {
-          "step": 14,
-          "title": "The hypergeometric law",
-          "href": "#lecture/1/14",
+          "step": 12,
+          "title": "Hypergeometric distribution",
+          "href": "#lecture/1/12",
           "experiment": {
             "station": "urn",
             "seed": 8,
@@ -223,19 +198,19 @@
               "s": 2,
               "R": 4000
             },
-            "label": "Draw from the urn of example 8"
+            "label": "Draw 4 balls from an urn of 10"
           },
           "stationHref": "#station/urn?seed=8&view=2&N=10&K=4&r=4&s=2&R=4000"
         },
         {
-          "step": 15,
-          "title": "Polynomial coefficients",
-          "href": "#lecture/1/15"
+          "step": 13,
+          "title": "Permutations with repetition",
+          "href": "#lecture/1/13"
         },
         {
-          "step": 16,
+          "step": 14,
           "title": "Balls in boxes: how many stay empty",
-          "href": "#lecture/1/16",
+          "href": "#lecture/1/14",
           "experiment": {
             "station": "urn",
             "seed": 5,
@@ -250,39 +225,9 @@
           "stationHref": "#station/urn?seed=5&view=3&balls=5&boxes=5&R=5000"
         },
         {
-          "step": 17,
-          "title": "Geometric probability",
-          "href": "#lecture/1/17",
-          "experiment": {
-            "station": "darts",
-            "seed": 27,
-            "params": {
-              "view": 0,
-              "N": 4000
-            },
-            "label": "Throw points on $[0, \\pi]$"
-          },
-          "stationHref": "#station/darts?seed=27&view=0&N=4000"
-        },
-        {
-          "step": 18,
-          "title": "Bertrand's paradox",
-          "href": "#lecture/1/18",
-          "experiment": {
-            "station": "darts",
-            "seed": 1889,
-            "params": {
-              "view": 2,
-              "N": 20000
-            },
-            "label": "Throw the three chord schemes"
-          },
-          "stationHref": "#station/darts?seed=1889&view=2&N=20000"
-        },
-        {
-          "step": 19,
-          "title": "Statistical definition",
-          "href": "#lecture/1/19",
+          "step": 15,
+          "title": "Statistical definition of probability",
+          "href": "#lecture/1/15",
           "experiment": {
             "station": "frequency",
             "seed": 4040,
@@ -295,17 +240,92 @@
           "stationHref": "#station/frequency?seed=4040&p=0.5&N=10000"
         },
         {
+          "step": 16,
+          "title": "Geometric definition of probability",
+          "href": "#lecture/1/16",
+          "experiment": {
+            "station": "darts",
+            "seed": 27,
+            "params": {
+              "view": 0,
+              "N": 4000
+            },
+            "label": "Throw points on $[0, \\pi]$"
+          },
+          "stationHref": "#station/darts?seed=27&view=0&N=4000"
+        },
+        {
+          "step": 17,
+          "title": "Bertrand's paradox",
+          "href": "#lecture/1/17",
+          "experiment": {
+            "station": "darts",
+            "seed": 1889,
+            "params": {
+              "view": 2,
+              "N": 20000
+            },
+            "label": "Throw the three chord schemes"
+          },
+          "stationHref": "#station/darts?seed=1889&view=2&N=20000"
+        },
+        {
+          "step": 18,
+          "title": "Axiomatic definition of probability",
+          "href": "#lecture/1/18"
+        },
+        {
+          "step": 19,
+          "title": "Addition theorem",
+          "href": "#lecture/1/19",
+          "experiment": {
+            "station": "events",
+            "seed": 101,
+            "params": {
+              "experiment": 0,
+              "relA": 0,
+              "a": 9,
+              "relB": 1,
+              "b": 6,
+              "op": 2,
+              "n": 3600
+            },
+            "label": "Check the addition theorem"
+          },
+          "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=2&n=3600"
+        },
+        {
           "step": 20,
-          "title": "Check yourself",
-          "href": "#lecture/1/20"
+          "title": "Independent events. Multiplication theorem",
+          "href": "#lecture/1/20",
+          "experiment": {
+            "station": "events",
+            "seed": 7,
+            "params": {
+              "experiment": 0,
+              "relA": 1,
+              "a": 7,
+              "relB": 1,
+              "b": 6,
+              "op": 3,
+              "n": 3600
+            },
+            "label": "Compare $P(AB)$ with $P(A)\\,P(B)$"
+          },
+          "stationHref": "#station/events?seed=7&experiment=0&relA=1&a=7&relB=1&b=6&op=3&n=3600"
+        },
+        {
+          "step": 21,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/1/21"
         }
       ]
     },
     {
       "lecture": 2,
-      "title": "Conditional probability and independence",
+      "title": "Conditional probability. Total probability and Bayes formulas",
       "status": "ready",
-      "sha256": "8fbb8940183e4cc781db328412d3fb34572d6c51d32a2498f23d08ade8cdfc91",
+      "sha256": "5ce7ca8876e4a68420f9b0d01b642fe56e0817a7a17f44268e61aeb513273c3a",
       "steps": [
         {
           "step": 1,
@@ -331,7 +351,7 @@
         },
         {
           "step": 3,
-          "title": "Independence, pairwise and mutual",
+          "title": "Independence: pairwise and mutual",
           "href": "#lecture/2/3",
           "experiment": {
             "station": "bayes",
@@ -346,7 +366,7 @@
         },
         {
           "step": 4,
-          "title": "Total probability",
+          "title": "Total probability formula",
           "href": "#lecture/2/4",
           "experiment": {
             "station": "bayes-tree",
@@ -365,7 +385,7 @@
         },
         {
           "step": 5,
-          "title": "An even face, two ways",
+          "title": "Problem: balls moved between urns",
           "href": "#lecture/2/5"
         },
         {
@@ -384,7 +404,7 @@
         },
         {
           "step": 7,
-          "title": "The guessing student",
+          "title": "The student who guessed",
           "href": "#lecture/2/7",
           "experiment": {
             "station": "bayes",
@@ -400,16 +420,16 @@
         },
         {
           "step": 8,
-          "title": "Check yourself",
+          "title": "Lecture summary. Problems",
           "href": "#lecture/2/8"
         }
       ]
     },
     {
       "lecture": 3,
-      "title": "The Bernoulli scheme and its approximations",
+      "title": "Repeated independent trials",
       "status": "ready",
-      "sha256": "2a1657b50ba4f122762b0e8b10fd073d3a35ddca1b41f6ddc34e2c3c4494ec8c",
+      "sha256": "1ca301a04d3650270e13feca15ececc83a3cf0d0a71f5547bcbcaec736b1f5a5",
       "steps": [
         {
           "step": 1,
@@ -458,27 +478,27 @@
         },
         {
           "step": 4,
-          "title": "Example 1: the depot's budget",
+          "title": "Problem: packages of shares",
           "href": "#lecture/3/4",
           "experiment": {
             "station": "bernoulli",
             "seed": 1,
             "params": {
               "view": 0,
-              "n": 7,
-              "p": 0.75,
-              "k": 5,
-              "lo": 5,
-              "hi": 5,
+              "n": 9,
+              "p": 0.2,
+              "k": 1,
+              "lo": 0,
+              "hi": 1,
               "R": 2000
             },
-            "label": "Open example 1"
+            "label": "Sell 9 packages many times"
           },
-          "stationHref": "#station/bernoulli?seed=1&view=0&n=7&p=0.75&k=5&lo=5&hi=5&R=2000"
+          "stationHref": "#station/bernoulli?seed=1&view=0&n=9&p=0.2&k=1&lo=0&hi=1&R=2000"
         },
         {
           "step": 5,
-          "title": "Example 2: 5000 parts",
+          "title": "Large $n$: why approximations",
           "href": "#lecture/3/5",
           "experiment": {
             "station": "bernoulli",
@@ -492,7 +512,7 @@
               "hi": 50,
               "R": 2000
             },
-            "label": "Open example 2a"
+            "label": "Make 5000 parts"
           },
           "stationHref": "#station/bernoulli?seed=1733&view=0&n=5000&p=0.01&k=50&lo=0&hi=50&R=2000"
         },
@@ -505,45 +525,45 @@
             "seed": 1733,
             "params": {
               "view": 0,
-              "n": 5000,
-              "p": 0.01,
-              "k": 50,
-              "lo": 0,
-              "hi": 50,
+              "n": 400,
+              "p": 0.2,
+              "k": 80,
+              "lo": 80,
+              "hi": 80,
               "R": 2000
             },
             "label": "Lay the Gauss curve over the bars"
           },
-          "stationHref": "#station/bernoulli?seed=1733&view=0&n=5000&p=0.01&k=50&lo=0&hi=50&R=2000"
+          "stationHref": "#station/bernoulli?seed=1733&view=0&n=400&p=0.2&k=80&lo=80&hi=80&R=2000"
         },
         {
           "step": 7,
-          "title": "Integral theorem and the Laplace function",
+          "title": "Integral de Moivre–Laplace theorem. The Laplace function",
           "href": "#lecture/3/7"
         },
         {
           "step": 8,
-          "title": "Example 2b: at most 50 defects",
+          "title": "Problem: from 70 to 100 defective parts",
           "href": "#lecture/3/8",
           "experiment": {
             "station": "bernoulli",
             "seed": 5000,
             "params": {
               "view": 0,
-              "n": 5000,
-              "p": 0.01,
-              "k": 50,
-              "lo": 0,
-              "hi": 50,
+              "n": 400,
+              "p": 0.2,
+              "k": 80,
+              "lo": 70,
+              "hi": 100,
               "R": 2000
             },
-            "label": "Open example 2b"
+            "label": "Count 70 to 100 defective parts"
           },
-          "stationHref": "#station/bernoulli?seed=5000&view=0&n=5000&p=0.01&k=50&lo=0&hi=50&R=2000"
+          "stationHref": "#station/bernoulli?seed=5000&view=0&n=400&p=0.2&k=80&lo=70&hi=100&R=2000"
         },
         {
           "step": 9,
-          "title": "Around the mode: from 40 to 60 defects",
+          "title": "Around the most probable number",
           "href": "#lecture/3/9",
           "experiment": {
             "station": "bernoulli",
@@ -583,7 +603,7 @@
         },
         {
           "step": 11,
-          "title": "Bernoulli's theorem and the number of trials",
+          "title": "Bernoulli's theorem: deviation of the relative frequency",
           "href": "#lecture/3/11",
           "experiment": {
             "station": "bernoulli",
@@ -600,30 +620,30 @@
         },
         {
           "step": 12,
-          "title": "Check yourself",
+          "title": "Lecture summary. Problems",
           "href": "#lecture/3/12"
         }
       ]
     },
     {
       "lecture": 4,
-      "title": "Axioms of probability and geometric probability",
+      "title": "Axiomatic and geometric definitions of probability",
       "status": "draft",
-      "sha256": "3615e8e60c9960d3defae087b3bed3ca7bdc87ec888684c5f373a267560c5756",
+      "sha256": "ab58a41e333d0e0180cdc8bfbf54e92d81008b2e7677dc098e8eb6d3af570f09",
       "steps": [
         {
           "step": 1,
-          "title": "Kolmogorov axioms",
+          "title": "Kolmogorov's axioms",
           "href": "#lecture/4/1"
         },
         {
           "step": 2,
-          "title": "When events overlap",
+          "title": "When events are compatible",
           "href": "#lecture/4/2"
         },
         {
           "step": 3,
-          "title": "Probability is area",
+          "title": "Geometric probability is a ratio of measures",
           "href": "#lecture/4/3"
         },
         {
@@ -635,14 +655,19 @@
           "step": 5,
           "title": "Bertrand's paradox",
           "href": "#lecture/4/5"
+        },
+        {
+          "step": 6,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/4/6"
         }
       ]
     },
     {
       "lecture": 5,
-      "title": "Random variables and their distributions",
+      "title": "Random variables and their laws of distribution",
       "status": "draft",
-      "sha256": "655c567206dac79641dfc7e5b923bd3038c8cbf25b21ed4161aec516a10630c6",
+      "sha256": "b99bfdd78a8c95585221de4af01f11272272c3de109d378df96673a9c8141589",
       "steps": [
         {
           "step": 1,
@@ -673,6 +698,11 @@
           "step": 4,
           "title": "A single point weighs nothing",
           "href": "#lecture/5/4"
+        },
+        {
+          "step": 5,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/5/5"
         }
       ]
     },
@@ -680,7 +710,7 @@
       "lecture": 6,
       "title": "Numerical characteristics, functions and sums of random variables",
       "status": "draft",
-      "sha256": "5fc988c3c47194c805e3d4b547ce60a6b5e568689a167a078adfc4ee2432b663",
+      "sha256": "678a149817a073d05cb283cdab734d9c492f6703fef51cb62b5456414d0a5ecf",
       "steps": [
         {
           "step": 1,
@@ -694,7 +724,7 @@
         },
         {
           "step": 3,
-          "title": "The $3\\sigma$ rule",
+          "title": "The three sigma rule",
           "href": "#lecture/6/3"
         },
         {
@@ -706,6 +736,11 @@
           "step": 5,
           "title": "Sums pile into a bell",
           "href": "#lecture/6/5"
+        },
+        {
+          "step": 6,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/6/6"
         }
       ]
     },
@@ -713,11 +748,11 @@
       "lecture": 7,
       "title": "The law of large numbers",
       "status": "draft",
-      "sha256": "c6437b646f7d291996204e37bb9d65978b7220f24fb64d2e7ac3f475c94d87a5",
+      "sha256": "b060b44c298def4bde52347ca234412d5355907c6e211a6793db5e7ff02b368a",
       "steps": [
         {
           "step": 1,
-          "title": "Chebyshev inequality",
+          "title": "Markov and Chebyshev inequalities",
           "href": "#lecture/7/1"
         },
         {
@@ -738,18 +773,23 @@
         },
         {
           "step": 3,
-          "title": "A corridor of many paths",
+          "title": "Chebyshev's theorem: a corridor of many paths",
           "href": "#lecture/7/3"
         },
         {
           "step": 4,
-          "title": "The bound against reality",
+          "title": "Bernoulli's theorem. The bound against reality",
           "href": "#lecture/7/4"
         },
         {
           "step": 5,
-          "title": "When it fails",
+          "title": "When the law fails",
           "href": "#lecture/7/5"
+        },
+        {
+          "step": 6,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/7/6"
         }
       ]
     },
@@ -757,7 +797,7 @@
       "lecture": 8,
       "title": "The central limit theorem",
       "status": "draft",
-      "sha256": "c5bab6253d6c864421ec6df2abafd65e80232164ee1c50e9d6cbf18d922d21aa",
+      "sha256": "c011fc65ab7d707d111d80506a1109bf98846df5532db2526697d5a072367312",
       "steps": [
         {
           "step": 1,
@@ -810,6 +850,11 @@
             "label": "Distance to the normal law against $n$"
           },
           "stationHref": "#station/clt?seed=808&law=1&n=30&R=4000&view=1"
+        },
+        {
+          "step": 9,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/8/9"
         }
       ]
     },
@@ -817,7 +862,7 @@
       "lecture": 9,
       "title": "Characteristic functions and the de Moivre–Laplace theorem",
       "status": "draft",
-      "sha256": "3242ed0ecdc15567af461548d84b20a9f8554eca0a7c6cd0ca1bb0d2b6db59f1",
+      "sha256": "733effd9ccb0c340193075d1168d4b3708d443b2a2d13afdf9805f8b90877634",
       "steps": [
         {
           "step": 1,
@@ -839,8 +884,27 @@
         },
         {
           "step": 2,
-          "title": "Sum of independent variables",
+          "title": "Properties of the characteristic function",
           "href": "#lecture/9/2",
+          "experiment": {
+            "station": "charfn",
+            "seed": 123,
+            "params": {
+              "law": 4,
+              "motion": 0,
+              "t": 1,
+              "n": 800,
+              "a": 1,
+              "s": 1
+            },
+            "label": "Shift the normal law and watch the arrows turn"
+          },
+          "stationHref": "#station/charfn?seed=123&law=4&motion=0&t=1&n=800&a=1&s=1"
+        },
+        {
+          "step": 3,
+          "title": "Sum of independent variables",
+          "href": "#lecture/9/3",
           "experiment": {
             "station": "charfn",
             "seed": 122,
@@ -858,9 +922,48 @@
           "stationHref": "#station/charfn?seed=122&view=1&law=5&law2=3&motion=0&t=1&n=1500&lambda=1"
         },
         {
-          "step": 3,
+          "step": 4,
+          "title": "Uniqueness and continuity",
+          "href": "#lecture/9/4",
+          "experiment": {
+            "station": "charfn",
+            "seed": 124,
+            "params": {
+              "law": 1,
+              "motion": 0,
+              "t": 1,
+              "n": 1000,
+              "p": 0.3,
+              "m": 20
+            },
+            "label": "Compare the binomial curve with the normal one"
+          },
+          "stationHref": "#station/charfn?seed=124&law=1&motion=0&t=1&n=1000&p=0.3&m=20"
+        },
+        {
+          "step": 5,
+          "title": "The de Moivre–Laplace theorem",
+          "href": "#lecture/9/5",
+          "experiment": {
+            "station": "clt",
+            "seed": 125,
+            "params": {
+              "view": 3,
+              "source": 2,
+              "p": 0.2,
+              "nmax": 40,
+              "law": 1,
+              "n": 12,
+              "R": 4000
+            },
+            "label": "Watch binomial laws turn into the bell"
+          },
+          "stationHref": "#station/clt?seed=125&view=3&source=2&p=0.2&nmax=40&law=1&n=12&R=4000"
+        },
+        {
+          "step": 6,
           "title": "Exact versus approximate",
-          "href": "#lecture/9/3",
+          "href": "#lecture/9/6",
           "experiment": {
             "station": "bernoulli",
             "seed": 909,
@@ -870,9 +973,15 @@
               "k": 10,
               "lo": 6,
               "hi": 50
-            }
+            },
+            "label": "Compare the exact binomial probability with the normal one"
           },
           "stationHref": "#station/bernoulli?seed=909&n=50&p=0.2&k=10&lo=6&hi=50"
+        },
+        {
+          "step": 7,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/9/7"
         }
       ]
     },
@@ -880,11 +989,11 @@
       "lecture": 10,
       "title": "Samples and goodness of fit",
       "status": "draft",
-      "sha256": "b6d90cc10a101fbd8eecb8e0842a09ef4a081c303c4e972be9553a578e995f3e",
+      "sha256": "b53c1aa51b9e48d9081e1567c0da8c2a0e36b80be62c84a7c1c1438eff56e449",
       "steps": [
         {
           "step": 1,
-          "title": "A sample leaves the population",
+          "title": "Population and sample",
           "href": "#lecture/10/1"
         },
         {
@@ -894,7 +1003,7 @@
         },
         {
           "step": 3,
-          "title": "The frequency table",
+          "title": "Frequencies and relative frequencies",
           "href": "#lecture/10/3"
         },
         {
@@ -909,7 +1018,7 @@
         },
         {
           "step": 6,
-          "title": "One sample, four portraits",
+          "title": "Sample mean and variance",
           "href": "#lecture/10/6"
         },
         {
@@ -932,6 +1041,11 @@
             "seed": 1900
           },
           "stationHref": "#station/fit?seed=1900"
+        },
+        {
+          "step": 9,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/10/9"
         }
       ]
     },
@@ -939,7 +1053,7 @@
       "lecture": 11,
       "title": "Point estimates and confidence intervals",
       "status": "draft",
-      "sha256": "43469e012201b1b6c771c3cce92b4a56c21ee9327622f8b1391ef404b69c8836",
+      "sha256": "9006cbee2ca2fd5b24f22e70a06a7d63f16d71146b57ebd9ef1dcbabe97bcd6e",
       "steps": [
         {
           "step": 1,
@@ -993,6 +1107,11 @@
             "label": "Run the two-series test"
           },
           "stationHref": "#station/homogeneity?seed=139"
+        },
+        {
+          "step": 8,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/11/8"
         }
       ]
     },
@@ -1000,7 +1119,7 @@
       "lecture": 12,
       "title": "Testing statistical hypotheses",
       "status": "draft",
-      "sha256": "0f8e3519ef95e67cee84c62e0bafa06316bcee1fcac382e7f1a04a5cc005ddb0",
+      "sha256": "c6ae1744fb675672d9bc059dac4b8a900f042842a77e85330e8bcb933b27d89e",
       "steps": [
         {
           "step": 1,
@@ -1050,6 +1169,11 @@
           "step": 7,
           "title": "Comparing variances",
           "href": "#lecture/12/7"
+        },
+        {
+          "step": 8,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/12/8"
         }
       ]
     }
@@ -1218,30 +1342,30 @@
       "sources": [
         {
           "lecture": 1,
-          "step": 9,
-          "title": "The urn scheme",
-          "href": "#lecture/1/9",
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 10,
-          "title": "Combinations with repetition: the lecture's slip",
-          "href": "#lecture/1/10",
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 14,
-          "title": "The hypergeometric law",
-          "href": "#lecture/1/14",
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 16,
-          "title": "Balls in boxes: how many stay empty",
-          "href": "#lecture/1/16",
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
           "relation": "experiment"
         }
       ],
@@ -1339,29 +1463,29 @@
         {
           "lecture": 1,
           "step": 3,
-          "title": "Outcomes and operations on events",
+          "title": "Kinds of events. A complete group",
           "href": "#lecture/1/3",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 5,
-          "title": "Consequences of the axioms",
-          "href": "#lecture/1/5",
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 6,
-          "title": "Independent events",
-          "href": "#lecture/1/6",
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 12,
-          "title": "Classical probability",
-          "href": "#lecture/1/12",
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
           "relation": "experiment"
         }
       ],
@@ -1426,16 +1550,16 @@
       "sources": [
         {
           "lecture": 1,
-          "step": 7,
-          "title": "Counting: vectors, arrangements, permutations",
-          "href": "#lecture/1/7",
+          "step": 5,
+          "title": "Combinatorics. Arrangements and permutations",
+          "href": "#lecture/1/5",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 8,
-          "title": "Combinations",
-          "href": "#lecture/1/8",
+          "step": 5,
+          "title": "Combinatorics. Arrangements and permutations",
+          "href": "#lecture/1/5",
           "relation": "experiment"
         }
       ],
@@ -1612,7 +1736,7 @@
         {
           "lecture": 2,
           "step": 4,
-          "title": "Total probability",
+          "title": "Total probability formula",
           "href": "#lecture/2/4",
           "relation": "experiment"
         }
@@ -1665,9 +1789,9 @@
       "sources": [
         {
           "lecture": 1,
-          "step": 19,
-          "title": "Statistical definition",
-          "href": "#lecture/1/19",
+          "step": 15,
+          "title": "Statistical definition of probability",
+          "href": "#lecture/1/15",
           "relation": "experiment"
         }
       ],
@@ -1795,16 +1919,16 @@
       "sources": [
         {
           "lecture": 1,
-          "step": 17,
-          "title": "Geometric probability",
-          "href": "#lecture/1/17",
+          "step": 16,
+          "title": "Geometric definition of probability",
+          "href": "#lecture/1/16",
           "relation": "experiment"
         },
         {
           "lecture": 1,
-          "step": 18,
-          "title": "Bertrand's paradox",
-          "href": "#lecture/1/18",
+          "step": 16,
+          "title": "Geometric definition of probability",
+          "href": "#lecture/1/16",
           "relation": "experiment"
         }
       ],
@@ -1976,22 +2100,22 @@
         {
           "lecture": 2,
           "step": 3,
-          "title": "Independence, pairwise and mutual",
+          "title": "Independence: pairwise and mutual",
           "href": "#lecture/2/3",
           "relation": "experiment"
         },
         {
           "lecture": 2,
-          "step": 6,
-          "title": "Bayes formula",
-          "href": "#lecture/2/6",
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
           "relation": "experiment"
         },
         {
           "lecture": 2,
-          "step": 7,
-          "title": "The guessing student",
-          "href": "#lecture/2/7",
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
           "relation": "experiment"
         }
       ],
@@ -2194,65 +2318,65 @@
         },
         {
           "lecture": 3,
-          "step": 3,
-          "title": "The most probable number",
-          "href": "#lecture/3/3",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 4,
-          "title": "Example 1: the depot's budget",
-          "href": "#lecture/3/4",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 5,
-          "title": "Example 2: 5000 parts",
-          "href": "#lecture/3/5",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 6,
-          "title": "Local de Moivre–Laplace theorem",
-          "href": "#lecture/3/6",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 8,
-          "title": "Example 2b: at most 50 defects",
-          "href": "#lecture/3/8",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 9,
-          "title": "Around the mode: from 40 to 60 defects",
-          "href": "#lecture/3/9",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 10,
-          "title": "Poisson formula",
-          "href": "#lecture/3/10",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 3,
-          "step": 11,
-          "title": "Bernoulli's theorem and the number of trials",
-          "href": "#lecture/3/11",
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
           "relation": "experiment"
         },
         {
           "lecture": 9,
-          "step": 3,
+          "step": 6,
           "title": "Exact versus approximate",
-          "href": "#lecture/9/3",
+          "href": "#lecture/9/6",
           "relation": "experiment"
         }
       ],
@@ -2628,7 +2752,7 @@
         {
           "lecture": 6,
           "step": 3,
-          "title": "The $3\\sigma$ rule",
+          "title": "The three sigma rule",
           "href": "#lecture/6/3",
           "relation": "context",
           "reason": "The normal three-sigma limitation is discussed in this step."
@@ -3156,7 +3280,7 @@
         {
           "lecture": 7,
           "step": 1,
-          "title": "Chebyshev inequality",
+          "title": "Markov and Chebyshev inequalities",
           "href": "#lecture/7/1",
           "relation": "context",
           "reason": "This step states the single-variable inequality underlying the station."
@@ -3164,7 +3288,7 @@
         {
           "lecture": 7,
           "step": 3,
-          "title": "A corridor of many paths",
+          "title": "Chebyshev's theorem: a corridor of many paths",
           "href": "#lecture/7/3",
           "relation": "context",
           "reason": "The many-path corridor figure illustrates repeated-sampling error."
@@ -3172,7 +3296,7 @@
         {
           "lecture": 7,
           "step": 4,
-          "title": "The bound against reality",
+          "title": "Bernoulli's theorem. The bound against reality",
           "href": "#lecture/7/4",
           "relation": "context",
           "reason": "This step compares the bound with realized tails."
@@ -3180,7 +3304,7 @@
         {
           "lecture": 7,
           "step": 5,
-          "title": "When it fails",
+          "title": "When the law fails",
           "href": "#lecture/7/5",
           "relation": "context",
           "reason": "This step presents the Cauchy counterexample."
@@ -3606,9 +3730,9 @@
         },
         {
           "lecture": 9,
-          "step": 2,
-          "title": "Sum of independent variables",
-          "href": "#lecture/9/2",
+          "step": 1,
+          "title": "Characteristic function",
+          "href": "#lecture/9/1",
           "relation": "experiment"
         }
       ],
@@ -3734,7 +3858,7 @@
         {
           "lecture": 10,
           "step": 1,
-          "title": "A sample leaves the population",
+          "title": "Population and sample",
           "href": "#lecture/10/1",
           "relation": "context",
           "reason": "The sample figure introduces the observations described by this station."
@@ -3750,7 +3874,7 @@
         {
           "lecture": 10,
           "step": 3,
-          "title": "The frequency table",
+          "title": "Frequencies and relative frequencies",
           "href": "#lecture/10/3",
           "relation": "context",
           "reason": "This step constructs the frequency table."
@@ -3774,10 +3898,10 @@
         {
           "lecture": 10,
           "step": 6,
-          "title": "One sample, four portraits",
+          "title": "Sample mean and variance",
           "href": "#lecture/10/6",
           "relation": "context",
-          "reason": "This step compares several summaries of the same sample."
+          "reason": "This step computes the sample mean and variance, the numerical summaries of the same sample."
         }
       ],
       "numericalSource": "spikes/lecture-sampling-goodness-of-fit/kernel.mjs"
@@ -3908,9 +4032,9 @@
         },
         {
           "lecture": 10,
-          "step": 8,
-          "title": "Pearson $\\chi^2$ test",
-          "href": "#lecture/10/8",
+          "step": 7,
+          "title": "Kolmogorov test",
+          "href": "#lecture/10/7",
           "relation": "experiment"
         }
       ],
@@ -4354,7 +4478,7 @@
         {
           "lecture": 2,
           "step": 3,
-          "title": "Independence, pairwise and mutual",
+          "title": "Independence: pairwise and mutual",
           "href": "#lecture/2/3",
           "relation": "prerequisite",
           "reason": "Independence is background for a random-order diagnostic; the script does not contain this extra runs station."
@@ -4409,9 +4533,9 @@
       "sources": [
         {
           "lecture": 1,
-          "step": 19,
-          "title": "Statistical definition",
-          "href": "#lecture/1/19",
+          "step": 15,
+          "title": "Statistical definition of probability",
+          "href": "#lecture/1/15",
           "relation": "prerequisite",
           "reason": "The frequency lesson explains the toy mathematics only; it does not link or teach the technical fixture."
         }
