@@ -8,8 +8,8 @@ import { clamp01, Label, lerp, rgba, useCanvasLoop, useThrottledReport, type Fig
  * A random variable is a function (L5). Every draw is the Distribution function station's own (same seed and streams).
  * Beat "mapping": the 36 outcomes ω = (ω₁, ω₂) of two dice, each carrying its value X(ω). Experiments pick outcomes;
  * each pick lights its cell and drops into the bar of its value, and the bars n_k/n settle on p_k.
- * Beat "staircase": the probabilities p_k as stems; the stems with x_k ≤ x are lit and add up to F(x), drawn below as
- * a right-continuous staircase with the empirical F_n over it.
+ * Beat "staircase": the probabilities p_k as stems; the stems with x_k < x are lit and add up to F(x) = P(X < x), drawn below as
+ * a left-continuous staircase with the empirical F_n over it.
  * Beat "area": a continuous law; the draws pile into a histogram under the density, the area left of x is shaded, and
  * below the same number is the height of F(x).
  */
@@ -169,7 +169,7 @@ function drawStaircase(s: Sim, o: Live, { ctx, w, h }: Frame) {
   // stems
   const sb = h * 0.42, st = h * 0.16, pmax = Math.max(...d.pmf) * 1.15;
   d.support.forEach((v, k) => {
-    const on = v <= x;
+    const on = v < x;
     ctx.strokeStyle = on ? PALETTE.signal : 'rgba(244,244,242,0.35)';
     ctx.lineWidth = on ? 3 : 2;
     const y = sb - (d.pmf[k] / pmax) * (sb - st);
@@ -204,7 +204,7 @@ function drawStaircase(s: Sim, o: Live, { ctx, w, h }: Frame) {
   }
   ctx.lineTo(X(hi), Y(prev));
   ctx.stroke();
-  // the law: right-continuous steps, filled dot at F(x_k), open dot just left of it
+  // the law: left-continuous steps (F(x) = P(X < x)), filled dot at F(x_k) on the lower step, open dot on the upper
   let F = 0;
   ctx.lineWidth = 2;
   d.support.forEach((v, k) => {
@@ -222,12 +222,12 @@ function drawStaircase(s: Sim, o: Live, { ctx, w, h }: Frame) {
     ctx.stroke();
     ctx.fillStyle = PALETTE.signal;
     ctx.beginPath();
-    ctx.arc(X(v), Y(F), 3.2, 0, Math.PI * 2);
+    ctx.arc(X(v), Y(below), 3.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = PALETTE.signal;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.arc(X(v), Y(below), 3, 0, Math.PI * 2);
+    ctx.arc(X(v), Y(F), 3, 0, Math.PI * 2);
     ctx.stroke();
     ctx.lineWidth = 2;
   });
