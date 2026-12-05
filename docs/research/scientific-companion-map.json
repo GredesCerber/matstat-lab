@@ -1,0 +1,5235 @@
+{
+  "schema": "statum-scientific-companion/v1",
+  "provenance": {
+    "sourceCommit": "4e1ca14a3aa20155bd303cd3185af12ec308c3bc",
+    "cataloguePath": "spikes/visual-foundation/src/stations/catalog.ts",
+    "catalogueSha256": "2d3fc5ee0ae765feb2d9b744cab89a6f4b51c840643f82bd017b2452deb7495b",
+    "lectureRoot": "spikes/visual-foundation/lectures",
+    "referenceGuide": "https://github.com/GredesCerber/matstat-lab/blob/79d48dbee1bd152bb014e9ccbf785b827a36dd12/design/scientific-instrument/REFERENCES.md",
+    "checkedWith": "Node.js v24.15.0; no generated Monte Carlo results in this content map",
+    "hashEncoding": "UTF-8 text normalized to LF"
+  },
+  "readingContract": {
+    "language": "en",
+    "gating": false,
+    "firstLayer": [
+      "brief",
+      "primaryFormula",
+      "formulaWhen",
+      "formulaApplicability",
+      "assumptions",
+      "limitations"
+    ],
+    "optionalLayer": [
+      "details",
+      "sources",
+      "workedExamples"
+    ],
+    "instruction": "Keep assumptions adjacent to the formula they qualify. Never substitute a representative formula for the selected mode. Preserve original route parameters, labels and step numbers; prerequisite links are not evidence that the topic is taught in that step.",
+    "parameterConditions": "Preserve kernel when conditions: object entries are simultaneous conditions; an array is an OR of condition objects. Parameters are source documentation, not a replacement UI-control schema.",
+    "examples": "Fixed-input examples are explanatory witnesses, not replay presets. A null seed explicitly means no random run is claimed. Keep original lecture presets separate."
+  },
+  "lectures": [
+    {
+      "lecture": 1,
+      "title": "Basic notions of probability theory",
+      "status": "ready",
+      "sha256": "09d92e7144bf1b456cc5d847db1a8761c51f43166563d14c291e6efb4e6dca57",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Trial and event",
+          "href": "#lecture/1/1"
+        },
+        {
+          "step": 2,
+          "title": "Where probability theory began",
+          "href": "#lecture/1/2"
+        },
+        {
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
+          "experiment": {
+            "station": "events",
+            "seed": 101,
+            "params": {
+              "experiment": 0,
+              "relA": 0,
+              "a": 9,
+              "relB": 1,
+              "b": 6,
+              "op": 4,
+              "n": 3600
+            },
+            "label": "Light up the opposite event $\\bar A$"
+          },
+          "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=4&n=3600"
+        },
+        {
+          "step": 4,
+          "title": "Space of elementary events. Operations on events",
+          "href": "#lecture/1/4",
+          "experiment": {
+            "station": "events",
+            "seed": 101,
+            "params": {
+              "experiment": 0,
+              "relA": 0,
+              "a": 9,
+              "relB": 1,
+              "b": 6,
+              "op": 2,
+              "n": 3600
+            },
+            "label": "Light up $A + B$ on two dice"
+          },
+          "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=2&n=3600"
+        },
+        {
+          "step": 5,
+          "title": "Combinatorics. Arrangements and permutations",
+          "href": "#lecture/1/5",
+          "experiment": {
+            "station": "combinatorics",
+            "seed": 3,
+            "params": {
+              "scheme": 0,
+              "n": 3
+            },
+            "label": "List the permutations of three exams"
+          },
+          "stationHref": "#station/combinatorics?seed=3&scheme=0&n=3"
+        },
+        {
+          "step": 6,
+          "title": "Combinations",
+          "href": "#lecture/1/6",
+          "experiment": {
+            "station": "combinatorics",
+            "seed": 130,
+            "params": {
+              "scheme": 1,
+              "n": 4,
+              "k": 2
+            },
+            "label": "Open the Combinatorics station"
+          },
+          "stationHref": "#station/combinatorics?seed=130&scheme=1&n=4&k=2"
+        },
+        {
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
+          "experiment": {
+            "station": "urn",
+            "seed": 101,
+            "params": {
+              "view": 1,
+              "scheme": 3,
+              "n": 3,
+              "k": 2,
+              "R": 2000
+            },
+            "label": "Open the Urn station"
+          },
+          "stationHref": "#station/urn?seed=101&view=1&scheme=3&n=3&k=2&R=2000"
+        },
+        {
+          "step": 8,
+          "title": "Combinations with repetition: a trap",
+          "href": "#lecture/1/8",
+          "experiment": {
+            "station": "urn",
+            "seed": 6,
+            "params": {
+              "view": 1,
+              "scheme": 3,
+              "n": 2,
+              "k": 3,
+              "R": 4000
+            },
+            "label": "Count multisets and placements"
+          },
+          "stationHref": "#station/urn?seed=6&view=1&scheme=3&n=2&k=3&R=4000"
+        },
+        {
+          "step": 9,
+          "title": "Newton's binomial",
+          "href": "#lecture/1/9"
+        },
+        {
+          "step": 10,
+          "title": "Classical definition of probability",
+          "href": "#lecture/1/10",
+          "experiment": {
+            "station": "events",
+            "seed": 36,
+            "params": {
+              "experiment": 0,
+              "relA": 0,
+              "a": 9,
+              "relB": 1,
+              "b": 6,
+              "op": 0,
+              "n": 3600
+            },
+            "label": "Count $m$ out of $n$"
+          },
+          "stationHref": "#station/events?seed=36&experiment=0&relA=0&a=9&relB=1&b=6&op=0&n=3600"
+        },
+        {
+          "step": 11,
+          "title": "Samples with a given number of red balls",
+          "href": "#lecture/1/11"
+        },
+        {
+          "step": 12,
+          "title": "Hypergeometric distribution",
+          "href": "#lecture/1/12",
+          "experiment": {
+            "station": "urn",
+            "seed": 8,
+            "params": {
+              "view": 2,
+              "N": 10,
+              "K": 4,
+              "r": 4,
+              "s": 2,
+              "R": 4000
+            },
+            "label": "Draw 4 balls from an urn of 10"
+          },
+          "stationHref": "#station/urn?seed=8&view=2&N=10&K=4&r=4&s=2&R=4000"
+        },
+        {
+          "step": 13,
+          "title": "Permutations with repetition",
+          "href": "#lecture/1/13"
+        },
+        {
+          "step": 14,
+          "title": "Balls in boxes: how many stay empty",
+          "href": "#lecture/1/14",
+          "experiment": {
+            "station": "urn",
+            "seed": 5,
+            "params": {
+              "view": 3,
+              "balls": 5,
+              "boxes": 5,
+              "R": 5000
+            },
+            "label": "Throw 5 balls into 5 boxes"
+          },
+          "stationHref": "#station/urn?seed=5&view=3&balls=5&boxes=5&R=5000"
+        },
+        {
+          "step": 15,
+          "title": "Statistical definition of probability",
+          "href": "#lecture/1/15",
+          "experiment": {
+            "station": "frequency",
+            "seed": 4040,
+            "params": {
+              "p": 0.5,
+              "N": 10000
+            },
+            "label": "Watch the frequency settle"
+          },
+          "stationHref": "#station/frequency?seed=4040&p=0.5&N=10000"
+        },
+        {
+          "step": 16,
+          "title": "Geometric definition of probability",
+          "href": "#lecture/1/16",
+          "experiment": {
+            "station": "darts",
+            "seed": 27,
+            "params": {
+              "view": 0,
+              "N": 4000
+            },
+            "label": "Throw points on $[0, \\pi]$"
+          },
+          "stationHref": "#station/darts?seed=27&view=0&N=4000"
+        },
+        {
+          "step": 17,
+          "title": "Bertrand's paradox",
+          "href": "#lecture/1/17",
+          "experiment": {
+            "station": "darts",
+            "seed": 1889,
+            "params": {
+              "view": 2,
+              "N": 20000
+            },
+            "label": "Throw the three chord schemes"
+          },
+          "stationHref": "#station/darts?seed=1889&view=2&N=20000"
+        },
+        {
+          "step": 18,
+          "title": "Axiomatic definition of probability",
+          "href": "#lecture/1/18"
+        },
+        {
+          "step": 19,
+          "title": "Addition theorem",
+          "href": "#lecture/1/19",
+          "experiment": {
+            "station": "events",
+            "seed": 101,
+            "params": {
+              "experiment": 0,
+              "relA": 0,
+              "a": 9,
+              "relB": 1,
+              "b": 6,
+              "op": 2,
+              "n": 3600
+            },
+            "label": "Check the addition theorem"
+          },
+          "stationHref": "#station/events?seed=101&experiment=0&relA=0&a=9&relB=1&b=6&op=2&n=3600"
+        },
+        {
+          "step": 20,
+          "title": "Independent events. Multiplication theorem",
+          "href": "#lecture/1/20",
+          "experiment": {
+            "station": "events",
+            "seed": 7,
+            "params": {
+              "experiment": 0,
+              "relA": 1,
+              "a": 7,
+              "relB": 1,
+              "b": 6,
+              "op": 3,
+              "n": 3600
+            },
+            "label": "Compare $P(AB)$ with $P(A)\\,P(B)$"
+          },
+          "stationHref": "#station/events?seed=7&experiment=0&relA=1&a=7&relB=1&b=6&op=3&n=3600"
+        },
+        {
+          "step": 21,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/1/21"
+        }
+      ]
+    },
+    {
+      "lecture": 2,
+      "title": "Conditional probability. Total probability and Bayes formulas",
+      "status": "ready",
+      "sha256": "5ce7ca8876e4a68420f9b0d01b642fe56e0817a7a17f44268e61aeb513273c3a",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Conditional probability",
+          "href": "#lecture/2/1",
+          "experiment": {
+            "station": "conditional",
+            "seed": 202,
+            "params": {
+              "a": 0.5,
+              "s": 0.3,
+              "b": 0.5,
+              "h": 0.6
+            },
+            "label": "Condition on B in the Conditional probability station"
+          },
+          "stationHref": "#station/conditional?seed=202&a=0.5&s=0.3&b=0.5&h=0.6"
+        },
+        {
+          "step": 2,
+          "title": "Multiplication theorem",
+          "href": "#lecture/2/2"
+        },
+        {
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
+          "experiment": {
+            "station": "bayes",
+            "seed": 1928,
+            "params": {
+              "view": 2,
+              "model": 1
+            },
+            "label": "Throw Bernstein's tetrahedron"
+          },
+          "stationHref": "#station/bayes?seed=1928&view=2&model=1"
+        },
+        {
+          "step": 4,
+          "title": "Total probability formula",
+          "href": "#lecture/2/4",
+          "experiment": {
+            "station": "bayes-tree",
+            "seed": 118,
+            "params": {
+              "q1": 0.5,
+              "q2": 0.3,
+              "q3": 0.2,
+              "l1": 0.2,
+              "l2": 0.5,
+              "l3": 0.9
+            },
+            "label": "Watch the particles in the Bayes tree"
+          },
+          "stationHref": "#station/bayes-tree?seed=118&q1=0.5&q2=0.3&q3=0.2&l1=0.2&l2=0.5&l3=0.9"
+        },
+        {
+          "step": 5,
+          "title": "Problem: balls moved between urns",
+          "href": "#lecture/2/5"
+        },
+        {
+          "step": 6,
+          "title": "Bayes formula",
+          "href": "#lecture/2/6",
+          "experiment": {
+            "station": "bayes",
+            "seed": 1763,
+            "params": {
+              "view": 3
+            },
+            "label": "Count the posterior"
+          },
+          "stationHref": "#station/bayes?seed=1763&view=3"
+        },
+        {
+          "step": 7,
+          "title": "The student who guessed",
+          "href": "#lecture/2/7",
+          "experiment": {
+            "station": "bayes",
+            "seed": 7,
+            "params": {
+              "view": 4,
+              "skill": 0.6,
+              "m": 5
+            },
+            "label": "Simulate the class"
+          },
+          "stationHref": "#station/bayes?seed=7&view=4&skill=0.6&m=5"
+        },
+        {
+          "step": 8,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/2/8"
+        }
+      ]
+    },
+    {
+      "lecture": 3,
+      "title": "Repeated independent trials",
+      "status": "ready",
+      "sha256": "1ca301a04d3650270e13feca15ececc83a3cf0d0a71f5547bcbcaec736b1f5a5",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 7,
+            "params": {
+              "view": 0,
+              "n": 10,
+              "p": 0.5,
+              "k": 5,
+              "lo": 5,
+              "hi": 5,
+              "R": 2000
+            },
+            "label": "Toss 10 coins many times"
+          },
+          "stationHref": "#station/bernoulli?seed=7&view=0&n=10&p=0.5&k=5&lo=5&hi=5&R=2000"
+        },
+        {
+          "step": 2,
+          "title": "Each term vanishes, the sum stays 1",
+          "href": "#lecture/3/2"
+        },
+        {
+          "step": 3,
+          "title": "The most probable number",
+          "href": "#lecture/3/3",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 9,
+            "params": {
+              "view": 0,
+              "n": 9,
+              "p": 0.5,
+              "k": 4,
+              "lo": 0,
+              "hi": 9,
+              "R": 2000
+            },
+            "label": "Find the two peaks"
+          },
+          "stationHref": "#station/bernoulli?seed=9&view=0&n=9&p=0.5&k=4&lo=0&hi=9&R=2000"
+        },
+        {
+          "step": 4,
+          "title": "Problem: packages of shares",
+          "href": "#lecture/3/4",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 1,
+            "params": {
+              "view": 0,
+              "n": 9,
+              "p": 0.2,
+              "k": 1,
+              "lo": 0,
+              "hi": 1,
+              "R": 2000
+            },
+            "label": "Sell 9 packages many times"
+          },
+          "stationHref": "#station/bernoulli?seed=1&view=0&n=9&p=0.2&k=1&lo=0&hi=1&R=2000"
+        },
+        {
+          "step": 5,
+          "title": "Large $n$: why approximations",
+          "href": "#lecture/3/5",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 1733,
+            "params": {
+              "view": 0,
+              "n": 5000,
+              "p": 0.01,
+              "k": 50,
+              "lo": 0,
+              "hi": 50,
+              "R": 2000
+            },
+            "label": "Make 5000 parts"
+          },
+          "stationHref": "#station/bernoulli?seed=1733&view=0&n=5000&p=0.01&k=50&lo=0&hi=50&R=2000"
+        },
+        {
+          "step": 6,
+          "title": "Local de Moivre–Laplace theorem",
+          "href": "#lecture/3/6",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 1733,
+            "params": {
+              "view": 0,
+              "n": 400,
+              "p": 0.2,
+              "k": 80,
+              "lo": 80,
+              "hi": 80,
+              "R": 2000
+            },
+            "label": "Lay the Gauss curve over the bars"
+          },
+          "stationHref": "#station/bernoulli?seed=1733&view=0&n=400&p=0.2&k=80&lo=80&hi=80&R=2000"
+        },
+        {
+          "step": 7,
+          "title": "Integral de Moivre–Laplace theorem. The Laplace function",
+          "href": "#lecture/3/7"
+        },
+        {
+          "step": 8,
+          "title": "Problem: from 70 to 100 defective parts",
+          "href": "#lecture/3/8",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 5000,
+            "params": {
+              "view": 0,
+              "n": 400,
+              "p": 0.2,
+              "k": 80,
+              "lo": 70,
+              "hi": 100,
+              "R": 2000
+            },
+            "label": "Count 70 to 100 defective parts"
+          },
+          "stationHref": "#station/bernoulli?seed=5000&view=0&n=400&p=0.2&k=80&lo=70&hi=100&R=2000"
+        },
+        {
+          "step": 9,
+          "title": "Around the most probable number",
+          "href": "#lecture/3/9",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 4060,
+            "params": {
+              "view": 0,
+              "n": 5000,
+              "p": 0.01,
+              "k": 50,
+              "lo": 40,
+              "hi": 60,
+              "R": 2000
+            },
+            "label": "Count the central band"
+          },
+          "stationHref": "#station/bernoulli?seed=4060&view=0&n=5000&p=0.01&k=50&lo=40&hi=60&R=2000"
+        },
+        {
+          "step": 10,
+          "title": "Poisson formula",
+          "href": "#lecture/3/10",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 1837,
+            "params": {
+              "view": 0,
+              "n": 100,
+              "p": 0.001,
+              "k": 0,
+              "lo": 1,
+              "hi": 100,
+              "R": 2000
+            },
+            "label": "Open the typo example"
+          },
+          "stationHref": "#station/bernoulli?seed=1837&view=0&n=100&p=0.001&k=0&lo=1&hi=100&R=2000"
+        },
+        {
+          "step": 11,
+          "title": "Bernoulli's theorem: deviation of the relative frequency",
+          "href": "#lecture/3/11",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 98,
+            "params": {
+              "view": 1,
+              "p": 0.5,
+              "eps": 0.01,
+              "gamma": 0.98
+            },
+            "label": "Find the number of tosses"
+          },
+          "stationHref": "#station/bernoulli?seed=98&view=1&p=0.5&eps=0.01&gamma=0.98"
+        },
+        {
+          "step": 12,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/3/12"
+        }
+      ]
+    },
+    {
+      "lecture": 4,
+      "title": "Axiomatic and geometric definitions of probability",
+      "status": "draft",
+      "sha256": "ab58a41e333d0e0180cdc8bfbf54e92d81008b2e7677dc098e8eb6d3af570f09",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Kolmogorov's axioms",
+          "href": "#lecture/4/1"
+        },
+        {
+          "step": 2,
+          "title": "When events are compatible",
+          "href": "#lecture/4/2"
+        },
+        {
+          "step": 3,
+          "title": "Geometric probability is a ratio of measures",
+          "href": "#lecture/4/3"
+        },
+        {
+          "step": 4,
+          "title": "Buffon's needle",
+          "href": "#lecture/4/4"
+        },
+        {
+          "step": 5,
+          "title": "Bertrand's paradox",
+          "href": "#lecture/4/5"
+        },
+        {
+          "step": 6,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/4/6"
+        }
+      ]
+    },
+    {
+      "lecture": 5,
+      "title": "Random variables and their laws of distribution",
+      "status": "draft",
+      "sha256": "b99bfdd78a8c95585221de4af01f11272272c3de109d378df96673a9c8141589",
+      "steps": [
+        {
+          "step": 1,
+          "title": "A random variable is a function",
+          "href": "#lecture/5/1"
+        },
+        {
+          "step": 2,
+          "title": "The distribution function",
+          "href": "#lecture/5/2"
+        },
+        {
+          "step": 3,
+          "title": "Density: probability as area",
+          "href": "#lecture/5/3",
+          "experiment": {
+            "station": "distribution",
+            "seed": 506,
+            "params": {
+              "dist": 2,
+              "n": 1024,
+              "scale": 1
+            }
+          },
+          "stationHref": "#station/distribution?seed=506&dist=2&n=1024&scale=1"
+        },
+        {
+          "step": 4,
+          "title": "A single point weighs nothing",
+          "href": "#lecture/5/4"
+        },
+        {
+          "step": 5,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/5/5"
+        }
+      ]
+    },
+    {
+      "lecture": 6,
+      "title": "Numerical characteristics, functions and sums of random variables",
+      "status": "draft",
+      "sha256": "678a149817a073d05cb283cdab734d9c492f6703fef51cb62b5456414d0a5ecf",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Expectation is a centre of mass",
+          "href": "#lecture/6/1"
+        },
+        {
+          "step": 2,
+          "title": "Variance is the spread",
+          "href": "#lecture/6/2"
+        },
+        {
+          "step": 3,
+          "title": "The three sigma rule",
+          "href": "#lecture/6/3"
+        },
+        {
+          "step": 4,
+          "title": "Convolution: the box slides",
+          "href": "#lecture/6/4"
+        },
+        {
+          "step": 5,
+          "title": "Sums pile into a bell",
+          "href": "#lecture/6/5"
+        },
+        {
+          "step": 6,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/6/6"
+        }
+      ]
+    },
+    {
+      "lecture": 7,
+      "title": "The law of large numbers",
+      "status": "draft",
+      "sha256": "b060b44c298def4bde52347ca234412d5355907c6e211a6793db5e7ff02b368a",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Markov and Chebyshev inequalities",
+          "href": "#lecture/7/1"
+        },
+        {
+          "step": 2,
+          "title": "Running means settle",
+          "href": "#lecture/7/2",
+          "experiment": {
+            "station": "convergence",
+            "seed": 707,
+            "params": {
+              "dist": 1,
+              "n": 2048,
+              "scale": 1
+            },
+            "label": "Watch the running mean"
+          },
+          "stationHref": "#station/convergence?seed=707&dist=1&n=2048&scale=1"
+        },
+        {
+          "step": 3,
+          "title": "Chebyshev's theorem: a corridor of many paths",
+          "href": "#lecture/7/3"
+        },
+        {
+          "step": 4,
+          "title": "Bernoulli's theorem. The bound against reality",
+          "href": "#lecture/7/4"
+        },
+        {
+          "step": 5,
+          "title": "When the law fails",
+          "href": "#lecture/7/5"
+        },
+        {
+          "step": 6,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/7/6"
+        }
+      ]
+    },
+    {
+      "lecture": 8,
+      "title": "The central limit theorem",
+      "status": "draft",
+      "sha256": "c011fc65ab7d707d111d80506a1109bf98846df5532db2526697d5a072367312",
+      "steps": [
+        {
+          "step": 1,
+          "title": "One term",
+          "href": "#lecture/8/1"
+        },
+        {
+          "step": 2,
+          "title": "Many independent terms",
+          "href": "#lecture/8/2"
+        },
+        {
+          "step": 3,
+          "title": "The sum",
+          "href": "#lecture/8/3"
+        },
+        {
+          "step": 4,
+          "title": "Centre and scale",
+          "href": "#lecture/8/4"
+        },
+        {
+          "step": 5,
+          "title": "Thousands of sums",
+          "href": "#lecture/8/5"
+        },
+        {
+          "step": 6,
+          "title": "The central limit theorem",
+          "href": "#lecture/8/6"
+        },
+        {
+          "step": 7,
+          "title": "Three sources, one limit",
+          "href": "#lecture/8/7"
+        },
+        {
+          "step": 8,
+          "title": "Lyapunov condition",
+          "href": "#lecture/8/8",
+          "experiment": {
+            "station": "clt",
+            "seed": 808,
+            "params": {
+              "law": 1,
+              "n": 30,
+              "R": 4000,
+              "view": 1
+            },
+            "label": "Distance to the normal law against $n$"
+          },
+          "stationHref": "#station/clt?seed=808&law=1&n=30&R=4000&view=1"
+        },
+        {
+          "step": 9,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/8/9"
+        }
+      ]
+    },
+    {
+      "lecture": 9,
+      "title": "Characteristic functions and the de Moivre–Laplace theorem",
+      "status": "draft",
+      "sha256": "733effd9ccb0c340193075d1168d4b3708d443b2a2d13afdf9805f8b90877634",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Characteristic function",
+          "href": "#lecture/9/1",
+          "experiment": {
+            "station": "charfn",
+            "seed": 121,
+            "params": {
+              "law": 5,
+              "motion": 0,
+              "t": 1,
+              "n": 800,
+              "lambda": 1
+            },
+            "label": "Spin the unit vectors of the characteristic function"
+          },
+          "stationHref": "#station/charfn?seed=121&law=5&motion=0&t=1&n=800&lambda=1"
+        },
+        {
+          "step": 2,
+          "title": "Properties of the characteristic function",
+          "href": "#lecture/9/2",
+          "experiment": {
+            "station": "charfn",
+            "seed": 123,
+            "params": {
+              "law": 4,
+              "motion": 0,
+              "t": 1,
+              "n": 800,
+              "a": 1,
+              "s": 1
+            },
+            "label": "Shift the normal law and watch the arrows turn"
+          },
+          "stationHref": "#station/charfn?seed=123&law=4&motion=0&t=1&n=800&a=1&s=1"
+        },
+        {
+          "step": 3,
+          "title": "Sum of independent variables",
+          "href": "#lecture/9/3",
+          "experiment": {
+            "station": "charfn",
+            "seed": 122,
+            "params": {
+              "view": 1,
+              "law": 5,
+              "law2": 3,
+              "motion": 0,
+              "t": 1,
+              "n": 1500,
+              "lambda": 1
+            },
+            "label": "Multiply two characteristic functions"
+          },
+          "stationHref": "#station/charfn?seed=122&view=1&law=5&law2=3&motion=0&t=1&n=1500&lambda=1"
+        },
+        {
+          "step": 4,
+          "title": "Uniqueness and continuity",
+          "href": "#lecture/9/4",
+          "experiment": {
+            "station": "charfn",
+            "seed": 124,
+            "params": {
+              "law": 1,
+              "motion": 0,
+              "t": 1,
+              "n": 1000,
+              "p": 0.3,
+              "m": 20
+            },
+            "label": "Compare the binomial curve with the normal one"
+          },
+          "stationHref": "#station/charfn?seed=124&law=1&motion=0&t=1&n=1000&p=0.3&m=20"
+        },
+        {
+          "step": 5,
+          "title": "The de Moivre–Laplace theorem",
+          "href": "#lecture/9/5",
+          "experiment": {
+            "station": "clt",
+            "seed": 125,
+            "params": {
+              "view": 3,
+              "source": 2,
+              "p": 0.2,
+              "nmax": 40,
+              "law": 1,
+              "n": 12,
+              "R": 4000
+            },
+            "label": "Watch binomial laws turn into the bell"
+          },
+          "stationHref": "#station/clt?seed=125&view=3&source=2&p=0.2&nmax=40&law=1&n=12&R=4000"
+        },
+        {
+          "step": 6,
+          "title": "Exact versus approximate",
+          "href": "#lecture/9/6",
+          "experiment": {
+            "station": "bernoulli",
+            "seed": 909,
+            "params": {
+              "n": 50,
+              "p": 0.2,
+              "k": 10,
+              "lo": 6,
+              "hi": 50
+            },
+            "label": "Compare the exact binomial probability with the normal one"
+          },
+          "stationHref": "#station/bernoulli?seed=909&n=50&p=0.2&k=10&lo=6&hi=50"
+        },
+        {
+          "step": 7,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/9/7"
+        }
+      ]
+    },
+    {
+      "lecture": 10,
+      "title": "Samples and goodness of fit",
+      "status": "draft",
+      "sha256": "b53c1aa51b9e48d9081e1567c0da8c2a0e36b80be62c84a7c1c1438eff56e449",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Population and sample",
+          "href": "#lecture/10/1"
+        },
+        {
+          "step": 2,
+          "title": "The variation series",
+          "href": "#lecture/10/2"
+        },
+        {
+          "step": 3,
+          "title": "Frequencies and relative frequencies",
+          "href": "#lecture/10/3"
+        },
+        {
+          "step": 4,
+          "title": "The histogram",
+          "href": "#lecture/10/4"
+        },
+        {
+          "step": 5,
+          "title": "The empirical distribution function",
+          "href": "#lecture/10/5"
+        },
+        {
+          "step": 6,
+          "title": "Sample mean and variance",
+          "href": "#lecture/10/6"
+        },
+        {
+          "step": 7,
+          "title": "Kolmogorov test",
+          "href": "#lecture/10/7",
+          "experiment": {
+            "station": "fit",
+            "seed": 1933,
+            "label": "Test a law against the sample"
+          },
+          "stationHref": "#station/fit?seed=1933"
+        },
+        {
+          "step": 8,
+          "title": "Pearson $\\chi^2$ test",
+          "href": "#lecture/10/8",
+          "experiment": {
+            "station": "fit",
+            "seed": 1900
+          },
+          "stationHref": "#station/fit?seed=1900"
+        },
+        {
+          "step": 9,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/10/9"
+        }
+      ]
+    },
+    {
+      "lecture": 11,
+      "title": "Point estimates and confidence intervals",
+      "status": "draft",
+      "sha256": "9006cbee2ca2fd5b24f22e70a06a7d63f16d71146b57ebd9ef1dcbabe97bcd6e",
+      "steps": [
+        {
+          "step": 1,
+          "title": "A sample and its mean",
+          "href": "#lecture/11/1"
+        },
+        {
+          "step": 2,
+          "title": "A cloud of estimates",
+          "href": "#lecture/11/2"
+        },
+        {
+          "step": 3,
+          "title": "Unbiased variance",
+          "href": "#lecture/11/3",
+          "experiment": {
+            "station": "estimation",
+            "seed": 1111,
+            "params": {
+              "n": 5,
+              "sigma": 1,
+              "law": 0,
+              "R": 2000,
+              "view": 0
+            }
+          },
+          "stationHref": "#station/estimation?seed=1111&n=5&sigma=1&law=0&R=2000&view=0"
+        },
+        {
+          "step": 4,
+          "title": "Confidence interval for the mean",
+          "href": "#lecture/11/4"
+        },
+        {
+          "step": 5,
+          "title": "A wall of intervals",
+          "href": "#lecture/11/5"
+        },
+        {
+          "step": 6,
+          "title": "When the promise breaks",
+          "href": "#lecture/11/6"
+        },
+        {
+          "step": 7,
+          "title": "Homogeneity of two series",
+          "href": "#lecture/11/7",
+          "experiment": {
+            "station": "homogeneity",
+            "seed": 139,
+            "label": "Run the two-series test"
+          },
+          "stationHref": "#station/homogeneity?seed=139"
+        },
+        {
+          "step": 8,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/11/8"
+        }
+      ]
+    },
+    {
+      "lecture": 12,
+      "title": "Testing statistical hypotheses",
+      "status": "draft",
+      "sha256": "c6ae1744fb675672d9bc059dac4b8a900f042842a77e85330e8bcb933b27d89e",
+      "steps": [
+        {
+          "step": 1,
+          "title": "A claim on trial",
+          "href": "#lecture/12/1"
+        },
+        {
+          "step": 2,
+          "title": "The critical region",
+          "href": "#lecture/12/2"
+        },
+        {
+          "step": 3,
+          "title": "Errors of two kinds",
+          "href": "#lecture/12/3",
+          "experiment": {
+            "station": "testing",
+            "seed": 1212,
+            "params": {
+              "sigmaKnown": 1,
+              "a0": 0,
+              "mu": 0.5,
+              "sigma": 1,
+              "n": 16,
+              "tail": 1,
+              "truth": 1
+            }
+          },
+          "stationHref": "#station/testing?seed=1212&sigmaKnown=1&a0=0&mu=0.5&sigma=1&n=16&tail=1&truth=1"
+        },
+        {
+          "step": 4,
+          "title": "A thousand verdicts",
+          "href": "#lecture/12/4"
+        },
+        {
+          "step": 5,
+          "title": "When $H_0$ is true",
+          "href": "#lecture/12/5"
+        },
+        {
+          "step": 6,
+          "title": "The power curve",
+          "href": "#lecture/12/6"
+        },
+        {
+          "step": 7,
+          "title": "Comparing variances",
+          "href": "#lecture/12/7"
+        },
+        {
+          "step": 8,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/12/8"
+        }
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "id": "urn",
+      "scope": "curricular",
+      "href": "#station/urn",
+      "title": "Urn",
+      "family": "probability",
+      "brief": "Compare exact counts and probabilities for urn draws, sampling without replacement, and occupancy with repeated simulations.",
+      "primaryFormula": "P(S=s)=\\dfrac{\\binom{K}{s}\\binom{N-K}{r-s}}{\\binom{N}{r}}",
+      "assumptions": [
+        "For this formula, select the hypergeometric view: r items are sampled uniformly without replacement from N items, K marked.",
+        "N, K, r and s are feasible integer counts; the selected sampling mechanism matters."
+      ],
+      "interpretation": {
+        "singleRun": "One draw produces one marked-item count S; its probability is a theoretical model value.",
+        "repeatedSampling": "R independently constructed draws produce empirical frequencies that vary across repeated experiments."
+      },
+      "limitations": [
+        "Unordered multisets obtained by sequential sampling with replacement are generally not equally probable."
+      ],
+      "details": "Other views count constructions or place balls into boxes. Ordered draws, unordered subsets and multisets have different counts; selecting one mechanism does not justify using another mechanism's probability.",
+      "formulaApplicability": "Apply this formula only in view=2 (hypergeometric sampling), not in the counting or occupancy views.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "view",
+            "label": "Show (1 urn counts · 2 hypergeometric law, L1 ex. 8 · 3 balls in boxes, empty boxes)",
+            "min": 1,
+            "max": 3,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "scheme",
+            "label": "Scheme (0 ordered with replacement · 1 ordered without · 2 unordered without · 3 unordered with replacement)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 3,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "n",
+            "label": "Balls in the urn $n$",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 3,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "k",
+            "label": "Sample size $k$",
+            "min": 0,
+            "max": 8,
+            "step": 1,
+            "default": 2,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "N",
+            "label": "Balls in the urn $n$",
+            "min": 2,
+            "max": 60,
+            "step": 1,
+            "default": 10,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "K",
+            "label": "Red balls $k$",
+            "min": 0,
+            "max": 60,
+            "step": 1,
+            "default": 4,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "r",
+            "label": "Drawn without replacement $r$",
+            "min": 1,
+            "max": 60,
+            "step": 1,
+            "default": 4,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "s",
+            "label": "Red in the sample $s$",
+            "min": 0,
+            "max": 60,
+            "step": 1,
+            "default": 2,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "balls",
+            "label": "Balls $n$",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 5,
+            "when": {
+              "view": [
+                3
+              ]
+            }
+          },
+          {
+            "key": "boxes",
+            "label": "Boxes $m$",
+            "min": 1,
+            "max": 12,
+            "step": 1,
+            "default": 5,
+            "when": {
+              "view": [
+                3
+              ]
+            }
+          },
+          {
+            "key": "R",
+            "label": "Simulated repetitions $R$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 2000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 1,
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 7,
+          "title": "The urn scheme: four formulas",
+          "href": "#lecture/1/7",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-combinatorics/kernel.mjs",
+      "formulaWhen": {
+        "view": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "events",
+      "scope": "curricular",
+      "href": "#station/events",
+      "title": "Outcomes and events",
+      "family": "probability",
+      "brief": "Form events as sets of outcomes and compare their exact probabilities with frequencies from repeated trials.",
+      "primaryFormula": "P(A\\cup B)=P(A)+P(B)-P(A\\cap B)",
+      "assumptions": [
+        "The selected finite model defines outcomes and event membership.",
+        "Counting favorable outcomes over all outcomes requires equiprobability."
+      ],
+      "interpretation": {
+        "singleRun": "One outcome either belongs to an event or does not; its membership is not an estimate of the event probability.",
+        "repeatedSampling": "The relative frequency over n trials estimates probability under the chosen sampling model."
+      },
+      "limitations": [
+        "Classical counting is invalid when outcomes have unequal probabilities unless their weights are included."
+      ],
+      "details": "Union includes outcomes in either event and counts their overlap once. Intersection, difference and complement are distinct operations. Keep the exact count separate from its simulated frequency.",
+      "formulaApplicability": "This is the union identity, corresponding to op=2. Other event operations require their own displayed formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "experiment",
+            "label": "Experiment (0 two dice · 1 three coins · 2 a deck of 36 cards)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "relA",
+            "label": "Event $A$: relation (0 $X \\ge a$ · 1 $X = a$ · 2 $X \\le a$)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "a",
+            "label": "Value $a$ in $A$",
+            "min": 0,
+            "max": 14,
+            "step": 1,
+            "default": 9
+          },
+          {
+            "key": "relB",
+            "label": "Event $B$: relation (0 $Y \\ge b$ · 1 $Y = b$ · 2 $Y \\le b$)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "b",
+            "label": "Value $b$ in $B$",
+            "min": 0,
+            "max": 6,
+            "step": 1,
+            "default": 6
+          },
+          {
+            "key": "op",
+            "label": "Show (0 event $A$ · 1 event $B$ · 2 union $A \\cup B$ · 3 product $AB$ · 4 complement $\\bar{A}$ · 5 difference $A \\setminus B$)",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 2
+          },
+          {
+            "key": "n",
+            "label": "Trials $n$",
+            "min": 36,
+            "max": 20000,
+            "step": 1,
+            "default": 720
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 1,
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 3,
+          "title": "Kinds of events. A complete group",
+          "href": "#lecture/1/3",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-outcome-space/kernel.mjs",
+      "formulaWhen": {
+        "op": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "combinatorics",
+      "scope": "curricular",
+      "href": "#station/combinatorics",
+      "title": "Combinatorics",
+      "family": "probability",
+      "brief": "Count ordered or unordered selections, with or without repetition, and inspect their constructions.",
+      "primaryFormula": "\\binom{n}{k}=\\dfrac{n!}{k!(n-k)!}",
+      "assumptions": [
+        "For this formula, n objects are distinguishable, order is ignored, and repetition is forbidden.",
+        "n and k are integers with 0 <= k <= n."
+      ],
+      "interpretation": {
+        "singleRun": "A construction is one possible selection; its count is an exact combinatorial value.",
+        "repeatedSampling": "Repeated random selections need not make every displayed construction equally likely."
+      },
+      "limitations": [
+        "A count alone does not specify the probability mechanism used to generate selections."
+      ],
+      "details": "The kernel also supports permutations, arrangements and repeated selections. The current L1 step titled Combinations links to scheme=1, which the kernel treats as arrangements; preserve that existing link and disclose the mismatch rather than silently changing its meaning.",
+      "formulaApplicability": "The displayed binomial-coefficient formula applies to scheme=2. The preserved L1.8 preset currently uses scheme=1.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "scheme",
+            "label": "Construction (0 permutations $P_n$ · 1 arrangements $A_n^k$ · 2 combinations $C_n^k$ · 3 arrangements with repetition $\\bar{A}_n^{\\,k}$ · 4 combinations with repetition $\\bar{C}_n^{\\,k}$)",
+            "min": 0,
+            "max": 4,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "n",
+            "label": "Objects $n$",
+            "min": 1,
+            "max": 25,
+            "step": 1,
+            "default": 4
+          },
+          {
+            "key": "k",
+            "label": "Places $k$ (not for permutations)",
+            "min": 0,
+            "max": 25,
+            "step": 1,
+            "default": 2
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 1,
+          "step": 5,
+          "title": "Combinatorics. Arrangements and permutations",
+          "href": "#lecture/1/5",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 5,
+          "title": "Combinatorics. Arrangements and permutations",
+          "href": "#lecture/1/5",
+          "relation": "experiment"
+        }
+      ],
+      "provenanceCaveat": "L1.8 is titled Combinations but its source preset selects scheme=1 (arrangements), while the combination formula applies to scheme=2. The source preset is preserved and flagged rather than silently repaired.",
+      "numericalSource": "spikes/lecture-outcome-space/kernel.mjs",
+      "formulaWhen": {
+        "scheme": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "conditional",
+      "scope": "curricular",
+      "href": "#station/conditional",
+      "title": "Conditional probability",
+      "family": "probability",
+      "brief": "Restrict attention to event B and measure the proportion of its probability that also belongs to A.",
+      "primaryFormula": "P(A\\mid B)=\\dfrac{P(A\\cap B)}{P(B)}",
+      "assumptions": [
+        "P(B) must be positive.",
+        "The rectangle experiment samples uniformly in the unit square."
+      ],
+      "interpretation": {
+        "singleRun": "One point is classified by its membership in A and B; it does not provide a conditional probability by itself.",
+        "repeatedSampling": "Among repeated points that enter B, the proportion also entering A estimates P(A|B)."
+      },
+      "limitations": [
+        "An empirical conditional ratio is undefined if the finite run contains no B hits."
+      ],
+      "details": "Conditioning changes the reference population. It is not equivalent to moving A, assuming independence, or dividing by the original number of all sampled points.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "a",
+            "label": "Width of $A$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "s",
+            "label": "Left edge of $B$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.3
+          },
+          {
+            "key": "b",
+            "label": "Width of $B$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "h",
+            "label": "Height of $B$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.6
+          },
+          {
+            "key": "n",
+            "label": "Points thrown $n$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 4000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 2,
+          "step": 1,
+          "title": "Conditional probability",
+          "href": "#lecture/2/1",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-conditional-bayes/kernel.mjs"
+    },
+    {
+      "id": "bayes-tree",
+      "scope": "curricular",
+      "href": "#station/bayes-tree",
+      "title": "Bayes tree",
+      "family": "probability",
+      "brief": "Combine prior branch probabilities and likelihoods to obtain an outcome probability and updated branch probabilities.",
+      "primaryFormula": "P(H_i\\mid A)=\\dfrac{q_i\\ell_i}{\\sum_j q_j\\ell_j}",
+      "assumptions": [
+        "Hypotheses form a mutually exclusive exhaustive partition, with normalized nonnegative priors q_i.",
+        "Likelihoods are probabilities and the evidence probability is positive."
+      ],
+      "interpretation": {
+        "singleRun": "One particle follows one hypothesis branch and may or may not produce the evidence.",
+        "repeatedSampling": "The branch proportions among repeated evidence-producing particles estimate the model posterior."
+      },
+      "limitations": [
+        "A posterior is undefined when the model assigns zero probability to the evidence."
+      ],
+      "details": "Prior, likelihood and posterior answer different questions. A posterior depends on the chosen model and prior; it is not merely the likelihood written in reverse.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "q1",
+            "label": "Prior $P(H_1)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "q2",
+            "label": "Prior $P(H_2)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.3
+          },
+          {
+            "key": "q3",
+            "label": "Prior $P(H_3)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.2
+          },
+          {
+            "key": "l1",
+            "label": "Likelihood $P(A \\mid H_1)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.2
+          },
+          {
+            "key": "l2",
+            "label": "Likelihood $P(A \\mid H_2)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "l3",
+            "label": "Likelihood $P(A \\mid H_3)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.9
+          },
+          {
+            "key": "n",
+            "label": "Particles $n$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 4000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 2,
+          "step": 4,
+          "title": "Total probability formula",
+          "href": "#lecture/2/4",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-conditional-bayes/kernel.mjs"
+    },
+    {
+      "id": "frequency",
+      "scope": "curricular",
+      "href": "#station/frequency",
+      "title": "Frequency",
+      "family": "probability",
+      "brief": "Follow relative frequency across repeated binary trials and compare it with the fixed success probability.",
+      "primaryFormula": "\\hat p_N=\\dfrac{1}{N}\\sum_{i=1}^{N}X_i",
+      "assumptions": [
+        "Trials are independent with a common success probability p for the Bernoulli model.",
+        "Each observation is coded 0 or 1."
+      ],
+      "interpretation": {
+        "singleRun": "One observation is a success or failure; a completed sequence gives one relative frequency.",
+        "repeatedSampling": "Separate repeated sequences give different frequencies around p; their standard error decreases as N grows."
+      },
+      "limitations": [
+        "A finite frequency need not equal p, and a pointwise error band is not a guarantee for every time on a path."
+      ],
+      "details": "The law of large numbers concerns a limiting sampling procedure. It does not require the path to move monotonically toward p after every observation.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "p",
+            "label": "Probability of the event $p$",
+            "min": 0.05,
+            "max": 0.95,
+            "step": 0.05,
+            "default": 0.5
+          },
+          {
+            "key": "N",
+            "label": "Trials $N$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 2000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 1,
+          "step": 15,
+          "title": "Statistical definition of probability",
+          "href": "#lecture/1/15",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-geometric-probability/kernel.mjs"
+    },
+    {
+      "id": "darts",
+      "scope": "curricular",
+      "href": "#station/darts",
+      "title": "Darts",
+      "family": "probability",
+      "brief": "Estimate geometric probability by uniform sampling and compare hit frequency with the region's measure.",
+      "primaryFormula": "P(A)=\\dfrac{\\operatorname{mes}(A)}{\\operatorname{mes}(D)}",
+      "assumptions": [
+        "Points are sampled uniformly and independently in the declared domain D.",
+        "The target is measurable and D has finite positive measure."
+      ],
+      "interpretation": {
+        "singleRun": "A single throw either hits or misses the target; its location is one observation.",
+        "repeatedSampling": "A sequence of throws gives an empirical hit rate with sampling error."
+      },
+      "limitations": [
+        "Different random-chord mechanisms in Bertrand's problem define different probability models and answers."
+      ],
+      "details": "Area, length or volume is selected by the experiment dimension. Buffon's needle additionally needs its declared angle and position mechanism; a geometrically attractive picture does not establish uniform sampling.",
+      "formulaApplicability": "Use this length/area/volume ratio only for uniform-point views 0, 1 and 4. Bertrand view=2 and Buffon view=3 define other sampling spaces/measures and need their own mode-specific formulas.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "view",
+            "label": "View (0 $\\sin^2$ example, 1 quarter disc, 2 Bertrand chords, 3 Buffon's needle, 4 your region)",
+            "min": 0,
+            "max": 4,
+            "step": 1,
+            "default": 2
+          },
+          {
+            "key": "dim",
+            "label": "Space (1 segment, 2 square, 3 cube)",
+            "min": 1,
+            "max": 3,
+            "step": 1,
+            "default": 2,
+            "when": {
+              "view": [
+                4
+              ]
+            }
+          },
+          {
+            "key": "N",
+            "label": "Throws $N$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 4000
+          },
+          {
+            "key": "l",
+            "label": "Needle length $l$",
+            "min": 0.1,
+            "max": 2,
+            "step": 0.05,
+            "default": 0.8,
+            "when": {
+              "view": [
+                3
+              ]
+            }
+          },
+          {
+            "key": "d",
+            "label": "Line spacing $d$",
+            "min": 0.2,
+            "max": 2,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "view": [
+                3
+              ]
+            }
+          }
+        ],
+        "text": [
+          {
+            "key": "region",
+            "label": "Region $A$ in the unit square",
+            "when": {
+              "view": [
+                4
+              ],
+              "dim": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "region1",
+            "label": "Region $A$ in the segment $[0, 1]$",
+            "when": {
+              "view": [
+                4
+              ],
+              "dim": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "region3",
+            "label": "Region $A$ in the unit cube",
+            "when": {
+              "view": [
+                4
+              ],
+              "dim": [
+                3
+              ]
+            }
+          }
+        ]
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 1,
+          "step": 16,
+          "title": "Geometric definition of probability",
+          "href": "#lecture/1/16",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 1,
+          "step": 16,
+          "title": "Geometric definition of probability",
+          "href": "#lecture/1/16",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-geometric-probability/kernel.mjs",
+      "formulaWhen": {
+        "view": [
+          0,
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "bayes",
+      "scope": "curricular",
+      "href": "#station/bayes",
+      "title": "Bayes",
+      "family": "probability",
+      "brief": "Compare conditional, total and posterior probabilities with simulated event frequencies.",
+      "primaryFormula": "P(B_i\\mid A)=\\dfrac{P(B_i)P(A\\mid B_i)}{\\sum_j P(B_j)P(A\\mid B_j)}",
+      "assumptions": [
+        "The B_i form a partition with specified priors and likelihoods.",
+        "The evidence event has positive probability."
+      ],
+      "interpretation": {
+        "singleRun": "One simulated trial produces an outcome; its latent branch and observed event are distinct.",
+        "repeatedSampling": "Repeated event counts estimate total and posterior probabilities under the same model."
+      },
+      "limitations": [
+        "Pairwise independence does not imply mutual independence, and no observed evidence gives no empirical posterior."
+      ],
+      "details": "For the guessing-student example, the numerator for guessed given correct is (1-skill)/m. The source audit corrects the printed numerator; it must not be replaced by skill/m.",
+      "formulaApplicability": "The posterior formula applies directly to views 3 and 4. Event views 0/1 and independence view 2 need their own displayed identity, even though they share this kernel.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "view",
+            "label": "View: 1 events, 2 independence, 3 Bayes, 4 guessing student",
+            "min": 1,
+            "max": 4,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "n",
+            "label": "Simulated outcomes $n$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 4000
+          },
+          {
+            "key": "a",
+            "label": "Events: width of $A$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "s",
+            "label": "Events: left edge of $B$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.3
+          },
+          {
+            "key": "b",
+            "label": "Events: width of $B$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "h",
+            "label": "Events: height of $B$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.6
+          },
+          {
+            "key": "c",
+            "label": "Events: height of $C$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.4
+          },
+          {
+            "key": "model",
+            "label": "Independence: 1 Bernstein, 2 product-only",
+            "min": 1,
+            "max": 2,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "q1",
+            "label": "Bayes: prior $P(B_1)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5
+          },
+          {
+            "key": "q2",
+            "label": "Bayes: prior $P(B_2)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.3
+          },
+          {
+            "key": "q3",
+            "label": "Bayes: prior $P(B_3)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.2
+          },
+          {
+            "key": "l1",
+            "label": "Bayes: $P(A \\mid B_1)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.02
+          },
+          {
+            "key": "l2",
+            "label": "Bayes: $P(A \\mid B_2)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.05
+          },
+          {
+            "key": "l3",
+            "label": "Bayes: $P(A \\mid B_3)$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.1
+          },
+          {
+            "key": "skill",
+            "label": "Student: probability $p$ of solving",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.6
+          },
+          {
+            "key": "m",
+            "label": "Student: number of options $m$",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 5
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 2,
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 2,
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 2,
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-conditional-bayes/kernel.mjs",
+      "formulaWhen": {
+        "view": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "id": "bernoulli",
+      "scope": "curricular",
+      "href": "#station/bernoulli",
+      "title": "Bernoulli",
+      "family": "probability",
+      "brief": "Compare the exact success-count distribution with normal and Poisson approximations and repeated Bernoulli series.",
+      "primaryFormula": "P(K=k)=\\binom{n}{k}p^k(1-p)^{n-k}",
+      "assumptions": [
+        "n is fixed and trials are independent with the same probability p.",
+        "The count k is an integer between 0 and n."
+      ],
+      "interpretation": {
+        "singleRun": "One series of n trials gives one count K, not its entire sampling distribution.",
+        "repeatedSampling": "R repeated series produce count frequencies that can be compared with the exact mass function."
+      },
+      "limitations": [
+        "Poisson and normal approximations can be inaccurate in small-sample or tail regimes; continuity correction changes interval approximations."
+      ],
+      "details": "Keep an exact finite binomial probability distinct from its approximation and from a simulated frequency. A normal density value by itself is not a discrete point probability without the appropriate scaling.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "view",
+            "label": "Show (0 the law and its approximations, 1 how many trials pin the frequency, 2 the field of $P_n(k)$ over $n$)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "n",
+            "label": "Trials $n$",
+            "min": 1,
+            "max": 10000,
+            "step": 1,
+            "default": 5000,
+            "when": {
+              "view": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "key": "p",
+            "label": "Success probability $p$",
+            "min": 0.001,
+            "max": 0.999,
+            "step": 0.001,
+            "default": 0.01,
+            "when": {
+              "view": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "key": "pf",
+            "label": "Success probability $p$",
+            "min": 0.01,
+            "max": 0.99,
+            "step": 0.01,
+            "default": 0.3,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "N",
+            "label": "Largest number of trials $N$",
+            "min": 1,
+            "max": 50,
+            "step": 1,
+            "default": 30,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "approx",
+            "label": "Approximation (0 Poisson, 1 local de Moivre–Laplace)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 1,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "k",
+            "label": "Number of successes $k$ for $P_n(k)$",
+            "min": 0,
+            "max": 10000,
+            "step": 1,
+            "default": 50,
+            "when": {
+              "view": [
+                0
+              ]
+            }
+          },
+          {
+            "key": "lo",
+            "label": "Interval from $k_1$",
+            "min": 0,
+            "max": 10000,
+            "step": 1,
+            "default": 0,
+            "when": {
+              "view": [
+                0
+              ]
+            }
+          },
+          {
+            "key": "hi",
+            "label": "Interval to $k_2$",
+            "min": 0,
+            "max": 10000,
+            "step": 1,
+            "default": 50,
+            "when": {
+              "view": [
+                0
+              ]
+            }
+          },
+          {
+            "key": "eps",
+            "label": "Accuracy $\\varepsilon$ of the frequency",
+            "min": 0.001,
+            "max": 0.2,
+            "step": 0.001,
+            "default": 0.01,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "gamma",
+            "label": "Confidence $\\gamma$",
+            "min": 0.5,
+            "max": 0.999,
+            "step": 0.001,
+            "default": 0.98,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "R",
+            "label": "Series $R$ of $n$ trials",
+            "min": 50,
+            "max": 20000,
+            "step": 50,
+            "default": 4000,
+            "when": {
+              "view": [
+                0,
+                1
+              ]
+            }
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 3,
+          "step": 1,
+          "title": "Bernoulli formula",
+          "href": "#lecture/3/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 9,
+          "step": 6,
+          "title": "Exact versus approximate",
+          "href": "#lecture/9/6",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-bernoulli-approximations/kernel.mjs"
+    },
+    {
+      "id": "distribution",
+      "scope": "curricular",
+      "href": "#station/distribution",
+      "title": "Distribution Explorer",
+      "family": "variables",
+      "brief": "Draw a sample from the selected model and compare its empirical summaries and curves with the model's distribution.",
+      "primaryFormula": "F(x)=P(X\\le x),\\qquad \\operatorname{Var}(X)=E[(X-E[X])^2]",
+      "assumptions": [
+        "The chosen parameters define the probability model and its support.",
+        "Population mean and variance require the corresponding moments to exist."
+      ],
+      "interpretation": {
+        "singleRun": "The histogram, empirical CDF and sample summaries describe one realized sample.",
+        "repeatedSampling": "Repeated samples fluctuate around model summaries; a matching seed replays a computation rather than creating independent new evidence."
+      },
+      "limitations": [
+        "A continuous density is not a point probability; bin width and finite sample size affect the histogram."
+      ],
+      "details": "Discrete bars show mass, while continuous histogram density integrates to one. The preserved L5.3 route uses legacy dist/n/scale aliases; current kernel controls use law and its named parameters. This map records both without rewriting the source route.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "law",
+            "label": "Law (0 normal, 1 uniform, 2 exponential, 3 binomial, 4 Poisson, 5 typed)",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "a",
+            "label": "Mean $a$",
+            "min": -10,
+            "max": 10,
+            "step": 0.1,
+            "default": 0,
+            "when": {
+              "law": [
+                0
+              ]
+            }
+          },
+          {
+            "key": "sigma",
+            "label": "Standard deviation $\\sigma$",
+            "min": 0.1,
+            "max": 10,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "law": [
+                0
+              ]
+            }
+          },
+          {
+            "key": "lo",
+            "label": "Left end $a$",
+            "min": -10,
+            "max": 10,
+            "step": 0.1,
+            "default": 0,
+            "when": {
+              "law": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "hi",
+            "label": "Right end $b$",
+            "min": -10,
+            "max": 10,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "law": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "lambda",
+            "label": "Rate $\\lambda$",
+            "min": 0.1,
+            "max": 20,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "law": [
+                2,
+                4
+              ]
+            }
+          },
+          {
+            "key": "m",
+            "label": "Trials $m$",
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "default": 10,
+            "when": {
+              "law": [
+                3
+              ]
+            }
+          },
+          {
+            "key": "p",
+            "label": "Success probability $p$",
+            "min": 0.01,
+            "max": 0.99,
+            "step": 0.01,
+            "default": 0.3,
+            "when": {
+              "law": [
+                3
+              ]
+            }
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 10,
+            "max": 20000,
+            "step": 1,
+            "default": 500
+          },
+          {
+            "key": "bins",
+            "label": "Intervals $k$ ($0 = 5 \\lg n$)",
+            "min": 0,
+            "max": 60,
+            "step": 1,
+            "default": 0,
+            "when": {
+              "law": [
+                0,
+                1,
+                2,
+                5
+              ]
+            }
+          }
+        ],
+        "text": [
+          {
+            "key": "custom",
+            "label": "Your law: values | probabilities, or a density on $[a, b]$",
+            "when": {
+              "law": [
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 5,
+          "step": 3,
+          "title": "Density: probability as area",
+          "href": "#lecture/5/3",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-distribution-explorer/kernel.mjs"
+    },
+    {
+      "id": "cdf",
+      "scope": "curricular",
+      "href": "#station/cdf",
+      "title": "Distribution function",
+      "family": "variables",
+      "brief": "Read cumulative probability as a right-continuous staircase or as the area under a continuous density.",
+      "primaryFormula": "F(x)=P(X\\le x)",
+      "assumptions": [
+        "X is the declared random variable, including its mapping from outcomes.",
+        "For a continuous density, probabilities are obtained by integration."
+      ],
+      "interpretation": {
+        "singleRun": "One observation has one value; the theoretical CDF describes model probability, not that individual outcome.",
+        "repeatedSampling": "An empirical CDF from repeated observations estimates cumulative model probability."
+      },
+      "limitations": [
+        "The course also uses P(X<x); the two conventions differ at atoms and must not be interchanged there."
+      ],
+      "details": "At a mass point the jump height is P(X=x). For continuous models a single point has probability zero even when its density is positive.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "source",
+            "label": "Source (0 two dice, $X(\\omega)$ below · 1 uniform on $[0, 1]$ · 2 exponential, $\\lambda = 1$ · 3 normal $N(0, 1)$)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "map",
+            "label": "Mapping $X$ (0 the sum $\\omega_1 + \\omega_2$ · 1 the maximum · 2 the difference $|\\omega_1 - \\omega_2|$ · 3 the number of sixes · 4 linear $a\\,\\omega_1 + b\\,\\omega_2$)",
+            "min": 0,
+            "max": 4,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "a",
+            "label": "Coefficient $a$ (mapping 4)",
+            "min": -3,
+            "max": 3,
+            "step": 1,
+            "default": 2
+          },
+          {
+            "key": "b",
+            "label": "Coefficient $b$ (mapping 4)",
+            "min": -3,
+            "max": 3,
+            "step": 1,
+            "default": -1
+          },
+          {
+            "key": "x",
+            "label": "Bound $x$ in $F(x) = P(X \\le x)$",
+            "min": -20,
+            "max": 20,
+            "step": 0.05,
+            "default": 7
+          },
+          {
+            "key": "n",
+            "label": "Experiments $n$",
+            "min": 10,
+            "max": 5000,
+            "step": 10,
+            "default": 600
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 5,
+          "step": 2,
+          "title": "The distribution function",
+          "href": "#lecture/5/2",
+          "relation": "context",
+          "reason": "This step explains the same CDF convention and live figure, without a direct cdf station link."
+        }
+      ],
+      "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
+    },
+    {
+      "id": "moments",
+      "scope": "curricular",
+      "href": "#station/moments",
+      "title": "Moments",
+      "family": "variables",
+      "brief": "Compare numerical characteristics of the chosen model with summaries estimated from one sample.",
+      "primaryFormula": "\\operatorname{Var}(X)=E[(X-\\mu)^2],\\qquad \\mu=E[X]",
+      "assumptions": [
+        "Variance requires a finite second moment; higher shape measures require higher moments.",
+        "Independence is needed for the usual variance-addition identity without covariance terms."
+      ],
+      "interpretation": {
+        "singleRun": "A sample mean, median, mode or variance is a descriptive statistic of the observed data.",
+        "repeatedSampling": "The statistic changes across repeated samples; unbiasedness concerns its expectation over repetitions."
+      },
+      "limitations": [
+        "The familiar three-sigma percentage is a normal-model statement, not a universal finite-variance law."
+      ],
+      "details": "Chebyshev bounds apply more broadly but are often loose. A symmetric appearance does not by itself establish normality, and a finite plotted sample cannot establish that an infinite-population moment exists.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "law",
+            "label": "Law (0 Bernoulli · 1 Binomial · 2 Poisson · 3 Uniform · 4 Exponential · 5 Normal · 6 Gamma · 7 Beta)",
+            "min": 0,
+            "max": 7,
+            "step": 1,
+            "default": 5
+          },
+          {
+            "key": "p",
+            "label": "Success probability $p$ (laws 0–1)",
+            "min": 0.05,
+            "max": 0.95,
+            "step": 0.05,
+            "default": 0.3
+          },
+          {
+            "key": "m",
+            "label": "Trials $m$ (law 1)",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 10
+          },
+          {
+            "key": "lambda",
+            "label": "Rate $\\lambda$ (laws 2, 4)",
+            "min": 0.2,
+            "max": 8,
+            "step": 0.1,
+            "default": 2
+          },
+          {
+            "key": "sigma",
+            "label": "Standard deviation $\\sigma$ (laws 3, 5)",
+            "min": 0.5,
+            "max": 3,
+            "step": 0.1,
+            "default": 1
+          },
+          {
+            "key": "a",
+            "label": "Shape: $k$ (law 6), $\\alpha$ (law 7)",
+            "min": 0.5,
+            "max": 10,
+            "step": 0.1,
+            "default": 2
+          },
+          {
+            "key": "b",
+            "label": "Scale $\\theta$ (law 6), shape $\\beta$ (law 7)",
+            "min": 0.5,
+            "max": 10,
+            "step": 0.1,
+            "default": 2
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 5000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 6,
+          "step": 1,
+          "title": "Expectation is a centre of mass",
+          "href": "#lecture/6/1",
+          "relation": "context",
+          "reason": "Expectation is a population moment used by the station."
+        },
+        {
+          "lecture": 6,
+          "step": 2,
+          "title": "Variance is the spread",
+          "href": "#lecture/6/2",
+          "relation": "context",
+          "reason": "Variance is the primary moment identity in this station."
+        },
+        {
+          "lecture": 6,
+          "step": 3,
+          "title": "The three sigma rule",
+          "href": "#lecture/6/3",
+          "relation": "context",
+          "reason": "The normal three-sigma limitation is discussed in this step."
+        }
+      ],
+      "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
+    },
+    {
+      "id": "balance",
+      "scope": "curricular",
+      "href": "#station/balance",
+      "title": "Centre of mass",
+      "family": "variables",
+      "brief": "Place probability masses on a line and compare their weighted centre with a sample average.",
+      "primaryFormula": "\\mu=\\sum_i x_i p_i",
+      "assumptions": [
+        "The effective probabilities are nonnegative and normalized to sum to one.",
+        "Positions are finite and the selected masses define the discrete model."
+      ],
+      "interpretation": {
+        "singleRun": "One observation lands at one support point; the weighted centre is a population property.",
+        "repeatedSampling": "Averages of repeated samples vary around the weighted centre."
+      },
+      "limitations": [
+        "The unweighted average of support positions generally differs from the probability-weighted mean."
+      ],
+      "details": "If the interface treats editable entries as weights, use their normalized probabilities in this formula. Negative positions are valid; negative probabilities are not.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "x1",
+            "label": "Value $x_1$",
+            "min": -5,
+            "max": 5,
+            "step": 0.1,
+            "default": -3
+          },
+          {
+            "key": "p1",
+            "label": "Probability $p_1$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.2
+          },
+          {
+            "key": "x2",
+            "label": "Value $x_2$",
+            "min": -5,
+            "max": 5,
+            "step": 0.1,
+            "default": -1
+          },
+          {
+            "key": "p2",
+            "label": "Probability $p_2$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.3
+          },
+          {
+            "key": "x3",
+            "label": "Value $x_3$",
+            "min": -5,
+            "max": 5,
+            "step": 0.1,
+            "default": 1.5
+          },
+          {
+            "key": "p3",
+            "label": "Probability $p_3$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.4
+          },
+          {
+            "key": "x4",
+            "label": "Value $x_4$",
+            "min": -5,
+            "max": 5,
+            "step": 0.1,
+            "default": 4
+          },
+          {
+            "key": "p4",
+            "label": "Probability $p_4$",
+            "min": 0,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.1
+          },
+          {
+            "key": "n",
+            "label": "Throws $n$",
+            "min": 20,
+            "max": 20000,
+            "step": 10,
+            "default": 2000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 6,
+          "step": 1,
+          "title": "Expectation is a centre of mass",
+          "href": "#lecture/6/1",
+          "relation": "context",
+          "reason": "The centre-of-mass figure teaches this weighted-mean identity, but does not directly link the balance route."
+        }
+      ],
+      "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
+    },
+    {
+      "id": "transform",
+      "scope": "curricular",
+      "href": "#station/transform",
+      "title": "Transform",
+      "family": "variables",
+      "brief": "Map observations through a function and compare the transformed sample with the corresponding transformed law.",
+      "primaryFormula": "f_Y(y)=\\sum_{x:g(x)=y}\\dfrac{f_X(x)}{|g^{\\prime}(x)|}",
+      "assumptions": [
+        "This density formula needs differentiable invertible branches with nonzero derivative at the contributing interior points.",
+        "Include every inverse branch on the original support."
+      ],
+      "interpretation": {
+        "singleRun": "Each observed x is mapped to a value g(x); the transformed sample retains that dependence.",
+        "repeatedSampling": "Repeated transformed samples follow the push-forward law induced by the original sampling model."
+      },
+      "limitations": [
+        "A many-to-one transformation needs multiple branches; endpoint singularities require separate care."
+      ],
+      "details": "For Y=X squared with X uniform on [-1,1], P(Y<=y)=sqrt(y) for y in [0,1]. This station is not explicitly taught by a step in the condensed L6 script; its prerequisite anchor is marked honestly below.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "phi",
+            "label": "Function (0 $\\alpha x + b$ · 1 $e^{x}$ · 2 $e^{-\\beta x}$ · 3 $x^2,\\ x \\ge 0$)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 2
+          },
+          {
+            "key": "alpha",
+            "label": "Slope $\\alpha$ (function 0)",
+            "min": -3,
+            "max": 3,
+            "step": 0.5,
+            "default": 2
+          },
+          {
+            "key": "b",
+            "label": "Shift $b$ (function 0)",
+            "min": -2,
+            "max": 2,
+            "step": 0.5,
+            "default": 1
+          },
+          {
+            "key": "beta",
+            "label": "Exponent $\\beta$ (function 2)",
+            "min": 0.25,
+            "max": 4,
+            "step": 0.25,
+            "default": 1
+          },
+          {
+            "key": "lambda",
+            "label": "Rate $\\lambda$ of $\\xi \\sim \\mathrm{Exp}(\\lambda)$ (functions 2, 3)",
+            "min": 0.2,
+            "max": 4,
+            "step": 0.1,
+            "default": 2
+          },
+          {
+            "key": "sigma",
+            "label": "$\\sigma$ of $\\xi \\sim N(0, \\sigma)$ (functions 0, 1)",
+            "min": 0.2,
+            "max": 1.5,
+            "step": 0.1,
+            "default": 0.5
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 100,
+            "max": 20000,
+            "step": 100,
+            "default": 5000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 6,
+          "step": 2,
+          "title": "Variance is the spread",
+          "href": "#lecture/6/2",
+          "relation": "prerequisite",
+          "reason": "Variance provides a moment-of-a-function prerequisite; this step does not teach change of variables."
+        }
+      ],
+      "provenanceCaveat": "The current condensed scripts contain no topical transformation-density step. L6.2 is only a prerequisite; the source audit and random-vector research provide supplemental theory. No new lecture step or direct link is invented.",
+      "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
+    },
+    {
+      "id": "scatter",
+      "scope": "curricular",
+      "href": "#station/scatter",
+      "title": "Scatter",
+      "family": "variables",
+      "brief": "Compare a sample correlation with model correlation and inspect relationships that correlation can miss.",
+      "primaryFormula": "\\rho=\\dfrac{\\operatorname{Cov}(X,Y)}{\\sigma_X\\sigma_Y}",
+      "assumptions": [
+        "The correlation formula needs finite positive marginal variances.",
+        "Observations are paired; population rho and the sample correlation r are different quantities."
+      ],
+      "interpretation": {
+        "singleRun": "A single point has no sample correlation; one paired sample produces one r.",
+        "repeatedSampling": "Repeated paired samples produce a sampling distribution of r around the model relationship."
+      },
+      "limitations": [
+        "Zero correlation does not imply independence in general, including deterministic nonlinear relationships."
+      ],
+      "details": "Joint normality is a special case where zero covariance implies independence. A parabola or ring can have zero linear correlation with strong dependence. No current condensed script step explicitly teaches scatter/correlation.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "mode",
+            "label": "Experiment (0 bivariate normal · 1 uniform disc · 2 matching problem · 3 parabola $\\eta = \\xi^2$ · 4 ring)",
+            "min": 0,
+            "max": 4,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "rho",
+            "label": "Correlation $\\rho$ (experiment 0)",
+            "min": -1,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.6
+          },
+          {
+            "key": "sigma1",
+            "label": "$\\sigma_X$ of $\\xi$ (experiment 0)",
+            "min": 0.5,
+            "max": 2,
+            "step": 0.1,
+            "default": 1
+          },
+          {
+            "key": "sigma2",
+            "label": "$\\sigma_Y$ of $\\eta$ (experiment 0)",
+            "min": 0.5,
+            "max": 2,
+            "step": 0.1,
+            "default": 1
+          },
+          {
+            "key": "n",
+            "label": "Points $n$ (experiments 0, 1, 3, 4)",
+            "min": 200,
+            "max": 20000,
+            "step": 100,
+            "default": 2000
+          },
+          {
+            "key": "players",
+            "label": "Players $n$ (experiment 2)",
+            "min": 2,
+            "max": 40,
+            "step": 1,
+            "default": 6
+          },
+          {
+            "key": "reps",
+            "label": "Lottery draws (experiment 2)",
+            "min": 200,
+            "max": 10000,
+            "step": 100,
+            "default": 4000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 6,
+          "step": 2,
+          "title": "Variance is the spread",
+          "href": "#lecture/6/2",
+          "relation": "prerequisite",
+          "reason": "Variance supplies the normalization prerequisite; this step does not teach covariance or correlation."
+        }
+      ],
+      "provenanceCaveat": "The current condensed scripts contain no topical scatter/correlation step. L6.2 is only a prerequisite; use this companion as optional station explanation, not proof that the script teaches correlation.",
+      "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
+    },
+    {
+      "id": "convolution",
+      "scope": "curricular",
+      "href": "#station/convolution",
+      "title": "Convolution",
+      "family": "limits",
+      "brief": "Add independent uniform draws and compare their simulated sum distribution with its exact density.",
+      "primaryFormula": "f_{X+Y}(x)=\\int_{-\\infty}^{\\infty}f_X(u)f_Y(x-u)\\,du",
+      "assumptions": [
+        "The summands are independent and have the densities used in the integral.",
+        "The uniform-sum view uses the stated number of independent U(0,1) terms."
+      ],
+      "interpretation": {
+        "singleRun": "One sum is one observation of the sum variable.",
+        "repeatedSampling": "R repeated sums produce a histogram approximating the sum density."
+      },
+      "limitations": [
+        "Convolution of marginal densities is generally wrong for dependent summands."
+      ],
+      "details": "A density histogram uses count divided by both the number of sums and bin width. The source audit corrects two middle polynomial branches for four uniforms; do not reuse the printed branches as a numerical oracle.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "m",
+            "label": "Uniform terms $m$",
+            "min": 1,
+            "max": 6,
+            "step": 1,
+            "default": 3
+          },
+          {
+            "key": "R",
+            "label": "Simulated sums $R$",
+            "min": 1000,
+            "max": 20000,
+            "step": 1000,
+            "default": 5000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 6,
+          "step": 4,
+          "title": "Convolution: the box slides",
+          "href": "#lecture/6/4",
+          "relation": "context",
+          "reason": "The convolution figure uses the same independent-sum calculation."
+        },
+        {
+          "lecture": 6,
+          "step": 5,
+          "title": "Sums pile into a bell",
+          "href": "#lecture/6/5",
+          "relation": "context",
+          "reason": "The figure compares sums with different numbers of terms."
+        }
+      ],
+      "numericalSource": "spikes/lecture-limit-theorems/kernel.mjs"
+    },
+    {
+      "id": "convergence",
+      "scope": "curricular",
+      "href": "#station/convergence",
+      "title": "Convergence",
+      "family": "limits",
+      "brief": "Follow the running average of one growing sample and compare it with the model mean.",
+      "primaryFormula": "\\bar X_n=\\dfrac{1}{n}\\sum_{i=1}^{n}X_i",
+      "assumptions": [
+        "The usual i.i.d. law of large numbers needs an integrable observation with a finite absolute first moment.",
+        "The selected finite-mean prototype models satisfy this condition."
+      ],
+      "interpretation": {
+        "singleRun": "The plotted curve uses successive prefixes of one trajectory, not independent sample means at each point.",
+        "repeatedSampling": "Separate trajectories show how running averages differ before they settle toward the mean."
+      },
+      "limitations": [
+        "One well-behaved trajectory is not a guarantee about all paths, and its error need not decrease monotonically."
+      ],
+      "details": "Changing n along a prefix-consistent path adds observations instead of replacing all previous draws. Do not confuse this with a CLT histogram of independently replicated means.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "n",
+            "label": "Sample size in the legacy route"
+          },
+          {
+            "key": "scale",
+            "label": "Scale multiplier"
+          },
+          {
+            "key": "dist",
+            "label": "Legacy route distribution index"
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 7,
+          "step": 2,
+          "title": "Running means settle",
+          "href": "#lecture/7/2",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/visual-foundation/src/method-readouts.ts"
+    },
+    {
+      "id": "lln",
+      "scope": "curricular",
+      "href": "#station/lln",
+      "title": "Chebyshev and LLN",
+      "family": "limits",
+      "brief": "Compare Chebyshev's bound with actual tails and inspect sample averages across one or many paths.",
+      "primaryFormula": "P(|\\bar X_n-\\mu|\\ge\\varepsilon)\\le\\dfrac{\\sigma^2}{n\\varepsilon^2}",
+      "assumptions": [
+        "This bound uses independent identically distributed observations with finite variance and epsilon>0.",
+        "The weaker finite-first-moment i.i.d. LLN and this finite-variance inequality have different assumptions."
+      ],
+      "interpretation": {
+        "singleRun": "One path provides one running mean; a tail indicator describes one outcome of a repeated experiment.",
+        "repeatedSampling": "Many independent paths estimate the probability of leaving a corridor, which can be compared with a theoretical upper bound."
+      },
+      "limitations": [
+        "Cauchy has no finite mean or variance; neither the displayed mean target nor this Chebyshev argument applies to it."
+      ],
+      "details": "The raw-variable view uses P(|X-mu|>=k*sigma)<=1/k squared; the mean-corridor view uses the n-dependent bound above. A bound is not an equality or a confidence band simultaneously covering every point of a path.",
+      "formulaApplicability": "Primary formula: the running-mean corridor. In the raw-tail view use the corresponding single-variable Chebyshev inequality.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "law",
+            "label": "Law (0 normal, 1 uniform, 2 exponential, 3 Poisson, 4 Cauchy, 5 typed)",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 4
+          },
+          {
+            "key": "N",
+            "label": "Terms $N$",
+            "min": 100,
+            "max": 10000,
+            "step": 100,
+            "default": 2000
+          },
+          {
+            "key": "k",
+            "label": "Deviation $k$ (view 1)",
+            "min": 0.5,
+            "max": 4,
+            "step": 0.1,
+            "default": 3,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "view",
+            "label": "View (0 running means, 1 Chebyshev vs real tail, 2 corridor of many paths)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "M",
+            "label": "Paths $M$",
+            "min": 1,
+            "max": 500,
+            "step": 1,
+            "default": 200,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "eps",
+            "label": "Corridor half-width $\\varepsilon$",
+            "min": 0.01,
+            "max": 2,
+            "step": 0.01,
+            "default": 0.2,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          }
+        ],
+        "text": [
+          {
+            "key": "custom",
+            "label": "Your law: values | probabilities, or a density on $[a, b]$",
+            "when": {
+              "law": [
+                5
+              ]
+            }
+          }
+        ]
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 7,
+          "step": 1,
+          "title": "Markov and Chebyshev inequalities",
+          "href": "#lecture/7/1",
+          "relation": "context",
+          "reason": "This step states the single-variable inequality underlying the station."
+        },
+        {
+          "lecture": 7,
+          "step": 3,
+          "title": "Chebyshev's theorem: a corridor of many paths",
+          "href": "#lecture/7/3",
+          "relation": "context",
+          "reason": "The many-path corridor figure illustrates repeated-sampling error."
+        },
+        {
+          "lecture": 7,
+          "step": 4,
+          "title": "Bernoulli's theorem. The bound against reality",
+          "href": "#lecture/7/4",
+          "relation": "context",
+          "reason": "This step compares the bound with realized tails."
+        },
+        {
+          "lecture": 7,
+          "step": 5,
+          "title": "When the law fails",
+          "href": "#lecture/7/5",
+          "relation": "context",
+          "reason": "This step presents the Cauchy counterexample."
+        }
+      ],
+      "numericalSource": "spikes/lecture-limit-theorems/kernel.mjs",
+      "formulaWhen": {
+        "view": [
+          2
+        ]
+      }
+    },
+    {
+      "id": "clt",
+      "scope": "curricular",
+      "href": "#station/clt",
+      "title": "Central limit theorem",
+      "family": "limits",
+      "brief": "Compare repeated standardized sums with a normal distribution as the number of terms grows.",
+      "primaryFormula": "Z_n=\\dfrac{\\sum_{i=1}^{n}X_i-n\\mu}{\\sigma\\sqrt n}\\;\\Rightarrow\\;N(0,1)",
+      "assumptions": [
+        "The i.i.d. version shown here needs finite positive variance.",
+        "R denotes independent replicates of an n-term sum, not the number of terms."
+      ],
+      "interpretation": {
+        "singleRun": "One replicate gives one standardized sum; it does not form a normal histogram by itself.",
+        "repeatedSampling": "The distribution across repeated standardized sums approaches the normal limit as n grows under the assumptions."
+      },
+      "limitations": [
+        "Normality is a limit statement, with potentially slow or non-monotone finite-sample approximation; Cauchy is a counterexample."
+      ],
+      "details": "Discrete laws retain lattice jumps at finite n. The Cauchy ridge uses a comparison scaling because its population mean and variance do not exist; it is not a valid application of this standardization theorem.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "law",
+            "label": "Law of one term (0 uniform, 1 exponential, 2 Poisson, 3 normal, 4 typed)",
+            "min": 0,
+            "max": 4,
+            "step": 1,
+            "default": 1,
+            "when": {
+              "view": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "key": "n",
+            "label": "Terms in the sum $n$",
+            "min": 1,
+            "max": 100,
+            "step": 1,
+            "default": 5,
+            "when": {
+              "view": [
+                0,
+                1,
+                2
+              ]
+            }
+          },
+          {
+            "key": "R",
+            "label": "Replicates $R$",
+            "min": 1000,
+            "max": 10000,
+            "step": 1000,
+            "default": 4000
+          },
+          {
+            "key": "view",
+            "label": "View (0 histogram, 1 distance vs $n$, 2 Poisson lemma, 3 ridge over $n$)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "source",
+            "label": "Law of one term (0 uniform, 1 exponential, 2 Bernoulli, 3 Poisson, 4 Cauchy, 5 typed)",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 1,
+            "when": {
+              "view": [
+                3
+              ]
+            }
+          },
+          {
+            "key": "p",
+            "label": "Bernoulli probability $p$",
+            "min": 0.01,
+            "max": 0.99,
+            "step": 0.01,
+            "default": 0.3,
+            "when": {
+              "view": [
+                3
+              ],
+              "source": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "nmax",
+            "label": "Largest $n$ on the ridge",
+            "min": 2,
+            "max": 40,
+            "step": 1,
+            "default": 30,
+            "when": {
+              "view": [
+                3
+              ]
+            }
+          }
+        ],
+        "text": [
+          {
+            "key": "custom",
+            "label": "Your law: values | probabilities, or a density on $[a, b]$",
+            "when": [
+              {
+                "view": [
+                  0,
+                  1
+                ],
+                "law": [
+                  4
+                ]
+              },
+              {
+                "view": [
+                  3
+                ],
+                "source": [
+                  5
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 8,
+          "step": 8,
+          "title": "Lyapunov condition",
+          "href": "#lecture/8/8",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-limit-theorems/kernel.mjs",
+      "formulaWhen": [
+        {
+          "view": [
+            0,
+            1
+          ]
+        },
+        {
+          "view": [
+            3
+          ],
+          "source": [
+            0,
+            1,
+            2,
+            3,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "charfn",
+      "scope": "curricular",
+      "href": "#station/charfn",
+      "title": "Characteristic function",
+      "family": "limits",
+      "brief": "Average rotating unit vectors from observations and compare their complex average with the model characteristic function.",
+      "primaryFormula": "\\varphi_X(t)=E[e^{itX}]",
+      "assumptions": [
+        "The characteristic function exists for every real-valued random variable because the complex integrand is bounded.",
+        "The product identity for a sum requires independent summands."
+      ],
+      "interpretation": {
+        "singleRun": "One observation contributes one unit vector; a sample contributes one empirical complex average.",
+        "repeatedSampling": "Repeated sample averages fluctuate around the characteristic function at the chosen t."
+      },
+      "limitations": [
+        "An empirical vector average is not the exact population function, and derivative-to-moment identities need moment conditions."
+      ],
+      "details": "For independent X and Y, phi(X+Y)=phi(X)*phi(Y). At t=0 every characteristic function equals one; away from zero its real and imaginary parts can be negative or positive.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "view",
+            "label": "View (0 one law, 1 sum $X + Y$)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "law",
+            "label": "Law (0 Bernoulli, 1 binomial, 2 Poisson, 3 uniform, 4 normal, 5 exponential)",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 4
+          },
+          {
+            "key": "motion",
+            "label": "Parameter $t$ (0 sweeps by itself, 1 stays at the typed value)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "t",
+            "label": "Value of $t$",
+            "min": -20,
+            "max": 20,
+            "step": 0.01,
+            "default": 1
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 10,
+            "max": 5000,
+            "step": 10,
+            "default": 500
+          },
+          {
+            "key": "p",
+            "label": "Probability $p$",
+            "min": 0.01,
+            "max": 0.99,
+            "step": 0.01,
+            "default": 0.3,
+            "when": {
+              "law": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "key": "m",
+            "label": "Trials $m$",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 10,
+            "when": {
+              "law": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "lambda",
+            "label": "Rate $\\lambda$",
+            "min": 0.1,
+            "max": 10,
+            "step": 0.1,
+            "default": 2,
+            "when": {
+              "law": [
+                2,
+                5
+              ]
+            }
+          },
+          {
+            "key": "a",
+            "label": "Centre $a$",
+            "min": -3,
+            "max": 3,
+            "step": 0.1,
+            "default": 0,
+            "when": {
+              "law": [
+                3,
+                4
+              ]
+            }
+          },
+          {
+            "key": "s",
+            "label": "Spread $s$ (half-width or $\\sigma$)",
+            "min": 0.1,
+            "max": 3,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "law": [
+                3,
+                4
+              ]
+            }
+          },
+          {
+            "key": "law2",
+            "label": "Law of $Y$ (0 Bernoulli, 1 binomial, 2 Poisson, 3 uniform, 4 normal, 5 exponential)",
+            "min": 0,
+            "max": 5,
+            "step": 1,
+            "default": 3,
+            "when": {
+              "view": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "p2",
+            "label": "Probability $p$ of $Y$",
+            "min": 0.01,
+            "max": 0.99,
+            "step": 0.01,
+            "default": 0.5,
+            "when": {
+              "view": [
+                1
+              ],
+              "law2": [
+                0,
+                1
+              ]
+            }
+          },
+          {
+            "key": "m2",
+            "label": "Trials $m$ of $Y$",
+            "min": 1,
+            "max": 30,
+            "step": 1,
+            "default": 6,
+            "when": {
+              "view": [
+                1
+              ],
+              "law2": [
+                1
+              ]
+            }
+          },
+          {
+            "key": "lambda2",
+            "label": "Rate $\\lambda$ of $Y$",
+            "min": 0.1,
+            "max": 10,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "view": [
+                1
+              ],
+              "law2": [
+                2,
+                5
+              ]
+            }
+          },
+          {
+            "key": "a2",
+            "label": "Centre $a$ of $Y$",
+            "min": -3,
+            "max": 3,
+            "step": 0.1,
+            "default": 0,
+            "when": {
+              "view": [
+                1
+              ],
+              "law2": [
+                3,
+                4
+              ]
+            }
+          },
+          {
+            "key": "s2",
+            "label": "Spread $s$ of $Y$",
+            "min": 0.1,
+            "max": 3,
+            "step": 0.1,
+            "default": 1,
+            "when": {
+              "view": [
+                1
+              ],
+              "law2": [
+                3,
+                4
+              ]
+            }
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 9,
+          "step": 1,
+          "title": "Characteristic function",
+          "href": "#lecture/9/1",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 9,
+          "step": 1,
+          "title": "Characteristic function",
+          "href": "#lecture/9/1",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-limit-theorems/kernel.mjs"
+    },
+    {
+      "id": "sample",
+      "scope": "curricular",
+      "href": "#station/sample",
+      "title": "Sample",
+      "family": "statistics",
+      "brief": "Describe observations with a variation series, frequency table, histogram and empirical distribution function.",
+      "primaryFormula": "F_n(x)=\\dfrac{1}{n}\\sum_{i=1}^{n}\\mathbf{1}\\{X_i\\le x\\}",
+      "assumptions": [
+        "A finite nonempty real sample is enough for these descriptive quantities.",
+        "Interpreting it as evidence about a population requires the stated sampling assumptions."
+      ],
+      "interpretation": {
+        "singleRun": "A table and empirical CDF are deterministic summaries of one observed sample.",
+        "repeatedSampling": "Repeated random samples change those summaries and reveal sampling variability."
+      },
+      "limitations": [
+        "Rounding raw observations changes the dataset; changing bin width changes histogram height."
+      ],
+      "details": "The right-continuous ECDF includes ties at x. Histogram bars represent density only when normalized by bin width; discrete probability mass has a different interpretation.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "law",
+            "label": "True law (0 normal, 1 uniform, 2 exponential, 3 typed)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 10,
+            "max": 1000,
+            "step": 10,
+            "default": 100
+          },
+          {
+            "key": "bins",
+            "label": "Intervals $k$ ($0 = 5 \\lg n$)",
+            "min": 0,
+            "max": 40,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "digits",
+            "label": "Round values to $d$ decimals (0 = no rounding)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "view",
+            "label": "View (0 histogram, 1 empirical CDF, 2 random against biased)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "lo",
+            "label": "Biased sampler region: left end $x_1$",
+            "min": -3,
+            "max": 7,
+            "step": 0.1,
+            "default": 1.5,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "hi",
+            "label": "Biased sampler region: right end $x_2$",
+            "min": -3,
+            "max": 7,
+            "step": 0.1,
+            "default": 4,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          },
+          {
+            "key": "reps",
+            "label": "Repeated samples per $n$ for the error curve",
+            "min": 20,
+            "max": 400,
+            "step": 10,
+            "default": 100,
+            "when": {
+              "view": [
+                2
+              ]
+            }
+          }
+        ],
+        "text": [
+          {
+            "key": "custom",
+            "label": "Your law: values | probabilities, or a density on $[a, b]$",
+            "when": {
+              "law": [
+                3
+              ]
+            }
+          }
+        ]
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 10,
+          "step": 1,
+          "title": "Population and sample",
+          "href": "#lecture/10/1",
+          "relation": "context",
+          "reason": "The sample figure introduces the observations described by this station."
+        },
+        {
+          "lecture": 10,
+          "step": 2,
+          "title": "The variation series",
+          "href": "#lecture/10/2",
+          "relation": "context",
+          "reason": "This step sorts the sample into its variation series."
+        },
+        {
+          "lecture": 10,
+          "step": 3,
+          "title": "Frequencies and relative frequencies",
+          "href": "#lecture/10/3",
+          "relation": "context",
+          "reason": "This step constructs the frequency table."
+        },
+        {
+          "lecture": 10,
+          "step": 4,
+          "title": "The histogram",
+          "href": "#lecture/10/4",
+          "relation": "context",
+          "reason": "This step interprets density-normalized histogram bars."
+        },
+        {
+          "lecture": 10,
+          "step": 5,
+          "title": "The empirical distribution function",
+          "href": "#lecture/10/5",
+          "relation": "context",
+          "reason": "This step defines the empirical CDF."
+        },
+        {
+          "lecture": 10,
+          "step": 6,
+          "title": "Sample mean and variance",
+          "href": "#lecture/10/6",
+          "relation": "context",
+          "reason": "This step computes the sample mean and variance, the numerical summaries of the same sample."
+        }
+      ],
+      "numericalSource": "spikes/lecture-sampling-goodness-of-fit/kernel.mjs"
+    },
+    {
+      "id": "fit",
+      "scope": "curricular",
+      "href": "#station/fit",
+      "title": "Goodness of fit",
+      "family": "statistics",
+      "brief": "Compare an observed sample with a hypothesized distribution using Kolmogorov distance or a grouped Pearson statistic.",
+      "primaryFormula": "D_n=\\sup_x|F_n(x)-F_0(x)|",
+      "assumptions": [
+        "The ordinary distribution-free continuous KS calibration needs a fully specified continuous null CDF.",
+        "Pearson calibration needs suitable expected counts and degrees of freedom adjusted for the fitting procedure."
+      ],
+      "interpretation": {
+        "singleRun": "One test gives a statistic and, only with valid calibration, a p-value and decision.",
+        "repeatedSampling": "Repeated tests under a valid null model assess false-rejection frequency; a p-value is not the probability that the null is true."
+      },
+      "limitations": [
+        "Fitting parameters on the same data invalidates ordinary KS tables; discrete nulls and Pearson grouping/fitting need appropriate calibration."
+      ],
+      "details": "The Pearson statistic sums (observed-expected) squared over expected cell counts. The invalid printed L10 tables are not numerical oracles. A computed statistic alone does not establish a valid p-value or prove the model true.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "view",
+            "label": "Show (0 Kolmogorov: the largest gap, 1 Pearson: cell by cell)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "law",
+            "label": "True law (0 normal, 1 uniform, 2 exponential, 3 typed)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "h0",
+            "label": "Hypothesis $H_0$ (0 normal, 1 uniform, 2 exponential, 3 typed)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 10,
+            "max": 1000,
+            "step": 10,
+            "default": 200
+          },
+          {
+            "key": "alpha",
+            "label": "Significance level $\\alpha$",
+            "min": 0.01,
+            "max": 0.2,
+            "step": 0.01,
+            "default": 0.05
+          },
+          {
+            "key": "cells",
+            "label": "Pearson intervals $s$",
+            "min": 3,
+            "max": 30,
+            "step": 1,
+            "default": 10
+          },
+          {
+            "key": "estimate",
+            "label": "Estimate $H_0$ parameters from the sample (0 no, 1 yes)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "merge",
+            "label": "Merge cells with expected count < 5 (0 no, 1 yes)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "reps",
+            "label": "Monte Carlo replicates under $H_0$",
+            "min": 0,
+            "max": 1000,
+            "step": 50,
+            "default": 300
+          }
+        ],
+        "text": [
+          {
+            "key": "custom",
+            "label": "Your law: values | probabilities, or a density on $[a, b]$",
+            "when": [
+              {
+                "law": [
+                  3
+                ]
+              },
+              {
+                "h0": [
+                  3
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 10,
+          "step": 7,
+          "title": "Kolmogorov test",
+          "href": "#lecture/10/7",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 10,
+          "step": 7,
+          "title": "Kolmogorov test",
+          "href": "#lecture/10/7",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-sampling-goodness-of-fit/kernel.mjs"
+    },
+    {
+      "id": "estimation",
+      "scope": "curricular",
+      "href": "#station/estimation",
+      "title": "Estimation",
+      "family": "statistics",
+      "brief": "Compare variance estimates across repeated samples, including their bias, variance and mean squared error.",
+      "primaryFormula": "E\\!\\left[\\dfrac{1}{n}\\sum_i(X_i-\\bar X)^2\\right]=\\dfrac{n-1}{n}\\sigma^2",
+      "assumptions": [
+        "Observations are i.i.d. with finite variance for the unbiasedness comparison.",
+        "Variance-of-estimator and MSE identities additionally need a finite fourth moment."
+      ],
+      "interpretation": {
+        "singleRun": "Dividing the same sample sum of squares by n or n-1 gives two different realized estimates.",
+        "repeatedSampling": "Bias is the expectation of an estimator minus truth over repeated samples; MSE combines variance and squared bias."
+      },
+      "limitations": [
+        "Unbiasedness does not imply smallest MSE, and n-1 variance is undefined for n=1."
+      ],
+      "details": "Compare repeated estimates against the same population variance and keep the divisor explicit. The printed L11 summary and variance recomputed from its observations are different input cases.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 2,
+            "max": 50,
+            "step": 1,
+            "default": 5
+          },
+          {
+            "key": "sigma",
+            "label": "True $\\sigma$",
+            "min": 0.5,
+            "max": 3,
+            "step": 0.5,
+            "default": 1
+          },
+          {
+            "key": "law",
+            "label": "Law (0 normal, 1 skewed exponential)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "R",
+            "label": "Replicates $R$",
+            "min": 500,
+            "max": 5000,
+            "step": 500,
+            "default": 2000
+          },
+          {
+            "key": "view",
+            "label": "View (0 spread, 1 bias vs $n$, 2 MSE vs $n$)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 11,
+          "step": 3,
+          "title": "Unbiased variance",
+          "href": "#lecture/11/3",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-estimation-intervals/kernel.mjs"
+    },
+    {
+      "id": "confidence",
+      "scope": "curricular",
+      "href": "#station/confidence",
+      "title": "Confidence intervals",
+      "family": "statistics",
+      "brief": "Build intervals for a mean or variance and examine how frequently the procedure covers the true parameter.",
+      "primaryFormula": "\\bar x\\pm t_{(1+\\gamma)/2,n-1}\\,\\dfrac{s}{\\sqrt n}",
+      "assumptions": [
+        "This Student interval uses independent normal observations and the n-1 sample variance.",
+        "The exact chi-square variance interval also requires normality; normal approximations have additional sample-size and moment limits."
+      ],
+      "interpretation": {
+        "singleRun": "A computed interval either covers the fixed true parameter or does not; the parameter is not randomized by a frequentist confidence level.",
+        "repeatedSampling": "Coverage gamma describes the procedure across repeated samples; observed coverage is a finite-run estimate."
+      },
+      "limitations": [
+        "Skewness can damage normal-based coverage, and an approximate variance interval can even have a negative lower endpoint."
+      ],
+      "details": "Keep nominal confidence, observed hit fraction, target and method assumptions together. A 95% confidence procedure is not a posterior claim assigning 95% probability to a fixed parameter after observing this interval.",
+      "formulaApplicability": "Representative formula for the mean target with Student t under normal sampling; do not label it as the variance or normal-approximation method.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 2,
+            "max": 100,
+            "step": 1,
+            "default": 10
+          },
+          {
+            "key": "gamma",
+            "label": "Confidence level $\\gamma$",
+            "min": 0.8,
+            "max": 0.99,
+            "step": 0.01,
+            "default": 0.95
+          },
+          {
+            "key": "target",
+            "label": "Parameter (0 mean $M$, 1 variance $D$)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "law",
+            "label": "Law (0 normal, 1 skewed exponential)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "R",
+            "label": "Replicates $R$",
+            "min": 200,
+            "max": 4000,
+            "step": 200,
+            "default": 1000
+          },
+          {
+            "key": "view",
+            "label": "View (0 coverage vs $n$, 1 first 40 intervals)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 11,
+          "step": 4,
+          "title": "Confidence interval for the mean",
+          "href": "#lecture/11/4",
+          "relation": "context",
+          "reason": "This step introduces the mean-interval procedure in the live figure."
+        },
+        {
+          "lecture": 11,
+          "step": 5,
+          "title": "A wall of intervals",
+          "href": "#lecture/11/5",
+          "relation": "context",
+          "reason": "The interval wall illustrates repeated-sampling coverage."
+        },
+        {
+          "lecture": 11,
+          "step": 6,
+          "title": "When the promise breaks",
+          "href": "#lecture/11/6",
+          "relation": "context",
+          "reason": "This step changes sampling shape and exposes method failure."
+        }
+      ],
+      "numericalSource": "spikes/lecture-estimation-intervals/kernel.mjs",
+      "formulaWhen": {
+        "target": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "testing",
+      "scope": "curricular",
+      "href": "#station/testing",
+      "title": "Hypothesis testing",
+      "family": "statistics",
+      "brief": "Test a population mean and compare repeated rejection frequencies under the null and an alternative.",
+      "primaryFormula": "T=\\dfrac{\\bar X-a_0}{S/\\sqrt n}",
+      "assumptions": [
+        "The exact Student null distribution needs i.i.d. normal observations with unknown variance.",
+        "With known sigma the corresponding standardized statistic uses sigma and the normal calibration."
+      ],
+      "interpretation": {
+        "singleRun": "A realized statistic is compared with the chosen tail-specific critical region at alpha.",
+        "repeatedSampling": "Null rejection frequency estimates type I error; rejection frequency under an alternative estimates power."
+      },
+      "limitations": [
+        "Failure to reject is not proof of the null, and power is not one minus the observed p-value."
+      ],
+      "details": "State the alternative direction, true simulation parameter and whether sigma is known. A changed rejection rule changes both size and power.",
+      "formulaApplicability": "Primary T formula applies to sigmaKnown=0. With sigmaKnown=1 use the known-sigma Z statistic.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "sigmaKnown",
+            "label": "$\\sigma$ (0 unknown: $t$-test, 1 known: $z$-test)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "a0",
+            "label": "$H_0\\colon a = a_0$",
+            "min": -10,
+            "max": 10,
+            "step": 0.05,
+            "default": 0
+          },
+          {
+            "key": "mu",
+            "label": "True mean $a$ ($H_1$ holds when $a \\ne a_0$)",
+            "min": -10,
+            "max": 10,
+            "step": 0.05,
+            "default": 0.5
+          },
+          {
+            "key": "sigma",
+            "label": "Spread $\\sigma$ of the data",
+            "min": 0.1,
+            "max": 5,
+            "step": 0.05,
+            "default": 1
+          },
+          {
+            "key": "n",
+            "label": "Sample size $n$",
+            "min": 2,
+            "max": 200,
+            "step": 1,
+            "default": 12
+          },
+          {
+            "key": "alpha",
+            "label": "Significance level $\\alpha$",
+            "min": 0.001,
+            "max": 0.2,
+            "step": 0.001,
+            "default": 0.05
+          },
+          {
+            "key": "tail",
+            "label": "$H_1$ (0 two-sided $\\ne$, 1 right $>$, 2 left $<$)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 1
+          },
+          {
+            "key": "R",
+            "label": "Replicates $R$",
+            "min": 200,
+            "max": 4000,
+            "step": 200,
+            "default": 1000
+          },
+          {
+            "key": "view",
+            "label": "View (0 critical region, 1 power curve, 2 type I error)",
+            "min": 0,
+            "max": 2,
+            "step": 1,
+            "default": 0
+          },
+          {
+            "key": "truth",
+            "label": "Experiments in the decision zones (0 $H_0$ true, 1 $H_1$ true)",
+            "min": 0,
+            "max": 1,
+            "step": 1,
+            "default": 1
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 12,
+          "step": 3,
+          "title": "Errors of two kinds",
+          "href": "#lecture/12/3",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-hypothesis-tests/kernel.mjs",
+      "formulaWhen": {
+        "sigmaKnown": [
+          0
+        ]
+      }
+    },
+    {
+      "id": "homogeneity",
+      "scope": "curricular",
+      "href": "#station/homogeneity",
+      "title": "Homogeneity",
+      "family": "statistics",
+      "brief": "Compare two independent Bernoulli series to test whether their success probabilities are equal.",
+      "primaryFormula": "Z=\\dfrac{\\hat p_1-\\hat p_2}{\\sqrt{\\tilde p(1-\\tilde p)(1/n_1+1/n_2)}}",
+      "assumptions": [
+        "Trials and the two series are independent.",
+        "The pooled normal approximation requires sufficiently populated expected successes and failures."
+      ],
+      "interpretation": {
+        "singleRun": "Two observed success counts give one pooled statistic and one calibrated decision when its assumptions hold.",
+        "repeatedSampling": "Repeated pairs of series reveal type I error under equality or power under different probabilities."
+      },
+      "limitations": [
+        "The statistic is undefined when the pooled variance is zero; sparse counts can make the approximation unreliable."
+      ],
+      "details": "The pooled estimate under the equality null is total successes divided by total trials. Do not replace it by the unweighted average of two proportions with different sample sizes.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "n1",
+            "label": "Trials in series 1, $n_1$",
+            "min": 50,
+            "max": 2000,
+            "step": 50,
+            "default": 1000
+          },
+          {
+            "key": "p1",
+            "label": "True $p_1$",
+            "min": 0.05,
+            "max": 0.95,
+            "step": 0.005,
+            "default": 0.485
+          },
+          {
+            "key": "n2",
+            "label": "Trials in series 2, $n_2$",
+            "min": 50,
+            "max": 2000,
+            "step": 50,
+            "default": 1000
+          },
+          {
+            "key": "p2",
+            "label": "True $p_2$",
+            "min": 0.05,
+            "max": 0.95,
+            "step": 0.005,
+            "default": 0.485
+          },
+          {
+            "key": "alpha",
+            "label": "Significance level $\\alpha$",
+            "min": 0.01,
+            "max": 0.1,
+            "step": 0.01,
+            "default": 0.05
+          },
+          {
+            "key": "R",
+            "label": "Repeated experiments $R$",
+            "min": 200,
+            "max": 2000,
+            "step": 200,
+            "default": 1000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 11,
+          "step": 7,
+          "title": "Homogeneity of two series",
+          "href": "#lecture/11/7",
+          "relation": "experiment"
+        }
+      ],
+      "numericalSource": "spikes/lecture-estimation-intervals/kernel.mjs"
+    },
+    {
+      "id": "randomness",
+      "scope": "extra",
+      "href": "#station/randomness",
+      "title": "Randomness (legacy extra)",
+      "family": "statistics",
+      "brief": "Count consecutive runs above or below the model median in the original order of observations.",
+      "primaryFormula": "R=1+\\sum_{i=2}^{m}\\mathbf{1}\\{s_i\\ne s_{i-1}\\},\\quad m>0",
+      "assumptions": [
+        "Exact ties to the model median are removed before signs and runs are counted.",
+        "A random-order reference is conditional on the two sign counts; the formula needs at least one remaining sign."
+      ],
+      "interpretation": {
+        "singleRun": "One ordered sample gives one run count; all tied observations leave no sign sequence to interpret.",
+        "repeatedSampling": "Repeated random permutations of fixed signs give a reference distribution for this particular order pattern."
+      },
+      "limitations": [
+        "A runs diagnostic does not establish all forms of randomness or independence."
+      ],
+      "details": "This hidden legacy instrument is explicitly outside the lecture curriculum. Its independence prerequisite is linked for context, not presented as a missing lecture lesson; small and degenerate sign counts need special treatment.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "n",
+            "label": "Sample size in the legacy route"
+          },
+          {
+            "key": "scale",
+            "label": "Scale multiplier"
+          },
+          {
+            "key": "dist",
+            "label": "Legacy route distribution index"
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 2,
+          "step": 3,
+          "title": "Independence: pairwise and mutual",
+          "href": "#lecture/2/3",
+          "relation": "prerequisite",
+          "reason": "Independence is background for a random-order diagnostic; the script does not contain this extra runs station."
+        }
+      ],
+      "provenanceCaveat": "The catalogue explicitly marks this hidden instrument extra, outside the lectures. Its source anchor is a conceptual prerequisite and not a claim of curriculum coverage.",
+      "numericalSource": "spikes/visual-foundation/src/method-readouts.ts"
+    },
+    {
+      "id": "contract-fixture",
+      "scope": "technical",
+      "href": "#station/contract-fixture",
+      "title": "Contract fixture (technical)",
+      "family": "probability",
+      "brief": "Exercise the host contract with a small Bernoulli-frequency kernel; this hidden route is for technical tests.",
+      "primaryFormula": "\\hat p_n=\\dfrac{m}{n}",
+      "assumptions": [
+        "The toy model consists of Bernoulli trials with declared success probability p.",
+        "It is a host integration fixture, not a completed lecture station or evidence of RNG quality."
+      ],
+      "interpretation": {
+        "singleRun": "A test invocation yields a realized hit count and frequency for its declared seed.",
+        "repeatedSampling": "The pointwise two-standard-error band is illustrative and does not guarantee simultaneous coverage of the entire path."
+      },
+      "limitations": [
+        "The normal band is especially questionable near p=0 or p=1 and at small sample sizes."
+      ],
+      "details": "Keep this route hidden from normal lesson navigation. Its link to the frequency lesson explains the toy mathematics only and must not imply that the script contains a technical-fixture exercise.",
+      "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "p",
+            "label": "Probability $p$",
+            "min": 0,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.3
+          },
+          {
+            "key": "n",
+            "label": "Trials $n$",
+            "min": 100,
+            "max": 5000,
+            "step": 100,
+            "default": 1000
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 1,
+          "step": 15,
+          "title": "Statistical definition of probability",
+          "href": "#lecture/1/15",
+          "relation": "prerequisite",
+          "reason": "The frequency lesson explains the toy mathematics only; it does not link or teach the technical fixture."
+        }
+      ],
+      "provenanceCaveat": "The kernel identifies itself as a hidden host test. Its catalogue lecture label does not establish lecture provenance; the linked step is a mathematical prerequisite only.",
+      "numericalSource": "spikes/scene-module-host/kernel.mjs"
+    }
+  ],
+  "workedExamples": [
+    {
+      "id": "choose-four-two",
+      "family": "probability",
+      "stations": [
+        "combinatorics"
+      ],
+      "kind": "combinations",
+      "inputs": {
+        "n": 4,
+        "k": 2
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "value": 6
+      },
+      "tolerance": 1e-12,
+      "method": "Enumerate the six unordered pairs; n!/(k!(n-k)!).",
+      "kernelChecks": []
+    },
+    {
+      "id": "urn-two-marked",
+      "family": "probability",
+      "stations": [
+        "urn"
+      ],
+      "kind": "hypergeometric",
+      "inputs": {
+        "N": 10,
+        "K": 4,
+        "r": 4,
+        "s": 2
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "probability": 0.42857142857142855
+      },
+      "tolerance": 1e-12,
+      "method": "6*15/210 from counting marked and unmarked subsets.",
+      "kernelChecks": []
+    },
+    {
+      "id": "dice-union",
+      "family": "probability",
+      "stations": [
+        "events"
+      ],
+      "kind": "dice-union",
+      "inputs": {
+        "minimumSum": 9,
+        "firstDie": 6
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "favorable": 12,
+        "total": 36,
+        "probability": 0.3333333333333333
+      },
+      "tolerance": 1e-12,
+      "method": "Independent enumeration of all 36 ordered fair-die outcomes.",
+      "kernelChecks": []
+    },
+    {
+      "id": "conditional-ratio",
+      "family": "probability",
+      "stations": [
+        "conditional"
+      ],
+      "kind": "conditional",
+      "inputs": {
+        "joint": 0.2,
+        "given": 0.5
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "probability": 0.4
+      },
+      "tolerance": 1e-12,
+      "method": "Divide intersection probability by positive conditioning probability.",
+      "kernelChecks": []
+    },
+    {
+      "id": "three-branch-bayes",
+      "family": "probability",
+      "stations": [
+        "bayes-tree",
+        "bayes"
+      ],
+      "kind": "bayes",
+      "inputs": {
+        "priors": [
+          0.5,
+          0.3,
+          0.2
+        ],
+        "likelihoods": [
+          0.2,
+          0.5,
+          0.9
+        ]
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "evidence": 0.43,
+        "posterior": [
+          0.23255813953488372,
+          0.3488372093023256,
+          0.4186046511627907
+        ]
+      },
+      "tolerance": 1e-12,
+      "method": "Multiply priors by likelihoods, sum weights, normalize by 43/100.",
+      "kernelChecks": []
+    },
+    {
+      "id": "five-in-ten",
+      "family": "probability",
+      "stations": [
+        "bernoulli"
+      ],
+      "kind": "binomial",
+      "inputs": {
+        "n": 10,
+        "p": 0.5,
+        "k": 5
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "probability": 0.24609375
+      },
+      "tolerance": 1e-12,
+      "method": "252 equally weighted success arrangements out of 1024 binary sequences.",
+      "kernelChecks": []
+    },
+    {
+      "id": "frequency-standard-error",
+      "family": "probability",
+      "stations": [
+        "frequency"
+      ],
+      "kind": "frequency-se",
+      "inputs": {
+        "p": 0.5,
+        "n": 10000
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "mean": 0.5,
+        "standardError": 0.005
+      },
+      "tolerance": 1e-12,
+      "method": "Bernoulli average variance p(1-p)/n; this is not a simulated hit rate.",
+      "kernelChecks": []
+    },
+    {
+      "id": "uniform-moments",
+      "family": "variables",
+      "stations": [
+        "distribution"
+      ],
+      "kind": "uniform",
+      "inputs": {
+        "a": -2,
+        "b": 4
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "mean": 1,
+        "variance": 3
+      },
+      "tolerance": 1e-12,
+      "method": "Integrate the uniform density on [-2,4].",
+      "kernelChecks": []
+    },
+    {
+      "id": "cdf-with-ties",
+      "family": "variables",
+      "stations": [
+        "cdf"
+      ],
+      "kind": "ecdf",
+      "inputs": {
+        "sample": [
+          1,
+          2,
+          2,
+          3
+        ],
+        "x": 2
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "probability": 0.75
+      },
+      "tolerance": 1e-12,
+      "method": "Count three observations <=2 out of four; an empirical jump example, not an exact population CDF.",
+      "kernelChecks": []
+    },
+    {
+      "id": "variance-divisors",
+      "family": "variables",
+      "stations": [
+        "moments",
+        "balance"
+      ],
+      "kind": "variance",
+      "inputs": {
+        "sample": [
+          2,
+          4,
+          4,
+          4,
+          5,
+          5,
+          7,
+          9
+        ]
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "mean": 5,
+        "varianceN": 4,
+        "varianceNminus1": 4.571428571428571
+      },
+      "tolerance": 1e-12,
+      "method": "Centred squared deviations sum to 32; use n=8 or n-1=7.",
+      "kernelChecks": [
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "mean",
+          "args": [
+            [
+              2,
+              4,
+              4,
+              4,
+              5,
+              5,
+              7,
+              9
+            ]
+          ],
+          "expectedPath": "mean"
+        },
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "variance",
+          "args": [
+            [
+              2,
+              4,
+              4,
+              4,
+              5,
+              5,
+              7,
+              9
+            ],
+            "n"
+          ],
+          "expectedPath": "varianceN"
+        },
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "variance",
+          "args": [
+            [
+              2,
+              4,
+              4,
+              4,
+              5,
+              5,
+              7,
+              9
+            ],
+            "n-1"
+          ],
+          "expectedPath": "varianceNminus1"
+        }
+      ]
+    },
+    {
+      "id": "uncorrelated-dependent",
+      "family": "variables",
+      "stations": [
+        "scatter"
+      ],
+      "kind": "covariance",
+      "inputs": {
+        "x": [
+          -1,
+          0,
+          1
+        ],
+        "y": [
+          1,
+          0,
+          1
+        ]
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "covariance": 0
+      },
+      "tolerance": 1e-12,
+      "method": "Give the three pairs equal mass. E[X]=E[XY]=0, but Y=X squared is nonconstant, hence dependent.",
+      "kernelChecks": []
+    },
+    {
+      "id": "squared-uniform",
+      "family": "variables",
+      "stations": [
+        "transform"
+      ],
+      "kind": "square-transform",
+      "inputs": {
+        "y": 0.25
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "probability": 0.5
+      },
+      "tolerance": 1e-12,
+      "method": "For X uniform on [-1,1], the preimage of X squared<=1/4 is [-1/2,1/2], half the total length.",
+      "kernelChecks": []
+    },
+    {
+      "id": "mean-chebyshev",
+      "family": "limits",
+      "stations": [
+        "lln",
+        "convergence"
+      ],
+      "kind": "chebyshev",
+      "inputs": {
+        "variance": 1,
+        "n": 100,
+        "epsilon": 0.5
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "bound": 0.04
+      },
+      "tolerance": 1e-12,
+      "method": "Use variance of the independent average 1/100; divide by epsilon squared.",
+      "kernelChecks": [
+        {
+          "kernel": "lecture-limit-theorems",
+          "export": "chebyshevBound",
+          "args": [
+            1,
+            100,
+            0.5
+          ],
+          "expectedPath": "bound"
+        }
+      ]
+    },
+    {
+      "id": "standardized-bernoulli-sum",
+      "family": "limits",
+      "stations": [
+        "clt"
+      ],
+      "kind": "clt-scale",
+      "inputs": {
+        "sum": 2,
+        "n": 3,
+        "mean": 0.5,
+        "variance": 0.25
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "z": 0.5773502691896258
+      },
+      "tolerance": 1e-12,
+      "method": "For this fixed count only: (2-1.5)/sqrt(3/4). No normal approximation claim at n=3.",
+      "kernelChecks": []
+    },
+    {
+      "id": "four-uniform-density",
+      "family": "limits",
+      "stations": [
+        "convolution"
+      ],
+      "kind": "convolution",
+      "inputs": {
+        "m": 4,
+        "x": 1.5
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "density": 0.4791666666666667
+      },
+      "tolerance": 1e-12,
+      "method": "Exact m=4 uniform-sum cross-section at x=3/2: ((3/2)^3-4*(1/2)^3)/6 = 23/48; independently checked #233 anchor.",
+      "kernelChecks": [
+        {
+          "kernel": "lecture-limit-theorems",
+          "export": "irwinHallPdf",
+          "args": [
+            1.5,
+            4
+          ],
+          "expectedPath": "density"
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-characteristic",
+      "family": "limits",
+      "stations": [
+        "charfn"
+      ],
+      "kind": "characteristic-bernoulli",
+      "inputs": {
+        "p": 0.5,
+        "t": 3.141592653589793
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "real": 0,
+        "imaginary": 0
+      },
+      "tolerance": 1e-12,
+      "method": "Average the two equally weighted vectors 1 and exp(i*pi)=-1; tiny sine roundoff is allowed.",
+      "kernelChecks": []
+    },
+    {
+      "id": "sample-empirical-cdf",
+      "family": "statistics",
+      "stations": [
+        "sample"
+      ],
+      "kind": "ecdf",
+      "inputs": {
+        "sample": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "x": 1
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "probability": 0.75
+      },
+      "tolerance": 1e-12,
+      "method": "Three observations <=1 out of four; the upper step includes ties.",
+      "kernelChecks": []
+    },
+    {
+      "id": "uniform-ks-gap",
+      "family": "statistics",
+      "stations": [
+        "fit"
+      ],
+      "kind": "ks-uniform",
+      "inputs": {
+        "sample": [
+          0.2,
+          0.5,
+          0.8
+        ]
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "d": 0.2
+      },
+      "tolerance": 1e-12,
+      "method": "Check the left and right ECDF limits at each ordered observation against Uniform(0,1). No p-value is asserted.",
+      "kernelChecks": []
+    },
+    {
+      "id": "normal-variance-risk",
+      "family": "statistics",
+      "stations": [
+        "estimation"
+      ],
+      "kind": "estimator-risk",
+      "inputs": {
+        "n": 5,
+        "sigma2": 1
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "expectedN": 0.8,
+        "expectedNminus1": 1,
+        "biasN": -0.2,
+        "mseN": 0.36,
+        "mseNminus1": 0.5
+      },
+      "tolerance": 1e-12,
+      "method": "For i.i.d. normal observations, Var(s squared)=2*sigma^4/(n-1); combine bias squared with estimator variance.",
+      "kernelChecks": [
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "oracles",
+          "args": [
+            5,
+            1,
+            0
+          ],
+          "actualPath": "var-n.bias",
+          "expectedPath": "biasN"
+        },
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "oracles",
+          "args": [
+            5,
+            1,
+            0
+          ],
+          "actualPath": "var-n.mse",
+          "expectedPath": "mseN"
+        },
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "oracles",
+          "args": [
+            5,
+            1,
+            0
+          ],
+          "actualPath": "var-n-1.mse",
+          "expectedPath": "mseNminus1"
+        }
+      ]
+    },
+    {
+      "id": "student-three-observations",
+      "family": "statistics",
+      "stations": [
+        "confidence"
+      ],
+      "kind": "student-df2",
+      "inputs": {
+        "sample": [
+          1,
+          2,
+          3
+        ],
+        "gamma": 0.95
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "lower": -0.4841377117503307,
+        "upper": 4.48413771175033,
+        "critical": 4.302652729749463
+      },
+      "tolerance": 1e-8,
+      "method": "Independently invert the df=2 Student CDF: F(t)=1/2+t/(2*sqrt(t squared+2)); sample mean=2, corrected variance=1. Exact coverage needs normal sampling.",
+      "kernelChecks": [
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "tMeanInterval",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            0.95
+          ],
+          "actualPath": "lower",
+          "expectedPath": "lower"
+        },
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "tMeanInterval",
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            0.95
+          ],
+          "actualPath": "upper",
+          "expectedPath": "upper"
+        }
+      ]
+    },
+    {
+      "id": "known-sigma-statistic",
+      "family": "statistics",
+      "stations": [
+        "testing"
+      ],
+      "kind": "known-sigma-z",
+      "inputs": {
+        "sampleMean": 1,
+        "nullMean": 0,
+        "sigma": 2,
+        "n": 16
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "z": 2
+      },
+      "tolerance": 1e-12,
+      "method": "Substitute the stated summary into the known-sigma Z statistic; no invented raw sample or p-value.",
+      "kernelChecks": []
+    },
+    {
+      "id": "equal-bernoulli-proportions",
+      "family": "statistics",
+      "stations": [
+        "homogeneity"
+      ],
+      "kind": "homogeneity",
+      "inputs": {
+        "m1": 50,
+        "n1": 100,
+        "m2": 50,
+        "n2": 100
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "z": 0
+      },
+      "tolerance": 1e-12,
+      "method": "Equal observed proportions give a zero numerator and a positive pooled standard error.",
+      "kernelChecks": [
+        {
+          "kernel": "lecture-estimation-intervals",
+          "export": "homogeneityTest",
+          "args": [
+            50,
+            100,
+            50,
+            100
+          ],
+          "actualPath": "z",
+          "expectedPath": "z"
+        }
+      ]
+    },
+    {
+      "id": "three-runs",
+      "family": "statistics",
+      "stations": [
+        "randomness"
+      ],
+      "kind": "runs",
+      "inputs": {
+        "signs": [
+          1,
+          1,
+          -1,
+          1
+        ]
+      },
+      "seed": null,
+      "seedReason": "Analytic fixed inputs; no simulated output or RNG replay is asserted.",
+      "expected": {
+        "runs": 3
+      },
+      "tolerance": 1e-12,
+      "method": "Count the consecutive blocks ++, -, + after ties have been removed.",
+      "kernelChecks": []
+    }
+  ]
+}

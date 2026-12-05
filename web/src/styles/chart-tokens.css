@@ -1,0 +1,52 @@
+/* Scientific marks: pair each role with its real text label from chart-labels.json.
+   Opaque colours are measured on both named surfaces; use dash patterns at 2px+.
+   Scope light previews with data-chart-theme; the observatory remains dark. */
+:root,
+[data-chart-theme="dark"] {
+  --chart-background: #080808;
+  --chart-surface: #101010;
+  --chart-theory-color: #b3b3b3;
+  --chart-empirical-color: #f4f4f2;
+  --chart-approximation-color: #969696;
+  --chart-miss-color: #e8e485;
+  --chart-theory-dash: 7 5;
+  --chart-empirical-dash: none;
+  --chart-approximation-dash: 2 4;
+  --chart-miss-dash: 10 3 2 3;
+}
+
+[data-chart-theme="light"] {
+  --chart-background: #f4f4f2;
+  --chart-surface: #ffffff;
+  --chart-theory-color: #555555;
+  --chart-empirical-color: #202020;
+  --chart-approximation-color: #666666;
+  --chart-miss-color: #696600;
+}
+
+[data-chart-token="theory"] {
+  --chart-color: var(--chart-theory-color);
+  --chart-dash: var(--chart-theory-dash);
+}
+[data-chart-token="empirical"] {
+  --chart-color: var(--chart-empirical-color);
+  --chart-dash: var(--chart-empirical-dash);
+}
+[data-chart-token="approximation"] {
+  --chart-color: var(--chart-approximation-color);
+  --chart-dash: var(--chart-approximation-dash);
+}
+[data-chart-token="miss"] {
+  --chart-color: var(--chart-miss-color);
+  --chart-dash: var(--chart-miss-dash);
+}
+
+.chart-token {
+  color: var(--chart-color);
+}
+.chart-token[data-chart-mark] {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: var(--chart-dash);
+}

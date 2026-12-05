@@ -7,7 +7,7 @@ test('Fit: the D_n bar, then Pearson cell by cell; typed n and a wrong H0 update
   const dock = page.getByTestId('station-dock');
   const formula = dock.getByRole('group', { name: 'Live formula' });
   const kernel = async (q) => page.evaluate(async (q) => {
-    const K = await import('/@fs' + q.root + '/spikes/lecture-sampling-goodness-of-fit/kernel.mjs');
+    const K = await import('/src/app/kernels/lecture-sampling-goodness-of-fit/kernel.mjs');
     return K.run(q.params, { seed: 7, station: 'fit' });
   }, q);
   const root = process.cwd().replace(/\/spikes\/visual-foundation$/, '');

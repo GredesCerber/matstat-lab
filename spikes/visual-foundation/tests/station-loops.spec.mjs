@@ -26,7 +26,8 @@ test('the 3D surface (exact Bernoulli field) turns for 5 s without a single Reac
   expect(await prop(svg, '__paints') - p0).toBeGreaterThan(30);
   expect(Number(await svg.getAttribute('data-yaw'))).toBeGreaterThan(yaw0 + 0.5);
   // the painted geometry is complete: the bars of the field and the axis ticks
-  expect(await svg.locator('.surface-bar3d path, path.surface-quad').count()).toBeGreaterThan(100);
+  const items = await prop(svg, '__items');
+  expect(items.bar + items.quad).toBeGreaterThan(100);
   expect(await svg.locator('.surface-axis text').count()).toBeGreaterThan(4);
 });
 

@@ -27,9 +27,7 @@ import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNA
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
-const sources = import.meta.glob('../../../*/kernel.mjs');
-const keyFor = (kernel: string) => `../../../${kernel}/kernel.mjs`;
-export const kernelAvailable = (kernel: string) => keyFor(kernel) in sources;
+import { kernelAvailable, keyFor, sources } from './kernel-sources';
 
 const formats = new Map<string, Intl.NumberFormat>();
 const format = (v: number) => {
@@ -562,7 +560,7 @@ export function PendingStation({ station }: { station: KernelStationInfo }) {
       <p>
         {t('The station appears here as soon as ', 'Станция появится здесь, как только будет готово ')}<code translate="no">spikes/{station.kernel}/kernel.mjs</code>{t(' lands.', '.')}
       </p>
-      <a href={`https://github.com/punyzxc/matstat-lab/issues/${station.issue}`} target="_blank" rel="noreferrer">
+      <a href={`https://github.com/GredesCerber/matstat-lab/issues/${station.issue}`} target="_blank" rel="noreferrer">
         {t('Track issue', 'Задача')} #{station.issue} <ExternalLink size={13} aria-hidden />
       </a>
     </div>

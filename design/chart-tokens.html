@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STATUM LAB · Обозначения на графиках</title>
+<link rel="stylesheet" href="../web/src/styles/chart-tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px; background: #080808; color: #f4f4f2; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 1000px; margin: auto; }
+  h1 { margin: 8px 0; font-weight: 500; font-size: clamp(24px, 4vw, 36px); }
+  .edition { letter-spacing: .16em; font: 12px/1.5 monospace; }
+  .intro { max-width: 70ch; color: #b3b3b3; }
+  .samples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
+  section { padding: 20px; background: var(--chart-background); color: var(--chart-empirical-color); border: 1px solid #767676; }
+  h2 { margin: 0 0 12px; font: inherit; }
+  svg { width: 100%; display: block; background: var(--chart-surface); }
+  svg text { fill: var(--chart-empirical-color); font: 12px monospace; }
+  .axis { stroke: var(--chart-theory-color); fill: none; }
+  ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+  li { display: flex; gap: 12px; align-items: center; }
+  li svg { flex: 0 0 48px; width: 48px; height: 16px; background: none; }
+  p { margin-bottom: 0; }
+  footer { color: #b3b3b3; }
+  @media (max-width: 700px) { body { padding: 20px; } .samples { grid-template-columns: 1fr; } }
+  @media print { body { padding: 0; } section { break-inside: avoid; } }
+</style>
+<main>
+  <div class="edition">STATUM LAB / SCIENTIFIC GRAPHICS</div>
+  <h1>Четыре роли. Один язык графиков.</h1>
+  <p class="intro">Линия и подпись передают смысл вместе с цветом. Нейтральная палитра и жёлтый сигнал сохраняют визуальное направление лаборатории.</p>
+  <div class="samples">
+    <section data-chart-theme="dark" aria-labelledby="dark-heading">
+      <h2 id="dark-heading">Тёмный фон · орбитальная лаборатория</h2>
+      <svg viewBox="0 0 400 230" role="img" aria-labelledby="dark-title dark-desc">
+        <title id="dark-title">Пример обозначений на тёмном фоне</title>
+        <desc id="dark-desc">Условные данные: пунктирная теория, сплошной эксперимент, точечное приближение и жёлтое непопадание со знаком крест.</desc>
+        <path class="axis" d="M36 20V190H380"/>
+        <text x="180" y="216">n, наблюдений</text><text x="12" y="18">оценка</text>
+        <path class="chart-token" data-chart-token="theory" data-chart-mark d="M36 90H380"/>
+        <path class="chart-token" data-chart-token="empirical" data-chart-mark d="M36 150L80 50L125 120L170 75L215 108L260 84L305 96L350 88L380 92"/>
+        <path class="chart-token" data-chart-token="approximation" data-chart-mark d="M36 160Q100 32 180 100T380 90"/>
+        <path class="chart-token" data-chart-token="miss" data-chart-mark d="M80 24V58M74 35L86 47M74 47L86 35"/>
+      </svg>
+      <ul>
+        <li class="chart-token" data-chart-token="theory"><svg aria-hidden="true"><path data-chart-token="theory" data-chart-mark class="chart-token" d="M0 8H48"/></svg>Теория</li>
+        <li class="chart-token" data-chart-token="empirical"><svg aria-hidden="true"><path data-chart-token="empirical" data-chart-mark class="chart-token" d="M0 8H48"/></svg>Эксперимент</li>
+        <li class="chart-token" data-chart-token="approximation"><svg aria-hidden="true"><path data-chart-token="approximation" data-chart-mark class="chart-token" d="M0 8H48"/></svg>Приближение</li>
+        <li class="chart-token" data-chart-token="miss"><svg aria-hidden="true"><path data-chart-token="miss" data-chart-mark class="chart-token" d="M0 8H48"/></svg>× Непопадание</li>
+      </ul>
+    </section>
+    <section data-chart-theme="light" aria-labelledby="light-heading">
+      <h2 id="light-heading">Светлый фон · печать и материалы</h2>
+      <svg viewBox="0 0 400 230" role="img" aria-labelledby="light-title light-desc">
+        <title id="light-title">Пример обозначений на светлом фоне</title>
+        <desc id="light-desc">Те же условные данные и типы линий. Жёлтый сигнал затемнён для читаемости на светлом фоне.</desc>
+        <path class="axis" d="M36 20V190H380"/>
+        <text x="180" y="216">n, наблюдений</text><text x="12" y="18">оценка</text>
+        <path class="chart-token" data-chart-token="theory" data-chart-mark d="M36 90H380"/>
+        <path class="chart-token" data-chart-token="empirical" data-chart-mark d="M36 150L80 50L125 120L170 75L215 108L260 84L305 96L350 88L380 92"/>
+        <path class="chart-token" data-chart-token="approximation" data-chart-mark d="M36 160Q100 32 180 100T380 90"/>
+        <path class="chart-token" data-chart-token="miss" data-chart-mark d="M80 24V58M74 35L86 47M74 47L86 35"/>
+      </svg>
+      <ul>
+        <li class="chart-token" data-chart-token="theory"><svg aria-hidden="true"><path data-chart-token="theory" data-chart-mark class="chart-token" d="M0 8H48"/></svg>Теория</li>
+        <li class="chart-token" data-chart-token="empirical"><svg aria-hidden="true"><path data-chart-token="empirical" data-chart-mark class="chart-token" d="M0 8H48"/></svg>Эксперимент</li>
+        <li class="chart-token" data-chart-token="approximation"><svg aria-hidden="true"><path data-chart-token="approximation" data-chart-mark class="chart-token" d="M0 8H48"/></svg>Приближение</li>
+        <li class="chart-token" data-chart-token="miss"><svg aria-hidden="true"><path data-chart-token="miss" data-chart-mark class="chart-token" d="M0 8H48"/></svg>× Непопадание</li>
+      </ul>
+    </section>
+  </div>
+  <footer>Обозначения показаны на условных данных, а не на результате эксперимента. Подпись и тип линии обязательны: цвет не служит единственным различием.</footer>
+</main>
+</html>

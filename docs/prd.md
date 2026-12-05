@@ -704,3 +704,90 @@ acceptance:
 tests: [unit, e2e]
 req: [R7]
 ```
+
+
+## Third stage: a readable interface on every screen
+
+A UI review on 2026-12-04 (1920×1080, 1366×768, 820×1180 and 390×844) found that the scene is hard to read: panels let the page behind them show through, two different sample states are visible at once, the station panel does not behave as a dialog, phone and tablet lose orbit names, and about 170 labels on a station are 7–11 px with some below 4.5:1 contrast. The layout of the home and station screens (chart first, progressive controls, compact home) is already covered by #289, #290 and #291; the tasks below cover only what those issues do not.
+
+```crew-epic
+id: E6
+title: A readable interface on every screen
+scenario: A student opens the lab on a laptop or a phone, opens a station or a lecture and reads it without anything bleeding through, without two conflicting sample settings and without squinting.
+demo: Open the Distribution Explorer and lecture 1 at 1366×768 and 390×844; nothing shows through the panel, only the station's own n and seed are visible, Tab stays inside the panel, and every label is at least 11 px.
+```
+
+```crew-task
+id: T36
+title: Opaque station and lecture panels with one visible sample state
+epic: E6
+area: web
+tier: low
+risk: med
+after: [T1]
+paths: [web/src/app/**]
+goal: An open station or lecture covers the scene completely, and while a station is open the global active-sample bar is hidden so the screen shows only the station's own n and seed.
+acceptance:
+  - Given a station or a lecture open at 1366×768 and 390×844 When the panel's computed background is read Then it is opaque (alpha 1), and on 390×844 the panel covers the full viewport
+  - Given a station open When the page is inspected Then the global active-sample bar (n, model, seed, New sample) is not rendered or is hidden from assistive technology and from view
+  - Given the station is closed When the scene is shown again Then the active-sample bar is visible with the same values as before opening
+  - Given a station that uses the active sample When it is open Then it shows one line stating which sample it uses with a control to switch it
+tests: [e2e]
+req: [R8]
+```
+
+```crew-task
+id: T37
+title: Station and lecture panels behave as modal dialogs from the keyboard
+epic: E6
+area: web
+tier: low
+risk: med
+after: [T1]
+paths: [web/src/app/**]
+goal: Keyboard and screen-reader users stay inside an open station or lecture, can close it with Escape and land back where they were; scrollable formula blocks are reachable from the keyboard.
+acceptance:
+  - Given a station or a lecture opened from a home card When it opens Then the panel has role dialog with aria-modal true and an accessible name equal to its title, and the content behind it is inert
+  - Given an open panel When Tab or Shift+Tab is pressed 60 times Then focus never leaves the panel
+  - Given an open panel When Escape is pressed with focus outside a text field Then the panel closes and focus returns to the card or link that opened it
+  - Given the Distribution Explorer, CLT and Darts stations at 1366×768 and 390×844 When axe-core runs Then it reports no serious or critical violations, including scrollable-region-focusable
+tests: [e2e]
+req: [R8]
+```
+
+```crew-task
+id: T38
+title: Phone and tablet chrome: named orbits, a one-line header and a lecture step picker
+epic: E6
+area: web
+tier: mid
+risk: med
+after: [T1]
+paths: [web/src/app/**]
+goal: On narrow screens the user can still tell the four topics apart, the header fits on one line, and a 20-step lecture is navigated without a clipped horizontal strip.
+acceptance:
+  - Given the home at 820×1180 and 390×844 When the orbit navigation is read Then every orbit shows its name (full or short), not only its numeral
+  - Given the header at 390×844 When it is measured Then it is one line high and no item wraps; secondary items (sample journal, language) sit in a labelled overflow menu
+  - Given lecture 1 at 390×844 When it opens Then the steps are shown as "Step 1 of 20" with a control that opens the full step list, and no step label is clipped by the viewport edge
+  - Given any screen at 390×844 When the document is measured Then there is no horizontal page overflow
+tests: [e2e]
+req: [R8]
+```
+
+```crew-task
+id: T39
+title: Readable text floor: no label under 11 px and text contrast of at least 4.5:1
+epic: E6
+area: web
+tier: low
+risk: med
+after: [T1]
+paths: [web/src/app/**]
+goal: Hints, captions, axis labels and keyboard hints are large and bright enough to read on a laptop and a projector, using the shared tokens from design/chart-tokens.md.
+acceptance:
+  - Given the home, the Distribution Explorer, the CLT station and lecture 1 at 1366×768 When every visible element that holds text is measured Then none has a computed font size below 11 px, and body text and control labels are at least 12 px
+  - Given the same screens When the contrast of every visible text element against the panel background is computed Then it is at least 4.5:1
+  - Given a chart When its axis tick labels are measured Then they are at least 11 px
+tests: [e2e]
+req: [R8]
+```
