@@ -1346,27 +1346,6 @@
           "title": "The urn scheme: four formulas",
           "href": "#lecture/1/7",
           "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 7,
-          "title": "The urn scheme: four formulas",
-          "href": "#lecture/1/7",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 7,
-          "title": "The urn scheme: four formulas",
-          "href": "#lecture/1/7",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 7,
-          "title": "The urn scheme: four formulas",
-          "href": "#lecture/1/7",
-          "relation": "experiment"
         }
       ],
       "numericalSource": "spikes/lecture-combinatorics/kernel.mjs",
@@ -1466,27 +1445,6 @@
           "title": "Kinds of events. A complete group",
           "href": "#lecture/1/3",
           "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 3,
-          "title": "Kinds of events. A complete group",
-          "href": "#lecture/1/3",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 3,
-          "title": "Kinds of events. A complete group",
-          "href": "#lecture/1/3",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 3,
-          "title": "Kinds of events. A complete group",
-          "href": "#lecture/1/3",
-          "relation": "experiment"
         }
       ],
       "numericalSource": "spikes/lecture-outcome-space/kernel.mjs",
@@ -1548,13 +1506,6 @@
       },
       "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
       "sources": [
-        {
-          "lecture": 1,
-          "step": 5,
-          "title": "Combinatorics. Arrangements and permutations",
-          "href": "#lecture/1/5",
-          "relation": "experiment"
-        },
         {
           "lecture": 1,
           "step": 5,
@@ -1923,13 +1874,6 @@
           "title": "Geometric definition of probability",
           "href": "#lecture/1/16",
           "relation": "experiment"
-        },
-        {
-          "lecture": 1,
-          "step": 16,
-          "title": "Geometric definition of probability",
-          "href": "#lecture/1/16",
-          "relation": "experiment"
         }
       ],
       "numericalSource": "spikes/lecture-geometric-probability/kernel.mjs",
@@ -2097,20 +2041,6 @@
       },
       "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
       "sources": [
-        {
-          "lecture": 2,
-          "step": 3,
-          "title": "Independence: pairwise and mutual",
-          "href": "#lecture/2/3",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 2,
-          "step": 3,
-          "title": "Independence: pairwise and mutual",
-          "href": "#lecture/2/3",
-          "relation": "experiment"
-        },
         {
           "lecture": 2,
           "step": 3,
@@ -2309,62 +2239,6 @@
       },
       "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
       "sources": [
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
-        {
-          "lecture": 3,
-          "step": 1,
-          "title": "Bernoulli formula",
-          "href": "#lecture/3/1",
-          "relation": "experiment"
-        },
         {
           "lecture": 3,
           "step": 1,
@@ -3727,13 +3601,6 @@
           "title": "Characteristic function",
           "href": "#lecture/9/1",
           "relation": "experiment"
-        },
-        {
-          "lecture": 9,
-          "step": 1,
-          "title": "Characteristic function",
-          "href": "#lecture/9/1",
-          "relation": "experiment"
         }
       ],
       "numericalSource": "spikes/lecture-limit-theorems/kernel.mjs"
@@ -4023,13 +3890,6 @@
       },
       "seedControl": "A separate common run control; preserve the seed in the existing route. Replaying a seed is reproducibility, not independent replication.",
       "sources": [
-        {
-          "lecture": 10,
-          "step": 7,
-          "title": "Kolmogorov test",
-          "href": "#lecture/10/7",
-          "relation": "experiment"
-        },
         {
           "lecture": 10,
           "step": 7,

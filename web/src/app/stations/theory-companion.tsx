@@ -37,7 +37,11 @@ export function TheoryCompanion({ station, params, seed, draw, live }: {
   const lang = useLang();
   const entry = companionFor(station);
   if (!entry) return null;
-  /** A companion sentence in the current language: the source is English, the Russian is a translation of it. */
+  /**
+   * A companion sentence in the current language: the source is English, the Russian is a translation of it.
+   * The fallback to the English sentence is kept on purpose; the guard against a missing translation is the unit test
+   * "every companion sentence has a Russian translation" (web/tests/unit/companion.test.mjs), not a runtime warning.
+   */
   const tx = (s: string) => (lang === 'en' ? s : RU[s] ?? s);
   const onView = formulaApplies(entry.formulaWhen, params);
   const examples = companionExamples(station);

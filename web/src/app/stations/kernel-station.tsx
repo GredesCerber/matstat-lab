@@ -349,7 +349,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   );
   // The theory beside the live experiment (#292): read from the job that produced the result on screen.
   const companion = onView && outcome?.ok && (
-    <TheoryCompanion station={station.id} params={outcome.job.params} seed={outcome.job.seed} draw={draws + 1}
+    <TheoryCompanion station={station.id} params={outcome.job.params} seed={outcome.job.seed} draw={drawOfSeed(originRef.current, outcome.job.seed)}
       live={onView.readouts.filter((r) => r.observed != null).map((r): LiveReadout => ({
         key: r.key, label: r.label, observed: `${show(r.observed)}${r.unit ? ` ${r.unit}` : ''}`,
         theory: r.theory != null ? `${show(r.theory)}${r.unit ? ` ${r.unit}` : ''}` : undefined,

@@ -223,20 +223,6 @@ export const COMPANION: Record<string, CompanionEntry> = {
         "title": "Independence: pairwise and mutual",
         "href": "#lecture/2/3",
         "relation": "experiment"
-      },
-      {
-        "lecture": 2,
-        "step": 3,
-        "title": "Independence: pairwise and mutual",
-        "href": "#lecture/2/3",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 2,
-        "step": 3,
-        "title": "Independence: pairwise and mutual",
-        "href": "#lecture/2/3",
-        "relation": "experiment"
       }
     ]
   },
@@ -259,62 +245,6 @@ export const COMPANION: Record<string, CompanionEntry> = {
       "repeatedSampling": "R repeated series produce count frequencies that can be compared with the exact mass function."
     },
     "sources": [
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
-      {
-        "lecture": 3,
-        "step": 1,
-        "title": "Bernoulli formula",
-        "href": "#lecture/3/1",
-        "relation": "experiment"
-      },
       {
         "lecture": 3,
         "step": 1,
@@ -662,13 +592,6 @@ export const COMPANION: Record<string, CompanionEntry> = {
         "title": "Characteristic function",
         "href": "#lecture/9/1",
         "relation": "experiment"
-      },
-      {
-        "lecture": 9,
-        "step": 1,
-        "title": "Characteristic function",
-        "href": "#lecture/9/1",
-        "relation": "experiment"
       }
     ]
   },
@@ -733,13 +656,6 @@ export const COMPANION: Record<string, CompanionEntry> = {
       "repeatedSampling": "Repeated tests under a valid null model assess false-rejection frequency; a p-value is not the probability that the null is true."
     },
     "sources": [
-      {
-        "lecture": 10,
-        "step": 7,
-        "title": "Kolmogorov test",
-        "href": "#lecture/10/7",
-        "relation": "experiment"
-      },
       {
         "lecture": 10,
         "step": 7,

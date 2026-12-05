@@ -34,10 +34,17 @@ test('the companion shows the same seed, draw and readouts as the table on scree
   await expect(table).toBeVisible();
   await pause(page);
   const live = companion(page).locator('.companion-live');
+  const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const check = async () => {
-    const values = await table.locator('tbody tr td:nth-child(2)').allTextContents();
-    for (const v of values.map(x => x.trim()).filter(Boolean)) await expect(live).toContainText(v);
-    await expect(live).toContainText('17');
+    // exact, anchored match: "0.5" must not pass against "0.55"; a companion value may only add its theory part after " · theory "
+    const values = (await table.locator('tbody tr td:nth-child(2)').allTextContents()).map(x => x.trim()).filter(Boolean);
+    const dds = (await live.locator('dd').allTextContents()).map(x => x.trim());
+    expect(values.length).toBeGreaterThan(0);
+    for (const v of values) {
+      const re = new RegExp(`^${escapeRe(v)}(?: · theory .+)?$`);
+      expect(dds.some(d => re.test(d)), `companion has no value exactly "${v}"`).toBe(true);
+    }
+    expect(dds[0]).toBe('17');
   };
   await check();
   const size = station(page).getByRole('textbox', { name: /Sample size.*typed value/i });

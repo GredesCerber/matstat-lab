@@ -62,6 +62,17 @@ test('the 12 lecture scripts resolve, and every lecture link of a companion is a
   assert.ok(links >= 20, 'the companions link to the lectures');
 });
 
+test('a companion links each lecture step at most once', () => {
+  for (const [id, c] of Object.entries(COMPANION)) {
+    const keys = c.sources.map((src) => `${src.lecture}.${src.step}`);
+    assert.deepEqual([...new Set(keys)], keys, `${id}: duplicate lecture link`);
+  }
+  for (const s of map.stations) {
+    const keys = s.sources.map((src) => `${src.lecture}.${src.step}`);
+    assert.deepEqual([...new Set(keys)], keys, `${s.id}: duplicate lecture link in the map`);
+  }
+});
+
 test('a formula qualifies only for its view: an OR of conditions, a hidden key does not constrain it', () => {
   assert.equal(formulaApplies(undefined, { view: 0 }), true);
   assert.equal(formulaApplies(companionFor('urn').formulaWhen, { view: 2 }), true);
