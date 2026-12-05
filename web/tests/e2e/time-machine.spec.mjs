@@ -8,10 +8,18 @@ async function readouts(dock) {
   return dock.getByRole('table', { name: 'Readouts' }).innerText();
 }
 
+// The time machine, the pace and the seed sit in a closed "Reproducibility & tools" fold. Set open directly: a click
+// would leave focus on the <summary>, and the autoplay keys ignore a focused summary.
+async function openTools(dock) {
+  const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
+  await fold.evaluate((d) => { d.open = true; });
+}
+
 test('Time machine: ← and → step through draws, the scrubber and a typed draw land on the same seed as a fresh run', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(URL);
   const dock = page.getByTestId('station-dock');
+  await openTools(dock);
   const tm = dock.getByRole('group', { name: 'Time machine' });
   const drawBox = tm.getByLabel('Draw number, typed value');
   await expect(dock.getByRole('table', { name: 'Readouts' })).toBeVisible();
@@ -60,6 +68,7 @@ test('Time machine: the pace is typed between ¼ and 8', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(URL);
   const dock = page.getByTestId('station-dock');
+  await openTools(dock);
   const pace = dock.getByLabel('Pace, typed multiplier');
   await pace.fill('0,25');
   await pace.press('Enter');

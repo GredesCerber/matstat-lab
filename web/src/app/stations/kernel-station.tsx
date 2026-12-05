@@ -329,7 +329,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     : growing && size ? t(`Growing the sample · ${sizeName} ${fmtInt(job.params[size.key])} of ${fmtInt(params[size.key])}`, `Выборка растёт · ${sizeName} ${fmtInt(job.params[size.key])} из ${fmtInt(params[size.key])}`)
     : t(`${playing ? 'Live' : 'Stopped'} · draw ${draws + 1} · seed ${seed}`, `${playing ? 'Идёт' : 'Остановлено'} · прогон ${draws + 1} · зерно ${seed}`);
 
-  const instrument = INSTRUMENT.has(station.id);
+  // every kernel station uses the instrument layout: results first, model controls in the rail, tools folded
+  const instrument = true;
   const wide = useWide();
   const onView = view && !('error' in view) ? view : null;
   // the density and the distribution function side by side (see scene.css): narrower drawings keep their labels legible
@@ -475,9 +476,6 @@ function useWide() {
     () => false,
   );
 }
-
-/** Stations on the Scientific Instrument layout (#289): results first, model controls next, tools and theory folded. */
-const INSTRUMENT = new Set(['distribution']);
 
 /** A labelled fold for what a first look does not need; it stays in the DOM, so the URL state and keys keep working. */
 function Disclosure({ title, children }: { title: string; children: ReactNode }) {
