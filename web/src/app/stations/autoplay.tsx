@@ -101,6 +101,7 @@ export function AutoplayBar({
   announce = false,
   progressLabel,
   timeline,
+  compact = false,
 }: {
   playback: Playback;
   onStep: () => void;
@@ -114,10 +115,12 @@ export function AutoplayBar({
   progressLabel?: string;
   /** The time machine (#113): the draw on screen, the furthest draw reached, and a jump to any draw. */
   timeline?: Timeline;
+  /** The instrument layout (#289) shows play, step and status here and puts pace and the time machine in its tools. */
+  compact?: boolean;
 }) {
-  const { playing, setPlaying, speed, setSpeed } = playback;
+  const { playing, setPlaying } = playback;
   return (
-    <div className="autoplay" data-playing={playing}>
+    <div className="autoplay" data-playing={playing} data-compact={compact || undefined}>
       <div className="autoplay-controls">
         <button type="button" className="autoplay-main" aria-pressed={!playing} onClick={() => setPlaying((p) => !p)}
           aria-label={playing ? t('Stop the experiment', 'Остановить эксперимент') : t('Play the experiment', 'Запустить эксперимент')} title={playing ? t('Stop (Space)', 'Стоп (пробел)') : t('Play (Space)', 'Пуск (пробел)')}>
@@ -132,6 +135,38 @@ export function AutoplayBar({
             <RotateCcw size={14} aria-hidden />
           </button>
         )}
+        {!compact && <PaceControl playback={playback} />}
+      </div>
+      {timeline && !compact && <TimelineRow timeline={timeline} />}
+      <p className="autoplay-status">
+        <span className={playing ? 'signal signal--active' : 'signal'} aria-hidden />
+        <span role={announce ? 'status' : undefined} aria-live={announce ? 'polite' : 'off'}>{status}</span>
+        <kbd title={t('Space stops or plays, N draws once more', 'Пробел — стоп и пуск, N — ещё один прогон')}>{t('Space · N', 'Пробел · N')}</kbd>
+      </p>
+      {progress != null && (
+        <span className="autoplay-progress" style={{ ['--p' as string]: progress }}
+          {...(progressLabel
+            ? { role: 'progressbar', 'aria-label': progressLabel, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) }
+            : { 'aria-hidden': true })} />
+      )}
+    </div>
+  );
+}
+
+/** Pace and the time machine, the part of the autoplay bar that the instrument layout (#289) keeps in its tools. */
+export function AutoplayTools({ playback, timeline }: { playback: Playback; timeline?: Timeline }) {
+  return (
+    <div className="autoplay autoplay--tools">
+      <div className="autoplay-controls"><PaceControl playback={playback} /></div>
+      {timeline && <TimelineRow timeline={timeline} />}
+    </div>
+  );
+}
+
+function PaceControl({ playback }: { playback: Playback }) {
+  const { speed, setSpeed } = playback;
+  return (
+    <>
         <div className="autoplay-speed" role="radiogroup" aria-label={t('Pace', 'Темп')}>
           {SPEEDS.map((s) => (
             <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)}
@@ -151,20 +186,7 @@ export function AutoplayBar({
         </div>
         <TypedNumber className="autoplay-pace" label={t('Pace, typed multiplier', 'Темп, введённый множитель')} value={speed} suffix="×"
           onCommit={(v) => setSpeed(clampSpeed(v))} />
-      </div>
-      {timeline && <TimelineRow timeline={timeline} />}
-      <p className="autoplay-status">
-        <span className={playing ? 'signal signal--active' : 'signal'} aria-hidden />
-        <span role={announce ? 'status' : undefined} aria-live={announce ? 'polite' : 'off'}>{status}</span>
-        <kbd title={t('Space stops or plays, N draws once more', 'Пробел — стоп и пуск, N — ещё один прогон')}>{t('Space · N', 'Пробел · N')}</kbd>
-      </p>
-      {progress != null && (
-        <span className="autoplay-progress" style={{ ['--p' as string]: progress }}
-          {...(progressLabel
-            ? { role: 'progressbar', 'aria-label': progressLabel, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(progress * 100) }
-            : { 'aria-hidden': true })} />
-      )}
-    </div>
+    </>
   );
 }
 

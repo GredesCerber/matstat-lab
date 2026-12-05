@@ -66,13 +66,14 @@ const gratZ = Float32Array.from(graticule.flat(), (p) => p.z);
 /** Index of the first vertex of each graticule line, plus the end. */
 const gratStart = graticule.reduce((a, row) => [...a, a[a.length - 1] + row.length], [0]);
 
+/** #348: the cities light up as dots only; their codes (LON, NYC, …) meant nothing to a student. */
 const stations = [
-  { code: 'LON', p: unit(51.51, -0.13) },
-  { code: 'NYC', p: unit(40.71, -74.01) },
-  { code: 'SAO', p: unit(-23.55, -46.63) },
-  { code: 'NBO', p: unit(-1.29, 36.82) },
-  { code: 'SIN', p: unit(1.35, 103.82) },
-  { code: 'TYO', p: unit(35.68, 139.65) },
+  { p: unit(51.51, -0.13) }, // London
+  { p: unit(40.71, -74.01) }, // New York
+  { p: unit(-23.55, -46.63) }, // São Paulo
+  { p: unit(-1.29, 36.82) }, // Nairobi
+  { p: unit(1.35, 103.82) }, // Singapore
+  { p: unit(35.68, 139.65) }, // Tokyo
 ];
 function link(a: Vector, b: Vector) {
   const angle = Math.acos(Math.min(1, Math.max(-1, a.x * b.x + a.y * b.y + a.z * b.z)));
@@ -286,11 +287,6 @@ function paint(
     ctx.strokeStyle = `rgba(245,245,245,${0.74 * (1 - pulse)})`;
     ctx.stroke();
     circle(p.x, p.y, 2.1, '#cfcfcf');
-    if (r > 105 && i < 4) {
-      ctx.font = '9px "IBM Plex Mono", monospace';
-      ctx.fillStyle = '#d3d3d3';
-      ctx.fillText(station.code, p.x + 7, p.y - 5);
-    }
   });
   drawSatellites(ctx, scene, true);
 }
