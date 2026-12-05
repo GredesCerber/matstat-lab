@@ -4,6 +4,7 @@ import { ChevronDown, RotateCw } from 'lucide-react';
 import { FigureCaption, LabHeader } from './lab-shell';
 import { orbits, stations, stationsOf, type OrbitId } from './stations/catalog';
 import { StationCard } from './stations/station-card';
+import { FirstVisitStrip, useFirstVisit } from './first-visit';
 import { SpecimenView } from './specimen-view';
 import { Matrix, Trace } from './sample-readouts';
 import { useStationReducedMotion } from './motion-preference';
@@ -66,6 +67,7 @@ export function Observatory({
   ownSample?: boolean;
 }) {
   const reduced = useStationReducedMotion();
+  const [firstVisit, finishFirstVisit] = useFirstVisit();
   const [hover, setHover] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -99,7 +101,7 @@ export function Observatory({
       </a>
       <LabHeader orbit={orbit} />
       <main className="lab-spread">
-        <header className="orbit-heading">
+        <header className="orbit-heading" inert={overlay ? true : undefined}>
           <div>
             <div className="edition">
               <i /> {t('ORBIT', 'ОРБИТА')} {current.numeral} · {current.lectures.toUpperCase()}
@@ -109,9 +111,9 @@ export function Observatory({
               <span aria-hidden="true">.</span>
             </h1>
           </div>
-          <p>
+          {firstVisit ? <FirstVisitStrip onDone={finishFirstVisit} /> : <p>
             {current.name}. {t('Open a station: its experiment starts by itself.', 'Откройте станцию — опыт в ней запустится сам.')}
-          </p>
+          </p>}
         </header>
         <section id="stations" aria-labelledby="index-title" className="orbital-instruments">
           <h2 id="index-title" tabIndex={-1} className="orbit-sr">

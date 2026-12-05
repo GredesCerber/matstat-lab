@@ -497,6 +497,16 @@ html:has(.orbital-lab) body {
   }
 }
 
+/* #349: on the laptop layout the scene is one column as wide as the window. Without minmax(0, …) the column took the
+   scene's min-content width (about 1130 px), so a window narrower than that clipped the heading (and the first-visit
+   strip in it), the right-hand cards and the sample bar. */
+@media (min-width: 761px) {
+  .orbital-lab,
+  .orbital-lab > .lab-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Narrow screens: the scene keeps one screen; the station rail scrolls inside the field. */
 @media (max-width: 760px) {
   .orbital-lab .orbital-field {
