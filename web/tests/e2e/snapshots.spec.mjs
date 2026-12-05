@@ -8,7 +8,11 @@ const URL = '/#station/fit?seed=7&view=0&law=0&h0=0&n=10&reps=0';
 // focus on the <summary>, and the autoplay keys ignore a focused summary.
 async function openTools(dock) {
   const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
-  await fold.evaluate((d) => { d.open = true; });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 test('Snapshots: S saves n = 10, its ghost stays under n = 1000, survives reload, hides, restores and goes', async ({ page }) => {
