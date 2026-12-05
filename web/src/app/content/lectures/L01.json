@@ -1,9 +1,11 @@
 {
   "lecture": 1,
-  "title": "The notion of probability",
+  "title": "Basic notions of probability theory",
   "scientists": [
+    "cardano",
     "pascal",
     "fermat",
+    "huygens",
     "bernoulli-jacob",
     "de-moivre",
     "laplace",
@@ -15,35 +17,42 @@
     "bernstein",
     "khinchin",
     "kolmogorov",
+    "gnedenko",
+    "venn",
     "newton",
     "buffon",
+    "kerrich",
     "pearson",
     "bertrand"
   ],
+  "status": "ready",
   "steps": [
     {
-      "title": "What a random event is",
-      "idea": "A random event is an outcome of an observation that may or may not happen; it always has at least one alternative. Probability theory studies the regularities of mass random phenomena.",
-      "example": "Sasha and Masha draw lots for one concert ticket. \"Only Sasha wins\" and \"only Masha wins\" are random. \"Sasha or Masha wins\" is certain, \"both win\" is impossible; both are still events.\nThe lecture's other examples: a lucky exam ticket, customers arriving at a canteen, Brownian motion of a pollen grain (more than $10^{15}$ molecular hits per second)."
+      "title": "Trial and event",
+      "idea": "Probability theory studies the laws of mass random events. We learn about them through trials: a **trial** is carrying out a fixed set of conditions $S$, an **event** is a possible result of the trial. The theory does not try to predict whether one event happens; it predicts how such events behave when the trial is repeated many times.",
+      "example": "Trial: a coin is tossed; events: «heads», «tails».\nTrial: a die is thrown; events: «1 point», …, «6 points», «an even number».\nTrial: tomorrow's afternoon comes; event: «clear weather».\n\nKinds of events. An event is **certain** if it necessarily happens under the conditions $S$ (night follows every day), **impossible** if it surely does not happen (more than 6 points on one die), **random** if it may or may not happen (passing an exam at the first attempt).",
+      "notes": "Question for the class (teacher's slide): a bag holds 3 blue, 3 white and 4 red balls; 4 balls are drawn. Characterise the events: a) all four are blue (impossible); b) all four are red (random); c) all four have different colours (impossible: only 3 colours); d) there is no black ball among them (certain)."
     },
     {
-      "title": "Where probability began",
-      "idea": "The theory grew out of games of chance and insurance: the 1654 letters between Pascal and Fermat. Bernoulli, de Moivre and Laplace laid its foundations, Gauss and Poisson gave it its central laws, Chebyshev, Markov and Lyapunov its limit theorems, and Kolmogorov its axioms.",
-      "notes": "The lecture also names Bunyakovsky (the first Russian textbook), Bernstein, Khinchin, Gnedenko and Borovkov.",
+      "title": "Where probability theory began",
+      "idea": "The theory grew out of games of chance. G. Cardano (1501–1576, Italy) noticed that empirical counts become more accurate as the number of trials grows. B. Pascal and P. Fermat (France) founded the subject in their letters of 1654; Ch. Huygens (1629–1695, Netherlands) wrote the first book on it. J. Bernoulli, A. de Moivre and P. Laplace gave the first limit theorems, C. Gauss and S. Poisson the central laws, P. Chebyshev, A. Markov and A. Lyapunov (Russia) the rigorous limit theorems, A. Kolmogorov (1903–1987, Russia) the axioms.",
+      "notes": "Also named in the course: V. Bunyakovsky (the first Russian textbook), S. Bernstein, A. Khinchin, B. Gnedenko (1912–1995), A. Borovkov. The teacher's manual adds the Soviet statisticians V. Romanovsky, E. Slutsky, N. Smirnov and the English and American school: Student, R. Fisher, E. Pearson, J. Neyman.",
       "scientists": [
+        "cardano",
         "pascal",
-        "fermat"
+        "fermat",
+        "huygens",
+        "kolmogorov",
+        "gnedenko"
       ]
     },
     {
-      "title": "Outcomes and operations on events",
-      "idea": "The space $\\Omega$ consists of elementary outcomes $\\omega_1, \\omega_2, \\ldots$. An event is a set of outcomes; it happens when one of its outcomes happens. Events combine like sets.",
+      "title": "Kinds of events. A complete group",
+      "idea": "Events are **equally possible** if there is no reason to think one of them more possible than the others. Two events are **opposite** if the occurrence of one is the same as the non-occurrence of the other; the event opposite to $A$ is written $\\bar A$. Events are **incompatible** if the occurrence of one excludes the others in the same trial, and **compatible** if it does not. Events form a **complete group** if at least one of them must happen in the trial.",
       "formula": [
-        "A \\cup B, \\qquad AB = A \\cap B, \\qquad A \\setminus B, \\qquad \\bar{A} = \\Omega \\setminus A",
-        "A_i A_j = \\varnothing \\ (i \\ne j), \\qquad \\bigcup_{i=1}^{n} A_i = \\Omega"
+        "A + \\bar A = \\Omega, \\qquad A \\bar A = \\varnothing"
       ],
-      "example": "Two dice, $A$: the sum is at least 9, $B$: the first die shows 6. Then $A \\cup B$ holds 12 of the 36 outcomes, $AB$ holds 4.",
-      "notes": "Disjoint events have no common outcome; a complete group of pairwise disjoint events covers $\\Omega$. Station check (seed 101, 3600 throws): $P(A \\cup B) = 0.3333$ exact, simulated frequency 0.3319.",
+      "example": "Example. A die is thrown: «1», «2», …, «6». The six events are equally possible, incompatible (one face excludes another) and form a complete group.\nOn two dice, $A$ = «the sum is at least 9» and $\\bar A$ = «the sum is at most 8» are opposite: together they make a complete group of two incompatible events.",
       "experiment": {
         "station": "events",
         "seed": 101,
@@ -53,33 +62,24 @@
           "a": 9,
           "relB": 1,
           "b": 6,
-          "op": 2,
+          "op": 4,
           "n": 3600
         },
-        "label": "Light up $A \\cup B$ on two dice"
+        "label": "Light up the opposite event $\\bar A$"
       }
     },
     {
-      "title": "Kolmogorov's axioms",
-      "idea": "A probability is a number attached to every event of an algebra (or $\\sigma$-algebra) $\\mathcal{F}$ of subsets of $\\Omega$, obeying three axioms. The triple $(\\Omega, \\mathcal{F}, P)$ is a probability space.",
+      "title": "Space of elementary events. Operations on events",
+      "idea": "An **elementary event** (outcome) is one of the mutually exclusive variants in which a trial can end. The set of all of them is the **space of elementary events** $\\Omega$, and any subset of $\\Omega$ is an event: $A$ occurs if and only if one of its outcomes occurs. The **sum** $A + B$ occurs when $A$ or $B$ (or both) occurs, the **product** $AB$ when both occur, the **difference** $A - B$ when $A$ occurs and $B$ does not. An Euler–Venn diagram shows them as figures inside a rectangle $\\Omega$.",
       "formula": [
-        "P(A) \\ge 0, \\qquad P(\\Omega) = 1",
-        "P\\Big(\\bigcup_{i=1}^{\\infty} A_i\\Big) = \\sum_{i=1}^{\\infty} P(A_i) \\quad \\text{for pairwise disjoint } A_i"
+        "A + B = A \\cup B, \\qquad AB = A \\cap B, \\qquad A - B = A \\setminus B, \\qquad \\bar{A} = \\Omega - A",
+        "A_i A_j = \\varnothing \\ (i \\ne j), \\qquad A_1 + A_2 + \\dots + A_n = \\Omega"
       ],
-      "notes": "An algebra is closed under finitely many unions, intersections and complements, a $\\sigma$-algebra under countably many. In this course every subset of $\\Omega$ is an event.",
+      "example": "Example. Two dice, 36 outcomes. $A$: the sum is at least 9, $B$: the first die shows 6.\nSolution. $A$ has 10 outcomes, $B$ has 6, both hold for 4 of them: $(6;3), (6;4), (6;5), (6;6)$. Hence $A + B$ contains $10 + 6 - 4 = 12$ outcomes and $AB$ contains 4.\nAnswer: 12 and 4 outcomes.",
+      "notes": "Incompatible events have no common outcomes; a complete group of pairwise incompatible events covers $\\Omega$. Station check (seed 101, 3600 throws): exact $P(A + B) = 0.3333$, frequency 0.3319.",
       "scientists": [
-        "kolmogorov"
-      ]
-    },
-    {
-      "title": "Consequences of the axioms",
-      "idea": "Five facts follow at once; the addition theorem is the one used every day.",
-      "formula": [
-        "P(\\varnothing) = 0, \\qquad P(\\bar{A}) = 1 - P(A), \\qquad 0 \\le P(A) \\le 1",
-        "P(A \\cup B) = P(A) + P(B) - P(AB) \\le P(A) + P(B)"
+        "venn"
       ],
-      "example": "Two dice as before: $P(A \\cup B) = \\dfrac{10}{36} + \\dfrac{6}{36} - \\dfrac{4}{36} = \\dfrac{12}{36} = \\dfrac13$.",
-      "notes": "Station check (seed 101): $P(A) = 0.2778$, $P(B) = 0.1667$, $P(AB) = 0.1111$, $P(A \\cup B) = 0.3333$ exact.",
       "experiment": {
         "station": "events",
         "seed": 101,
@@ -92,40 +92,20 @@
           "op": 2,
           "n": 3600
         },
-        "label": "Check the addition theorem"
+        "label": "Light up $A + B$ on two dice"
       }
     },
     {
-      "title": "Independent events",
-      "idea": "$A$ and $B$ are independent when the probability of both is the product of their probabilities. Disjoint events with positive probabilities are always dependent.",
+      "title": "Combinatorics. Arrangements and permutations",
+      "idea": "**Combinatorics** (Latin *combinare*, to join) counts how many combinations obeying given conditions can be made of the elements of a set. Two rules: if one object can be chosen in $m$ ways and another in $n$ ways, then «one or the other» can be chosen in $m + n$ ways (sum rule) and «the pair» in $m \\cdot n$ ways (product rule). An **arrangement** of $n$ elements by $m$ is an ordered sequence of $m$ different elements; with repetitions allowed there are $n^m$ of them. **Permutations** are arrangements of all $n$ elements that differ only in order; $0! = 1$.",
       "formula": [
-        "P(AB) = P(A)\\,P(B)"
+        "\\bar A_n^m = n^m, \\qquad A_n^m = \\dfrac{n!}{(n-m)!} = n(n-1)\\cdots(n-m+1), \\qquad P_n = n!"
       ],
-      "example": "Two dice, $A$: the sum is 7, $B$: the first die shows 6. $P(AB) = \\dfrac{1}{36} = \\dfrac16 \\cdot \\dfrac16$, so they are independent, although the sum depends on the first die.",
-      "notes": "Also from the definition: any $A$ is independent of $\\Omega$; an event is independent of itself only if its probability is 0 or 1. Station check (seed 7, 3600 throws): $P(AB) = 0.0278$ exact, equal to $P(A)\\,P(B)$; frequency 0.0264.",
-      "experiment": {
-        "station": "events",
-        "seed": 7,
-        "params": {
-          "experiment": 0,
-          "relA": 1,
-          "a": 7,
-          "relB": 1,
-          "b": 6,
-          "op": 3,
-          "n": 3600
-        },
-        "label": "Compare $P(AB)$ with $P(A)\\,P(B)$"
-      }
-    },
-    {
-      "title": "Counting: vectors, arrangements, permutations",
-      "idea": "Fill $k$ places from $n$ symbols. With repeats allowed there are $n^k$ ways; without repeats $A_n^k$; when all $n$ are placed, $n!$ permutations.",
-      "formula": [
-        "n^k, \\qquad A_n^k = n(n-1)\\cdots(n-k+1), \\qquad P_n = n!"
+      "example": "Example 1. The exam session has 3 exams: history, geometry, algebra. How many timetables are possible?\nSolution. Base set: {history, geometry, algebra} ⇒ a combination is a timetable ⇒ does the order matter? {history, geometry, algebra} and {geometry, history, algebra} are different timetables ⇒ the order matters ⇒ it is a permutation of three elements: $P_3 = 3! = 6$.\nAnswer: 6 timetables.\n\nExample 2. In how many ways can a class of 40 choose a head, a sports organiser and an editor? Solution: ordered triples of different pupils, $A_{40}^3 = 40 \\cdot 39 \\cdot 38 = 59280$. Answer: 59 280.",
+      "notes": "The term «permutation» was first used by Jacob Bernoulli in *Ars Conjectandi*; $P$ is the first letter of the French *permutation*. Station check: the Combinatorics station lists all 6 permutations of three objects.",
+      "scientists": [
+        "bernoulli-jacob"
       ],
-      "example": "Three-digit numbers: $9 \\cdot 10^2 = 900$ (the first digit is not 0). Three volumes on a shelf: $3! = 6$ orders.",
-      "notes": "Station check: the Combinatorics station lists all 6 permutations of 3 objects; count 6.",
       "experiment": {
         "station": "combinatorics",
         "seed": 3,
@@ -133,16 +113,16 @@
           "scheme": 0,
           "n": 3
         },
-        "label": "List the permutations of three volumes"
+        "label": "List the permutations of three exams"
       }
     },
     {
       "title": "Combinations",
-      "idea": "If the order of the $k$ chosen items does not matter, each set is counted $k!$ times among the arrangements.",
+      "idea": "A **combination** of $n$ elements by $m$ is an $m$-element subset of an $n$-element set: the order does not matter. Each subset appears $m!$ times among the arrangements, so we divide.",
       "formula": [
-        "C_n^k = \\dfrac{A_n^k}{k!} = \\dfrac{n!}{k!\\,(n-k)!}, \\qquad C_n^k = 0 \\ (k > n)"
+        "C_n^m = \\dfrac{A_n^m}{m!} = \\dfrac{n!}{m!\\,(n-m)!}, \\qquad C_n^m = 0 \\ (m > n)"
       ],
-      "example": "$n = 4,\\ k = 2$: 12 arrangements, 6 combinations; each combination gives $2! = 2$ orders.",
+      "example": "Example. How many bouquets of 3 flowers can be made from a poppy, a rose, a tulip, a lily and a carnation?\nSolution. Base set: {poppy, rose, tulip, lily, carnation} ⇒ a combination is a bouquet of three ⇒ does the order matter? {tulip, lily, carnation} and {lily, tulip, carnation} are the same bouquet ⇒ the order does not matter ⇒ it is a combination «of five by three»: $C_5^3 = \\dfrac{5!}{3!\\,2!} = 10$.\nAnswer: 10 bouquets.",
       "notes": "Station check: $A_4^2 = 12$ and $C_4^2 \\cdot 2! = 12$.",
       "experiment": {
         "station": "combinatorics",
@@ -156,15 +136,15 @@
       }
     },
     {
-      "title": "The urn scheme",
-      "idea": "Draw $k$ balls one at a time from an urn of $n$ numbered balls. Two choices give four counts: with or without replacement, order important or not.",
+      "title": "The urn scheme: four formulas",
+      "idea": "An urn holds $n$ numbered balls; $k$ balls are drawn one at a time. Two questions decide the formula: is the ball returned (with or without repetition), and does the order matter? Ask them in this order every time.",
       "formula": [
         "\\text{ordered, with replacement:}\\quad \\bar{A}_n^{\\,k} = n^k",
         "\\text{ordered, without replacement:}\\quad A_n^k = \\dfrac{n!}{(n-k)!}",
         "\\text{unordered, without replacement:}\\quad C_n^k = \\dfrac{n!}{k!\\,(n-k)!}",
         "\\text{unordered, with replacement:}\\quad \\bar{C}_n^{\\,k} = C_{n+k-1}^{\\,k}"
       ],
-      "example": "$n = 3,\\ k = 2$: 9 ordered samples with replacement, 6 without, 3 unordered without, 6 unordered with.",
+      "example": "Example. $n = 3$, $k = 2$.\nSolution. Ordered with replacement: $3^2 = 9$; ordered without replacement: $A_3^2 = 6$; unordered without replacement: $C_3^2 = 3$; unordered with replacement: $C_4^2 = 6$.\nAnswer: 9, 6, 3 and 6 samples.",
       "notes": "Station check (seed 101): 6 unordered samples with replacement, all listed; $P(\\text{both balls equal}) = 1/3$ exact, frequency 0.3405 in 2000 draws.",
       "experiment": {
         "station": "urn",
@@ -180,13 +160,13 @@
       }
     },
     {
-      "title": "Combinations with repetition: the lecture's slip",
-      "idea": "Choosing $k$ balls from $n$ with replacement, order ignored, gives $C_{n+k-1}^{\\,k}$ samples. The lecture writes $C_{n+k-1}^{\\,k-1}$: its stars-and-bars picture puts $n$ balls among $k-1$ bars, so it counts $n$ identical balls in $k$ boxes. That is another problem; the two agree only when $n = k$.",
+      "title": "Combinations with repetition: a trap",
+      "idea": "Choosing $k$ balls out of $n$ with replacement, order ignored, gives $C_{n+k-1}^{\\,k}$ samples. A common slip writes $C_{n+k-1}^{\\,k-1}$: that number counts something else, the ways to put $n$ identical balls into $k$ boxes (a picture of $n$ balls and $k-1$ partitions). The two agree only when $n = k$.",
       "formula": [
         "\\bar{C}_n^{\\,k} = C_{n+k-1}^{\\,k} \\qquad \\text{vs} \\qquad C_{n+k-1}^{\\,k-1} = \\#\\{x_1 + \\dots + x_k = n,\\ x_i \\ge 0\\}"
       ],
-      "example": "$n = 2$ numbers, $k = 3$ draws: 4 multisets $\\{1,1,1\\}, \\{1,1,2\\}, \\{1,2,2\\}, \\{2,2,2\\}$, but $C_4^2 = 6$ ways to put 2 identical balls into 3 boxes.\nCounted is not equally likely: drawn one at a time, \"all three equal\" has probability $2/8 = 1/4$, not $2/4$.",
-      "notes": "The lecture's remark is right for its own problem: $C_{n+k-1}^{\\,k-1}$ is the number of non-negative integer solutions of $x_1 + \\dots + x_k = n$. The number of partial derivatives of order $k$ of a function of $n$ variables is $C_{n+k-1}^{\\,k}$. Station check (seed 6, 4000 draws): count 4, lecture formula 6, $P = 0.25$ exact against 0.5 for the equally-likely model, frequency 0.2478.",
+      "example": "Example. How many sets of 7 cakes can be bought when there are 4 kinds?\nSolution. Base set: 4 kinds ⇒ a combination is a set of 7 cakes ⇒ kinds may repeat, order does not matter ⇒ combination with repetition: $\\bar C_4^{\\,7} = C_{10}^7 = 120$.\nAnswer: 120 sets.\n\nThe counted samples are not equally likely: with $n = 2$, $k = 3$ there are 4 multisets, but «all three are equal» has probability $2/8 = 1/4$, not $2/4$.",
+      "notes": "$C_{n+k-1}^{\\,k-1}$ is the number of non-negative integer solutions of $x_1 + \\dots + x_k = n$. Station check (seed 6, 4000 draws): 4 multisets against 6 placements, exact $P = 0.25$ against 0.5 in the model of equally likely samples, frequency 0.2478.",
       "experiment": {
         "station": "urn",
         "seed": 6,
@@ -201,26 +181,27 @@
       }
     },
     {
-      "title": "Newton's binomial and binomial coefficients",
-      "idea": "The counts $C_n^k$ are the coefficients of the binomial expansion, hence the name binomial coefficients. Setting $a$ and $b$ gives their sums.",
+      "title": "Newton's binomial",
+      "idea": "The numbers $C_n^k$ are the coefficients of the expanded binomial, hence the name «binomial coefficients». Substituting $a = b = 1$ and $a = -1$, $b = 1$ gives their sums.",
       "formula": [
         "(a+b)^n = \\sum_{k=0}^{n} C_n^k\\, a^k b^{\\,n-k} \\qquad (1)",
         "\\sum_{k=0}^{n} C_n^k = 2^n, \\qquad \\sum_{k=0}^{n} (-1)^k C_n^k = 0",
         "C_n^k = C_n^{\\,n-k}, \\qquad C_n^{k-1} + C_n^k = C_{n+1}^{\\,k}"
       ],
-      "example": "$n = 4$: $1 + 4 + 6 + 4 + 1 = 16 = 2^4$ and $1 - 4 + 6 - 4 + 1 = 0$.",
+      "example": "Example. $n = 4$: $1 + 4 + 6 + 4 + 1 = 16 = 2^4$ and $1 - 4 + 6 - 4 + 1 = 0$. The rows of Pascal's triangle are the coefficients for $n = 0, 1, 2, \\ldots$",
       "scientists": [
-        "newton"
+        "newton",
+        "pascal"
       ]
     },
     {
-      "title": "Classical probability",
-      "idea": "If $\\Omega$ has $n$ equally likely outcomes and $A$ consists of $m$ of them, the probability of $A$ is the share $m/n$. It depends only on how many outcomes favour $A$.",
+      "title": "Classical definition of probability",
+      "idea": "**Probability** is a number that characterises the degree of possibility of an event. **Classical definition**: the probability of $A$ is the ratio of the number $m$ of outcomes favourable to $A$ to the total number $n$ of equally possible incompatible outcomes forming a complete group.",
       "formula": [
-        "P(A) = \\dfrac{m}{n} \\qquad (2)"
+        "P(A) = \\dfrac{m}{n}, \\qquad 0 \\le P(A) \\le 1"
       ],
-      "example": "Two dice, the sum is at least 9: $m = 10$ of $n = 36$, $P = 10/36 \\approx 0.2778$.",
-      "notes": "Station check (seed 36, 3600 throws): $P(A) = 0.2778$ exact, frequency 0.2800.",
+      "example": "Example (backgammon). Two dice are thrown. What is the probability that both show the same number?\nSolution. Make the table of outcomes 11, 12, …, 66: $n = 36$. Favourable: 11, 22, 33, 44, 55, 66, so $m = 6$.\n$P(A) = \\dfrac{6}{36} = \\dfrac16$.\nAnswer: $1/6$.\n\nThe same way, «the sum is at least 9»: $m = 10$, $P = 10/36 \\approx 0.2778$.",
+      "notes": "Teacher's table for the class: coin, «heads» — $n = 2$, $m = 1$; exam ticket No. 5 — $n = 24$, $m = 1$; an even number on a die — $n = 6$, $m = 3$; a lottery with 10 winning tickets of 250 — $n = 250$, $m = 10$. Station check (seed 36, 3600 throws): exact $P(A) = 0.2778$, frequency 0.2800.",
       "scientists": [
         "laplace"
       ],
@@ -241,20 +222,20 @@
     },
     {
       "title": "Samples with a given number of red balls",
-      "idea": "An urn holds $n$ balls, $k$ red. A sample of $r$ without replacement contains $s$ red balls in $C_k^s C_{n-k}^{r-s}$ ways; summed over $s$ this gives all $C_n^r$ samples.",
+      "idea": "An urn has $n$ balls, $k$ of them red. A sample of $r$ balls without replacement contains exactly $s$ red ones in $C_k^s C_{n-k}^{r-s}$ cases (product rule: choose the red ones, then the others). Summing over $s$ gives all $C_n^r$ samples.",
       "formula": [
         "\\sum_{s=0}^{r} C_k^s\\, C_{n-k}^{\\,r-s} = C_n^r"
       ],
-      "example": "$n = 10$, $k = 4$, $r = 4$: $1 \\cdot 15 + 4 \\cdot 20 + 6 \\cdot 15 + 4 \\cdot 6 + 1 \\cdot 1 = 210 = C_{10}^4$."
+      "example": "Example. $n = 10$, $k = 4$, $r = 4$: $1 \\cdot 15 + 4 \\cdot 20 + 6 \\cdot 15 + 4 \\cdot 6 + 1 \\cdot 1 = 210 = C_{10}^4$."
     },
     {
-      "title": "The hypergeometric law",
-      "idea": "Dividing by $C_n^r$ turns the counts into probabilities of the disjoint events $A_s$: \"the sample holds $s$ red balls\". They form a complete group, so they sum to 1: a probability distribution.",
+      "title": "Hypergeometric distribution",
+      "idea": "Dividing by $C_n^r$ turns the counts into probabilities of the incompatible events $A_s$ = «the sample has $s$ red balls». They form a complete group, so they add up to 1.",
       "formula": [
         "P(A_s) = \\dfrac{C_k^s\\, C_{n-k}^{\\,r-s}}{C_n^r}, \\qquad s = 0, 1, \\ldots, r \\qquad (3)"
       ],
-      "example": "$n = 10$, $k = 4$, $r = 4$: $P(A_0), \\ldots, P(A_4) = \\tfrac{1}{14}, \\tfrac{8}{21}, \\tfrac{3}{7}, \\tfrac{4}{35}, \\tfrac{1}{210}$. Knowing the urn, we predict the sample (a problem of probability); knowing samples, we judge the urn (a problem of statistics).",
-      "notes": "$P(A_s) = 0$ outside $\\max(0, r-n+k) \\le s \\le \\min(r, k)$, so the lecture's range $s = 0, \\ldots, r$ is safe. Station check (seed 8, 4000 draws): $P(A_2) = 3/7 = 0.4286$ exact, frequency 0.4348; the sum is exactly 1.",
+      "example": "Example. A team of 12 athletes has 5 masters of sport; 3 are chosen by lot. What is the probability that all three are masters?\nSolution. By the condition $n = 12$, $k = 5$, $r = 3$, $s = 3$.\n$P = \\dfrac{C_5^3\\, C_7^0}{C_{12}^3} = \\dfrac{10}{220} = \\dfrac{1}{22} \\approx 0.045$.\nAnswer: $1/22$.\n\nKnowing the urn we predict the sample (probability theory); knowing samples we judge the urn (statistics).",
+      "notes": "Outside $\\max(0, r-n+k) \\le s \\le \\min(r, k)$ the probability is 0, so the range $s = 0, \\ldots, r$ is fine. Station check (seed 8, 4000 draws, $n = 10$, $k = 4$, $r = 4$): exact $P(A_2) = 3/7 = 0.4286$, frequency 0.4348.",
       "experiment": {
         "station": "urn",
         "seed": 8,
@@ -266,25 +247,25 @@
           "s": 2,
           "R": 4000
         },
-        "label": "Draw from the urn of example 8"
+        "label": "Draw 4 balls from an urn of 10"
       }
     },
     {
-      "title": "Polynomial coefficients",
-      "idea": "Put $n$ numbered balls into $k$ boxes so that box $i$ gets $r_i$ balls. Choose the balls box by box: the count is the polynomial coefficient, the coefficient of $a_1^{r_1} \\cdots a_k^{r_k}$ in $(a_1 + \\dots + a_k)^n$.",
+      "title": "Permutations with repetition",
+      "idea": "If among $n$ elements there are $n_1$ of one kind, $n_2$ of another, …, $n_k$ of the $k$-th kind, the number of different orderings is the polynomial coefficient. The same number counts the ways to put $n$ numbered balls into $k$ boxes with $n_i$ balls in box $i$.",
       "formula": [
-        "A_n(r_1, \\ldots, r_k) = \\dfrac{n!}{r_1!\\, r_2! \\cdots r_k!}, \\qquad r_1 + \\dots + r_k = n \\qquad (4)"
+        "P_n(n_1, \\ldots, n_k) = \\dfrac{n!}{n_1!\\, n_2! \\cdots n_k!}, \\qquad n_1 + \\dots + n_k = n"
       ],
-      "example": "5 balls into boxes with occupancies $(2, 1, 1, 1, 0)$: $\\dfrac{5!}{2!} = 60$ placements."
+      "example": "Example. How many different «words» can be made from the letters of the word ДЕД?\nSolution. $n = 3$, $k = 2$, $n_1 = 2$ (Д), $n_2 = 1$ (Е): $\\dfrac{3!}{2!\\,1!} = 3$ (ДЕД, ДДЕ, ЕДД).\nAnswer: 3 words.\n\n5 balls into boxes with filling $(2, 1, 1, 1, 0)$: $\\dfrac{5!}{2!} = 60$ placements."
     },
     {
       "title": "Balls in boxes: how many stay empty",
-      "idea": "Throw $n$ distinguishable balls into $n$ boxes; all $n^n$ placements are equally likely. Group them by occupancy patterns and add polynomial coefficients.",
+      "idea": "Throw $n$ distinguishable balls into $n$ boxes; all $n^n$ placements are equally possible. Group them by the filling pattern and add the polynomial coefficients.",
       "formula": [
         "P(A_0) = \\dfrac{n!}{n^n}, \\qquad P(A_1) = \\dfrac{n!\\, C_n^2}{n^n}, \\qquad P(A_{n-1}) = \\dfrac{n}{n^n}"
       ],
-      "example": "$n = 5$: no empty box $24/625$, one $48/125$, two $12/25$, three $12/125$, four $1/625$; the five add up to 1.",
-      "notes": "All five lecture answers are right (enumeration of $5^5 = 3125$ placements gives 120, 1200, 1500, 300, 5). The lecture's general sums for two and three empty boxes list patterns such as $2211\\ldots100$ that need $n \\ge 6$; for $n = 5$ those terms vanish. Station check (seed 5, 5000 throws): $P(e = 2) = 0.48$ exact, frequency 0.4792.",
+      "example": "Example. $n = 5$. Find the probability that exactly two boxes stay empty.\nSolution. Total $5^5 = 3125$ placements. Patterns with two empty boxes: $(3,1,1,0,0)$ and $(2,2,1,0,0)$, which give $600 + 900 = 1500$ placements.\n$P = 1500/3125 = 12/25 = 0.48$.\nAnswer: 0.48. For 0, 1, 3, 4 empty boxes: $24/625$, $48/125$, $12/125$, $1/625$; all five add up to 1.",
+      "notes": "A full enumeration of $5^5 = 3125$ placements gives 120, 1200, 1500, 300, 5. Station check (seed 5, 5000 throws): exact $P(e = 2) = 0.48$, frequency 0.4792.",
       "experiment": {
         "station": "urn",
         "seed": 5,
@@ -298,13 +279,36 @@
       }
     },
     {
-      "title": "Geometric probability",
-      "idea": "When the outcomes fill a region $D$ (a segment, a figure, a body) and a point is thrown \"at random\", the probability of hitting $A$ is the ratio of measures: length, area or volume.",
+      "title": "Statistical definition of probability",
+      "idea": "**Relative frequency** (частость) of $A$ in a series of $n$ trials is the ratio of the number $m$ of trials in which $A$ occurred to $n$. Experience shows that for large $n$ the frequencies in different series are almost the same: they group around a number $p(A)$, which is taken as the probability. This definition came from processing observations and gave rise to mathematical statistics.",
+      "formula": [
+        "W(A) = \\dfrac{m}{n}, \\qquad W(A) \\approx P(A) \\ \\text{for large } n"
+      ],
+      "example": "Who tossed coins (teacher's table):\nBuffon (1777): 4040 tosses, 2048 heads, $W = 0.5069$.\nKerrich: 10 000 tosses, 5067 heads, $W = 0.5067$.\nPearson (about 1900): 24 000 tosses, 12 012 heads, $W = 0.5005$.\nThe more tosses, the closer the frequency to $0.5$.",
+      "notes": "The approach is not an ordinary limit of numbers; Bernoulli's theorem (lecture 3) gives it the exact meaning. Station check (seed 4040, 10 000 tosses): the first series ends at 0.4983, all 5 series inside the band $\\pm 0.0150$.",
+      "scientists": [
+        "buffon",
+        "kerrich",
+        "pearson"
+      ],
+      "experiment": {
+        "station": "frequency",
+        "seed": 4040,
+        "params": {
+          "p": 0.5,
+          "N": 10000
+        },
+        "label": "Watch the frequency settle"
+      }
+    },
+    {
+      "title": "Geometric definition of probability",
+      "idea": "The geometric definition is used when there are infinitely many equally possible outcomes. A point is thrown at random into a region $D$; the probability that it falls into a part $A$ of it is the ratio of their measures: lengths, areas or volumes.",
       "formula": [
         "P(A) = \\dfrac{\\operatorname{mes} A}{\\operatorname{mes} D}"
       ],
-      "example": "For which $x \\in [0, \\pi]$ does $y = \\sqrt{0.5 - \\sin^2 x}$ exist? For $x \\in [0, \\pi/4] \\cup [3\\pi/4, \\pi]$, half of the segment: $P = 0.5$.",
-      "notes": "The text extraction of the lecture reads $\\sin x$; the original has $\\sin^2 x$. Station check (seed 27, 4000 throws): exact 0.5, frequency 0.5048.",
+      "example": "Example. A point $x$ is thrown at random on $[0, \\pi]$. Find the probability that $y = \\sqrt{0.5 - \\sin^2 x}$ exists.\nSolution. We need $\\sin^2 x \\le 0.5$, that is $x \\in [0, \\pi/4] \\cup [3\\pi/4, \\pi]$, of total length $\\pi/2$.\n$P = \\dfrac{\\pi/2}{\\pi} = 0.5$.\nAnswer: 0.5.",
+      "notes": "Station check (seed 27, 4000 throws): exact 0.5, frequency 0.5048.",
       "experiment": {
         "station": "darts",
         "seed": 27,
@@ -317,14 +321,14 @@
     },
     {
       "title": "Bertrand's paradox",
-      "idea": "\"A random chord\" has no single meaning. Each way of drawing it gives its own probability that the chord is longer than the side of the inscribed triangle.",
+      "idea": "The words «a random chord» have no single meaning. Each way of drawing a chord is its own trial and gives its own probability that the chord is longer than the side of the inscribed triangle.",
       "formula": [
         "\\text{random point on a radius:}\\quad p = \\tfrac{1}{2}",
         "\\text{random endpoints:}\\quad p = \\tfrac{1}{3}",
         "\\text{random midpoint in the disc:}\\quad p = \\tfrac{1}{4}"
       ],
-      "example": "The lecture solves the first two schemes and then declares 0.5 the answer because it is the largest. That is not correct: each scheme is a different experiment, and none of the three answers is privileged until the experiment is specified.",
-      "notes": "Station check (seed 1889, 20000 chords each): exact $1/2$, $1/3$, $1/4$; frequencies 0.5088, 0.3347, 0.2505.",
+      "example": "Answers: a random point on a radius — $1/2$; random endpoints on the circle — $1/3$; a random midpoint in the disc — $1/4$.\nTrap: picking one of the answers, say the largest, does not solve the problem. Until the trial (the set of conditions $S$) is stated, the question has no answer.",
+      "notes": "Station check (seed 1889, 20 000 chords each): exact $1/2$, $1/3$, $1/4$; frequencies 0.5088, 0.3347, 0.2505.",
       "scientists": [
         "bertrand"
       ],
@@ -339,34 +343,72 @@
       }
     },
     {
-      "title": "Statistical definition",
-      "idea": "Repeat the experiment $n$ times; the relative frequency of $A$ is $m/n$. When the trials are independent and identical, the frequency settles near a number, and that number is taken as the probability.",
+      "title": "Axiomatic definition of probability",
+      "idea": "A. N. Kolmogorov (1933) united the classical, statistical and geometric definitions. **Probability** is a number $P(A)$ assigned to every event of an algebra ($\\sigma$-algebra) $\\mathcal{F}$ of subsets of $\\Omega$ and obeying three axioms. The triple $(\\Omega, \\mathcal{F}, P)$ is called a probability space.",
       "formula": [
-        "W_n(A) = \\dfrac{m}{n} \\qquad (5)",
-        "p = \\lim_{n\\to\\infty} W_n(A)"
+        "\\text{1) } P(A) \\ge 0, \\qquad \\text{2) } P(\\Omega) = 1",
+        "\\text{3) } P\\Big(\\sum_{i=1}^{\\infty} A_i\\Big) = \\sum_{i=1}^{\\infty} P(A_i) \\quad \\text{for pairwise incompatible } A_i"
       ],
-      "example": "450 heads in 1000 tosses: $W = 0.45$, 5 percentage points off 0.5. Is the coin fair? Buffon: 2048 heads in 4040 tosses ($W = 0.5069$); Pearson: 12012 in 24000 ($W = 0.5005$).",
-      "notes": "The limit is not an ordinary limit of numbers; lecture 3 makes it precise (Bernoulli's theorem), and lecture 3's formula (20) answers the coin question. Station check (seed 4040, 10000 tosses): the first sequence ends at 0.4983, all 5 sequences inside the band $\\pm 0.0150$.",
+      "notes": "An algebra is closed under finitely many sums, products and complements, a $\\sigma$-algebra under countably many. In this course every subset of a finite $\\Omega$ is an event.",
       "scientists": [
-        "buffon",
-        "pearson"
+        "kolmogorov"
+      ]
+    },
+    {
+      "title": "Addition theorem",
+      "idea": "From the axioms follow the properties used all the time. **Theorem.** The probability of the sum of two incompatible events equals the sum of their probabilities; for compatible events the probability of their product is subtracted. **Corollary.** The probabilities of opposite events add up to 1.",
+      "formula": [
+        "P(A + B) = P(A) + P(B) - P(AB)",
+        "P(\\bar A) = 1 - P(A), \\qquad P(\\varnothing) = 0"
+      ],
+      "example": "Example. There are 10 exam tickets; a pupil draws one. What is the probability that its number is prime or greater than 7?\nSolution. $A$ — a prime number: 2, 3, 5, 7, $P(A) = 4/10$. $B$ — a number greater than 7: 8, 9, 10, $P(B) = 3/10$. No prime is greater than 7 here, so $A$ and $B$ are incompatible.\n$P(A + B) = 0.4 + 0.3 = 0.7$.\nAnswer: 0.7.\n\nTwo dice, as before: $P(A + B) = \\dfrac{10}{36} + \\dfrac{6}{36} - \\dfrac{4}{36} = \\dfrac13$.",
+      "notes": "Station check (seed 101): exact $P(A) = 0.2778$, $P(B) = 0.1667$, $P(AB) = 0.1111$, $P(A + B) = 0.3333$.",
+      "scientists": [
+        "kolmogorov"
       ],
       "experiment": {
-        "station": "frequency",
-        "seed": 4040,
+        "station": "events",
+        "seed": 101,
         "params": {
-          "p": 0.5,
-          "N": 10000
+          "experiment": 0,
+          "relA": 0,
+          "a": 9,
+          "relB": 1,
+          "b": 6,
+          "op": 2,
+          "n": 3600
         },
-        "label": "Watch the frequency settle"
+        "label": "Check the addition theorem"
       }
     },
     {
-      "title": "Check yourself",
-      "idea": "Three questions for the class.",
-      "example": "1. How many ways are there to choose 3 scoops from 5 flavours of ice cream, repeats allowed?\n2. Two dice: are \"the sum is 8\" and \"the first die shows 6\" independent?\n3. Why does the lecture's answer 0.5 to Bertrand's question not settle it?",
-      "notes": "Answers. 1: $C_7^3 = 35$ (not $C_7^2 = 21$). 2: no: $P(AB) = 1/36$, but $P(A)\\,P(B) = \\dfrac{5}{36} \\cdot \\dfrac16 = \\dfrac{5}{216}$. 3: \"at random\" is not specified; each sampling scheme is its own experiment with its own answer."
+      "title": "Independent events. Multiplication theorem",
+      "idea": "Two events are **independent** if the occurrence of one does not change the probability of the other. **Theorem.** The probability of the joint occurrence of two independent events equals the product of their probabilities. Incompatible events with positive probabilities are always dependent.",
+      "formula": [
+        "P(AB) = P(A)\\,P(B)"
+      ],
+      "example": "Example. One box has 18 balls, 3 of them red; another has 24 balls, 4 of them red. One ball is drawn from each box. What is the probability that both are red?\nSolution. $A$ — a red ball from the first box, $P(A) = 3/18$; $B$ — a red ball from the second, $P(B) = 4/24$. $A$ and $B$ are independent.\n$P(AB) = \\dfrac{3}{18} \\cdot \\dfrac{4}{24} = \\dfrac{1}{36}$.\nAnswer: $1/36$.\n\nTwo dice: $A$ — the sum is 7, $B$ — the first die shows 6. $P(AB) = 1/36 = \\dfrac16 \\cdot \\dfrac16$: independent, although the sum depends on the first die.",
+      "notes": "Station check (seed 7, 3600 throws): exact $P(AB) = 0.0278 = P(A)\\,P(B)$, frequency 0.0264.",
+      "experiment": {
+        "station": "events",
+        "seed": 7,
+        "params": {
+          "experiment": 0,
+          "relA": 1,
+          "a": 7,
+          "relB": 1,
+          "b": 6,
+          "op": 3,
+          "n": 3600
+        },
+        "label": "Compare $P(AB)$ with $P(A)\\,P(B)$"
+      }
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "An event is a result of a trial; events are certain, impossible or random, compatible or incompatible, and may form a complete group. Probability has four definitions: classical $m/n$, statistical (frequency), geometric (ratio of measures) and axiomatic (Kolmogorov). Combinatorics counts $m$ and $n$: first ask whether elements repeat, then whether order matters. Next: how one event changes the probability of another — conditional probability, the total probability formula and Bayes' formula.",
+      "example": "1. In how many ways can you choose 3 scoops of ice cream out of 5 flavours if flavours may repeat?\n2. Two dice: are «the sum is 8» and «the first die shows 6» independent?\n3. In a box there are 3 white and 4 black balls. What is the probability that a ball drawn at random is white?\n4. Why does picking the answer 0.5 not solve Bertrand's problem?",
+      "notes": "Answers. 1: $C_7^3 = 35$. 2: no: $P(AB) = 1/36$, while $P(A)\\,P(B) = \\dfrac{5}{36} \\cdot \\dfrac16 = \\dfrac{5}{216}$. 3: $3/7$. 4: «at random» is not defined; each scheme is its own trial with its own answer."
     }
-  ],
-  "status": "ready"
+  ]
 }

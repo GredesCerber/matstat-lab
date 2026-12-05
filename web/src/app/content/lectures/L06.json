@@ -11,7 +11,7 @@
   "steps": [
     {
       "title": "Expectation is a centre of mass",
-      "idea": "Hang a weight $p_i$ at each value $x_i$ on a weightless beam. The beam balances at exactly one point, and that point is the expectation $M\\xi$. Throw the variable again and again: the mean of the throws slides to the fulcrum.",
+      "idea": "The law of distribution describes a variable completely, but often a few numbers are enough: its mean value and how far values scatter. **Definition.** The **expectation** of a discrete variable is the sum of the products of its values by their probabilities. Experiment: hang a weight $p_i$ at each point $x_i$ of a weightless beam. The beam balances at exactly one point, and that point is $M(X)$. Draw values again and again: the mean of the throws slides to the pivot.",
       "figure": {
         "id": "centre-mass",
         "beat": "beam",
@@ -28,8 +28,8 @@
         }
       },
       "live": [
-        "\\lv{Mx}{M\\xi} = \\sum_i x_i\\,p_i = \\lres{Mx}, \\qquad x_4 = \\lval{x4}",
-        "\\lv{xbar}{\\bar x} = \\dfrac{1}{n}\\sum_{j=1}^{n} \\xi_j = \\lres{xbar}, \\qquad \\lv{throws}{n} = \\lres{throws}"
+        "\\lv{Mx}{M(X)} = \\sum_i x_i\\,p_i = \\lres{Mx}, \\qquad x_4 = \\lval{x4}",
+        "\\lv{xbar}{\\bar x} = \\dfrac{1}{n}\\sum_{j=1}^{n} X_j = \\lres{xbar}, \\qquad \\lv{throws}{n} = \\lres{throws}"
       ],
       "whatIf": [
         {
@@ -54,10 +54,11 @@
           }
         }
       ],
+      "example": "Example. Find the expectation of $X$, the number of standard parts among three taken from a batch of 10 parts with 2 defective.\nSolution. $X$ takes the values 1, 2, 3: $P(X = 1) = \\dfrac{C_8^1 C_2^2}{C_{10}^3} = \\dfrac{1}{15}$, $P(X = 2) = \\dfrac{C_8^2 C_2^1}{C_{10}^3} = \\dfrac{7}{15}$, $P(X = 3) = \\dfrac{C_8^3}{C_{10}^3} = \\dfrac{7}{15}$.\n$M(X) = 1 \\cdot \\tfrac{1}{15} + 2 \\cdot \\tfrac{7}{15} + 3 \\cdot \\tfrac{7}{15} = \\tfrac{36}{15} = 2.4$.\nAnswer: 2.4.\n\nThe sum of points on five dice: $M = 5 \\cdot \\tfrac72 = 17.5$ by property 3.",
       "layers": {
-        "intuition": "Each weight pulls its end of the beam down with a force $p_i$ at the arm $x_i - M\\xi$. At the fulcrum the pulls cancel: $\\sum_i (x_i - M\\xi)\\,p_i = 0$.",
-        "definition": "For a discrete variable $M\\xi = \\sum_i x_i p_i$; for a continuous one $M\\xi = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$. Properties: $MC = C$, $M(C\\xi) = C\\,M\\xi$, $M(\\xi + \\eta) = M\\xi + M\\eta$, and $M(\\xi\\eta) = M\\xi\\,M\\eta$ for independent $\\xi, \\eta$.",
-        "details": "Huygens called it the value of a chance: what a fair player should pay to take part in a game. The law of large numbers (lecture 7) explains why the mean of the throws settles on it."
+        "intuition": "Each weight pulls its end of the beam down with force $p_i$ on the arm $x_i - M(X)$. At the pivot the moments cancel: $\\sum_i (x_i - M(X))\\,p_i = 0$.",
+        "definition": "$M(X) = x_1p_1 + x_2p_2 + \\dots + x_np_n$; for a continuous variable $M(X) = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$. **Properties.** 1) $M(C) = C$; 2) $M(CX) = C\\,M(X)$; 3) $M(X + Y) = M(X) + M(Y)$; 4) for independent $X, Y$: $M(XY) = M(X)\\,M(Y)$. The expectation is a non-random number lying between the smallest and the largest value.",
+        "details": "Ch. Huygens (1629–1695, Netherlands) called it the value of a chance: what a fair player should pay to take part in a game. The law of large numbers (lecture 7) explains why the mean of the throws approaches it; hence the name «weighted mean»."
       },
       "scientists": [
         "huygens"
@@ -71,7 +72,7 @@
     },
     {
       "title": "Variance is the spread",
-      "idea": "The mean says where the mass sits, not how far it is spread. The variance is the mean squared distance from the fulcrum, the beam's moment of inertia. Move one weight further out: the fulcrum shifts a little, the variance grows a lot.",
+      "idea": "The mean says where the mass sits, not how widely it is scattered. $X$: 49, 50, 51 with probabilities 0.1, 0.8, 0.1 and $Y$: 0, 100 with 0.5, 0.5 both have $M = 50$, but behave very differently. **Definition.** The **variance** is the expectation of the squared deviation from the expectation; the beam's moment of inertia. Move one weight further: the pivot shifts a little, the variance grows a lot.",
       "figure": {
         "id": "centre-mass",
         "beat": "beam",
@@ -88,8 +89,8 @@
         }
       },
       "live": [
-        "\\lv{Dx}{D\\xi} = M(\\xi - M\\xi)^2 = \\sum_i (x_i - M\\xi)^2\\,p_i = \\lres{Dx}",
-        "\\lv{sd}{\\sigma} = \\sqrt{D\\xi} = \\lres{sd}, \\qquad \\lv{s2}{s^2} = \\lres{s2}, \\qquad x_1 = \\lval{x1}"
+        "\\lv{Dx}{D(X)} = M\\bigl(X - M(X)\\bigr)^2 = \\sum_i \\bigl(x_i - M(X)\\bigr)^2\\,p_i = \\lres{Dx}",
+        "\\lv{sd}{\\sigma(X)} = \\sqrt{D(X)} = \\lres{sd}, \\qquad \\lv{s2}{s^2} = \\lres{s2}, \\qquad x_1 = \\lval{x1}"
       ],
       "whatIf": [
         {
@@ -117,14 +118,15 @@
           }
         }
       ],
+      "example": "Example. Find the variances of $X$ and $Y$ above.\nSolution. $D(X) = 49^2 \\cdot 0.1 + 50^2 \\cdot 0.8 + 51^2 \\cdot 0.1 - 50^2 = 2500.2 - 2500 = 0.2$; $D(Y) = 0^2 \\cdot 0.5 + 100^2 \\cdot 0.5 - 50^2 = 2500$.\n$\\sigma_X = \\sqrt{0.2} \\approx 0.447$, $\\sigma_Y = 50$.\nAnswer: the variance of $Y$ is 12 500 times larger: without knowing the laws, the variances already tell which variable is predictable.",
       "layers": {
-        "intuition": "The coral bracket under the beam spans $M\\xi \\pm \\sigma$. A weight far out counts by the square of its distance, so it widens the bracket much more than it moves the fulcrum.",
-        "definition": "$D\\xi = M(\\xi - M\\xi)^2 = M\\xi^2 - (M\\xi)^2$. Properties: $DC = 0$, $D(C\\xi) = C^2 D\\xi$, $D(\\xi + C) = D\\xi$, and $D(\\xi + \\eta) = D\\xi + D\\eta$ for independent $\\xi, \\eta$."
+        "intuition": "The coral bracket under the beam is $M(X) \\pm \\sigma$. A far weight enters with the square of its distance, so it widens the bracket much more than it moves the pivot. The square is taken so that deviations of different signs do not cancel.",
+        "definition": "**Theorem.** $D(X) = M(X^2) - M^2(X)$. **Properties.** 1) $D(C) = 0$; 2) $D(CX) = C^2 D(X)$; 3) $D(X + C) = D(X)$; 4) for independent $X, Y$: $D(X + Y) = D(X) + D(Y)$. The **standard deviation** $\\sigma(X) = \\sqrt{D(X)}$ has the units of $X$."
       }
     },
     {
-      "title": "The $3\\sigma$ rule",
-      "idea": "Draw a normal variable many times and mark the bands one, two and three standard deviations around the mean. About two thirds of the values fall in the first, 95% in the second, and outside the third only about three in a thousand.",
+      "title": "The three sigma rule",
+      "idea": "Draw many values of a normal variable and mark the bands of one, two and three standard deviations around the mean. About two thirds of the values fall into the first, 95% into the second, and only about three in a thousand leave the third. **The three sigma rule:** a normal variable practically never deviates from its expectation by more than $3\\sigma$.",
       "figure": {
         "id": "centre-mass",
         "beat": "sigma",
@@ -136,7 +138,7 @@
         }
       },
       "live": [
-        "\\lv{ex3}{P\\bigl(|\\xi - a| < 3\\sigma\\bigr)} = \\lres{ex3}",
+        "\\lv{ex3}{P\\bigl(|X - a| < 3\\sigma\\bigr)} = \\lres{ex3}",
         "\\lv{in3}{\\hat p} = \\lres{in3}, \\qquad \\lv{out3}{1 - \\hat p} = \\lres{out3}, \\qquad n = \\lval{n}"
       ],
       "whatIf": [
@@ -159,10 +161,11 @@
           }
         }
       ],
+      "example": "Example. The height $X$ of a student chosen at random is normal with $a = 174$ cm and $\\sigma = 6$ cm. Within what limits does it practically lie?\nSolution. By the three sigma rule, $a \\pm 3\\sigma = 174 \\pm 18$.\nAnswer: from 156 to 192 cm (with probability 0.9973).",
       "layers": {
-        "intuition": "Values beyond $3\\sigma$ turn coral. For the normal law they are rare; for the exponential law, with its long right tail, there are several times more of them.",
-        "definition": "For $\\xi \\sim N(a, \\sigma)$: $P(|\\xi - a| < \\sigma) \\approx 0.6827$, $P(|\\xi - a| < 2\\sigma) \\approx 0.9545$, $P(|\\xi - a| < 3\\sigma) \\approx 0.9973$.",
-        "details": "The rule is about the normal law. For an arbitrary law with a variance, Chebyshev's inequality guarantees only $P(|\\xi - M\\xi| < 3\\sigma) \\ge 1 - 1/9 \\approx 0.889$."
+        "intuition": "Values beyond $3\\sigma$ turn coral. For the normal law they are rare; the exponential law with its long right tail has several times more of them.",
+        "definition": "For $X \\sim N(a, \\sigma)$: $P(|X - a| < \\delta) = 2\\Phi(\\delta/\\sigma)$, so $P(|X - a| < \\sigma) = 2\\Phi(1) \\approx 0.6827$, $P(|X - a| < 2\\sigma) = 2\\Phi(2) \\approx 0.9545$, $P(|X - a| < 3\\sigma) = 2\\Phi(3) \\approx 0.9973$.",
+        "details": "The rule is about the normal law. For an arbitrary law with a variance, Chebyshev's inequality guarantees only $P(|X - M(X)| < 3\\sigma) \\ge 1 - 1/9 \\approx 0.889$."
       },
       "scientists": [
         "gauss"
@@ -176,7 +179,7 @@
     },
     {
       "title": "Convolution: the box slides",
-      "idea": "Add two independent uniforms on $[0, 1]$. To get the density of the sum at $z$, slide the box $f(z - x)$ along $f(x)$ and measure the area where they overlap. As $z$ runs from $0$ to $2$ the area rises and falls: the density of the sum is a triangle.",
+      "idea": "Add two independent variables uniform on $[0, 1]$. To find the density of the sum at a point $z$, slide the box $f(z - x)$ along $f(x)$ and measure the area of their overlap. As $z$ runs from $0$ to $2$ the area grows and falls: the density of the sum is a triangle (Simpson's law).",
       "figure": {
         "id": "centre-mass",
         "beat": "slide",
@@ -186,7 +189,7 @@
         }
       },
       "live": [
-        "f_{\\xi+\\eta}(z) = \\int_{-\\infty}^{\\infty} f_\\xi(x)\\, f_\\eta(z - x)\\,dx",
+        "f_{X+Y}(z) = \\int_{-\\infty}^{\\infty} f_X(x)\\, f_Y(z - x)\\,dx",
         "\\lv{fz}{f_m(z)} = \\lres{fz}, \\qquad \\lv{z}{z} = \\lres{z}, \\qquad m = \\lval{m}"
       ],
       "whatIf": [
@@ -203,15 +206,16 @@
           }
         }
       ],
+      "example": "Example. $X$, $Y$ uniform on $[0, 1]$, independent. Find the density of $Z = X + Y$.\nSolution. $f_Y(z - x) = 1$ when $z - 1 \\le x \\le z$. For $0 \\le z \\le 1$ the overlap with $[0, 1]$ is $[0, z]$, so $f_Z(z) = z$; for $1 \\le z \\le 2$ it is $[z - 1, 1]$, so $f_Z(z) = 2 - z$.\nAnswer: a triangle with the top $f_Z(1) = 1$.",
       "layers": {
-        "intuition": "With $m = 3$ the box slides along the triangle, the density of two uniforms, and the overlap traces three pieces of parabola. Each new term smooths the shape.",
-        "definition": "If $\\xi$ and $\\eta$ are independent with densities $f_\\xi$ and $f_\\eta$, the sum $\\zeta = \\xi + \\eta$ has the density $f_\\zeta(z) = \\int_{-\\infty}^{\\infty} f_\\xi(x)\\,f_\\eta(z - x)\\,dx$, the convolution $f_\\xi * f_\\eta$.",
-        "details": "The triangle for two uniforms is Simpson's law. The density of $m$ uniforms is the Irwin–Hall density, made of pieces of polynomials of degree $m - 1$."
+        "intuition": "At $m = 3$ the box slides over a triangle, the density of two uniforms, and the overlap traces three pieces of parabola. Every new term smooths the shape.",
+        "definition": "**Theorem (convolution).** If $X$ and $Y$ are independent with densities $f_X$ and $f_Y$, the sum $Z = X + Y$ has the density $f_Z(z) = \\int_{-\\infty}^{\\infty} f_X(x)\\,f_Y(z - x)\\,dx$, the convolution $f_X * f_Y$.",
+        "details": "The triangle for two uniforms is Simpson's law. The density of the sum of $m$ uniforms is the Irwin–Hall density, made of pieces of polynomials of degree $m - 1$."
       }
     },
     {
       "title": "Sums pile into a bell",
-      "idea": "Draw thousands of sums of $m$ uniforms. The expectations add, and for independent terms the variances add too. The histogram follows the exact density, and already at $m = 3$ it is hard to tell from the normal curve.",
+      "idea": "Draw thousands of sums of $m$ uniform variables. Expectations add, and for independent terms variances add too. The histogram repeats the exact density and already at $m = 3$ hardly differs from the normal curve.",
       "figure": {
         "id": "centre-mass",
         "beat": "sums",
@@ -221,8 +225,8 @@
         }
       },
       "live": [
-        "M(\\xi_1 + \\dots + \\xi_m) = \\lv{sumMth}{\\dfrac{m}{2}} = \\lres{sumMth} \\approx \\lv{summean}{\\bar z} = \\lres{summean}",
-        "D(\\xi_1 + \\dots + \\xi_m) = \\lv{sumDth}{\\dfrac{m}{12}} = \\lres{sumDth} \\approx \\lv{sumvar}{s^2} = \\lres{sumvar}, \\qquad m = \\lval{m}"
+        "M(X_1 + \\dots + X_m) = \\lv{sumMth}{\\dfrac{m}{2}} = \\lres{sumMth} \\approx \\lv{summean}{\\bar z} = \\lres{summean}",
+        "D(X_1 + \\dots + X_m) = \\lv{sumDth}{\\dfrac{m}{12}} = \\lres{sumDth} \\approx \\lv{sumvar}{s^2} = \\lres{sumvar}, \\qquad m = \\lval{m}"
       ],
       "whatIf": [
         {
@@ -244,9 +248,10 @@
           }
         }
       ],
+      "example": "Example. Find $M$ and $\\sigma$ of the sum of 12 independent variables uniform on $[0, 1]$.\nSolution. $M = 12 \\cdot \\tfrac12 = 6$, $D = 12 \\cdot \\tfrac{1}{12} = 1$, $\\sigma = 1$.\nAnswer: 6 and 1. That is why $X_1 + \\dots + X_{12} - 6$ was an old way to simulate $N(0, 1)$.",
       "layers": {
-        "definition": "For any $\\xi_1, \\dots, \\xi_m$: $M\\sum \\xi_i = \\sum M\\xi_i$. For independent ones also $D\\sum \\xi_i = \\sum D\\xi_i$. A uniform on $[0, 1]$ has $M\\xi = 1/2$ and $D\\xi = 1/12$.",
-        "details": "That the bell appears for almost any terms is the central limit theorem of lecture 8. Laplace first saw it in sums of errors of observation."
+        "definition": "For any $X_1, \\dots, X_m$: $M(\\sum X_i) = \\sum M(X_i)$. For independent ones also $D(\\sum X_i) = \\sum D(X_i)$. A variable uniform on $[a, b]$ has $M(X) = \\dfrac{a + b}{2}$ and $D(X) = \\dfrac{(b - a)^2}{12}$; on $[0, 1]$: $1/2$ and $1/12$.",
+        "details": "That the bell appears for almost any terms is the central limit theorem of lecture 8. Laplace first saw it in sums of observation errors."
       },
       "scientists": [
         "laplace"
@@ -257,6 +262,20 @@
           "step": 3
         }
       ]
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "The expectation $M(X)$ is the centre of the law, the variance $D(X) = M(X^2) - M^2(X)$ its spread, $\\sigma = \\sqrt{D}$ the spread in the units of $X$. Expectations always add; variances add for independent terms. A normal variable stays within $a \\pm 3\\sigma$ with probability 0.9973. The density of a sum is the convolution of the densities, and sums pile into a bell. Next: why averages settle — the law of large numbers.",
+      "figure": {
+        "id": "centre-mass",
+        "beat": "sums",
+        "params": {
+          "m": 3,
+          "R": 5000
+        }
+      },
+      "example": "1. $X$ is the number of tosses of a coin until the first head. Find $M(X)$.\n2. $X$ takes the values $-1, 0, 2$ with probabilities 0.2, 0.5, 0.3. Find $M(X)$, $D(X)$, $\\sigma(X)$.\n3. $M(X) = 3$, $D(X) = 2$, $M(Y) = -1$, $D(Y) = 4$, $X$ and $Y$ independent. Find $M(2X - 3Y)$ and $D(2X - 3Y)$.",
+      "notes": "Answers. 1: $\\sum n/2^n = 2$. 2: $M = 0.4$, $M(X^2) = 1.4$, $D = 1.24$, $\\sigma \\approx 1.11$. 3: $M = 6 + 3 = 9$, $D = 4 \\cdot 2 + 9 \\cdot 4 = 44$."
     }
   ]
 }
