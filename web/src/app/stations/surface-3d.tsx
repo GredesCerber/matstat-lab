@@ -220,7 +220,11 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       model.current = { ...geometry(s), cursor: cursorRef.current };
     } else if (model.current) model.current = { ...model.current, cursor: cursorRef.current };
   };
-  show(onScreen.current ?? surface);
+  // After every commit, declared before the paint and glide effects below (layout effects run in declaration order), so the
+  // model is current when they read it. Render itself writes no refs.
+  useLayoutEffect(() => {
+    show(onScreen.current ?? surface);
+  });
 
   /** Writes every view-dependent element for the current camera. Called after each React commit and by the turn. */
   const paint = useRef(() => {

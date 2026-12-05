@@ -25,7 +25,7 @@ export function StationCard({ station, active }: { station: KernelStation; activ
       <StationMiniature id={station.id} label={t(`Demonstration of ${station.name}`, `Демонстрация: ${station.name}`)} />
       <span className="station-card-summary"><MathText text={station.summary} /></span>
       <span className="orbit-preview-provenance">
-        <span>{ready ? t('Demonstration', 'Демонстрация') : t(`Kernel · #${station.issue}`, `Ядро · #${station.issue}`)}</span>
+        <span>{ready ? t('Demonstration', 'Демонстрация') : t('In preparation', 'В подготовке')}</span>
         <span>{t(`Lecture ${station.lectures}`, station.lectures)}</span>
       </span>
     </a>

@@ -4,7 +4,6 @@ type Point = { x: number; y: number; depth: number };
 const turn = Math.PI * 2;
 const craft = [
   {
-    callSign: 'ARRAY',
     phase: 3.25,
     rate: 0.12,
     tilt: -0.58,
@@ -13,7 +12,6 @@ const craft = [
     art: [' .---. +-+ .---. ', ' |:|:|=[*]=|:|:| ', ' *---* +-+ *---* ', '        |        '],
   },
   {
-    callSign: 'RELAY',
     phase: 0.76,
     rate: -0.088,
     tilt: 0.65,
@@ -22,7 +20,6 @@ const craft = [
     art: ['   .-.   ', '  ( @ )  ', '   \\|/   ', '  -[#]-  ', '   / \\   '],
   },
   {
-    callSign: 'PROBE',
     phase: 0.32,
     rate: 0.103,
     tilt: -1.19,
@@ -79,10 +76,10 @@ function orbitPoint(s: Scene, node: (typeof craft)[number], angle: number): Poin
 /**
  * A `ctx.font` set on a canvas that is in the page resolves against the document's style, so setting it every frame
  * forces a style recalculation whenever anything else on the page changed (an open station repaints its chart many times
- * a second). The satellites' art and call signs and the ground-station codes never change: each is drawn once per font,
+ * a second). The satellites' art never changes: each is drawn once per font,
  * size and pixel ratio into an off-page sprite, and a frame only copies that bitmap.
  */
-/** `inner` is a width the drawing needs to place things beside the sprite (the art without its label). */
+/** `inner` is a width the drawing needs to place things beside the sprite (the art alone, without the box margin). */
 export type Sprite = { image: CanvasImageSource; width: number; height: number; inner: number };
 const sprites = new Map<string, Sprite>();
 /** More than the scene ever needs at once (two globes of different pixel ratios, a few sizes each): past it, start over. */
@@ -119,20 +116,19 @@ export function sprite(
   return made;
 }
 
-/** One satellite's art in its dark box (2 px margin left and right, 1 px above), with the call sign under it on a large globe. */
-function craftSprite(node: (typeof craft)[number], font: number, label: boolean, dpr: number) {
+/** One satellite's art in its dark box (2 px margin left and right, 1 px above). No call sign is drawn. */
+function craftSprite(node: (typeof craft)[number], font: number, dpr: number) {
   const spacing = font * 0.99;
   const face = '500 ' + font + 'px "IBM Plex Mono", monospace';
   const artHeight = node.art.length * spacing;
   let artWidth = 0;
   return sprite(
-    `craft|${node.callSign}|${font}|${label}`,
+    `craft|${node.art.join('|')}|${font}`,
     dpr,
     (ctx) => {
       ctx.font = face;
       artWidth = ctx.measureText(node.art[0]).width;
-      const labelWidth = label ? ctx.measureText(node.callSign).width + 2 : 0;
-      return { width: Math.max(artWidth + 4, labelWidth), height: artHeight + (label ? 4 + font * 1.3 : 2), inner: artWidth };
+      return { width: artWidth + 4, height: artHeight + 2, inner: artWidth };
     },
     (ctx) => {
       ctx.font = face;
@@ -141,10 +137,6 @@ function craftSprite(node: (typeof craft)[number], font: number, label: boolean,
       ctx.fillRect(0, 0, artWidth + 4, artHeight + 2);
       ctx.fillStyle = '#e6e6e6';
       node.art.forEach((row, i) => ctx.fillText(row, 2, 1 + i * spacing));
-      if (label) {
-        ctx.fillStyle = '#bcbcbc';
-        ctx.fillText(node.callSign, 2, 1 + artHeight + 3);
-      }
     },
   );
 }
@@ -178,7 +170,7 @@ export function drawSatellites(ctx: CanvasRenderingContext2D, scene: Scene, fron
     }
     ctx.globalAlpha = 1;
     const font = radius > 180 ? 9.5 : 6.8;
-    const art = craftSprite(node, font, radius > 148, dpr);
+    const art = craftSprite(node, font, dpr);
     const artWidth = art.inner,
       artHeight = node.art.length * font * 0.99;
     const x = snap(Math.max(3, Math.min(width - artWidth - 4, spacecraft.x - artWidth / 2)));

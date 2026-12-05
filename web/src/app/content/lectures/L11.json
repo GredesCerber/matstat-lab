@@ -1,15 +1,18 @@
 {
   "lecture": 11,
   "title": "Point estimates and confidence intervals",
+  "scientists": [
+    "gosset",
+    "neyman",
+    "smirnov",
+    "chebyshev"
+  ],
   "status": "draft",
   "story": true,
-  "scientists": [
-    "gosset"
-  ],
   "steps": [
     {
       "title": "A sample and its mean",
-      "idea": "The true mean $a$ of the population is unknown. One sample of $n$ observations gives a point estimate of it: the sample mean $\\bar{x}$.",
+      "idea": "The road map of statistics: data → description → point estimates → intervals → hypotheses → conclusions. Description states facts about this sample; estimates say what they mean for the whole population, under assumptions that must be checked. **Definition.** A **point estimate** is a single number computed from a sample and used as the value of an unknown parameter. The true mean $a$ of the population is unknown; one sample of $n$ observations gives its point estimate, the sample mean $\\bar{x}$.",
       "figure": {
         "id": "ci-wall",
         "beat": "sample",
@@ -37,14 +40,15 @@
           }
         }
       ],
+      "example": "Example. 15 students each threw a paper ball into a bin 20 times. Hits: 0, 1, 2, 3, 3, 3, 3, 3, 4, 4, 5, 7, 8, 9, 12. Find point estimates of the hit probability $p$, the mean $a$ and the variance $\\sigma^2$ of the number of hits.\nSolution. Total $n = 300$ throws, $m = 67$ hits: $\\hat p = \\dfrac{67}{300} \\approx 0.223$. Mean per student: $\\bar x = \\dfrac{67}{15} \\approx 4.47$. $\\overline{x^2} = \\dfrac{445}{15}$, $D_{\\text{samp}} = \\dfrac{445}{15} - 4.47^2 \\approx 9.72$, $s^2 = \\dfrac{15}{14} \\cdot 9.72 \\approx 10.41$, $s \\approx 3.23$.\nAnswer: $\\hat p \\approx 0.223$, $\\bar x \\approx 4.47$, $s^2 \\approx 10.41$.",
       "layers": {
         "intuition": "Each violet dot is one observation. They collapse into their centre of mass: that point is $\\bar{x}$. A new sample gives a new $\\bar{x}$.",
-        "definition": "An estimate $\\tilde{a}$ is unbiased if $M\\tilde{a} = a$ and consistent if $\\tilde{a} \\to a$ in probability as $n \\to \\infty$. The sample mean is both."
+        "definition": "The **error of an estimate** is the difference between the parameter and its estimate. It is usually unknown, because the parameter is unknown; statistics can only say how large it is likely to be."
       }
     },
     {
       "title": "A cloud of estimates",
-      "idea": "Repeat the experiment many times. Every sample gives its own $\\bar{x}$, and the means gather into a cloud around the true $a$. The larger $n$, the tighter the cloud: its spread is $\\sigma/\\sqrt{n}$.",
+      "idea": "Repeat the experiment many times. Each sample gives its own $\\bar{x}$: an estimate is itself a random variable with its own law. The means gather into a cloud around the true $a$. **Properties of a good estimate:** **consistency** (it approaches the parameter as $n$ grows; required), **unbiasedness** (its expectation equals the parameter; desirable), **efficiency** (the smallest variance among unbiased estimates).",
       "figure": {
         "id": "estimate-cloud",
         "beat": "cloud",
@@ -83,6 +87,7 @@
           }
         }
       ],
+      "example": "Example. Which properties do the usual estimates have?\nSolution. $\\hat p = m/n$: consistent, unbiased and efficient. $\\bar x$: consistent and unbiased. $D_{\\text{samp}}$: consistent, but biased (too small). $s^2$: consistent and unbiased.\nThe error of a relative frequency: $\\sigma(\\hat p) = \\sqrt{\\dfrac{pq}{n}} \\le \\dfrac{1}{2\\sqrt n}$. For $n = 10$ that is up to 0.16, so 7 heads in 10 is an ordinary result for a fair coin.\nAnswer: to halve the error, take four times as many observations.",
       "layers": {
         "intuition": "Each violet brick is the mean of one whole sample. The cloud is centred on $a$ (no bias), and the ladder below shows the same experiment for $n = 2, 5, 10, 20, 50$: it narrows like $1/\\sqrt{n}$.",
         "definition": "An estimate is consistent if it converges to the parameter in probability as $n \\to \\infty$. Here $D\\bar{x} = \\sigma^2/n \\to 0$, so by Chebyshev's inequality $P(|\\bar{x} - a| \\ge \\varepsilon) \\le \\dfrac{\\sigma^2}{n\\varepsilon^2} \\to 0$.",
@@ -105,30 +110,10 @@
     },
     {
       "title": "Unbiased variance",
-      "idea": "The same samples feed two formulas for the variance. Dividing by $n$ underestimates $\\sigma^2$ on average; dividing by $n - 1$ removes the bias.",
+      "idea": "The same samples go into two variance formulas. Dividing by $n$, the sample variance $D_{\\text{samp}}$, underestimates $\\sigma^2$ on average; dividing by $n - 1$ removes the bias. Hence the **corrected variance** $s^2 = \\dfrac{n}{n - 1} D_{\\text{samp}}$; for small samples always use $s^2$.",
       "formula": [
         "s^2 = \\dfrac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar{x})^2"
       ],
-      "experiment": {
-        "station": "estimation",
-        "seed": 1111,
-        "params": {
-          "n": 5,
-          "sigma": 1,
-          "law": 0,
-          "R": 2000,
-          "view": 0
-        }
-      },
-      "live": [
-        "\\lv{vn}{s_n^2} = \\dfrac{1}{\\lval{n}} \\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\lres{vn}",
-        "\\lv{vn1}{s^2} = \\dfrac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\lres{vn1}",
-        "\\overline{\\lv{mn}{s_n^2}} = \\lres{mn} \\approx \\dfrac{n-1}{n}\\,\\lv{s2}{\\sigma^2} = \\lres{mnth}, \\qquad \\overline{\\lv{mn1}{s^2}} = \\lres{mn1} \\approx \\lv{s2}{\\sigma^2}"
-      ],
-      "layers": {
-        "intuition": "Coral is divisor $n$, cyan is divisor $n - 1$. Both histograms are built from the very same samples, yet the coral mean stops short of the yellow line $\\sigma^2$, and the gap is about $\\sigma^2/n$.",
-        "details": "With divisor $n$ the expectation is $\\frac{n-1}{n}\\sigma^2$: the spread around $\\bar{x}$ is smaller than around the true $a$, because $\\bar{x}$ is fitted to the same data. Dividing by $n - 1$ cancels that factor."
-      },
       "figure": {
         "id": "estimate-cloud",
         "beat": "race",
@@ -138,6 +123,11 @@
           "law": 0
         }
       },
+      "live": [
+        "\\lv{vn}{s_n^2} = \\dfrac{1}{\\lval{n}} \\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\lres{vn}",
+        "\\lv{vn1}{s^2} = \\dfrac{1}{n-1} \\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\lres{vn1}",
+        "\\overline{\\lv{mn}{s_n^2}} = \\lres{mn} \\approx \\dfrac{n-1}{n}\\,\\lv{s2}{\\sigma^2} = \\lres{mnth}, \\qquad \\overline{\\lv{mn1}{s^2}} = \\lres{mn1} \\approx \\lv{s2}{\\sigma^2}"
+      ],
       "whatIf": [
         {
           "label": "$n = 2$",
@@ -157,11 +147,30 @@
             "sigma": 2
           }
         }
-      ]
+      ],
+      "example": "Problem for strong students. Prove the identity $\\sum (X_i - \\bar X)^2 = \\sum (X_i - a)^2 - n(\\bar X - a)^2$ and deduce that $M \\sum (X_i - \\bar X)^2 = n\\sigma^2 - \\sigma^2 = (n - 1)\\sigma^2$.\nHint: deviations are measured from the sample mean, not from the unknown $a$, and that always makes the sum of squares smaller.",
+      "layers": {
+        "intuition": "Coral is divisor $n$, cyan is divisor $n - 1$. Both histograms are built from the very same samples, yet the coral mean stops short of the yellow line $\\sigma^2$, and the gap is about $\\sigma^2/n$.",
+        "details": "With divisor $n$ the expectation is $\\frac{n-1}{n}\\sigma^2$: the spread around $\\bar{x}$ is smaller than around the true $a$, because $\\bar{x}$ is fitted to the same data. Dividing by $n - 1$ cancels that factor."
+      },
+      "experiment": {
+        "station": "estimation",
+        "seed": 1111,
+        "params": {
+          "n": 5,
+          "sigma": 1,
+          "law": 0,
+          "R": 2000,
+          "view": 0
+        }
+      }
     },
     {
       "title": "Confidence interval for the mean",
-      "idea": "Widen the point into an interval that covers the true mean with a stated probability $\\gamma$. Its half-width grows with the spread $s$ and shrinks like $1/\\sqrt{n}$.",
+      "idea": "**Definition.** A **confidence interval** is an interval computed from a sample that contains the unknown parameter with a known probability $\\gamma$, the **confidence probability** (reliability). It is usually 0.90, 0.95 or 0.99; the higher $\\gamma$, the wider and less useful the interval. If $\\sigma$ is known (or $n \\ge 30$), $\\bar x \\pm z\\,\\sigma/\\sqrt n$ with $z = 1.645$, $1.96$, $2.575$. If $\\sigma$ is unknown and $n < 30$, $z$ is replaced by Student's $t_{\\gamma}$ with $df = n - 1$.",
+      "formula": [
+        "\\bar x - z\\,\\dfrac{\\sigma}{\\sqrt n} < a < \\bar x + z\\,\\dfrac{\\sigma}{\\sqrt n}, \\qquad \\bar{x} - t_{\\gamma}\\, \\dfrac{s}{\\sqrt{n}} < a < \\bar{x} + t_{\\gamma}\\, \\dfrac{s}{\\sqrt{n}}"
+      ],
       "figure": {
         "id": "ci-wall",
         "beat": "interval",
@@ -176,15 +185,14 @@
         "\\lv{xbar}{\\bar{x}} \\pm \\lv{t}{t_{\\gamma}}\\,\\dfrac{\\lv{s}{s}}{\\sqrt{\\lval{n}}}, \\qquad \\lv{t}{t_{\\gamma}} = \\lres{t}",
         "P\\!\\left(\\bar{x} - \\delta < \\lv{a}{a} < \\bar{x} + \\delta\\right) = \\lval{gamma}"
       ],
-      "formula": [
-        "\\bar{x} \\pm t_{\\gamma,\\,n-1}\\, \\dfrac{s}{\\sqrt{n}}"
-      ],
+      "example": "Example. The rector wants to know the mean age of the students. From earlier studies $\\sigma = 2$ years. A sample of 50 students has the mean 20.3 years. Find the 95% confidence interval for the population mean.\nSolution.\nStep 1. $\\bar x = 20.3$.\nStep 2. $\\gamma = 0.95$ gives $z = 1.96$.\nStep 3. Accuracy: $E = z\\,\\dfrac{\\sigma}{\\sqrt n} = 1.96 \\cdot \\dfrac{2}{\\sqrt{50}} \\approx 0.55$.\nStep 4. $20.3 - 0.55 < a < 20.3 + 0.55$.\nStep 5. Answer: with probability 0.95 the mean age lies between 19.75 and 20.85 years.",
+      "layers": {
+        "definition": "For normal data $\\frac{\\bar{x} - a}{s/\\sqrt{n}}$ has Student's law with $df = n - 1$ degrees of freedom; $t_{\\gamma}$ is its two-sided quantile, so the interval covers $a$ with probability exactly $\\gamma$. The number of degrees of freedom is how many values can still vary once the statistic is fixed: if the mean of five values is 10, only four of them are free.",
+        "details": "History: the $t$ distribution was introduced in 1908 by W. S. Gosset (1876–1937), an employee of the Guinness brewery in Dublin. The brewery did not let its staff publish, so he signed his paper «Student»."
+      },
       "scientists": [
         "gosset"
       ],
-      "layers": {
-        "definition": "For normal data $\\frac{\\bar{x} - a}{s/\\sqrt{n}}$ has Student's law with $n - 1$ degrees of freedom; $t_{\\gamma}$ is its two-sided quantile, so the interval covers $a$ with probability exactly $\\gamma$."
-      },
       "portals": [
         {
           "lecture": 8,
@@ -194,7 +202,7 @@
     },
     {
       "title": "A wall of intervals",
-      "idea": "Draw a new sample again and again. Each gives its own interval; some miss the true mean $a$ and turn coral. The share that covers $a$ settles near $\\gamma$: this is what “confidence” means.",
+      "idea": "Take a new sample again and again. Each one gives its own interval; some miss the true mean $a$ and turn coral. The share that covers $a$ settles near $\\gamma$: for $\\gamma = 0.95$ the interval covers the parameter in about 95 cases of 100. That is what «confidence» means. J. Neyman (1894–1981) gave this interpretation in 1937.",
       "figure": {
         "id": "ci-wall",
         "beat": "wall"
@@ -229,14 +237,18 @@
           }
         }
       ],
+      "example": "Example. The dean asks how many students must be sampled to estimate their mean age to within 1 year with probability 0.99, if $\\sigma = 2$.\nSolution. From $E = z\\,\\sigma/\\sqrt n$: $n = \\left(\\dfrac{z\\,\\sigma}{E}\\right)^2$. $\\gamma = 0.99$ gives $z = 2.58$; $E = 1$.\n$n = (2.58 \\cdot 2)^2 \\approx 26.6$.\nAnswer: at least 27 students. To halve the error, take four times as many.",
       "layers": {
         "intuition": "The interval is random, the mean $a$ is not. “95%” is a promise about the procedure: of many intervals built this way, about 95 in 100 catch $a$.",
         "details": "A thousand intervals here use exactly the samples of the Confidence Intervals station with the same seed, $n$ and $\\gamma$, so the two coverage counts agree to the last interval."
-      }
+      },
+      "scientists": [
+        "neyman"
+      ]
     },
     {
       "title": "When the promise breaks",
-      "idea": "The $t$ interval is exact only for normal data. With a skewed law and a small sample its coverage drops below $\\gamma$. The normal quantile $z_{\\gamma}$ in place of $t_{\\gamma}$ makes small samples worse still.",
+      "idea": "Student's interval is exact only for normal data. For a skewed law and a small sample the coverage falls below $\\gamma$. The normal quantile $z$ instead of $t_{\\gamma}$ makes small samples even worse: $t$ has heavier tails, and for $n = 20$ the 95% value is 2.093, not 1.96.",
       "figure": {
         "id": "ci-wall",
         "beat": "wall",
@@ -268,20 +280,44 @@
             "method": 1
           }
         }
-      ]
+      ],
+      "example": "Example. 20 students taking the final exam had a mean heart rate of 96 beats per minute with $s = 5$. Find the 95% confidence interval for the mean.\nSolution.\nStep 1. $\\bar x = 96$, $s = 5$.\nStep 2. $\\gamma = 0.95$, $df = 20 - 1 = 19$: $t = 2.093$.\nStep 3. $E = t\\,\\dfrac{s}{\\sqrt n} = 2.093 \\cdot \\dfrac{5}{\\sqrt{20}} \\approx 2.34$.\nStep 4. $96 - 2.34 < a < 96 + 2.34$.\nStep 5. Answer: $93.66 < a < 98.34$ with probability 0.95.\n\nTrap: «with probability 0.95 the parameter lies in this interval». The parameter is not random; the interval is. Once built, it either covers $a$ or not."
     },
     {
       "title": "Homogeneity of two series",
-      "idea": "Two series of trials give frequencies $m_1/n_1$ and $m_2/n_2$. Are they samples of one probability $p$? Pool them and compare the difference with its standard error.",
+      "idea": "Two series of trials give relative frequencies $m_1/n_1$ and $m_2/n_2$. Are they samples for one probability $p$? Join the series and compare the difference of frequencies with its standard error. For whole samples of a continuous feature N. V. Smirnov (1900–1966, Russia) built a homogeneity test from the largest gap between two empirical distribution functions.",
       "formula": [
         "z = \\dfrac{\\dfrac{m_1}{n_1} - \\dfrac{m_2}{n_2}}{\\sqrt{\\hat{p}\\,(1 - \\hat{p})\\left(\\dfrac{1}{n_1} + \\dfrac{1}{n_2}\\right)}}, \\qquad \\hat{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}",
         "\\text{reject homogeneity when}\\quad |z| > z_{1-\\alpha/2}"
+      ],
+      "example": "Example. Two teams threw 300 times each: 67 and 45 hits. Do they have the same hit probability ($\\alpha = 0.05$)?\nSolution. $\\hat p = \\dfrac{67 + 45}{600} \\approx 0.187$. Difference of frequencies: $0.223 - 0.150 = 0.073$. Standard error: $\\sqrt{0.187 \\cdot 0.813 \\cdot \\tfrac{2}{300}} \\approx 0.032$.\n$z = \\dfrac{0.073}{0.032} \\approx 2.31 > 1.96$.\nAnswer: the hypothesis of one probability is rejected; the teams throw differently.",
+      "scientists": [
+        "smirnov"
       ],
       "experiment": {
         "station": "homogeneity",
         "seed": 139,
         "label": "Run the two-series test"
       }
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "A point estimate is one number; it is random, and its quality is described by consistency, unbiasedness and efficiency. An interval estimate in five steps: point estimate → quantile $z$, $t$ or $\\chi^2$ for $\\gamma$ → accuracy $E$ → interval → answer. Intervals for a proportion and a variance are built the same way. The interval narrows like $1/\\sqrt n$, and the sample size is planned in advance: $n \\ge z^2 pq/E^2$. Next: testing hypotheses, the same quantiles read the other way round.",
+      "formula": [
+        "\\hat p - z\\sqrt{\\dfrac{\\hat p \\hat q}{n}} < p < \\hat p + z\\sqrt{\\dfrac{\\hat p \\hat q}{n}}, \\qquad \\dfrac{(n - 1)s^2}{\\chi^2_{\\alpha/2}} < \\sigma^2 < \\dfrac{(n - 1)s^2}{\\chi^2_{1 - \\alpha/2}}"
+      ],
+      "figure": {
+        "id": "ci-wall",
+        "beat": "wall",
+        "params": {
+          "n": 30,
+          "law": 0,
+          "gamma": 0.95,
+          "method": 0
+        }
+      },
+      "example": "1. Among 500 applications for a nanny's job, 60 came from men. Find the 90% confidence interval for the share of men.\n2. In the throwing experiment ($n = 300$, $m = 67$) find the 95% interval for $p$.\n3. A researcher expects 40% of people to own a home computer and wants the share to within 2% with probability 0.95. How many people must be asked?\n4. For the 15 students ($s^2 \\approx 10.41$) find the 95% intervals for $a$ ($t = 2.145$) and for $\\sigma^2$ ($\\chi^2 = 26.119$ and $5.629$).",
+      "notes": "Answers. 1: $\\hat p = 0.12$, $E = 1.645\\sqrt{0.12 \\cdot 0.88/500} \\approx 0.024$; $0.096 < p < 0.144$. 2: $E = 1.96\\sqrt{0.223 \\cdot 0.777/300} \\approx 0.047$; $0.176 < p < 0.270$. 3: $n = 1.96^2 \\cdot 0.4 \\cdot 0.6/0.02^2 \\approx 2304.96$, so 2305 people. 4: $E = 2.145 \\cdot 3.23/\\sqrt{15} \\approx 1.79$, $2.68 < a < 6.25$; $(n - 1)s^2 = 145.7$, $5.58 < \\sigma^2 < 25.9$."
     }
   ]
 }

@@ -465,10 +465,46 @@ html:has(.orbital-lab) body {
 }
 .scene-dock .orbital-record {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* #348: the source line, the intro and the trefoil take the full width; the sequence and the frequencies sit side by side. */
+.scene-dock .orbital-record > .session-source,
+.scene-dock .orbital-record > .record-intro,
+.scene-dock .orbital-record > .record-figure:last-child {
+  grid-column: 1 / -1;
+}
+.scene-dock .orbital-record > .session-source {
+  margin: 0;
+}
+.record-intro,
+.record-caption {
+  margin: 0 0 10px;
+  max-width: 62ch;
+  color: #c4c4c4;
+  font: 12px/1.45 var(--sans);
+}
+.record-intro {
+  margin: 0;
+  color: #dcdcdc;
+}
+@media (max-width: 560px) {
+  .scene-dock .orbital-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* #349: on the laptop layout the scene is one column as wide as the window. Without minmax(0, …) the column took the
+   scene's min-content width (about 1130 px), so a window narrower than that clipped the heading (and the first-visit
+   strip in it), the right-hand cards and the sample bar. */
+@media (min-width: 761px) {
+  .orbital-lab,
+  .orbital-lab > .lab-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Narrow screens: the scene keeps one screen; the station rail scrolls inside the field. */
@@ -2591,3 +2627,42 @@ html:has(.orbital-lab) body {
   opacity: 1;
   stroke-width: 2.4;
 }
+
+/* #89: sequential evidence and the user's urn. */
+.bt-observe { margin-top: 6px; }
+.bt-observe-head { margin: 0 0 6px; color: #a8a8a8; font: 11px var(--mono); }
+.bt-obs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.bt-obs li { display: grid; place-items: center; min-width: 26px; height: 24px; padding: 0 4px; border: 1px solid #333; border-radius: 4px; color: #c8c8c8; font-size: 12px; }
+.bt-obs li[data-a] { color: var(--signal); border-color: rgba(232, 228, 133, .5); }
+.bt-obs li[data-now] { background: rgba(232, 228, 133, .14); border-color: var(--signal); }
+.bt-observe-formula { min-height: 52px; max-width: 100%; overflow-x: auto; color: var(--ink); }
+.bt-observe-formula p { margin: 8px 0; color: #a8a8a8; font-size: 12px; }
+.bayes-tree[data-reduced] .bt-obs li { transition: none; }
+.urn-draw { margin: 4px 0 12px; }
+.urn-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin-bottom: 6px; color: #a8a8a8; font: 11px var(--mono); }
+.urn-legend { display: inline-flex; flex-wrap: wrap; gap: 4px 10px; }
+.urn-chip { display: inline-flex; align-items: center; gap: 5px; }
+.urn-chip i, .urn-dots i { width: 8px; height: 8px; border-radius: 50%; }
+.urn-chip[data-focus] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.urn-draw svg { display: block; width: 100%; max-width: 720px; }
+.urn-jar { fill: rgba(255,255,255,.02); stroke: #4a4a4a; stroke-width: 1.5; }
+.urn-sample-title { margin: 6px 0 0; color: #a8a8a8; font: 12px var(--mono); }
+.urn-ball, .urn-drawn { stroke: #0d0d0d; stroke-width: .8; }
+.urn-ball { transition: opacity .3s var(--ease); }
+.urn-ball[data-out] { opacity: .12; }
+.urn-slot { fill: none; stroke: #333; stroke-dasharray: 2 2; }
+.urn-drawn { animation: urn-fly .42s var(--ease) both; }
+.urn-drawn[data-focus], .urn-ball[data-focus] { stroke: var(--ink); stroke-width: 1.2; }
+@keyframes urn-fly { from { transform: translate(var(--fx), var(--fy)); opacity: .4; } }
+.urn-draw[data-replace] .urn-drawn { animation-name: urn-fly-copy; }
+@keyframes urn-fly-copy { from { transform: translate(var(--fx), var(--fy)) scale(.5); opacity: 0; } }
+.urn-count { margin: 0 0 8px; color: #a8a8a8; font: 12px var(--mono); }
+.urn-count[data-done] { color: var(--signal); }
+.urn-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 14px; margin: 6px 0 0; padding: 0; list-style: none; color: #a8a8a8; font: 11px var(--mono); }
+.urn-samples li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.urn-samples li[data-first] { color: var(--ink); }
+.urn-dots { display: inline-flex; flex-wrap: wrap; gap: 2px; min-width: 0; }
+.urn-dots i { width: 6px; height: 6px; opacity: .55; }
+.urn-dots i[data-focus] { opacity: 1; box-shadow: 0 0 0 1px var(--ink); }
+.urn-x { flex: none; }
+.urn-draw[data-reduced] .urn-drawn, .urn-draw[data-reduced] .urn-ball { animation: none; transition: none; }

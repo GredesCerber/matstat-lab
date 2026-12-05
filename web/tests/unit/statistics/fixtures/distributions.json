@@ -1,0 +1,550 @@
+{
+  "source": "docs/research/study-reference-fixtures.json",
+  "distributions": [
+    {
+      "id": "normal-shifted",
+      "family": "normal",
+      "parameters": {
+        "mu": 3,
+        "sigma": 2
+      },
+      "kind": "density",
+      "mean": 3,
+      "variance": 4,
+      "points": [
+        {
+          "x": -5,
+          "densityOrMass": 0.00006691511288244268,
+          "cdf": 0.00003167124183311986
+        },
+        {
+          "x": -1,
+          "densityOrMass": 0.02699548325659403,
+          "cdf": 0.0227501319481792
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.12098536225957168,
+          "cdf": 0.15865525393145707
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.19947114020071635,
+          "cdf": 0.5
+        },
+        {
+          "x": 5,
+          "densityOrMass": 0.12098536225957168,
+          "cdf": 0.8413447460685429
+        },
+        {
+          "x": 7,
+          "densityOrMass": 0.02699548325659403,
+          "cdf": 0.9772498680518208
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0.00006691511288244268,
+          "cdf": 0.9999683287581669
+        }
+      ]
+    },
+    {
+      "id": "uniform-both-edges",
+      "family": "uniform",
+      "parameters": {
+        "a": -2,
+        "b": 4
+      },
+      "kind": "density",
+      "mean": 1,
+      "variance": 3,
+      "points": [
+        {
+          "x": -3,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": -2,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 0
+        },
+        {
+          "x": -1,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 0.16666666666666666
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 0.5
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0.16666666666666666,
+          "cdf": 1
+        },
+        {
+          "x": 5,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "exponential-rate-2",
+      "family": "exponential",
+      "parameters": {
+        "rate": 2
+      },
+      "kind": "density",
+      "mean": 0.5,
+      "variance": 0.25,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 2,
+          "cdf": 0
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0.7357588823428847,
+          "cdf": 0.6321205588285577
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.2706705664732254,
+          "cdf": 0.8646647167633873
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0.03663127777746836,
+          "cdf": 0.9816843611112658
+        },
+        {
+          "x": 5,
+          "densityOrMass": 0.00009079985952496971,
+          "cdf": 0.9999546000702375
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-p-0",
+      "family": "bernoulli",
+      "parameters": {
+        "p": 0
+      },
+      "kind": "mass",
+      "mean": 0,
+      "variance": 0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1,
+          "cdf": 1
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-p-0.3",
+      "family": "bernoulli",
+      "parameters": {
+        "p": 0.3
+      },
+      "kind": "mass",
+      "mean": 0.3,
+      "variance": 0.21,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.7000000000000002,
+          "cdf": 0.7
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0,
+          "cdf": 0.7
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.3,
+          "cdf": 1
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "bernoulli-p-1",
+      "family": "bernoulli",
+      "parameters": {
+        "p": 1
+      },
+      "kind": "mass",
+      "mean": 1,
+      "variance": 0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0.5,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 1,
+          "cdf": 1
+        },
+        {
+          "x": 2,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-10-p-0.25",
+      "family": "binomial",
+      "parameters": {
+        "trials": 10,
+        "p": 0.25
+      },
+      "kind": "mass",
+      "mean": 2.5,
+      "variance": 1.875,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.05631351470947268,
+          "cdf": 0.056313514709472684
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.1877117156982422,
+          "cdf": 0.24402523040771484
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0,
+          "cdf": 0.5255928039550781
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0.14599800109863284,
+          "cdf": 0.9218730926513672
+        },
+        {
+          "x": 10,
+          "densityOrMass": 9.5367431640625e-7,
+          "cdf": 1
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-0-p-0.7",
+      "family": "binomial",
+      "parameters": {
+        "trials": 0,
+        "p": 0.7
+      },
+      "kind": "mass",
+      "mean": 0,
+      "variance": 0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1,
+          "cdf": 1
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 10,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-4-p-0",
+      "family": "binomial",
+      "parameters": {
+        "trials": 4,
+        "p": 0
+      },
+      "kind": "mass",
+      "mean": 0,
+      "variance": 0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1,
+          "cdf": 1
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 4,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 10,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "binomial-n-4-p-1",
+      "family": "binomial",
+      "parameters": {
+        "trials": 4,
+        "p": 1
+      },
+      "kind": "mass",
+      "mean": 4,
+      "variance": 0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 2.5,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 4,
+          "densityOrMass": 1,
+          "cdf": 1
+        },
+        {
+          "x": 10,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 11,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "poisson-rate-0",
+      "family": "poisson",
+      "parameters": {
+        "rate": 0
+      },
+      "kind": "mass",
+      "mean": 0,
+      "variance": 0,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 1,
+          "cdf": 1
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 3.5,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 7,
+          "densityOrMass": 0,
+          "cdf": 1
+        },
+        {
+          "x": 15,
+          "densityOrMass": 0,
+          "cdf": 1
+        }
+      ]
+    },
+    {
+      "id": "poisson-rate-3",
+      "family": "poisson",
+      "parameters": {
+        "rate": 3
+      },
+      "kind": "mass",
+      "mean": 3,
+      "variance": 3,
+      "points": [
+        {
+          "x": -1,
+          "densityOrMass": 0,
+          "cdf": 0
+        },
+        {
+          "x": 0,
+          "densityOrMass": 0.049787068367863944,
+          "cdf": 0.04978706836786395
+        },
+        {
+          "x": 1,
+          "densityOrMass": 0.14936120510359185,
+          "cdf": 0.1991482734714558
+        },
+        {
+          "x": 3,
+          "densityOrMass": 0.22404180765538775,
+          "cdf": 0.6472318887822313
+        },
+        {
+          "x": 3.5,
+          "densityOrMass": 0,
+          "cdf": 0.6472318887822313
+        },
+        {
+          "x": 7,
+          "densityOrMass": 0.02160403145248382,
+          "cdf": 0.9880954961436426
+        },
+        {
+          "x": 15,
+          "densityOrMass": 5.463057404005949e-7,
+          "cdf": 0.9999998759198292
+        }
+      ]
+    }
+  ]
+}

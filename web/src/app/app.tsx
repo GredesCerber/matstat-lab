@@ -12,7 +12,7 @@ import { historyPrefix, readLastResults, readLastVisited, writeLastResult, write
 import type { ModuleId } from './modules';
 import { LabNotesContent } from './lab-shell';
 import { findStation, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
-import { lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
+import { isStationOpen, lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
 import { findLecture } from './lectures/catalog';
 // The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
 // or the lecture list opens: the scene itself starts with neither.
@@ -27,7 +27,7 @@ import { initialSettings, sources, type Distribution, type RunSettings } from '.
 // Once the scene has settled, fetch the station UI when the main thread is idle (no deadline, so it never interrupts a
 // busy frame), so the first station opens without an empty dock.
 window.addEventListener('load', () => setTimeout(() => {
-  const warm = () => void import('./stations/kernel-station');
+  const warm = () => void import('./stations/kernel-station').catch(() => {});
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warm);
   else warm();
 }, 2500), { once: true });
@@ -152,7 +152,7 @@ function StationApp() {
               // Replace, not push: autoplay draws must not flood the back button, and no hashchange re-mounts the station.
               // A result that lands after the address has moved on (the way back to the lecture was followed while the
               // lazily loaded station was still running) must not pull the address back to the station.
-              if (parseRoute(window.location.hash).station !== station.id) return;
+              if (!isStationOpen(window.location.hash, station.id)) return;
               const hash = stationHash(station.id, seed, params, back, texts, snaps);
               if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
             }} />

@@ -7,6 +7,16 @@ const stationPaths = [
   '/#station/sample',
 ];
 
+// The seed sits in a closed "Reproducibility & tools" fold. Set open directly: a click would leave focus on the <summary>.
+async function openTools(dock) {
+  const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 const box = async (locator) => {
   const bounds = await locator.boundingBox();
   expect(bounds).not.toBeNull();
@@ -84,6 +94,7 @@ test('the phone dock fills the viewport and keeps a focused control in view duri
   expect(bounds.y).toBe(0);
   expect(bounds.width).toBe(viewport.width);
   expect(bounds.height).toBe(viewport.height);
+  await openTools(dock);
   const seed = dock.getByRole('textbox', { name: /Random seed/ });
   await seed.focus();
   await page.setViewportSize({ width: viewport.width, height: 405 });
