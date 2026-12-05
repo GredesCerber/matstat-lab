@@ -197,13 +197,23 @@ export function posteriors(priors, likelihoods) {
 function runHypotheses(p, seed) {
   const priors = [p.q1, p.q2, p.q3], lik = [p.l1, p.l2, p.l3];
   const pA = totalProbability(priors, lik), post = posteriors(priors, lik);
-  const hitsBy = [0, 0, 0];
+  const hitsBy = [0, 0, 0], H = [0, 0, 0], particles = [];
   let hits = 0;
   for (let i = 0; i < p.n; i++) {
     const u = u01(seed, 3, i);
     const k = u < priors[0] ? 0 : u < priors[0] + priors[1] ? 1 : 2;
-    if (u01(seed, 4, i) < lik[k]) { hits++; hitsBy[k]++; }
+    const a = u01(seed, 4, i) < lik[k];
+    H[k]++;
+    if (a) { hits++; hitsBy[k]++; }
+    if (i < TREE_PARTICLES) particles.push([k, a ? 1 : 0]);
   }
+  const joint = priors.map((q, k) => q * lik[k]);
+  const seen = observe(priors, lik, p, seed, 'B');
+  const formula = [
+    `P(A) = \\sum_{k=1}^{3} P(B_k)\\,P(A \\mid B_k) = ${priors.map((q, k) => `${d4(q)} \\cdot ${d4(lik[k])}`).join(' + ')} = ${d4(pA)}`,
+    ...post.map((q, k) => `P(B_${k + 1} \\mid A) = \\dfrac{P(B_${k + 1})\\,P(A \\mid B_${k + 1})}{P(A)} = \\dfrac{${d4(joint[k])}}{${d4(pA)}} = ${d4(q)}`),
+    ...seen.formula,
+  ];
   const x = [1, 2, 3];
   return {
     axes: { x: 'hypothesis Bk', y: 'probability' },
@@ -220,8 +230,52 @@ function runHypotheses(p, seed) {
     notes: [
       'Total probability (L2, formula 9) and Bayes (L2, formula 10). The kernel requires a complete group: priors summing to 1.',
       'L2 also allows disjoint hypotheses that only cover $A$ ($\\sum_k P(B_k) \\le 1$). Adding the hypothesis "none of them" with $P(A \\mid \\cdot) = 0$ makes a complete group and changes no number.',
+      ...seen.notes,
     ],
+    formula,
+    tree: { priors, lik, joint, pA, post, H, HA: hitsBy, A: hits, n: p.n, particles, keys: ['q1', 'q2', 'q3'], symbol: 'B', observe: seen.observe },
   };
+}
+
+
+// ---------- Observations arriving one by one (#89) ----------
+/** At most this many observations are drawn after the tree. */
+export const MAX_OBS = 20;
+/**
+ * Beliefs after each observation: `beliefs[0]` = the priors, `beliefs[j + 1]_i` = P(H_i | o_1 … o_{j+1}), each step the
+ * Bayes formula with P(A | H_i) for A (o = 1) and 1 − P(A | H_i) for Ā (o = 0). An observation impossible under the
+ * current beliefs leaves the posterior undefined: that step and every later one are null.
+ */
+export function sequentialBayes(priors, lik, seq) {
+  const beliefs = [priors.slice()];
+  for (const o of seq) {
+    const prev = beliefs.at(-1);
+    if (!prev) { beliefs.push(null); continue; }
+    const w = prev.map((b, i) => b * (o ? lik[i] : 1 - lik[i]));
+    const sum = w.reduce((m, v) => m + v, 0);
+    beliefs.push(sum > 0 ? w.map((v) => v / sum) : null);
+  }
+  return beliefs;
+}
+/** m observations of A (1) or Ā (0) produced by the true hypothesis (stream 7). */
+function observations(lik, truth, m, seed) {
+  return Array.from({ length: m }, (_, j) => (u01(seed, 7, j) < lik[truth] ? 1 : 0));
+}
+/** The observation part of a tree: sequence, beliefs, the closing formula line and any note. */
+function observe(priors, lik, p, seed, sym) {
+  const truth = Math.max(0, Math.min(2, Number.isFinite(p.truth) ? Math.round(p.truth) - 1 : 0));
+  const count = Math.max(0, Math.min(MAX_OBS, Number.isFinite(p.obs) ? Math.round(p.obs) : 0));
+  const seq = observations(lik, truth, count, seed), beliefs = sequentialBayes(priors, lik, seq);
+  const notes = [], formula = [];
+  if (seq.length) {
+    const last = beliefs.at(-1), dead = beliefs.indexOf(null);
+    formula.push(last
+      ? `\\text{after } m = ${seq.length} \\text{ observations}\\colon\\; ${last.map((b, k) => `P(${sym}_${k + 1} \\mid o_1 \\ldots o_m) = ${d4(b)}`).join(',\\; ')}`
+      : `\\text{after } m = ${seq.length} \\text{ observations the posterior is not defined}`);
+    notes.push(`Observations arrive one by one from the true hypothesis $${sym}_${truth + 1}$: each is $A$ with probability $P(A \\mid ${sym}_${truth + 1})$, otherwise $\\bar A$. After each, yesterday's posterior becomes today's prior: $P(${sym}_i \\mid o_1 \\ldots o_j) \\propto P(${sym}_i \\mid o_1 \\ldots o_{j-1})\\,P(o_j \\mid ${sym}_i)$, with $P(\\bar A \\mid ${sym}_i) = 1 - P(A \\mid ${sym}_i)$.`);
+    if (dead > 0) notes.unshift(`Observation ${dead} is impossible under every hypothesis that still has positive probability: the posterior is not defined, and the updates stop there.`);
+  }
+  return { observe: { truth, seq, beliefs }, formula, notes };
 }
 
 // ---------- The living Bayes tree (#118) ----------
@@ -262,6 +316,9 @@ export function runTree(p, seed) {
   ];
   if (Math.abs(sw - 1) > 1e-9) notes.unshift(`The typed priors add up to ${d4(sw)}, not 1, so they are scaled to a complete group: $P(H_i) = q_i / ${d4(sw)}$.`);
   if (!post) notes.unshift('$P(A) = 0$: no particle can reach $A$, and the posteriors are not defined.');
+  const seen = observe(priors, lik, p, seed, 'H');
+  formula.push(...seen.formula);
+  notes.push(...seen.notes);
   const x = [1, 2, 3];
   return {
     axes: { x: 'hypothesis $H_i$', y: 'probability' },
@@ -273,7 +330,7 @@ export function runTree(p, seed) {
     ],
     domain: { x: [0.5, 3.5], y: [0, 1] },
     formula,
-    tree: { priors, lik, joint, pA, post, H, HA, A, n, particles, keys: ['q1', 'q2', 'q3'] },
+    tree: { priors, lik, joint, pA, post, H, HA, A, n, particles, keys: ['q1', 'q2', 'q3'], observe: seen.observe },
     notes,
   };
 }
@@ -317,13 +374,15 @@ const groups = {
     P('h', 'Events: height of $B$', 0, 1, 0.01, 0.6), P('c', 'Events: height of $C$', 0, 1, 0.01, 0.4)],
   independence: [P('model', 'Independence: 1 Bernstein, 2 product-only', 1, 2, 1, 1)],
   bayes: [P('q1', 'Bayes: prior $P(B_1)$', 0, 1, 0.01, 0.5), P('q2', 'Bayes: prior $P(B_2)$', 0, 1, 0.01, 0.3), P('q3', 'Bayes: prior $P(B_3)$', 0, 1, 0.01, 0.2),
-    P('l1', 'Bayes: $P(A \\mid B_1)$', 0, 1, 0.01, 0.02), P('l2', 'Bayes: $P(A \\mid B_2)$', 0, 1, 0.01, 0.05), P('l3', 'Bayes: $P(A \\mid B_3)$', 0, 1, 0.01, 0.1)],
+    P('l1', 'Bayes: $P(A \\mid B_1)$', 0, 1, 0.01, 0.02), P('l2', 'Bayes: $P(A \\mid B_2)$', 0, 1, 0.01, 0.05), P('l3', 'Bayes: $P(A \\mid B_3)$', 0, 1, 0.01, 0.1),
+    P('truth', 'Bayes: observations come from (1 $B_1$ · 2 $B_2$ · 3 $B_3$)', 1, 3, 1, 1), P('obs', 'Bayes: observations $m$', 0, MAX_OBS, 1, 8)],
   guessing: [P('skill', 'Student: probability $p$ of solving', 0, 1, 0.01, 0.6), P('m', 'Student: number of options $m$', 2, 10, 1, 5)],
 };
 const all = [...common, ...Object.values(groups).flat()];
 const treeParams = [
   P('q1', 'Prior $P(H_1)$', 0, 1, 0.01, 0.5), P('q2', 'Prior $P(H_2)$', 0, 1, 0.01, 0.3), P('q3', 'Prior $P(H_3)$', 0, 1, 0.01, 0.2),
   P('l1', 'Likelihood $P(A \\mid H_1)$', 0, 1, 0.01, 0.2), P('l2', 'Likelihood $P(A \\mid H_2)$', 0, 1, 0.01, 0.5), P('l3', 'Likelihood $P(A \\mid H_3)$', 0, 1, 0.01, 0.9),
+  P('truth', 'Observations come from (1 $H_1$ · 2 $H_2$ · 3 $H_3$)', 1, 3, 1, 3), P('obs', 'Observations $m$', 0, MAX_OBS, 1, 0),
   P('n', 'Particles $n$', 100, 20000, 100, 4000),
 ];
 const conditionalParams = [
