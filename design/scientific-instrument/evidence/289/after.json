@@ -1,0 +1,51 @@
+{
+  "label": "after",
+  "views": {
+    "desktop": {
+      "home": {
+        "globeShare": 0.152,
+        "words": 316,
+        "clippedCards": 0,
+        "overflowX": 0
+      },
+      "explorer": {
+        "chartTop": 265,
+        "readoutsTop": 567,
+        "dockTop": 70,
+        "scrolled": [
+          "DIV.scene-dock-body:24"
+        ],
+        "bodyScroll": 948,
+        "bodyHeight": 522,
+        "words": 432,
+        "overflowX": 0
+      },
+      "openMs": 461,
+      "changeMs": 158,
+      "consoleErrors": []
+    },
+    "phone": {
+      "home": {
+        "globeShare": 0.277,
+        "words": 285,
+        "clippedCards": 0,
+        "overflowX": 0
+      },
+      "explorer": {
+        "chartTop": 256,
+        "readoutsTop": 582,
+        "dockTop": 0,
+        "scrolled": [
+          "DIV.scene-dock-body:12"
+        ],
+        "bodyScroll": 1918,
+        "bodyHeight": 703,
+        "words": 432,
+        "overflowX": 0
+      },
+      "openMs": 540,
+      "changeMs": 143,
+      "consoleErrors": []
+    }
+  }
+}

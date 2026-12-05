@@ -54,10 +54,13 @@
     pointer-events: none;
     background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.62) 100%);
   }
+  /* #289: the globe is the lab's compact identity, not its navigation; the station cards lead. */
   .orbital-lab .orbital-disc {
+    --globe-box: min(30vw, 52svh, 400px);
     inset: 0;
-    width: 100%;
-    height: 100%;
+    width: var(--globe-box);
+    height: var(--globe-box);
+    margin: auto;
   }
   .orbital-lab .orbital-disc .plate-canvas {
     cursor: grab;
@@ -267,6 +270,10 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
 }
 .orbital-lab[data-dock='open'] .orbit-heading {
   opacity: 0;
+}
+/* #289: a kernel station shows its own n and seed; the scene sample bar under it would name another run. */
+.orbital-lab[data-own-sample] .orbit-console {
+  visibility: hidden;
 }
 .orbital-lab .orbit-heading {
   transition: opacity 300ms var(--ease);

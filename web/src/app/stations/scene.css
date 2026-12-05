@@ -99,12 +99,49 @@ html:has(.orbital-lab) body {
   justify-content: flex-start;
   gap: 8px;
 }
+.station-miniature {
+  display: block;
+  width: 100%;
+  height: 30px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.station-miniature-axis {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.7;
+  opacity: 0.24;
+  vector-effect: non-scaling-stroke;
+}
+.station-miniature-mark {
+  fill: none;
+  stroke: #d8d8d8;
+  stroke-width: 1.15;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.station-miniature-mark[data-tone='quiet'] {
+  stroke: #8a8a8a;
+}
+.station-miniature-mark[data-tone='signal'] {
+  stroke: var(--signal);
+}
+.station-miniature-mark[data-fill] {
+  fill: #ffffff14;
+}
+.station-miniature-mark[data-fill][data-tone='signal'] {
+  fill: var(--signal);
+}
+.station-miniature-mark[d*='h.01'] {
+  stroke-width: 2.4;
+}
 .station-card-summary {
   flex: 1;
   color: #bdbdbd;
   font: 12px/1.38 var(--sans);
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -236,6 +273,64 @@ html:has(.orbital-lab) body {
 .station-grid .parameter-body {
   display: grid;
   gap: 12px;
+}
+/* #289 Scientific Instrument: the chart and its numbers lead, the model sits in a quiet rail on the right,
+   reproducibility, pace, the time machine, snapshots and the theory fold away under labelled disclosures. */
+.station-grid--instrument {
+  /* positioned, so absolutely placed helpers (the table's sr-only header) stay inside the scrolling dock body */
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 280px);
+  align-items: start;
+}
+.station-grid--instrument .chart-stage {
+  margin-top: 4px;
+}
+/* On a wide screen the density and the distribution function sit side by side, so the readouts reach the first screen. */
+@media (min-width: 1100px) {
+  .station-grid--instrument .chart-stage:has(> .chart + .chart) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+.station-grid--instrument .live-formula {
+  margin-top: 10px;
+}
+.instrument-disclosure {
+  border-top: 1px solid #333;
+}
+.instrument-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 0 2px;
+  cursor: pointer;
+  list-style: none;
+  font: 500 12px/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #c8c8c8;
+}
+.instrument-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.instrument-disclosure > summary::after {
+  content: '+';
+  font-size: 15px;
+  color: #8f8f8f;
+}
+.instrument-disclosure[open] > summary::after {
+  content: '−';
+}
+.instrument-disclosure > summary:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+}
+.instrument-disclosure-body {
+  display: grid;
+  gap: 12px;
+  padding: 4px 0 14px;
 }
 .station-status,
 .station-pending {
@@ -370,10 +465,46 @@ html:has(.orbital-lab) body {
 }
 .scene-dock .orbital-record {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* #348: the source line, the intro and the trefoil take the full width; the sequence and the frequencies sit side by side. */
+.scene-dock .orbital-record > .session-source,
+.scene-dock .orbital-record > .record-intro,
+.scene-dock .orbital-record > .record-figure:last-child {
+  grid-column: 1 / -1;
+}
+.scene-dock .orbital-record > .session-source {
+  margin: 0;
+}
+.record-intro,
+.record-caption {
+  margin: 0 0 10px;
+  max-width: 62ch;
+  color: #c4c4c4;
+  font: 12px/1.45 var(--sans);
+}
+.record-intro {
+  margin: 0;
+  color: #dcdcdc;
+}
+@media (max-width: 560px) {
+  .scene-dock .orbital-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* #349: on the laptop layout the scene is one column as wide as the window. Without minmax(0, …) the column took the
+   scene's min-content width (about 1130 px), so a window narrower than that clipped the heading (and the first-visit
+   strip in it), the right-hand cards and the sample bar. */
+@media (min-width: 761px) {
+  .orbital-lab,
+  .orbital-lab > .lab-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Narrow screens: the scene keeps one screen; the station rail scrolls inside the field. */

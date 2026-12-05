@@ -26,9 +26,10 @@ test('the globe always turns on a full-screen stage with no pause or mode button
   // The scene fills the viewport; the station cards and the HUD float over it.
   const stage = await page.locator('.orbital-field').boundingBox();
   expect(stage).toEqual({ x: 0, y: 0, width: 1600, height: 900 });
-  // The canvas host (the intro animation only scales the pixels inside it).
+  // The canvas host (the intro animation only scales the pixels inside it): since #289 a compact square in the
+  // middle of the scene, the lab's identity rather than its navigation.
   const canvas = await page.locator('.orbital-disc .plate-canvas').boundingBox();
-  expect(canvas).toEqual({ x: 0, y: 0, width: 1600, height: 900 });
+  expect(canvas).toEqual({ x: 600, y: 250, width: 400, height: 400 });
   // A drag nudges the Earth and it keeps turning on its own afterwards.
   await page.mouse.move(800, 450);
   await page.mouse.down();
@@ -94,7 +95,7 @@ test('the active sample updates unvisited examples', async ({ page }) => {
   await expect(page.locator('.orbit-console .session-source')).toContainText('2049');
   await page.getByRole('link', { name: 'III Limit theorems' }).click();
   const convergence = page.locator('[data-module="convergence"]');
-  await expect(convergence).toHaveAccessibleName(/Seeded preview.*Uniform, seed 2049/);
+  await expect(convergence).toHaveAccessibleName(/Demonstration.*Uniform, seed 2049/);
   await convergence.click();
   await expect(page.locator('.method-desk .session-source')).toContainText('seed 2049');
 });

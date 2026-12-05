@@ -1,0 +1,53 @@
+{
+  "label": "before",
+  "views": {
+    "desktop": {
+      "home": {
+        "globeShare": 1,
+        "words": 322,
+        "clippedCards": 0,
+        "overflowX": 0
+      },
+      "explorer": {
+        "chartTop": 603,
+        "readoutsTop": 1301,
+        "bodyScroll": 1558,
+        "bodyHeight": 522,
+        "words": 598,
+        "overflowX": 0
+      },
+      "openMs": 640,
+      "changeMs": 239,
+      "consoleErrors": [
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+      ]
+    },
+    "phone": {
+      "home": {
+        "globeShare": 0.277,
+        "words": 291,
+        "clippedCards": 0,
+        "overflowX": 0
+      },
+      "explorer": {
+        "chartTop": 1004,
+        "readoutsTop": 1330,
+        "bodyScroll": 2298,
+        "bodyHeight": 703,
+        "words": 598,
+        "overflowX": 0
+      },
+      "openMs": 582,
+      "changeMs": 184,
+      "consoleErrors": [
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document.",
+        "SecurityError: Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+      ]
+    }
+  }
+}

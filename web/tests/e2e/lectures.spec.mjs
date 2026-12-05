@@ -71,7 +71,7 @@ test('"Open experiment" opens the station with the step\'s seed and parameters; 
   await expect(dock.locator('#p-n')).toHaveValue('1024');
   await dock.getByRole('link', { name: 'Back to lecture 5, step 3' }).click();
   await expect(page).toHaveURL(/#lecture\/5\/3$/);
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 3 / 4');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 3 / 5');
 
   // Escape from a station opened by a lecture also goes back to that step.
   await page.goto('/#lecture/7/2');
@@ -82,11 +82,11 @@ test('"Open experiment" opens the station with the step\'s seed and parameters; 
 });
 
 test('a kernel station opened from a lecture keeps the seed, and a rerun keeps the way back', async ({ page }) => {
-  await page.goto('/#lecture/1/9');
+  await page.goto('/#lecture/1/7');
   await page.getByRole('link', { name: /Open the Urn station/ }).click();
-  await expect(page).toHaveURL(/#station\/urn\?seed=101&.*lecture=1&step=9$/);
+  await expect(page).toHaveURL(/#station\/urn\?seed=101&.*lecture=1&step=7$/);
   const urn = page.getByTestId('station-dock');
-  await expect(urn.getByRole('link', { name: 'Back to lecture 1, step 9' })).toBeVisible();
+  await expect(urn.getByRole('link', { name: 'Back to lecture 1, step 7' })).toBeVisible();
   const count = urn.getByRole('row', { name: /Number of samples/ });
   await expect(count.getByRole('cell').nth(1)).toHaveText('6 samples');
 
@@ -100,11 +100,11 @@ test('a kernel station opened from a lecture keeps the seed, and a rerun keeps t
 });
 
 test('presenter mode enlarges type, reduces the scene chrome and keeps the counter and keys visible', async ({ page }) => {
-  await page.goto('/#lecture/1/17');
+  await page.goto('/#lecture/1/16');
   const idea = page.locator('.lecture-idea');
   const normal = await idea.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   await page.keyboard.press('p');
-  await expect(page).toHaveURL(/#lecture\/1\/17\?present=1$/);
+  await expect(page).toHaveURL(/#lecture\/1\/16\?present=1$/);
   await expect(page.locator('html')).toHaveAttribute('data-present', '');
   const large = await idea.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
   expect(large).toBeGreaterThanOrEqual(20);
@@ -118,16 +118,16 @@ test('presenter mode enlarges type, reduces the scene chrome and keeps the count
 
   // Steps keep presenter mode, and so does a trip to a station and back.
   await page.keyboard.press('ArrowRight');
-  await expect(page).toHaveURL(/#lecture\/1\/18\?present=1$/);
+  await expect(page).toHaveURL(/#lecture\/1\/17\?present=1$/);
   await page.getByRole('link', { name: /Throw the three chord schemes/ }).click();
-  await expect(page).toHaveURL(/lecture=1&step=18&present=1$/);
+  await expect(page).toHaveURL(/lecture=1&step=17&present=1$/);
   await page.keyboard.press('Escape');
-  await expect(page).toHaveURL(/#lecture\/1\/18\?present=1$/);
+  await expect(page).toHaveURL(/#lecture\/1\/17\?present=1$/);
   // The address changes a frame before the lecture dock mounts; wait for it before the next key.
-  await expect(page.getByTestId('step-counter')).toHaveText(/Step 18 \//);
+  await expect(page.getByTestId('step-counter')).toHaveText(/Step 17 \//);
 
   await page.keyboard.press('p');
-  await expect(page).toHaveURL(/#lecture\/1\/18$/);
+  await expect(page).toHaveURL(/#lecture\/1\/17$/);
   await expect(page.locator('html')).not.toHaveAttribute('data-present', '');
   await expect(page.getByRole('navigation', { name: 'Lecture orbits' })).toBeVisible();
 });

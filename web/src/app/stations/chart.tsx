@@ -79,6 +79,7 @@ export function Chart({
   xLabel,
   yLabel,
   height = 260,
+  width = 680,
   domain,
   focus,
 }: {
@@ -86,6 +87,8 @@ export function Chart({
   xLabel?: string;
   yLabel?: string;
   height?: number;
+  /** The drawing width in SVG units; a chart in a half-width column uses less, so its labels keep their size. */
+  width?: number;
   domain?: { x?: [number, number]; y?: [number, number] };
   /** A series id to light; the others dim while it is set (#128). */
   focus?: string | null;
@@ -97,7 +100,7 @@ export function Chart({
     [series, dx0, dx1, dy0, dy1],
   );
   const shown = useTween(target, mixFrame);
-  const W = 680, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 42 : 28;
+  const W = width, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 42 : 28;
   const finite = (v: number) => Number.isFinite(v);
   if (!shown.ext) return <p className="chart-empty">{t('No data to plot yet.', 'Данных для графика пока нет.')}</p>;
   const [x0, x1, y0, y1] = shown.ext;

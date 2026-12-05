@@ -174,7 +174,7 @@ function StationApp() {
     );
   }
   return <Observatory settings={settings} orbit={orbit} openStation={station?.id ?? null} openKey={station?.id ?? route.drawer} results={results}
-    lastVisited={lastVisited} onSample={completeDistribution} overlay={overlay} />;
+    lastVisited={lastVisited} onSample={completeDistribution} overlay={overlay} ownSample={station?.kind === 'kernel'} />;
 }
 
 /** Mounts the whole lab (scene, stations, lectures) into `root`; web/src/main.tsx only calls this. */

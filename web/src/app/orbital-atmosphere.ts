@@ -4,7 +4,6 @@ type Point = { x: number; y: number; depth: number };
 const turn = Math.PI * 2;
 const craft = [
   {
-    callSign: 'ARRAY',
     phase: 3.25,
     rate: 0.12,
     tilt: -0.58,
@@ -13,7 +12,6 @@ const craft = [
     art: [' .---. +-+ .---. ', ' |:|:|=[*]=|:|:| ', ' *---* +-+ *---* ', '        |        '],
   },
   {
-    callSign: 'RELAY',
     phase: 0.76,
     rate: -0.088,
     tilt: 0.65,
@@ -22,7 +20,6 @@ const craft = [
     art: ['   .-.   ', '  ( @ )  ', '   \\|/   ', '  -[#]-  ', '   / \\   '],
   },
   {
-    callSign: 'PROBE',
     phase: 0.32,
     rate: 0.103,
     tilt: -1.19,
@@ -126,13 +123,12 @@ function craftSprite(node: (typeof craft)[number], font: number, label: boolean,
   const artHeight = node.art.length * spacing;
   let artWidth = 0;
   return sprite(
-    `craft|${node.callSign}|${font}|${label}`,
+    `craft|${node.art.join('/')}|${font}|${label}`,
     dpr,
     (ctx) => {
       ctx.font = face;
       artWidth = ctx.measureText(node.art[0]).width;
-      const labelWidth = label ? ctx.measureText(node.callSign).width + 2 : 0;
-      return { width: Math.max(artWidth + 4, labelWidth), height: artHeight + (label ? 4 + font * 1.3 : 2), inner: artWidth };
+      return { width: artWidth + 4, height: artHeight + 2, inner: artWidth };
     },
     (ctx) => {
       ctx.font = face;
@@ -141,10 +137,6 @@ function craftSprite(node: (typeof craft)[number], font: number, label: boolean,
       ctx.fillRect(0, 0, artWidth + 4, artHeight + 2);
       ctx.fillStyle = '#e6e6e6';
       node.art.forEach((row, i) => ctx.fillText(row, 2, 1 + i * spacing));
-      if (label) {
-        ctx.fillStyle = '#bcbcbc';
-        ctx.fillText(node.callSign, 2, 1 + artHeight + 3);
-      }
     },
   );
 }
