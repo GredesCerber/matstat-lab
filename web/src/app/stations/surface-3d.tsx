@@ -7,7 +7,8 @@ import { Button } from '../ui';
 import type { Surface } from './kernel-contract';
 import { clamp, lerpArray, lerpGrid, niceTicks, project, quadsByDepth, unit } from './surface-math.mjs';
 import { useTween } from './use-tween';
-import { locale, t } from '../i18n';
+import { t } from '../i18n';
+import { numberFormat } from './number-format';
 
 const W = 680, H = 340;
 const VIEWPORT = { cx: 340, cy: 180, scale: 112 };
@@ -35,7 +36,7 @@ function mixSurface(a: Surface, b: Surface, t: number): Surface | null {
 
 const fmt = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
-  return v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).replace('-', '−');
+  return numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).format(v).replace('-', '−');
 };
 const stepOf = (t: number[]) => (t.length > 1 ? t[1] - t[0] : 1);
 const finiteMin = (a: number[]) => a.reduce((m, v) => (Number.isFinite(v) && v < m ? v : m), Infinity);
@@ -45,7 +46,7 @@ const pathOf = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L'
 type Item = { points: number[][]; bias?: number; kind: 'quad' | 'stem' | 'bar' | 'overlay'; h: number; cell?: [number, number]; faces?: number[][][] };
 /** #84: idle turn speed (radians per millisecond), and how long a drag or a key holds the camera before it turns again. */
 const SPIN = 0.00016, HOLD_MS = 4000;
-const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)).toLocaleString(locale(), { maximumSignificantDigits: 4, useGrouping: false }).replace('-', '−') : '—');
+const sig4 = (v: number) => (Number.isFinite(v) ? numberFormat({ maximumSignificantDigits: 4, useGrouping: false }).format(Number(v.toPrecision(4))).replace('-', '−') : '—');
 
 type View = { yaw: number; pitch: number };
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

@@ -4,6 +4,7 @@ import type { Series } from './kernel-contract';
 import { lerp, lerpArray } from './surface-math.mjs';
 import { useTween } from './use-tween';
 import { locale, t } from '../i18n-core';
+import { numberFormat } from './number-format';
 
 /** "Nice" tick values (1, 2, 2.5, 5 × 10ᵏ) covering [lo, hi]. */
 export function ticks(lo: number, hi: number, target = 5) {
@@ -18,7 +19,7 @@ export function ticks(lo: number, hi: number, target = 5) {
 }
 const tickText = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
-  return v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
+  return numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).format(v).replace('-', '−');
 };
 
 /**
