@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Tex } from './math';
 import { ChevronDown, RotateCw } from 'lucide-react';
 import { FigureCaption, LabHeader } from './lab-shell';
-import { orbits, stationsOf, type OrbitId } from './stations/catalog';
+import { orbits, stations, stationsOf, type OrbitId } from './stations/catalog';
 import { StationCard } from './stations/station-card';
+import { FirstVisitStrip, useFirstVisit } from './first-visit';
 import { SpecimenView } from './specimen-view';
 import { Matrix, Trace } from './sample-readouts';
 import { useStationReducedMotion } from './motion-preference';
@@ -51,6 +52,7 @@ export function Observatory({
   results,
   lastVisited,
   overlay,
+  ownSample = false,
 }: {
   settings: RunSettings;
   orbit: OrbitId;
@@ -61,8 +63,11 @@ export function Observatory({
   results: LastResults;
   lastVisited?: string;
   overlay?: ReactNode;
+  /** An open station runs its own seeded sample (#289): the scene's active-sample bar would name a different run. */
+  ownSample?: boolean;
 }) {
   const reduced = useStationReducedMotion();
+  const [firstVisit, finishFirstVisit] = useFirstVisit();
   const [hover, setHover] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -90,13 +95,13 @@ export function Observatory({
   const current = orbits.find((o) => o.id === orbit)!;
   const active = openStation ?? focus ?? hover ?? (orbitStations.some((s) => s.id === lastVisited) ? lastVisited! : orbitStations[0].id);
   return (
-    <div className="atlas orbital-lab" data-dock={overlay ? 'open' : 'closed'} data-intro={intro}>
+    <div className="atlas orbital-lab" data-dock={overlay ? 'open' : 'closed'} data-own-sample={ownSample || undefined} data-intro={intro}>
       <a className="skip" href="#stations" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('.orbital-nodes a')?.focus(); }}>
         {t('Skip to stations', 'К станциям')}
       </a>
       <LabHeader orbit={orbit} />
       <main className="lab-spread">
-        <header className="orbit-heading">
+        <header className="orbit-heading" inert={overlay ? true : undefined}>
           <div>
             <div className="edition">
               <i /> {t('ORBIT', 'ОРБИТА')} {current.numeral} · {current.lectures.toUpperCase()}
@@ -106,10 +111,9 @@ export function Observatory({
               <span aria-hidden="true">.</span>
             </h1>
           </div>
-          <p>
-            {current.name}. {t('Open a station to run it.', 'Откройте станцию, чтобы запустить её.')}
-            <br /> {t('Every run is seeded and reproducible.', 'Каждый прогон задан зерном и воспроизводим.')}
-          </p>
+          {firstVisit ? <FirstVisitStrip onDone={finishFirstVisit} /> : <p>
+            {current.name}. {t('Open a station: its experiment starts by itself.', 'Откройте станцию — опыт в ней запустится сам.')}
+          </p>}
         </header>
         <section id="stations" aria-labelledby="index-title" className="orbital-instruments">
           <h2 id="index-title" tabIndex={-1} className="orbit-sr">
@@ -144,7 +148,7 @@ export function Observatory({
                 />
               </div>
               <div className="orbital-legend">
-                <i /> {t('EARTH', 'ЗЕМЛЯ')} <span>·</span> {t('DATA CORE', 'ЯДРО ДАННЫХ')}
+                <i /> {t('EARTH', 'ЗЕМЛЯ')} <span>·</span> {t('EXPERIMENTS IN ORBIT', 'ВОКРУГ — СТАНЦИИ-ОПЫТЫ')}
               </div>
             </div>
             <OrbitLinks key={orbit} field={field} active={active} playing={animating && !overlay} />
@@ -206,17 +210,24 @@ export function Observatory({
                 <ChevronDown size={12} aria-hidden="true" />
               </span>
             </div>
-            <div className="session-source">
+            <div className="session-source" role="note" tabIndex={0} title={seedHelp()} aria-describedby="atlas-seed-help">
               {t('SEED', 'ЗЕРНО')} <b>{settings.seed}</b>
             </div>
+            <span id="atlas-seed-help" hidden>{seedHelp()}</span>
             <button
               className="resample"
               onClick={() => onSample({ ...settings, seed: (settings.seed + 1) >>> 0 })}
             >
               <RotateCw size={13} aria-hidden="true" /> {t('Resample', 'Новая выборка')}
             </button>
+            <p className="orbit-console-note" tabIndex={0} title={sharedSampleDetail()} aria-describedby="atlas-sample-detail">
+              {sharedSampleNote()}
+            </p>
+            <span id="atlas-sample-detail" hidden>
+              {sharedSampleDetail()}
+            </span>
             <div className="orbit-formula" aria-hidden="true">
-              <Tex tex={String.raw`\bar{x}_n = \frac{1}{n}\sum_{i=1}^{n} x_i`} /> <span className="orbit-formula-dots">·· / ···</span>
+              <Tex tex={String.raw`\bar{x}_n = \frac{1}{n}\sum_{i=1}^{n} x_i`} />
             </div>
           </div>
         </section>
@@ -238,18 +249,62 @@ export function SampleRecord({ settings }: { settings: RunSettings }) {
       <p className="session-source">
         {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
       </p>
+      <p className="record-intro">
+        {t(
+          `The scene's shared sample: ${int(settings.count)} values, model “${sources[settings.distribution].label.split(' (')[0]}”, seed ${settings.seed}. Resample on the scene draws a new one, and all three figures follow it.`,
+          `Общая выборка сцены: ${int(settings.count)} значений, модель «${sources[settings.distribution].label.split(' (')[0]}», зерно ${settings.seed}. «Новая выборка» на сцене создаёт другую, и все три рисунка меняются вместе с ней.`,
+        )}
+      </p>
       <div className="record-figure">
         <FigureCaption number="A">{t('Draw sequence', 'Последовательность значений')}</FigureCaption>
+        <p className="record-caption">{t('The first 48 values of your sample in the order they were drawn: each value is a random point, with no pattern from one to the next.', 'Первые 48 значений вашей выборки в том порядке, в каком они выпали: каждое — случайная точка, без закономерности от одного к другому.')}</p>
         <Trace sample={sample.slice(0, 48)} animate={playing} />
       </div>
       <div className="record-figure">
         <FigureCaption number="B">{t('Frequency / ASCII', 'Частоты / ASCII')}</FigureCaption>
+        <p className="record-caption">{t('How many values of your sample fell into each of 34 intervals: a histogram drawn in text, whose shape follows the density of the law.', 'Сколько значений вашей выборки попало в каждый из 34 интервалов: гистограмма, нарисованная символами; её форма повторяет плотность закона.')}</p>
         <Matrix sample={sample} settings={settings} />
       </div>
       <div className="record-figure">
         <FigureCaption number="C">{t('Geometric study · Trefoil', 'Геометрический этюд · трилистник')}</FigureCaption>
+        <p className="record-caption">{t('With “Knot” chosen, a value x of your sample sits on the trefoil: the yellow band marks the share F(x) of the knot\'s length. Step through the values: the values of F(x) spread evenly from 0 to 1.', 'На вкладке «Узел» значение x вашей выборки стоит на трилистнике: жёлтая полоса отмечает долю F(x) длины узла. Переходите от значения к значению: значения F(x) равномерно распределены от 0 до 1.')}</p>
         <SpecimenView settings={settings} sample={sample} playing={playing} reduced={reduced} toggle={() => setPaused((v) => !v)} />
       </div>
     </div>
   );
 }
+
+/** #348: the seed in plain words, for the bar's tooltip and its accessible description. */
+const seedHelp = () =>
+  t(
+    'The seed is the number that fixes which random values are drawn: the same seed gives the same sample.',
+    'Зерно — число, от которого зависят случайные значения: то же зерно даёт ту же выборку.',
+  );
+
+/** #348: what the scene's active sample is and who reads it; station names come from the catalog, in the current language. */
+function sharedSampleNote() {
+  const names = legacyNames();
+  // "the Sample record, “A” and “B”": commas between names, one "and" before the last
+  const list = (first: string, rest: string[], and: string) => {
+    const all = [first, ...rest];
+    return all.length < 2 ? first : `${all.slice(0, -1).join(', ')} ${and} ${all[all.length - 1]}`;
+  };
+  const en = list('the Sample record', names.map((n) => `“${n}”`), 'and');
+  const ru = list('«Журнал выборки»', names.map((n) => `«${n}»`), 'и');
+  return t(`Shared by ${en}; other stations draw their own.`, `Её используют ${ru}; остальные станции строят свою.`);
+}
+
+/** The longer story behind the note, for its tooltip: a legacy station keeps its own run once it has one. */
+function sharedSampleDetail() {
+  const names = legacyNames();
+  if (!names.length) return t('Stations draw their own samples.', 'Станции строят собственные выборки.');
+  const many = names.length > 1;
+  const en = names.map((n) => `“${n}”`).join(', '), ru = names.map((n) => `«${n}»`).join(', ');
+  return t(
+    `${en} ${many ? 'start' : 'starts'} from this sample until ${many ? 'they have runs of their' : 'it has a run of its'} own; “Use Active Sample” there takes it again.`,
+    `${ru} ${many ? 'начинают' : 'начинает'} с этой выборки, пока нет своего прогона; кнопка «Взять активную выборку» там снова берёт её.`,
+  );
+}
+
+/** Visible stations that read the scene's active sample (the prototype instruments), in the current language. */
+const legacyNames = () => stations.filter((s) => s.kind === 'legacy' && !s.hidden).map((s) => s.name);

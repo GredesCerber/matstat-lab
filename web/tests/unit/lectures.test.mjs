@@ -85,8 +85,10 @@ test('every portrait in the roster has its print and dithered twin; no ASCII slo
     assert.equal(webp.subarray(8, 12).toString(), 'WEBP', `${s.slug} is a WebP file`);
     assert.ok(webp.length < 120_000, `${s.slug} is light enough for a weak laptop (${webp.length} bytes)`);
   }
-  // Only these two have no free image in open archives yet; they show a labelled empty record.
-  assert.deepEqual(roster.scientists.filter((s) => !s.portrait).map((s) => s.slug).sort(), ['khinchin', 'lindeberg']);
+  // Khinchin and Lindeberg have no free image in open archives yet. The eight slots added by the teacher-style rewrite (#343)
+  // are text-only until their archive portraits are sourced (owner's decision, 2026-12-05).
+  assert.deepEqual(roster.scientists.filter((s) => !s.portrait).map((s) => s.slug).sort(),
+    ['cardano', 'galton', 'gnedenko', 'kerrich', 'khinchin', 'lindeberg', 'neyman', 'quetelet', 'smirnov', 'venn']);
   assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.txt')), []);
   const readme = readFileSync(dir + 'README.md', 'utf8');
   assert.match(readme, /source/i);

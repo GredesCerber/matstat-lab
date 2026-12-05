@@ -1,13 +1,13 @@
 {
   "lecture": 5,
-  "title": "Random variables and their distributions",
+  "title": "Random variables and their laws of distribution",
   "scientists": [],
   "status": "draft",
   "story": true,
   "steps": [
     {
       "title": "A random variable is a function",
-      "idea": "Roll two dice. The outcome is a pair $\\omega = (\\omega_1, \\omega_2)$, one of 36 equally likely cells. A random variable attaches a number to every outcome, here the sum. Outcomes with the same value pool their probability $\\tfrac{1}{36}$, and the frequencies of the values settle on those pools.",
+      "idea": "A **random variable** is a quantity that, under the action of random factors, takes one or another value with certain probabilities. Experiment: throw two dice. An outcome is a pair $\\omega = (\\omega_1, \\omega_2)$, one of 36 equally possible cells, and the variable $X$ assigns a number to it, here the sum. Outcomes with the same value add their probabilities $\\tfrac{1}{36}$, and the frequencies of the values approach these sums.",
       "figure": {
         "id": "rv-function",
         "beat": "mapping",
@@ -46,14 +46,16 @@
           }
         }
       ],
+      "example": "Example. Two independent automatic switches protect a shop; under overload the first trips with probability 0.8, the second with 0.6. Make the law of distribution of $X$, the number of switches that trip.\nSolution. $X$ takes the values 0, 1, 2.\n$P(X = 0) = 0.2 \\cdot 0.4 = 0.08$;\n$P(X = 1) = 0.8 \\cdot 0.4 + 0.2 \\cdot 0.6 = 0.44$;\n$P(X = 2) = 0.8 \\cdot 0.6 = 0.48$.\nCheck: $0.08 + 0.44 + 0.48 = 1$.\nAnswer: $x_i$: 0, 1, 2; $p_i$: 0.08, 0.44, 0.48.",
       "layers": {
-        "intuition": "Each cell lights up when an experiment picks it, and a token falls into the bar of its value. The sum $7$ owns six cells, more than any other value, so its bar grows tallest.",
-        "definition": "A random variable is a function $X\\colon \\Omega \\to \\mathbb{R}$ such that $\\{\\omega : X(\\omega) < x\\}$ is an event for every $x$. A discrete one takes values $x_1, x_2, \\dots$ with probabilities $p_k = P(X = x_k)$, $\\sum_k p_k = 1$."
+        "intuition": "A cell flashes when the trial picks it, and a token drops into the column of its value. The sum $7$ owns six cells, more than any other value, so its column grows highest.",
+        "definition": "**Definition.** A random variable is a function $X\\colon \\Omega \\to \\mathbb{R}$. It is **discrete** if it takes a finite or countable set of values $x_1, x_2, \\dots$, and **continuous** if its values fill an interval. The **law of distribution** is any rule linking the possible values with their probabilities; for a discrete variable it is the **distribution series**: a table of $x_i$ and $p_i = P(X = x_i)$ with $p_1 + p_2 + \\dots + p_n = 1$.",
+        "details": "Examples of discrete variables: the number of hits in shooting, the number of people at a meeting, the number of defective items in a batch. Continuous: the deviation of a part's size from the standard, a temperature or pressure, the failure-free operating time of a device. The graph of the distribution series is the **distribution polygon**."
       }
     },
     {
       "title": "The distribution function",
-      "idea": "The distribution function collects the probability to the left of a bound: $F(x)$ adds up every $p_k$ with $x_k \\le x$. For a discrete variable it is a staircase that jumps by $p_k$ at each value and stays flat in between.",
+      "idea": "The **distribution function** of $X$ is the function $F(x)$ whose value at $x$ is the probability that $X$ takes a value less than $x$: $F(x) = P(X < x)$. For a discrete variable it adds all $p_i$ with $x_i < x$. It is a staircase: constant on every interval without values and jumping by $p_i$ at each $x_i$.",
       "figure": {
         "id": "rv-function",
         "beat": "staircase",
@@ -64,7 +66,7 @@
         }
       },
       "live": [
-        "\\lv{F}{F(\\lval{x})} = \\sum_{x_k \\le x} p_k = \\lres{F}",
+        "\\lv{F}{F(\\lval{x})} = \\sum_{x_i < x} p_i = \\lres{F}",
         "\\lv{Fn}{F_n(x)} = \\lres{Fn}, \\qquad \\lv{jump}{P(X = x)} = \\lres{jump}"
       ],
       "whatIf": [
@@ -81,22 +83,23 @@
           }
         },
         {
-          "label": "the maximum, $x = 4$",
+          "label": "maximum, $x = 4$",
           "params": {
             "map": 1,
             "x": 4
           }
         }
       ],
+      "example": "Example. For the switches ($x_i$: 0, 1, 2; $p_i$: 0.08, 0.44, 0.48):\n$F(x) = 0$ for $x \\le 0$; $0.08$ for $0 < x \\le 1$; $0.52$ for $1 < x \\le 2$; $1$ for $x > 2$.",
       "layers": {
-        "intuition": "Type $x = 6.5$: no value lies between $6$ and $7$, so nothing changes from $x = 6$. Only crossing a value moves $F$.",
-        "definition": "$F(x) = P(X \\le x)$ is non-decreasing, $F(-\\infty) = 0$, $F(+\\infty) = 1$, and $P(a < X \\le b) = F(b) - F(a)$. With $\\le$ it is continuous from the right: the filled dot is $F(x_k)$, the open dot the limit from the left.",
-        "details": "The lectures define $F(x) = P(X < x)$, which is continuous from the left. The two definitions differ only at the jumps, by $P(X = x_k)$."
+        "intuition": "Type $x = 6{,}5$: there are no values between $6$ and $7$, so nothing changes compared with $x = 7$. $F$ moves only when the bound passes a value; at $x = 7$ itself the value 7 is not yet counted, because $F(x) = P(X < x)$.",
+        "definition": "**Properties.** 1) $0 \\le F(x) \\le 1$; 2) $F$ does not decrease; 3) $F(-\\infty) = 0$, $F(+\\infty) = 1$; 4) $P(a \\le X < b) = F(b) - F(a)$. With the strict sign $F$ is left-continuous: the filled point at $x_i$ is $F(x_i)$, on the lower step.",
+        "details": "Some books define $F(x) = P(X \\le x)$; such a function is right-continuous. The two definitions differ only at the jumps, by $P(X = x_i)$. Our course uses $P(X < x)$."
       }
     },
     {
       "title": "Density: probability as area",
-      "idea": "A continuous variable has no jumps. Its probability is spread with a density $f$, and $F(x)$ is the area under $f$ to the left of $x$. Here the exponential law, the waiting time without memory: the histogram of the draws follows its density, and the shaded area equals the height of $F$.",
+      "idea": "A continuous variable has no jumps. **Definition.** The **density of distribution** $f(x)$ of a continuous variable is the derivative of its distribution function: $f(x) = F'(x)$ (the differential distribution function; $F$ is the integral one). $F(x)$ is the area under $f$ to the left of $x$. Here the exponential law, a waiting time without after-effect: the histogram of values repeats its density, and the shaded area equals the height of $F$.",
       "figure": {
         "id": "rv-function",
         "beat": "area",
@@ -132,6 +135,11 @@
           }
         }
       ],
+      "example": "Example. A ball is thrown at random on the segment $[0; 2]$. Find the distribution function and the density of its coordinate $X$.\nSolution. Split the axis into three parts. For $x \\le 0$: $F(x) = 0$. For $0 < x \\le 2$: $F(x) = P(X < x) = \\dfrac{x}{2}$ (geometric probability). For $x > 2$: $F(x) = 1$.\n$f(x) = F'(x) = \\dfrac12$ on $(0; 2)$ and $0$ outside.\nAnswer: the uniform law on $[0; 2]$.",
+      "layers": {
+        "definition": "**Properties of the density.** 1) $f(x) \\ge 0$; 2) $F(x) = \\int_{-\\infty}^{x} f(t)\\,dt$; 3) $P(a < X < b) = \\int_a^b f(x)\\,dx$; 4) $\\int_{-\\infty}^{\\infty} f(x)\\,dx = 1$ (the normalisation condition). The graph of $f$ is called the distribution curve.",
+        "details": "Exponential law: $f(x) = \\lambda e^{-\\lambda x}$ and $F(x) = 1 - e^{-\\lambda x}$ for $x \\ge 0$. It has no memory: $P(X > s + t \\mid X > s) = P(X > t)$."
+      },
       "experiment": {
         "station": "distribution",
         "seed": 506,
@@ -140,15 +148,11 @@
           "n": 1024,
           "scale": 1
         }
-      },
-      "layers": {
-        "definition": "$X$ is continuous with density $f \\ge 0$ if $F(x) = \\int_{-\\infty}^{x} f(t)\\,dt$ for every $x$. Then $f(x) = F'(x)$ wherever $f$ is continuous, and $\\int_{-\\infty}^{\\infty} f(t)\\,dt = 1$.",
-        "details": "The exponential law: $f(x) = \\lambda e^{-\\lambda x}$ and $F(x) = 1 - e^{-\\lambda x}$ for $x \\ge 0$. It has no memory: $P(X > s + t \\mid X > s) = P(X > t)$."
       }
     },
     {
       "title": "A single point weighs nothing",
-      "idea": "For a continuous law the area over a single point is zero, so $P(X = x) = 0$ for every $x$, and $<$ or $\\le$ no longer matters. Probability lives on intervals: $P(a < X < b) = F(b) - F(a)$.",
+      "idea": "For a continuous law the area above a single point is zero, so $P(X = x) = 0$ for every $x$, and the difference between $<$ and $\\le$ disappears. Probability lives on intervals: $P(a < X < b) = P(a \\le X \\le b) = F(b) - F(a)$.",
       "figure": {
         "id": "rv-function",
         "beat": "area",
@@ -176,8 +180,9 @@
           }
         }
       ],
+      "example": "Trap: «the probability of zero means the event is impossible». No: a continuous variable takes some value, and each single value has probability zero. An impossible event has probability 0, but an event of probability 0 need not be impossible.",
       "layers": {
-        "intuition": "Not one of the draws hits the bound exactly, however many there are: the empirical share of $X = x$ stays $0$."
+        "intuition": "No value hits the bound exactly, however many there are: the empirical share of $X = x$ stays zero."
       },
       "portals": [
         {
@@ -185,6 +190,21 @@
           "step": 3
         }
       ]
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "A random variable assigns a number to each outcome. A discrete variable is given by its distribution series, a continuous one by its density $f(x)$; both by the distribution function $F(x) = P(X < x)$, which grows from 0 to 1. For a continuous variable $f = F'$, probabilities are areas and a single point has probability zero. Next: the numbers that describe a law briefly — the expectation and the variance.",
+      "figure": {
+        "id": "rv-function",
+        "beat": "staircase",
+        "params": {
+          "map": 0,
+          "n": 600,
+          "x": 7
+        }
+      },
+      "example": "1. A shooter has 3 cartridges and fires until the first hit; the hit probability is 0.7. Make the distribution series of the number of cartridges used and find $F(x)$.\n2. $F(x) = 0$ for $x \\le 0$, $x^2$ for $0 < x \\le 1$, $1$ for $x > 1$. Find $f(x)$ and $P(0.25 < X < 0.5)$.\n3. Is the number of letters in a randomly chosen word a discrete or a continuous variable? And the time to read it?",
+      "notes": "Answers. 1: $x_i$: 1, 2, 3; $p_i$: 0.7, 0.21, 0.09; $F$ = 0, 0.7, 0.91, 1 on $(-\\infty;1]$, $(1;2]$, $(2;3]$, $(3;\\infty)$. 2: $f(x) = 2x$ on $(0;1)$, $P = 0.25 - 0.0625 = 0.1875$. 3: discrete; continuous."
     }
   ]
 }

@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
-import { AutoplayBar, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
+import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
 import { choicesOf, grownSize, GROWTH, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
@@ -328,10 +328,95 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     : growing && size ? t(`Growing the sample · ${sizeName} ${fmtInt(job.params[size.key])} of ${fmtInt(params[size.key])}`, `Выборка растёт · ${sizeName} ${fmtInt(job.params[size.key])} из ${fmtInt(params[size.key])}`)
     : t(`${playing ? 'Live' : 'Stopped'} · draw ${draws + 1} · seed ${seed}`, `${playing ? 'Идёт' : 'Остановлено'} · прогон ${draws + 1} · зерно ${seed}`);
 
+  // every kernel station uses the instrument layout: results first, model controls in the rail, tools folded
+  const instrument = true;
+  const wide = useWide();
+  const onView = view && !('error' in view) ? view : null;
+  // the density and the distribution function side by side (see scene.css): narrower drawings keep their labels legible
+  const paired = instrument && wide && !!onView?.linked;
+  const seedField = <SeedField seed={seed} onSeed={(v) => { setSeed(v); setDraws(0); }} />;
+  const timeline = { draw: draws + 1, reach, onDraw: goTo };
+  const snapshotStrip = (
+    <SnapshotStrip snaps={snapViews} canTake={canTake} full={!freeSlot(snaps)} onTake={() => takeSnap.current()}
+      onToggle={(slot) => setSnaps((list) => list.map((x) => (x.slot === slot ? { ...x, hidden: !x.hidden } : x)))}
+      onRestore={restoreSnap} onRemove={(slot) => setSnaps((list) => list.filter((x) => x.slot !== slot))} />
+  );
+    const formula = onView?.formula && onView.formula.length > 0 && (
+    <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group">
+      {onView.formula.map((line, i) => <div key={i} className="live-formula-line" data-on={lineFocus === i || undefined}><Tex tex={line} display /></div>)}
+    </div>
+  );
+  const notes = onView && onView.notes.length > 0 && (
+    <div className="station-notes">
+      <PanelHeading icon={<CircleHelp size={16} aria-hidden />} title={t('Reading the view', 'Как читать результат')} />
+      {onView.notes.map((n, i) => <p key={i}><MathText text={n} /></p>)}
+    </div>
+  );
+  const outputs = (
+    <Panel label={t('Station output', 'Результаты станции')} className="outputs">
+      <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
+        progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
+      {!instrument && snapshotStrip}
+      {!view ? (
+        <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
+      ) : 'error' in view ? (
+        <p className="station-status" role="alert">{t('The kernel rejected these parameters: ', 'Ядро отклонило эти параметры: ')}{view.error}</p>
+      ) : (
+        <>
+          {!instrument && formula}
+          {view.meet && <MeetStrip meet={view.meet} onFocus={setSeriesFocus} />}
+          {view.beam && <Beam beam={view.beam} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
+          {view.outcomes && outcome?.ok && <OutcomeFlight outcomes={view.outcomes} drawKey={outcome.job.seed} />}
+          {view.space && outcome?.ok && <OutcomeSpace space={view.space} drawKey={outcome.job.seed} />}
+          {view.constructions && outcome?.ok && <Constructions data={view.constructions} drawKey={outcome.job.seed} />}
+          {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} onFocusLine={setLineFocus} />}
+          {view.machine && outcome?.ok && <TrialsMachine machine={view.machine} drawKey={outcome.job.seed} />}
+          {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
+          {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
+          {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
+          {view.surface && <Surface3D surface={view.surface} />}
+          {view.series.length > 0 && (
+            <div className="chart-stage">
+              <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} domain={view.domain} focus={seriesFocus} width={paired ? 460 : undefined} />
+              {view.linked && <Chart series={view.linked.series} xLabel={view.linked.axes?.x} yLabel={view.linked.axes?.y} domain={view.linked.domain} height={paired ? 260 : 200} width={paired ? 460 : undefined} focus={seriesFocus} />}
+              <RidgeToggle draws={past} on={ridgeOn} onToggle={() => setRidgeOn((v) => !v)} />
+            </div>
+          )}
+          {ridgeOn && <Ridge draws={past} axes={view.axes} />}
+          {view.decisions && outcome?.ok && (
+            <DecisionZones decisions={view.decisions} drawKey={outcome.job.seed}
+              experimentKey={declared.filter((d) => !['truth', 'view', 'R'].includes(d.key)).map((d) => `${d.key}=${outcome.job.params[d.key]}`).join('&')} />
+          )}
+          <table className="readouts" aria-label={t('Readouts', 'Показания')}>
+            <thead><tr><th scope="col">{t('Quantity', 'Величина')}</th><th scope="col">{t('Observed', 'Опыт')}</th><th scope="col">{t('Theory', 'Теория')}</th><th scope="col"><span className="sr-only">{t('Track', 'Следить')}</span></th></tr></thead>
+            <tbody>
+              {view.readouts.map((r, i) => (
+                <tr key={r.key + i} data-tracked={r.key === trackKey || undefined}>
+                  <th scope="row"><MathText text={r.label} />{r.convention && <small><MathText text={r.convention} /></small>}</th>
+                  <td>{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
+                  <td>{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
+                  <td className="readout-track">
+                    {numeric(r.observed) && (
+                      <button type="button" aria-pressed={r.key === trackKey} aria-label={t(`Follow ${mathToPlain(r.label)} across draws`, `Следить за величиной ${mathToPlain(r.label)} по прогонам`)}
+                        title={t('Follow this quantity across draws', 'Следить за этой величиной по прогонам')} onClick={() => setTracked(r.key)}><Activity size={13} aria-hidden /></button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {instrument && formula}
+          {trackKey && <Trace draws={past} readoutKey={trackKey} kernel={station.kernel} />}
+          {!instrument && notes}
+        </>
+      )}
+    </Panel>
+  );
   return (
-    <div className="station-grid">
+    <div className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
+      {instrument && outputs}
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
-        <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={t('Parameters', 'Параметры')} />
+        <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
         <div className="parameter-body">
           {labelled.filter((p) => applies(p.when, params)).map((p) => {
             const choice = choicesOf(p);
@@ -348,79 +433,46 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               check={(v) => kernel.checkText?.(station.id, p.key, v) ?? null} translate={(s) => kernelText(station.kernel, s)}
               onChange={(v) => setTexts((x) => ({ ...x, [p.key]: v }))} />
           ))}
-          <SeedField seed={seed} onSeed={(v) => { setSeed(v); setDraws(0); }} />
+          {!instrument && seedField}
           <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 20 000 · 1/3 · π/4.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 20 000 · 1/3 · π/4.')}</p>
         </div>
-      </Panel>
-      <Panel label={t('Station output', 'Результаты станции')} className="outputs">
-        <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
-          progress={growing ? (grow + 1) / GROWTH.length : null} timeline={{ draw: draws + 1, reach, onDraw: goTo }} />
-        <SnapshotStrip snaps={snapViews} canTake={canTake} full={!freeSlot(snaps)} onTake={() => takeSnap.current()}
-          onToggle={(slot) => setSnaps((list) => list.map((x) => (x.slot === slot ? { ...x, hidden: !x.hidden } : x)))}
-          onRestore={restoreSnap} onRemove={(slot) => setSnaps((list) => list.filter((x) => x.slot !== slot))} />
-        {!view ? (
-          <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
-        ) : 'error' in view ? (
-          <p className="station-status" role="alert">{t('The kernel rejected these parameters: ', 'Ядро отклонило эти параметры: ')}{view.error}</p>
-        ) : (
+        {instrument && (
           <>
-            {view.formula && view.formula.length > 0 && (
-              <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group">
-                {view.formula.map((line, i) => <div key={i} className="live-formula-line" data-on={lineFocus === i || undefined}><Tex tex={line} display /></div>)}
-              </div>
-            )}
-            {view.meet && <MeetStrip meet={view.meet} onFocus={setSeriesFocus} />}
-            {view.beam && <Beam beam={view.beam} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
-            {view.outcomes && outcome?.ok && <OutcomeFlight outcomes={view.outcomes} drawKey={outcome.job.seed} />}
-            {view.space && outcome?.ok && <OutcomeSpace space={view.space} drawKey={outcome.job.seed} />}
-            {view.constructions && outcome?.ok && <Constructions data={view.constructions} drawKey={outcome.job.seed} />}
-            {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} onFocusLine={setLineFocus} />}
-            {view.machine && outcome?.ok && <TrialsMachine machine={view.machine} drawKey={outcome.job.seed} />}
-            {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
-            {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
-            {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
-            {view.surface && <Surface3D surface={view.surface} />}
-            {view.series.length > 0 && (
-              <div className="chart-stage">
-                <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} domain={view.domain} focus={seriesFocus} />
-                {view.linked && <Chart series={view.linked.series} xLabel={view.linked.axes?.x} yLabel={view.linked.axes?.y} domain={view.linked.domain} height={200} focus={seriesFocus} />}
-                <RidgeToggle draws={past} on={ridgeOn} onToggle={() => setRidgeOn((v) => !v)} />
-              </div>
-            )}
-            {ridgeOn && <Ridge draws={past} axes={view.axes} />}
-            {view.decisions && outcome?.ok && (
-              <DecisionZones decisions={view.decisions} drawKey={outcome.job.seed}
-                experimentKey={declared.filter((d) => !['truth', 'view', 'R'].includes(d.key)).map((d) => `${d.key}=${outcome.job.params[d.key]}`).join('&')} />
-            )}
-            <table className="readouts" aria-label={t('Readouts', 'Показания')}>
-              <thead><tr><th scope="col">{t('Quantity', 'Величина')}</th><th scope="col">{t('Observed', 'Опыт')}</th><th scope="col">{t('Theory', 'Теория')}</th><th scope="col"><span className="sr-only">{t('Track', 'Следить')}</span></th></tr></thead>
-              <tbody>
-                {view.readouts.map((r, i) => (
-                  <tr key={r.key + i} data-tracked={r.key === trackKey || undefined}>
-                    <th scope="row"><MathText text={r.label} />{r.convention && <small><MathText text={r.convention} /></small>}</th>
-                    <td>{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
-                    <td>{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
-                    <td className="readout-track">
-                      {numeric(r.observed) && (
-                        <button type="button" aria-pressed={r.key === trackKey} aria-label={t(`Follow ${mathToPlain(r.label)} across draws`, `Следить за величиной ${mathToPlain(r.label)} по прогонам`)}
-                          title={t('Follow this quantity across draws', 'Следить за этой величиной по прогонам')} onClick={() => setTracked(r.key)}><Activity size={13} aria-hidden /></button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            {trackKey && <Trace draws={past} readoutKey={trackKey} kernel={station.kernel} />}
-            {view.notes.length > 0 && (
-              <div className="station-notes">
-                <PanelHeading icon={<CircleHelp size={16} aria-hidden />} title={t('Reading the view', 'Как читать результат')} />
-                {view.notes.map((n, i) => <p key={i}><MathText text={n} /></p>)}
-              </div>
-            )}
+            <Disclosure title={t('Reproducibility & tools', 'Воспроизводимость и инструменты')}>
+              {seedField}
+              <AutoplayTools playback={playback} timeline={timeline} />
+              {snapshotStrip}
+            </Disclosure>
+            {notes && <Disclosure title={t('Why this happens', 'Почему так происходит')}>{notes}</Disclosure>}
           </>
         )}
       </Panel>
+      {!instrument && outputs}
     </div>
+  );
+}
+
+/** The width at which the instrument layout puts its two charts side by side (scene.css uses the same 1100px). */
+const WIDE = '(min-width: 1100px)';
+function useWide() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const media = window.matchMedia(WIDE);
+      media.addEventListener('change', onChange);
+      return () => media.removeEventListener('change', onChange);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
+/** A labelled fold for what a first look does not need; it stays in the DOM, so the URL state and keys keep working. */
+function Disclosure({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className="instrument-disclosure">
+      <summary>{title}</summary>
+      <div className="instrument-disclosure-body">{children}</div>
+    </details>
   );
 }
 

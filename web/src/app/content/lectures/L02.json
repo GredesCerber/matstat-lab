@@ -1,19 +1,20 @@
 {
   "lecture": 2,
-  "title": "Conditional probability and independence",
+  "title": "Conditional probability. Total probability and Bayes formulas",
   "scientists": [
     "bayes",
     "bernstein"
   ],
+  "status": "ready",
   "steps": [
     {
       "title": "Conditional probability",
-      "idea": "Knowing that $B$ happened shrinks the space of outcomes to $B$. The probability of $A$ given $B$ is the share of $B$ taken by $AB$.",
+      "idea": "**Definition.** The **conditional probability** $P(A \\mid B)$ of an event $A$ is its probability given that the event $B$ has occurred. Knowing that $B$ occurred narrows the outcomes down to $B$: of the $m_B$ outcomes of $B$, $A$ is favoured by the $m_{AB}$ outcomes of $AB$. The notion is used when the occurrence of one event changes the probability of the other.",
       "formula": [
-        "P(A \\mid B) = \\dfrac{P(AB)}{P(B)}, \\qquad P(B) > 0 \\qquad (6)"
+        "P(A \\mid B) = \\dfrac{m_{AB}}{m_B} = \\dfrac{P(AB)}{P(B)}, \\qquad P(B) > 0"
       ],
-      "example": "$n$ equally likely points, $k$ of them in $B$, $r$ in $AB$: $P(A \\mid B) = \\dfrac{r}{k} = \\dfrac{r/n}{k/n}$.",
-      "notes": "Formula (6) is a definition, not a theorem. Station check (seed 202, 4000 points): $P(A \\mid B) = 0.4$ exact, frequency 0.4110.",
+      "example": "Example. Two cards are drawn from a 36-card deck without returning the first. $A$ — the first card is an ace, $B$ — the second card is an ace.\nSolution. If $A$ occurred, 35 cards remain and 3 of them are aces: $P(B \\mid A) = 3/35$. Had the first card been returned, $P(B) = 4/36$ would not change.\nAnswer: $3/35$.",
+      "notes": "The formula is a definition, not a theorem. Station check (seed 202, 4000 points): exact $P(A \\mid B) = 0.4$, frequency 0.4110.",
       "experiment": {
         "station": "conditional",
         "seed": 202,
@@ -28,22 +29,22 @@
     },
     {
       "title": "Multiplication theorem",
-      "idea": "Rewriting (6) gives the probability of both events through a condition; it also holds when $P(B) = 0$.",
+      "idea": "**Theorem (multiplication).** The probability of the product of two events equals the probability of one of them times the conditional probability of the other, given that the first has occurred. **Corollary.** $P(A)\\,P(B \\mid A) = P(B)\\,P(A \\mid B)$.",
       "formula": [
-        "P(AB) = P(B)\\,P(A \\mid B) = P(A)\\,P(B \\mid A) \\qquad (7)"
+        "P(AB) = P(A)\\,P(B \\mid A) = P(B)\\,P(A \\mid B)"
       ],
-      "example": "Two cards from a 36-card deck: $P(\\text{both aces}) = \\dfrac{4}{36} \\cdot \\dfrac{3}{35} = \\dfrac{1}{105}$."
+      "example": "Example 1. A target must be hit twice. The first hit has probability 0.2; after the first hit the probability doubles. Find the probability that the first two shots destroy the target.\nSolution. $A$ — a hit with the first shot, $B$ — with the second. $P(A) = 0.2$, $P(B \\mid A) = 0.4$.\n$P(AB) = 0.2 \\cdot 0.4 = 0.08$.\nAnswer: 0.08.\n\nExample 2. Two cards from a 36-card deck: $P(\\text{both aces}) = \\dfrac{4}{36} \\cdot \\dfrac{3}{35} = \\dfrac{1}{105}$."
     },
     {
-      "title": "Independence, pairwise and mutual",
-      "idea": "$A$ does not depend on $B$ when the condition changes nothing; by (7) this is the product rule of lecture 1. Events are mutually independent when the product rule holds for every subfamily. Pairwise independence is not enough (Bernstein's example).",
+      "title": "Independence: pairwise and mutual",
+      "idea": "**Definition.** An event $A$ is **independent** of $B$ if the occurrence of $B$ does not change the probability of $A$. Independence is mutual: if $A$ does not depend on $B$, then $B$ does not depend on $A$, and the multiplication theorem becomes $P(AB) = P(A)P(B)$. Several events are **independent in aggregate** if this rule holds for every group of them. Pairwise independence is not enough: Bernstein's example.",
       "formula": [
-        "P(A \\mid B) = P(A) \\qquad (8)",
+        "P(A \\mid B) = P(A) \\iff P(AB) = P(A)\\,P(B)",
         "P(AB) = P(A)P(B), \\quad P(AC) = P(A)P(C), \\quad P(BC) = P(B)P(C)",
         "\\text{but}\\quad P(ABC) = \\tfrac14 \\ne P(A)\\,P(B)\\,P(C) = \\tfrac18"
       ],
-      "example": "A tetrahedron with faces red, green, blue and one face in all three colours. Each colour shows with probability $1/2$, each pair with $1/4$, all three also with $1/4$.",
-      "notes": "The lecture only names the example; the tetrahedron is Bernstein's own. Station check (seed 1928, 4000 throws): pairwise yes, mutual no; $P(ABC) = 0.25$ exact, frequency 0.2575.",
+      "example": "Example (Bernstein's tetrahedron). Its faces are red, green, blue and one three-coloured. $A$, $B$, $C$ — the face that falls has red, green, blue.\nSolution. Each colour is on 2 faces of 4: $P = 1/2$. Each pair of colours is only on the three-coloured face: $P = 1/4 = \\tfrac12 \\cdot \\tfrac12$, so the events are pairwise independent. All three colours: also $1/4$, not $1/8$.\nAnswer: pairwise independent, but dependent in aggregate.",
+      "notes": "Station check (seed 1928, 4000 throws): pairwise yes, mutually no; exact $P(ABC) = 0.25$, frequency 0.2575.",
       "scientists": [
         "bernstein"
       ],
@@ -58,13 +59,13 @@
       }
     },
     {
-      "title": "Total probability",
-      "idea": "Split $A$ by pairwise disjoint hypotheses $B_1, \\ldots, B_n$ such that $A$ happens together with exactly one of them, and add up the paths that lead to $A$.",
+      "title": "Total probability formula",
+      "idea": "The formula is used when a trial falls into two stages: first the conditions of the trial are drawn, then its result. Suppose we can make $n$ mutually exclusive assumptions (**hypotheses**) $H_1, \\ldots, H_n$ about the conditions, forming a complete group, and the event $A$ can occur only together with one of them. Then $A = H_1A + \\dots + H_nA$, the terms are incompatible, and by the addition and multiplication theorems:",
       "formula": [
-        "P(A) = \\sum_{k=1}^{n} P(B_k)\\, P(A \\mid B_k) \\qquad (9)"
+        "P(A) = \\sum_{i=1}^{n} P(H_i)\\, P(A \\mid H_i), \\qquad \\sum_{i=1}^{n} P(H_i) = 1"
       ],
-      "example": "Priors $0.5, 0.3, 0.2$ and likelihoods $0.2, 0.5, 0.9$: $P(A) = 0.1 + 0.15 + 0.18 = 0.43$.",
-      "notes": "The hypotheses need not form a complete group; it is enough that their union contains $A$. When they do, $\\sum_k P(B_k) = 1$ is a useful check. Station check (seed 118, 4000 particles): $P(A) = 0.43$ exact, share 0.4188.",
+      "example": "Example. There are two identical boxes of pencils. The first has 2 green and 1 blue pencil, the second 1 green and 3 blue. A box is chosen at random and a pencil is taken from it. What is the probability of a green pencil?\nSolution. $H_i$ — the $i$-th box is chosen, $P(H_1) = P(H_2) = 1/2$. $P(A \\mid H_1) = 2/3$, $P(A \\mid H_2) = 1/4$.\n$P(A) = \\tfrac12 \\cdot \\tfrac23 + \\tfrac12 \\cdot \\tfrac14 = \\tfrac{11}{24} \\approx 0.458$.\nAnswer: $11/24$.",
+      "notes": "The station's tree uses prior probabilities $0.5, 0.3, 0.2$ and likelihoods $0.2, 0.5, 0.9$: $P(A) = 0.1 + 0.15 + 0.18 = 0.43$. Station check (seed 118, 4000 particles): exact 0.43, share 0.4188. The sum $\\sum P(H_i) = 1$ is a check of the calculation.",
       "experiment": {
         "station": "bayes-tree",
         "seed": 118,
@@ -80,21 +81,22 @@
       }
     },
     {
-      "title": "An even face, two ways",
-      "idea": "A fair die. Formula (9) gives the same answer for different choices of hypotheses, as long as they cover $A$.",
+      "title": "Problem: balls moved between urns",
+      "idea": "A typical problem of the teacher's practice: the hypotheses are what was moved, the event is what was drawn afterwards. First list the hypotheses, then their probabilities, then the conditional probabilities, and only then substitute into the formula.",
       "formula": [
-        "P(\\text{even}) = \\tfrac16 \\cdot 1 + \\tfrac16 \\cdot 1 + \\tfrac16 \\cdot 1 = \\tfrac16 \\cdot 1 + \\tfrac16 \\cdot 1 + \\tfrac23 \\cdot \\tfrac14 = \\tfrac12"
+        "P(A) = \\tfrac{2}{15} \\cdot \\tfrac{5}{10} + \\tfrac{8}{15} \\cdot \\tfrac{6}{10} + \\tfrac{5}{15} \\cdot \\tfrac{7}{10} = \\tfrac{31}{50}"
       ],
-      "example": "Way 1: $B_2, B_4, B_6$ are the faces 2, 4, 6 (their probabilities add up to $1/2$, not 1). Way 2: $B_2 = \\{2\\}$, $B_4 = \\{4\\}$, $B_6 = \\{1, 3, 5, 6\\}$, a complete group."
+      "example": "Example. The first urn has 4 red and 6 blue balls, the second 3 red and 5 blue. Two balls are moved from the first urn to the second, then one ball is drawn from the second. What is the probability that it is blue?\nSolution. Hypotheses forming a complete group: $H_1$ — two red balls were moved, $H_2$ — one red and one blue, $H_3$ — two blue.\n$P(H_1) = \\tfrac{4}{10} \\cdot \\tfrac39 = \\tfrac{2}{15}$, $P(H_2) = \\tfrac{4}{10} \\cdot \\tfrac69 + \\tfrac{6}{10} \\cdot \\tfrac49 = \\tfrac{8}{15}$, $P(H_3) = \\tfrac{6}{10} \\cdot \\tfrac59 = \\tfrac{5}{15}$.\nThe second urn now has 10 balls: $P(A \\mid H_1) = \\tfrac{5}{10}$, $P(A \\mid H_2) = \\tfrac{6}{10}$, $P(A \\mid H_3) = \\tfrac{7}{10}$.\nAnswer: $P(A) = 31/50 = 0.62$.",
+      "notes": "Check: $\\tfrac{2}{15} + \\tfrac{8}{15} + \\tfrac{5}{15} = 1$. With one ball moved instead of two the answer is $\\tfrac{4}{10} \\cdot \\tfrac59 + \\tfrac{6}{10} \\cdot \\tfrac69 = \\tfrac{28}{45} \\approx 0.622$."
     },
     {
       "title": "Bayes formula",
-      "idea": "After $A$ is observed, the prior weights of the hypotheses are replaced by posterior ones: each path to $A$ divided by all of them.",
+      "idea": "If there are mutually exclusive hypotheses $H_1, \\ldots, H_n$ covering all cases, and the probabilities of the event $A$ under each are known, the Bayes formula gives the probability that the hypothesis $H_k$ is true, given that $A$ has occurred. The prior probabilities $P(H_k)$ are replaced by the posterior ones $P(H_k \\mid A)$.",
       "formula": [
-        "P(B_k \\mid A) = \\dfrac{P(B_k)\\, P(A \\mid B_k)}{\\sum\\limits_{i=1}^{n} P(B_i)\\, P(A \\mid B_i)}, \\qquad k = 1, \\ldots, n \\qquad (10)"
+        "P(H_k \\mid A) = \\dfrac{P(H_k)\\, P(A \\mid H_k)}{\\sum\\limits_{i=1}^{n} P(H_i)\\, P(A \\mid H_i)}, \\qquad k = 1, \\ldots, n"
       ],
-      "example": "Priors $0.5, 0.3, 0.2$ and likelihoods $0.02, 0.05, 0.1$: $P(A) = 0.045$, posteriors $2/9, 1/3, 4/9$. The least likely hypothesis a priori becomes the most likely.",
-      "notes": "Station check (seed 1763, 4000 trials): $P(B_3 \\mid A) = 0.4444$ exact, observed 0.4351; posteriors sum to 1.",
+      "example": "Example. Three identical boxes: the first has 20 white balls, the second 10 white and 10 black, the third 20 black. A white ball was drawn from a box chosen at random. Find the probability that it came from the first, second, third box.\nSolution. $H_1, H_2, H_3$ — the box is chosen, $P(H_i) = 1/3$; $A$ — a white ball. $P(A \\mid H_1) = 1$, $P(A \\mid H_2) = 1/2$, $P(A \\mid H_3) = 0$.\n$P(A) = \\tfrac13 \\cdot 1 + \\tfrac13 \\cdot \\tfrac12 + 0 = \\tfrac12$.\n$P(H_1 \\mid A) = \\dfrac{1/3}{1/2} = \\dfrac23$, $P(H_2 \\mid A) = \\dfrac{1/6}{1/2} = \\dfrac13$, $P(H_3 \\mid A) = 0$.\nAnswer: $2/3$, $1/3$, $0$.",
+      "notes": "Station example: priors $0.5, 0.3, 0.2$ and likelihoods $0.02, 0.05, 0.1$ give $P(A) = 0.045$ and posteriors $2/9, 1/3, 4/9$: the least probable hypothesis before the trial becomes the most probable after it. Station check (seed 1763, 4000 trials): exact $P(H_3 \\mid A) = 0.4444$, observed 0.4351.",
       "scientists": [
         "bayes"
       ],
@@ -108,13 +110,13 @@
       }
     },
     {
-      "title": "The guessing student",
-      "idea": "A student solves the problem with probability $p$; otherwise picks one of 5 answers at random. Given a correct answer, how likely is it that it was a guess?",
+      "title": "The student who guessed",
+      "idea": "A student solves a problem with probability $p$; otherwise the student picks one of 5 answers at random. The answer is correct. What is the probability that it was guessed?",
       "formula": [
-        "P(B_2 \\mid A) = \\dfrac{(1-p)\\cdot\\frac15}{p \\cdot 1 + (1-p)\\cdot\\frac15} = \\dfrac{1-p}{4p+1}"
+        "P(H_2 \\mid A) = \\dfrac{(1-p)\\cdot\\frac15}{p \\cdot 1 + (1-p)\\cdot\\frac15} = \\dfrac{1-p}{4p+1}"
       ],
-      "example": "$p = 0.6$: $\\dfrac{0.4}{3.4} \\approx 0.1176$. The lecture derives $\\dfrac{1-p}{4p+1}$ correctly but prints $\\dfrac{p}{4p+1}$ in the last line: a typo.",
-      "notes": "Checks: $p = 0$ gives 1 (always a guess), $p = 1$ gives 0. Station check (seed 7, 4000 students): exact 0.1176, observed 0.1148.",
+      "example": "Solution. $H_1$ — the student solved the problem, $P(H_1) = p$; $H_2$ — guessed, $P(H_2) = 1 - p$; $A$ — the answer is correct, $P(A \\mid H_1) = 1$, $P(A \\mid H_2) = 1/5$. By the Bayes formula we get the line above.\nFor $p = 0.6$: $\\dfrac{0.4}{3.4} \\approx 0.1176$.\nAnswer: about 0.12.\nCheck the limits: $p = 0$ gives 1 (always a guess), $p = 1$ gives 0.",
+      "notes": "Trap: the numerator is $1 - p$, not $p$; a misprint $\\dfrac{p}{4p+1}$ is easy to catch with the limit $p = 1$. Station check (seed 7, 4000 students): exact 0.1176, observed 0.1148.",
       "experiment": {
         "station": "bayes",
         "seed": 7,
@@ -127,11 +129,10 @@
       }
     },
     {
-      "title": "Check yourself",
-      "idea": "Three questions for the class.",
-      "example": "1. $P(A) = 0.5$, $P(B) = 0.4$, $P(AB) = 0.1$. Find $P(A \\mid B)$; are $A$ and $B$ independent?\n2. Two urns: the first has 2 white and 3 black balls, the second 4 white and 1 black. An urn is chosen by a coin toss and a ball is drawn. Find $P(\\text{white})$.\n3. In question 2 the ball is white. Which urn is more likely now?",
-      "notes": "Answers. 1: $0.25$; dependent, since $0.1 \\ne 0.2$. 2: $\\tfrac12 \\cdot \\tfrac25 + \\tfrac12 \\cdot \\tfrac45 = 0.6$. 3: the second: $P = 0.4/0.6 = 2/3$."
+      "title": "Lecture summary. Problems",
+      "idea": "The conditional probability $P(A \\mid B)$ is the probability of $A$ once $B$ is known to have occurred. The multiplication theorem $P(AB) = P(A)P(B \\mid A)$ becomes $P(A)P(B)$ for independent events; pairwise independence does not give independence in aggregate. The total probability formula adds the paths to $A$ through the hypotheses; Bayes' formula turns prior probabilities of hypotheses into posterior ones. Next: a trial repeated many times — the Bernoulli scheme.",
+      "example": "1. Two shooters fire once each, hitting with probabilities 0.6 and 0.7. Find the probabilities of: at least one hit; exactly one hit; two hits; no hits.\n2. Of five rifles 3 are sniper rifles (hit probability 0.99) and 2 ordinary (0.7). A rifle is chosen at random and fired. Find the probability of a hit.\n3. The first factory makes 60% of a firm's batteries with 3% defects, the second the rest with 20% defects. A battery taken at random is defective. Which factory more likely made it?",
+      "notes": "Answers. 1: $0.88$; $0.6 \\cdot 0.3 + 0.4 \\cdot 0.7 = 0.46$; $0.42$; $0.12$ (and $0.88 + 0.12 = 1$: opposite events). 2: $0.6 \\cdot 0.99 + 0.4 \\cdot 0.7 = 0.874$. 3: $P(A) = 0.6 \\cdot 0.03 + 0.4 \\cdot 0.2 = 0.098$; $P(H_2 \\mid A) = 0.08/0.098 \\approx 0.82$, the second factory."
     }
-  ],
-  "status": "ready"
+  ]
 }
