@@ -6,7 +6,7 @@ import { stationHash } from './route';
 import { MathText, mathToPlain } from '../math';
 import { StationMiniature } from './miniature';
 import { readPreview } from './preview-cache.mjs';
-import { t } from '../i18n';
+import { kernelText, t } from '../i18n';
 
 function browserStorage(): Storage | null {
   try {
@@ -29,12 +29,14 @@ function shortValue(value: number) {
 export function StationCard({ station, active }: { station: KernelStation; active: boolean }) {
   const ready = kernelAvailable(station.kernel);
   const [saved] = useState(() => readPreview(browserStorage(), station.id));
+  // A saved key label keeps its language of the day it was saved in; translate the known prefix and the kernel's own table.
+  const keyLabel = (label: string) => kernelText(station.kernel, label).replace(/^Your experiment\b/, t('Your experiment', 'Ваш опыт'));
   const provenance = saved
     ? t(`Saved run · seed ${saved.seed} · n=${saved.size}`, `Сохранённый прогон · зерно ${saved.seed} · n=${saved.size}`)
-    : t('Demo', 'Демонстрация');
+    : t('Demonstration', 'Демонстрация');
   const figure = saved
-    ? t(`Saved run of ${station.name}: ${saved.key.label} = ${shortValue(saved.key.value)}, seed ${saved.seed}, n=${saved.size}`,
-        `Сохранённый прогон: ${station.name}: ${saved.key.label} = ${shortValue(saved.key.value)}, зерно ${saved.seed}, n=${saved.size}`)
+    ? t(`Saved run of ${station.name}: ${keyLabel(saved.key.label)} = ${shortValue(saved.key.value)}, seed ${saved.seed}, n=${saved.size}`,
+        `Сохранённый прогон: ${station.name}: ${keyLabel(saved.key.label)} = ${shortValue(saved.key.value)}, зерно ${saved.seed}, n=${saved.size}`)
     : t(`Demo of ${station.name}, not a run`, `Демонстрация: ${station.name}, не прогон`);
   return (
     <a
@@ -52,7 +54,7 @@ export function StationCard({ station, active }: { station: KernelStation; activ
       </span>
       <StationMiniature id={station.id} label={figure} marks={saved?.marks} />
       {saved && (
-        <span className="station-card-key" data-testid="station-card-key">{`${saved.key.label} = ${shortValue(saved.key.value)}`}</span>
+        <span className="station-card-key" data-testid="station-card-key">{`${keyLabel(saved.key.label)} = ${shortValue(saved.key.value)}`}</span>
       )}
       <span className="station-card-summary"><MathText text={station.summary} /></span>
       <span className="orbit-preview-provenance">
