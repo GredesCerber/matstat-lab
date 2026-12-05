@@ -233,7 +233,8 @@ export function validateRoster(value: unknown): string[] {
       if (typeof p.author !== 'string' || typeof p.date !== 'string') errors.push(`${s.slug}: portrait.author and portrait.date must be text (empty when unknown)`);
       if (!PORTRAIT_LICENSES.test(p.license ?? '')) errors.push(`${s.slug}: portrait.license "${p.license}" is not a free licence`);
       if (!/^https:\/\/\S+$/.test(p.source ?? '')) errors.push(`${s.slug}: portrait.source must be the https page of the original`);
-      if (p.license?.startsWith('CC BY') && !isText(p.author)) errors.push(`${s.slug}: a ${p.license} portrait needs its author for attribution`);
+      // every record is attributed to its author, public domain included: the source line is what the reader sees
+      if (!isText(p.author)) errors.push(`${s.slug}: a ${p.license} portrait needs its author for attribution`);
     }
     if (!Array.isArray(s.lectures) || !s.lectures.length || !s.lectures.every((n) => Number.isInteger(n) && n >= 1 && n <= 12))
       errors.push(`${s.slug}: lectures must list numbers from 1 to 12`);

@@ -44,8 +44,9 @@ function ScientistCard({ slug, order }: { slug: string; order: number }) {
           <b>{scientistText(slug, 'name', person.name)}</b> <span>{person.years}</span>
         </p>
         <p className="scientist-card-line"><MathText text={scientistText(slug, 'contribution', person.contribution)} /></p>
+        {/* every card with a portrait carries its attribution (CC BY-SA needs it), collapsed or not */}
+        {person.portrait && <p className="scientist-card-source"><PortraitSource photo={person.portrait} /></p>}
         {open && more && <p className="scientist-card-more"><MathText text={more} /></p>}
-        {open && person.portrait && <p className="scientist-card-source"><PortraitSource photo={person.portrait} /></p>}
         {(more || person.portrait) && (
           <button type="button" className="scientist-card-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? T.less : T.more} <ChevronDown size={12} aria-hidden="true" />

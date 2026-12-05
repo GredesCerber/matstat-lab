@@ -56,9 +56,11 @@ export function Portrait({ slug, variant = 'plate', caption = variant === 'plate
     if (!photo) return setPhase('missing');
     let live = true;
     setPhase('loading');
-    Promise.all([decode(portraitUrl(photo.file)), reduced ? Promise.resolve(true) : decode(ditherUrl(photo.file))]).then(([ok]) => {
+    Promise.all([decode(portraitUrl(photo.file)), reduced ? Promise.resolve(true) : decode(ditherUrl(photo.file))]).then(([photoOk, ditherOk]) => {
       if (!live) return;
-      setPhase(!ok ? 'missing' : reduced ? 'still' : 'reveal');
+      // No photo: an empty record. No dithered twin: the still photo is shown without the reveal, so the
+      // plate never renders a broken background (the reduced-motion path shows the same still plate).
+      setPhase(!photoOk ? 'missing' : reduced || !ditherOk ? 'still' : 'reveal');
     });
     return () => {
       live = false;
@@ -128,13 +130,19 @@ export function Portrait({ slug, variant = 'plate', caption = variant === 'plate
   );
 }
 
-/** Author, date and licence of the image, linked to its source page (attribution for CC BY-SA files). */
+/**
+ * Author, date and licence of the image, linked to its source page (attribution for CC BY-SA files), then the
+ * record's note when it has one (e.g. a doubtful attribution). Both lines share the source style.
+ */
 export function PortraitSource({ photo }: { photo: NonNullable<Scientist['portrait']> }) {
   const en = getLang() === 'en';
   return (
-    <a className="ap-source" translate="no" href={photo.source} target="_blank" rel="noreferrer noopener">
-      {photo.author || t('unknown author', 'автор неизвестен')}{photo.date ? `, ${portraitDate(photo.date)}` : ''} · {en || photo.license !== 'Public domain' ? photo.license : 'общественное достояние'}
-    </a>
+    <>
+      <a className="ap-source" translate="no" href={photo.source} target="_blank" rel="noreferrer noopener">
+        {photo.author || t('unknown author', 'автор неизвестен')}{photo.date ? `, ${portraitDate(photo.date)}` : ''} · {en || photo.license !== 'Public domain' ? photo.license : 'общественное достояние'}
+      </a>
+      {photo.note && <span className="ap-source ap-note" translate="no">{photo.note}</span>}
+    </>
   );
 }
 

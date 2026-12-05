@@ -97,13 +97,15 @@ test('every portrait in the roster has its print and dithered twin; no ASCII slo
 
 test('portrait records name a known kind, a free licence, the author an attribution licence needs, and the source page', () => {
   const ok = { slug: 'x', name: 'X', years: '1–2', lectures: [1], contribution: 'c' };
-  const portrait = { file: 'x.webp', kind: 'painting', author: '', date: '', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:X.jpg' };
+  const portrait = { file: 'x.webp', kind: 'painting', author: 'Jane Doe', date: '', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:X.jpg' };
   assert.deepEqual(validateRoster({ scientists: [{ ...ok, portrait }] }), []);
   const bad = (p) => validateRoster({ scientists: [{ ...ok, portrait: { ...portrait, ...p } }] });
+  assert.ok(bad({ author: '' }).length, 'public domain still names its author');
+  assert.ok(bad({ author: '  ' }).length, 'a blank author is no author');
   assert.ok(bad({ file: 'y.webp' }).length, 'file is named after the slug');
   assert.ok(bad({ kind: 'selfie' }).length, 'unknown kind');
   assert.ok(bad({ license: 'All rights reserved' }).length, 'not a free licence');
-  assert.ok(bad({ license: 'CC BY-SA 4.0' }).length, 'CC BY-SA needs the author');
+  assert.ok(bad({ license: 'CC BY-SA 4.0', author: '' }).length, 'CC BY-SA needs the author');
   assert.deepEqual(bad({ license: 'CC BY-SA 2.0 DE', author: 'Konrad Jacobs' }), []);
   assert.ok(bad({ source: 'commons.wikimedia.org/x' }).length, 'source is an https page');
   for (const s of roster.scientists.filter((s) => s.portrait)) assert.ok(s.portrait.kind in PORTRAIT_KINDS, s.slug);

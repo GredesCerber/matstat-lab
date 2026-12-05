@@ -303,6 +303,11 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+.ap-note {
+  display: block;
+  margin-top: 2px;
+  text-decoration: none;
+}
 .archive-portrait:is([data-state='loading'], [data-state='reveal']) .ap-caption > * {
   animation: ap-rise 520ms var(--ease) both;
 }
@@ -345,5 +350,11 @@
   .archive-portrait .ap-caption > * {
     animation: none !important;
     transition: none !important;
+  }
+  /* the develop layer is fully opaque without the animation, whatever --dev holds */
+  .archive-portrait .ap-develop {
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
