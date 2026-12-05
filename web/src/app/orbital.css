@@ -312,7 +312,7 @@
 }
 .orbit-preview-label {
   color: #eee;
-  font: 550 clamp(12px, 0.9vw, 22px) var(--sans);
+  font: 550 clamp(13px, 1.04vw, 22px) var(--sans);
   letter-spacing: -0.025em;
 }
 .orbit-preview-chart {
