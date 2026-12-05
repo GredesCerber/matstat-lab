@@ -15,8 +15,8 @@ export function dice(map, a, b, seed, n) {
   for (let i = 0; i < n; i++) { picks[i] = Math.floor(uni(seed, 116, i) * 36); xs[i] = values[picks[i]]; }
   return { values, support, pmf, picks, xs, mean: values.reduce((p, q) => p + q, 0) / 36 };
 }
-/** F(x) = P(X ≤ x) of the dice variable: the sum of p_k over x_k ≤ x. */
-export const diceF = ({ support, pmf }, x) => support.reduce((s, v, i) => (v <= x ? s + pmf[i] : s), 0);
+/** F(x) = P(X < x) of the dice variable (the course's convention): the sum of p_k over x_k < x. */
+export const diceF = ({ support, pmf }, x) => support.reduce((s, v, i) => (v < x ? s + pmf[i] : s), 0);
 export const diceJump = ({ support, pmf }, x) => { const i = support.indexOf(x); return i < 0 ? 0 : pmf[i]; };
 
 /** A continuous law of the station (1 uniform, 2 exponential, 3 normal) and n draws on its stream. */
@@ -27,9 +27,9 @@ export function continuous(source, seed, n) {
 /** The area under the density to the left of x, by the station's own quadrature. */
 export const areaLeft = (law, x) => trapezoid(law.pdf, law.from, Math.min(x, law.to), 4000);
 
-/** Empirical F_n(x), the share of values exactly x and the mean, over the first `count` values. */
+/** Empirical F_n(x) = share of values below x, the share of values exactly x and the mean, over the first `count` values. */
 export function empirical(xs, x, count = xs.length) {
-  let le = 0, eq = 0, s = 0;
-  for (let i = 0; i < count; i++) { if (xs[i] <= x) le++; if (xs[i] === x) eq++; s += xs[i]; }
-  return count ? { F: le / count, jump: eq / count, mean: s / count } : { F: null, jump: null, mean: null };
+  let lt = 0, eq = 0, s = 0;
+  for (let i = 0; i < count; i++) { if (xs[i] < x) lt++; if (xs[i] === x) eq++; s += xs[i]; }
+  return count ? { F: lt / count, jump: eq / count, mean: s / count } : { F: null, jump: null, mean: null };
 }

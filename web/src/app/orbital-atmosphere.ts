@@ -4,7 +4,6 @@ type Point = { x: number; y: number; depth: number };
 const turn = Math.PI * 2;
 const craft = [
   {
-    callSign: 'ARRAY',
     phase: 3.25,
     rate: 0.12,
     tilt: -0.58,
@@ -13,7 +12,6 @@ const craft = [
     art: [' .---. +-+ .---. ', ' |:|:|=[*]=|:|:| ', ' *---* +-+ *---* ', '        |        '],
   },
   {
-    callSign: 'RELAY',
     phase: 0.76,
     rate: -0.088,
     tilt: 0.65,
@@ -22,7 +20,6 @@ const craft = [
     art: ['   .-.   ', '  ( @ )  ', '   \\|/   ', '  -[#]-  ', '   / \\   '],
   },
   {
-    callSign: 'PROBE',
     phase: 0.32,
     rate: 0.103,
     tilt: -1.19,
@@ -140,10 +137,6 @@ export function drawSatellites(ctx: CanvasRenderingContext2D, scene: Scene, fron
       cross(ctx, lightX + 1, lightY + 1, 4);
     }
     ctx.globalAlpha = 1;
-    if (radius > 148) {
-      ctx.fillStyle = '#bcbcbc';
-      ctx.fillText(node.callSign, x, y + artHeight + 3);
-    }
   }
   ctx.restore();
 }

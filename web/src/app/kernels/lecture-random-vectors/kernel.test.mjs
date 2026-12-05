@@ -416,27 +416,27 @@ test('#131 dice mapping: X(ω) on 36 outcomes stacks into the exact law', () => 
   assert.equal(o.counts.reduce((a, b) => a + b, 0), 3600);
   assert.equal(o.picks.length, K.FLIGHTS);
   assert.ok(o.picks.every((k) => Number.isInteger(k) && k >= 0 && k < 36));
-  close(readout(res, 'F').theory, 21 / 36, 1e-6, 'F(7) = 21/36');
-  close(readout(res, 'F').observed, 21 / 36, 4 * Math.sqrt((21 / 36) * (15 / 36) / 3600), 'sample share');
-  assert.ok(res.formula[0].includes('\\dfrac{21}{36}'));
+  close(readout(res, 'F').theory, 15 / 36, 1e-6, 'F(7) = P(X < 7) = 15/36');
+  close(readout(res, 'F').observed, 15 / 36, 4 * Math.sqrt((15 / 36) * (21 / 36) / 3600), 'sample share');
+  assert.ok(res.formula[0].includes('\\dfrac{15}{36}'));
 });
 
-test('#131 discrete CDF: right-continuous steps with jumps p_k', () => {
+test('#131 discrete CDF: left-continuous steps F(x) = P(X < x) with jumps p_k', () => {
   for (const map of [0, 1, 2, 3, 4]) {
     const res = K.run({ ...defaults('cdf'), source: 0, map, n: 200 }, { seed: 1, station: 'cdf' });
     const { support, pmf } = res.outcomes;
-    const cdf = res.linked.series.find((s) => s.id === 'cdf'), open = res.linked.series.find((s) => s.id === 'cdf-open');
+    const cdf = res.linked.series.find((s) => s.id === 'cdf'), closed = res.linked.series.find((s) => s.id === 'cdf-closed');
     assert.deepEqual(cdf.x, support);
     for (let i = 0; i < support.length; i++) {
-      close(cdf.y[i] - open.y[i], pmf[i], 2e-5, `map ${map}: jump at ${support[i]}`);
-      if (i) close(open.y[i], cdf.y[i - 1], 2e-5, `map ${map}: flat between values`);
+      close(cdf.y[i] - closed.y[i], pmf[i], 2e-5, `map ${map}: jump at ${support[i]}`);
+      if (i) close(closed.y[i], cdf.y[i - 1], 2e-5, `map ${map}: flat between values`);
     }
     close(cdf.y.at(-1), 1, 1e-9, 'F reaches 1');
-    // Between two values F does not move; at a value it already includes the jump.
+    // Between two values F does not move; at a value it does not yet include the jump.
     const at = (x) => readout(K.run({ ...defaults('cdf'), source: 0, map, x, n: 10 }, { seed: 1, station: 'cdf' }), 'F').theory;
     const v = support[Math.floor(support.length / 2)];
-    close(at(v), cdf.y[support.indexOf(v)], 2e-6, 'F(x_k) includes the jump');
-    close(at(v - 0.05), open.y[support.indexOf(v)], 2e-6, 'just left of x_k');
+    close(at(v), closed.y[support.indexOf(v)], 2e-6, 'F(x_k) = P(X < x_k) excludes the jump');
+    close(at(v + 0.05), cdf.y[support.indexOf(v)], 2e-6, 'just right of x_k');
   }
 });
 

@@ -36,9 +36,9 @@ test('Bernoulli: the frequency view gives 13 530 trials with the exact quantile,
 test('Bernoulli opens with the lecture numbers from lectures 3 and 9', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#lecture/3/8');
-  await page.getByRole('link', { name: /Open example 2b/ }).first().click();
+  await page.getByRole('link', { name: /Count 70 to 100 defective parts/ }).first().click();
   await expect(page).toHaveURL(/#station\/bernoulli\?seed=5000&/);
-  await expect(page.getByTestId('station-dock').getByRole('group', { name: 'Live formula' })).toContainText('0.5375');
+  await expect(page.getByTestId('station-dock').getByRole('group', { name: 'Live formula' })).toContainText('0.8881');
 });
 
 // #115: each row of n trials collapses into one count k that drops onto the pile.
