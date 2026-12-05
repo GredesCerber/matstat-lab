@@ -150,6 +150,9 @@ function StationApp() {
           <KernelStation station={station} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps}
             onState={(seed, params, texts, snaps) => {
               // Replace, not push: autoplay draws must not flood the back button, and no hashchange re-mounts the station.
+              // A result that lands after the address has moved on (the way back to the lecture was followed while the
+              // lazily loaded station was still running) must not pull the address back to the station.
+              if (parseRoute(window.location.hash).station !== station.id) return;
               const hash = stationHash(station.id, seed, params, back, texts, snaps);
               if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
             }} />
