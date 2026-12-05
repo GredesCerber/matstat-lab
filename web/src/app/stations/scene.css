@@ -12,6 +12,9 @@ html:has(.orbital-lab) body {
 }
 .orbital-lab {
   display: grid;
+  /* #349: one column as wide as the window; without minmax(0, …) the column took the min-content width of the scene
+     (about 1130 px), so a narrow desktop window clipped the heading, the right cards and the sample bar. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   min-height: 0;
@@ -19,6 +22,7 @@ html:has(.orbital-lab) body {
 }
 .orbital-lab > .lab-spread {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
   min-height: 0;
