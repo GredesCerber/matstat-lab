@@ -54,7 +54,7 @@ test('the 3D surface stops in a hidden tab and off screen, and turns again when 
 
 test('the cube stops turning in a hidden tab and off screen', async ({ page }) => {
   await page.goto('/#station/darts?seed=3&view=4&dim=3&N=8000');
-  const svg = page.getByTestId('station-dock').locator('figure.board--cube svg');
+  const svg = page.getByTestId('station-dock').locator('figure.board--cube svg[data-yaw]');
   await expect(svg.locator('.cube-dot')).toHaveCount(1200, { timeout: 15000 });
   const yaw = () => svg.getAttribute('data-yaw');
   await hide(page, true);

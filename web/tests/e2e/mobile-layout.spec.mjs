@@ -125,7 +125,7 @@ test('vertical touch on the globe scrolls without grabbing the horizontal drag',
 test('the 3D surface and cube allow vertical scrolling and horizontal rotation', async ({ page }) => {
   for (const [path, selector] of [
     ['/#station/scatter?seed=7&rho=0.6', '.surface-svg'],
-    ['/#station/darts?seed=3&view=4&dim=3&N=8000', '.board--cube svg'],
+    ['/#station/darts?seed=3&view=4&dim=3&N=8000', '.board--cube svg[data-yaw]'],
   ]) {
     await page.goto(path);
     const body = page.getByTestId('station-dock').locator('.scene-dock-body');
