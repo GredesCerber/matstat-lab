@@ -10,7 +10,8 @@ import { companionExamples, companionFor, formulaApplies } from '../../src/app/s
 import { INTERPRETATION_LABELS } from '../../src/app/stations/interpretation-labels.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const map = JSON.parse(readFileSync(fileURLToPath(new URL('../../../docs/research/scientific-companion-map.json', import.meta.url)), 'utf8'));
+// A copy of docs/research/scientific-companion-map.json; tests/acceptance checks the copy matches the source.
+const map = JSON.parse(readFileSync(fileURLToPath(new URL('../fixtures/scientific-companion-map.json', import.meta.url)), 'utf8'));
 const catalog = [...readFileSync(root + 'src/app/stations/catalog.ts', 'utf8').matchAll(/id: '([a-z-]+)', name:/g)].map((m) => m[1]);
 const lecture = (n) => JSON.parse(readFileSync(root + `src/app/content/lectures/L${String(n).padStart(2, '0')}.json`, 'utf8'));
 const norm = (x) => String(x).toLowerCase().replace(/\$|\\[a-z]+|[^a-z0-9]+/g, '');
