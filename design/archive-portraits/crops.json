@@ -1,0 +1,176 @@
+{
+ "bayes": {
+  "file": "bayes.gif",
+  "cx": 146.5,
+  "cy": 85.5,
+  "fw": 99.0,
+  "zoom": 3.0,
+  "floor": 0.0,
+  "r": 0.82
+ },
+ "bernoulli-jacob": {
+  "file": "bernoulli-jacob.jpg",
+  "cx": 546.0,
+  "cy": 335.0,
+  "fw": 282.0,
+  "gamma": 0.92
+ },
+ "bernstein": {
+  "file": "bernstein.jpg",
+  "cx": 378.0,
+  "cy": 465.0,
+  "fw": 470.0,
+  "zoom": 2.0,
+  "r": 0.82,
+  "floor": 0.0
+ },
+ "bertrand": {
+  "file": "bertrand.jpg",
+  "cx": 291.5,
+  "cy": 170.5,
+  "fw": 197.0,
+  "floor": 0.0,
+  "r": 0.82
+ },
+ "buffon": {
+  "file": "buffon.jpg",
+  "cx": 485.0,
+  "cy": 376.0,
+  "fw": 274.0
+ },
+ "cauchy": {
+  "file": "cauchy.jpg",
+  "cx": 349.5,
+  "cy": 261.5,
+  "fw": 301.0
+ },
+ "chebyshev": {
+  "file": "chebyshev.jpg",
+  "cx": 486.5,
+  "cy": 505.5,
+  "fw": 553.0,
+  "zoom": 2.2,
+  "r": 0.82,
+  "floor": 0.0
+ },
+ "de-moivre": {
+  "file": "de-moivre.jpg",
+  "cx": 452.5,
+  "cy": 311.5,
+  "fw": 211.0,
+  "gamma": 1.0
+ },
+ "fermat": {
+  "file": "fermat.jpg",
+  "cx": 430.5,
+  "cy": 295.5,
+  "fw": 243.0,
+  "gamma": 0.95
+ },
+ "fisher": {
+  "file": "fisher.JPG",
+  "cx": 135.5,
+  "cy": 128.5,
+  "fw": 143.0
+ },
+ "gauss": {
+  "file": "gauss.jpg",
+  "cx": 531.0,
+  "cy": 608.0,
+  "fw": 596.0,
+  "zoom": 2.3
+ },
+ "glivenko": {
+  "file": "glivenko.jpg",
+  "cx": 128.0,
+  "cy": 148.0,
+  "fw": 158.0,
+  "r": 0.82,
+  "floor": 0.0
+ },
+ "gosset": {
+  "file": "gosset.jpg",
+  "cx": 478.5,
+  "cy": 444.5,
+  "fw": 319.0,
+  "r": 0.82,
+  "floor": 0.0
+ },
+ "huygens": {
+  "file": "huygens.jpg",
+  "cx": 568.5,
+  "cy": 373.5,
+  "fw": 285.0
+ },
+ "kolmogorov": {
+  "file": "kolmogorov.jpg",
+  "cx": 89.0,
+  "cy": 100.0,
+  "fw": 68.0,
+  "r": 0.82,
+  "floor": 0.0
+ },
+ "laplace": {
+  "file": "laplace.jpg",
+  "cx": 456.5,
+  "cy": 258.5,
+  "fw": 123.0
+ },
+ "levy": {
+  "file": "levy.jpg",
+  "cx": 152.0,
+  "cy": 168.0,
+  "fw": 230.0,
+  "r": 0.82,
+  "floor": 0.0
+ },
+ "lyapunov": {
+  "file": "lyapunov.jpg",
+  "cx": 305.5,
+  "cy": 299.5,
+  "fw": 245.0
+ },
+ "markov": {
+  "file": "markov.jpg",
+  "cx": 405.0,
+  "cy": 425.0,
+  "fw": 306.0,
+  "floor": 0.0,
+  "r": 0.82
+ },
+ "newton": {
+  "file": "newton.jpg",
+  "cx": 550.0,
+  "cy": 424.0,
+  "fw": 426.0
+ },
+ "pascal": {
+  "file": "pascal.jpg",
+  "cx": 514.0,
+  "cy": 391.0,
+  "fw": 350.0,
+  "zoom": 2.1,
+  "floor": 0.0,
+  "r": 0.75
+ },
+ "pearson": {
+  "file": "pearson.jpg",
+  "cx": 331.0,
+  "cy": 246.0,
+  "fw": 174.0
+ },
+ "poisson": {
+  "file": "poisson.jpg",
+  "cx": 519.0,
+  "cy": 281.0,
+  "fw": 314.0,
+  "floor": 0.0,
+  "r": 0.82
+ },
+ "snedecor": {
+  "file": "snedecor.jpg",
+  "cx": 183.0,
+  "cy": 177.0,
+  "fw": 70.0
+ }
+}

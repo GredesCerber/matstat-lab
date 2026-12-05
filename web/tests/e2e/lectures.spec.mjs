@@ -132,36 +132,52 @@ test('presenter mode enlarges type, reduces the scene chrome and keeps the count
   await expect(page.getByRole('navigation', { name: 'Lecture orbits' })).toBeVisible();
 });
 
-test('a portrait file renders in the fixed slot; an empty or missing file shows a labelled placeholder', async ({ page }) => {
-  const art = ' .---.\n( o o )\n |   |\n';
-  await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: art }));
+test('a scientist is an archive plate: a real portrait in a fixed 4:5 slot, with name, years, contribution and source', async ({ page }) => {
   await page.goto('/#lecture/2/6');
-  const bayes = page.locator('.portrait[data-slug="bayes"]');
-  await expect(bayes.getByRole('img', { name: 'ASCII portrait of Thomas Bayes' })).toHaveText(art.trimEnd());
+  const bayes = page.locator('.archive-portrait[data-slug="bayes"]');
+  await expect(bayes).toHaveAttribute('data-state', 'still'); // the file's beforeEach reduces motion: no reveal
+  await expect(bayes.getByRole('img', { name: 'Engraving of Thomas Bayes' })).toBeVisible();
   await expect(bayes).toContainText('1701–1761');
+  await expect(bayes.locator('.ap-code')).toHaveText(/SL·A 10 \/ 19··\s*Engraving/);
+  const source = bayes.locator('a.ap-source');
+  await expect(source).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif');
+  await expect(source).toContainText('Public domain');
+  const photo = bayes.locator('img.ap-photo');
+  expect(await photo.evaluate((img) => img.complete && img.naturalWidth)).toBe(480);
 
-  // The shipped slot files are empty: every one shows the placeholder with name, years and contribution.
+  // Three scientists on one step stand side by side, each in the same 4:5 slot.
   await page.goto('/#lecture/3/6');
-  const moivre = page.locator('.portrait[data-slug="de-moivre"]');
-  await expect(moivre).toHaveAttribute('data-state', 'placeholder');
-  await expect(moivre).toContainText('Abraham de Moivre');
-  await expect(moivre).toContainText('1667–1754');
-  await expect(moivre).toContainText('Normal approximation to the binomial law.');
-  const slot = await moivre.locator('.portrait-art').boundingBox();
-  await page.goto('/#lecture/2/6');
-  const filled = await page.locator('.portrait[data-slug="bayes"] .portrait-art').boundingBox();
-  expect(Math.round(filled.width)).toBe(Math.round(slot.width));
-  expect(Math.round(filled.height)).toBe(Math.round(slot.height));
+  const plates = page.locator('.lecture-portraits .ap-plate');
+  await expect(plates).toHaveCount(3);
+  const boxes = await plates.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+  for (const b of boxes) expect(Math.abs(b.height / b.width - 1.25)).toBeLessThan(0.01);
+  expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+  await expect(page.locator('.lecture-archive-head')).toHaveText(/3 records/);
+});
 
-  // A missing file (404, or the dev server's HTML fallback page) is a placeholder too.
-  await page.unroute('**/portraits/bayes.txt');
-  await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 404, body: 'Not found' }));
-  await page.route('**/portraits/laplace.txt', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
-  await page.goto('/?fresh=1#lecture/2/6'); // a full load: the portrait cache lives in the page
-  await expect(page.locator('.portrait[data-slug="bayes"]')).toHaveAttribute('data-state', 'placeholder');
-  await expect(page.locator('.portrait[data-slug="bayes"]')).toContainText('Thomas Bayes');
-  await page.goto('/#lecture/3/7');
-  await expect(page.locator('.portrait[data-slug="laplace"]')).toHaveAttribute('data-state', 'placeholder');
+test('the plate keeps its size while the image loads, and a missing image is a labelled empty record', async ({ page }) => {
+  let release;
+  const gate = new Promise((r) => (release = r));
+  await page.route('**/portraits/bayes.webp', async (r) => {
+    await gate;
+    await r.continue();
+  });
+  await page.goto('/?fresh=1#lecture/2/6');
+  const bayes = page.locator('.archive-portrait[data-slug="bayes"]');
+  await expect(bayes).toHaveAttribute('data-state', 'loading');
+  await expect(bayes.locator('.ap-code')).toHaveText(/retrieving/);
+  const before = await bayes.boundingBox();
+  release();
+  await expect(bayes).toHaveAttribute('data-state', 'still');
+  const after = await bayes.boundingBox();
+  expect([after.width, after.height]).toEqual([before.width, before.height]);
+
+  // A file that fails to load falls back to the empty record instead of a broken image.
+  await page.route('**/portraits/laplace.webp', (r) => r.fulfill({ status: 404, body: 'Not found' }));
+  await page.goto('/?again=1#lecture/3/7');
+  await expect(page.locator('.archive-portrait[data-slug="laplace"]')).toHaveAttribute('data-state', 'missing');
+  await expect(page.locator('.archive-portrait[data-slug="laplace"]')).toContainText('no image in open archives');
+  await expect(page.locator('.archive-portrait[data-slug="laplace"]')).toContainText('Pierre-Simon Laplace');
 });
 
 test('lectures load no network fonts or other external resources', async ({ page }) => {
@@ -177,28 +193,22 @@ test('lectures load no network fonts or other external resources', async ({ page
   expect(external).toEqual([]);
 });
 
-test('#98: a portrait types itself in, and art larger than the slot is scaled down without wrapping', async ({ page }) => {
-  const wide = Array.from({ length: 30 }, (_, i) => String(i % 10).repeat(70)).join('\n');
-  await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: wide }));
+test('a plate develops once: dithered slices, a scan line, then the still portrait; reduced motion skips it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' }); // the file's beforeEach reduces motion
-  await page.goto('/#lecture/2/6');
-  const art = page.locator('.portrait[data-slug="bayes"] pre.portrait-art');
-  // It types in over a few frames, then settles on the art itself.
-  await expect(art).toHaveAttribute('data-typing', 'true');
-  await expect(art).not.toHaveAttribute('data-typing', 'true');
-  await expect(art).toHaveText(wide);
-  const fit = await art.evaluate((pre) => {
-    const text = pre.querySelector('.portrait-text');
-    const a = pre.getBoundingClientRect(), t = text.getBoundingClientRect();
-    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-    return { inside: t.width <= a.width + 0.5 && t.height <= a.height + 0.5, lines: Math.round(t.height / lineHeight) };
-  });
-  expect(fit.inside).toBe(true);
-  expect(fit.lines).toBe(30); // 30 source lines, 30 rendered lines: nothing wrapped
+  await page.goto('/#lecture/3/6');
+  const gauss = page.locator('.archive-portrait[data-slug="gauss"]');
+  await expect(gauss).toHaveAttribute('data-state', 'reveal');
+  await expect(gauss.locator('.ap-develop i')).toHaveCount(9);
+  await expect(gauss.locator('.ap-scan')).toHaveCount(1);
+  // Then it settles: no slices, no scan line, nothing animating forever.
+  await expect(gauss).toHaveAttribute('data-state', 'still', { timeout: 5000 });
+  await expect(gauss.locator('.ap-develop, .ap-scan')).toHaveCount(0);
+  await page.waitForTimeout(800); // the caption's sequence ends
+  const running = await gauss.evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length);
+  expect(running).toBe(0);
 
-  // Reduced motion: the art is there at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?again=1#lecture/2/6');
-  await expect(page.locator('.portrait[data-slug="bayes"] pre.portrait-art')).toHaveText(wide);
-  await expect(page.locator('.portrait[data-slug="bayes"] pre.portrait-art')).not.toHaveAttribute('data-typing', 'true');
+  await page.goto('/?again=1#lecture/3/6');
+  await expect(page.locator('.archive-portrait[data-slug="gauss"]')).toHaveAttribute('data-state', 'still');
+  await expect(page.locator('.archive-portrait[data-slug="gauss"] .ap-develop')).toHaveCount(0);
 });

@@ -219,71 +219,35 @@
   border-color: var(--signal);
 }
 
-/* Portrait slot: a fixed box sized for 40 × 20 characters of the owner's art. */
+/* Archive column: one plate per scientist of the step, side by side; narrower plates when there are more. */
 .lecture-portraits {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
   flex: none;
-}
-.portrait {
-  --cell: 7px;
-  margin: 0;
-  width: fit-content;
-}
-.portrait-art {
-  box-sizing: content-box;
-  width: calc(var(--cols) * 1ch);
-  height: calc(var(--lines) * 1lh);
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid #333;
-  color: var(--ink);
-  font: var(--cell) / 1.15 var(--mono);
-  white-space: pre;
-}
-.portrait-art:not(.portrait-placeholder) {
   display: grid;
-  place-items: center;
+  align-content: start;
+  gap: 10px;
+  --plate: clamp(150px, calc(560px / var(--count, 1) - 14px), 230px);
 }
-/* Larger art keeps every line whole: the text shrinks to the slot instead of wrapping or clipping. */
-.portrait-text {
-  font-size: calc(var(--cell) * var(--fit, 1));
-  line-height: 1.15;
-  white-space: pre;
+.lecture-archive-head {
+  margin: 0;
+  color: var(--quiet);
+  font: 9px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
-.portrait-placeholder {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 4px;
-  color: #6f6f6f;
-  background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(255 255 255 / 0.025) 6px 7px);
+.lecture-archive-head::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 8px 1px 0;
+  background: var(--signal);
 }
-.portrait-placeholder span {
-  font: 22px/1 var(--mono);
-  letter-spacing: 0.1em;
-}
-.portrait-placeholder small {
-  font: 6px var(--mono);
-}
-.portrait figcaption {
-  width: 0;
-  min-width: 100%;
+.lecture-archive-plates {
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 6px;
-  margin-top: 6px;
-  font-size: 11px;
-  line-height: 1.35;
+  gap: 18px;
 }
-.portrait-years {
-  color: var(--grey);
-  font: 10px var(--mono);
-}
-.portrait-line {
-  flex-basis: 100%;
-  color: #a5a5a5;
+.lecture-archive-plates .archive-portrait {
+  --ap-w: var(--plate);
 }
 
 /* Presenter mode: projector-sized type, the scene chrome reduced to the dock. */
@@ -313,10 +277,13 @@ html[data-present] .lecture-keys,
 html[data-present] .lecture-nav {
   font-size: 15px;
 }
-html[data-present] .portrait {
-  --cell: 10px;
+html[data-present] .lecture-portraits {
+  --plate: clamp(180px, calc(820px / var(--count, 1) - 18px), 320px);
 }
-html[data-present] .portrait figcaption {
+html[data-present] .ap-name {
+  font-size: 19px;
+}
+html[data-present] .ap-line {
   font-size: 15px;
 }
 
@@ -336,6 +303,20 @@ html[data-present] .portrait figcaption {
   }
   .lecture-keys {
     display: none;
+  }
+  .lecture-portraits {
+    --plate: clamp(96px, calc((100vw - 60px) / var(--count, 1) - 14px), 180px);
+  }
+  .lecture-archive-plates {
+    gap: 12px;
+  }
+}
+@media (max-width: 1100px) {
+  .lecture-step {
+    flex-wrap: wrap;
+  }
+  .lecture-text {
+    flex-basis: 100%;
   }
 }
 

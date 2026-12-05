@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import katex from 'katex';
 import { splitMath } from '../../src/app/math-text.mjs';
-import { fitPortrait, PORTRAIT, PORTRAIT_LIMIT, portraitScale, revealFrames, revealPortrait, validateLecture, validateRoster } from '../../src/app/lectures/script.ts';
+import { archiveCode, PORTRAIT_KINDS, validateLecture, validateRoster } from '../../src/app/lectures/script.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (p) => JSON.parse(readFileSync(root + p, 'utf8'));
@@ -74,43 +74,42 @@ test('the roster lists every scientist the lectures name, with name, years, lect
   }
 });
 
-test('every scientist has a portrait slot file and the folder has a README', () => {
-  for (const slug of slugs) assert.ok(existsSync(root + `public/portraits/${slug}.txt`), slug);
-  assert.match(readFileSync(root + 'public/portraits/README.md', 'utf8'), /40 columns × 20 lines/);
-});
-
-test('portraits are fitted to the slot; empty files and HTML fallbacks become placeholders', () => {
-  assert.equal(fitPortrait(''), null);
-  assert.equal(fitPortrait('  \n\n'), null);
-  assert.equal(fitPortrait(null), null);
-  assert.equal(fitPortrait('<!doctype html><html></html>'), null);
-  assert.equal(fitPortrait('﻿ /\\\r\n(oo)\r\n'), ' /\\\n(oo)');
-  // #98: art wider or taller than the slot keeps every line whole and is scaled down to fit, never wrapped.
-  const big = Array.from({ length: 30 }, () => 'x'.repeat(60)).join('\n');
-  const fitted = fitPortrait(big);
-  assert.equal(fitted, big);
-  const { columns, lines, scale } = portraitScale(fitted);
-  assert.deepEqual([columns, lines], [60, 30]);
-  assert.equal(scale, Math.min(PORTRAIT.columns / 60, PORTRAIT.lines / 30));
-  assert.ok(columns * scale <= PORTRAIT.columns && lines * scale <= PORTRAIT.lines);
-  assert.equal(portraitScale('ab\ncd').scale, 1, 'small art is never enlarged');
-  // A pasted log is cut at a sane limit so the page never freezes.
-  const huge = fitPortrait(Array.from({ length: 500 }, () => 'y'.repeat(1000)).join('\n')).split('\n');
-  assert.equal(huge.length, PORTRAIT_LIMIT.lines);
-  assert.ok(huge.every((l) => l.length === PORTRAIT_LIMIT.columns));
-});
-
-test('the typewriter reveal sweeps in without shifting the art and ends on the art itself', () => {
-  const art = ' .---.\n( o o )\n |   |';
-  const frames = revealFrames(art);
-  assert.equal(revealPortrait(art, 0).replace(/\s/g, ''), '');
-  assert.equal(revealPortrait(art, frames), art);
-  let shown = 0;
-  for (let k = 0; k <= frames; k++) {
-    const r = revealPortrait(art, k);
-    r.split('\n').forEach((line, i) => Array.from(line).forEach((ch, c) => ch !== ' ' && assert.equal(ch, Array.from(art.split('\n')[i])[c], 'never shifted')));
-    const count = r.replace(/\s/g, '').length;
-    assert.ok(count >= shown, 'only grows');
-    shown = count;
+// Scientific Archive portraits: real historical images replace the ASCII slots (#98).
+test('every portrait in the roster has its print and dithered twin; no ASCII slot files are left', () => {
+  const dir = root + 'public/portraits/';
+  const withPortrait = roster.scientists.filter((s) => s.portrait);
+  for (const s of withPortrait) {
+    assert.ok(existsSync(dir + s.portrait.file), `${s.slug}: ${s.portrait.file}`);
+    assert.ok(existsSync(dir + s.portrait.file.replace(/\.webp$/, '.dither.png')), `${s.slug}: dithered twin`);
+    const webp = readFileSync(dir + s.portrait.file);
+    assert.equal(webp.subarray(8, 12).toString(), 'WEBP', `${s.slug} is a WebP file`);
+    assert.ok(webp.length < 120_000, `${s.slug} is light enough for a weak laptop (${webp.length} bytes)`);
   }
+  // Only these two have no free image in open archives yet; they show a labelled empty record.
+  assert.deepEqual(roster.scientists.filter((s) => !s.portrait).map((s) => s.slug).sort(), ['khinchin', 'lindeberg']);
+  assert.deepEqual(readdirSync(dir).filter((f) => f.endsWith('.txt')), []);
+  const readme = readFileSync(dir + 'README.md', 'utf8');
+  assert.match(readme, /source/i);
+  assert.match(readme, /licen[cs]e/i);
+});
+
+test('portrait records name a known kind, a free licence, the author an attribution licence needs, and the source page', () => {
+  const ok = { slug: 'x', name: 'X', years: '1–2', lectures: [1], contribution: 'c' };
+  const portrait = { file: 'x.webp', kind: 'painting', author: '', date: '', license: 'Public domain', source: 'https://commons.wikimedia.org/wiki/File:X.jpg' };
+  assert.deepEqual(validateRoster({ scientists: [{ ...ok, portrait }] }), []);
+  const bad = (p) => validateRoster({ scientists: [{ ...ok, portrait: { ...portrait, ...p } }] });
+  assert.ok(bad({ file: 'y.webp' }).length, 'file is named after the slug');
+  assert.ok(bad({ kind: 'selfie' }).length, 'unknown kind');
+  assert.ok(bad({ license: 'All rights reserved' }).length, 'not a free licence');
+  assert.ok(bad({ license: 'CC BY-SA 4.0' }).length, 'CC BY-SA needs the author');
+  assert.deepEqual(bad({ license: 'CC BY-SA 2.0 DE', author: 'Konrad Jacobs' }), []);
+  assert.ok(bad({ source: 'commons.wikimedia.org/x' }).length, 'source is an https page');
+  for (const s of roster.scientists.filter((s) => s.portrait)) assert.ok(s.portrait.kind in PORTRAIT_KINDS, s.slug);
+});
+
+test('the catalogue code carries the roster number and the year of the image', () => {
+  assert.equal(archiveCode(0, '1686'), 'SL·A 01 / 1686');
+  assert.equal(archiveCode(9, 'c. 1840'), 'SL·A 10 / 1840');
+  assert.equal(archiveCode(1, '17th c.'), 'SL·A 02 / 17··');
+  assert.equal(archiveCode(25, ''), 'SL·A 26 / ····');
 });

@@ -144,10 +144,15 @@ function StepView({ lecture, step, index, present }: { lecture: Lecture; step: S
         {present && step.notes && <p className="lecture-notes"><b>{t('Teacher notes.', 'Заметки преподавателя.')}</b> <MathText text={tx(step.notes)} /></p>}
       </div>
       {step.scientists?.length ? (
-        <aside className="lecture-portraits" aria-label={t('Scientists', 'Учёные')}>
-          {step.scientists.map((slug) => <Portrait key={slug} slug={slug} />)}
+        <aside className="lecture-portraits" aria-label={t('Scientists', 'Учёные')} style={{ ['--count' as string]: step.scientists.length }}>
+          <p className="lecture-archive-head" aria-hidden="true">{t('STATUM LAB archive', 'Архив STATUM LAB')} · {step.scientists.length} {t(step.scientists.length === 1 ? 'record' : 'records', recordsRu(step.scientists.length))}</p>
+          <div className="lecture-archive-plates">
+            {step.scientists.map((slug, i) => <Portrait key={slug} slug={slug} order={i} />)}
+          </div>
         </aside>
       ) : null}
     </>
   );
 }
+
+const recordsRu = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'запись' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'записи' : 'записей');
