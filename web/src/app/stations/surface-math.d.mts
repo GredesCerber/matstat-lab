@@ -3,6 +3,7 @@ export type View = { yaw?: number; pitch?: number };
 export type Viewport = { cx?: number; cy?: number; scale?: number };
 export type Projected = { x: number; y: number; depth: number };
 export function project(point: readonly number[], view?: View, viewport?: Viewport): Projected;
+export function projector(view?: View, viewport?: Viewport): (x: number, y: number, z: number) => Projected;
 export function quadsByDepth<T extends { points: readonly (readonly number[])[]; bias?: number }>(
   items: readonly T[],
   view?: View,

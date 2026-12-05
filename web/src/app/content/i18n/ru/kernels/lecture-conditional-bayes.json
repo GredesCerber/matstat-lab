@@ -83,5 +83,13 @@
  "hypothesis $H_i$": "гипотеза $H_i$",
  "The typed priors add up to [[1]], not 1, so they are scaled to a complete group: $P(H_i) = q_i / [[2]]$.": "Введённые априорные вероятности в сумме дают [[1]], а не 1, поэтому они нормированы до полной группы: $P(H_i) = q_i / [[2]]$.",
  "$P(A) = 0$: no particle can reach $A$, and the posteriors are not defined.": "$P(A) = 0$: ни одна частица не дойдёт до $A$, и апостериорные вероятности не определены.",
- "P(A) = 0 \\Rightarrow P(H_k \\mid A) \\text{ is not defined}": "P(A) = 0 \\Rightarrow P(H_k \\mid A) \\text{ не определена}"
+ "P(A) = 0 \\Rightarrow P(H_k \\mid A) \\text{ is not defined}": "P(A) = 0 \\Rightarrow P(H_k \\mid A) \\text{ не определена}",
+ "Bayes: observations come from (1 $B_1$ · 2 $B_2$ · 3 $B_3$)": "Байес: наблюдения порождает (1 $B_1$ · 2 $B_2$ · 3 $B_3$)",
+ "Bayes: observations $m$": "Байес: число наблюдений $m$",
+ "Observations come from (1 $H_1$ · 2 $H_2$ · 3 $H_3$)": "Наблюдения порождает (1 $H_1$ · 2 $H_2$ · 3 $H_3$)",
+ "Observations $m$": "Число наблюдений $m$",
+ "Observations arrive one by one from the true hypothesis $[[1]]_[[2]]$: each is $A$ with probability $P(A \\mid [[1]]_[[2]])$, otherwise $\\bar A$. After each, yesterday's posterior becomes today's prior: $P([[1]]_i \\mid o_1 \\ldots o_j) \\propto P([[1]]_i \\mid o_1 \\ldots o_{j-1})\\,P(o_j \\mid [[1]]_i)$, with $P(\\bar A \\mid [[1]]_i) = 1 - P(A \\mid [[1]]_i)$.": "Наблюдения поступают по одному от истинной гипотезы $[[1]]_[[2]]$: каждое есть $A$ с вероятностью $P(A \\mid [[1]]_[[2]])$, иначе $\\bar A$. После каждого вчерашняя апостериорная вероятность становится сегодняшней априорной: $P([[1]]_i \\mid o_1 \\ldots o_j) \\propto P([[1]]_i \\mid o_1 \\ldots o_{j-1})\\,P(o_j \\mid [[1]]_i)$, где $P(\\bar A \\mid [[1]]_i) = 1 - P(A \\mid [[1]]_i)$.",
+ "Observation [[1]] is impossible under every hypothesis that still has positive probability: the posterior is not defined, and the updates stop there.": "Наблюдение [[1]] невозможно ни при одной гипотезе, у которой ещё есть положительная вероятность: апостериорная вероятность не определена, и пересчёт на этом останавливается.",
+ "\\text{after } m = [[1]] \\text{ observations}\\colon\\; [[2]]": "\\text{после } m = [[1]] \\text{ наблюдений}\\colon\\; [[2]]",
+ "\\text{after } m = [[1]] \\text{ observations the posterior is not defined}": "\\text{после } m = [[1]] \\text{ наблюдений апостериорная вероятность не определена}"
 }
