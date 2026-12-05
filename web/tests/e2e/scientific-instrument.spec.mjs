@@ -36,6 +36,8 @@ test('distribution puts its chart and results before optional tools while keepin
 });
 
 test('pause, parameter input and URL replay retain the same numerical readouts', async ({ page }) => {
+  // Reduced motion keeps autoplay off after the reload, so no extra draw can land before the comparison.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#station/distribution?seed=17&n=256');
   const table = station(page).getByRole('table', { name: 'Readouts' });
   await expect(table).toBeVisible();
