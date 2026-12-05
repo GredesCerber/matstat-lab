@@ -12,9 +12,6 @@ html:has(.orbital-lab) body {
 }
 .orbital-lab {
   display: grid;
-  /* #349: one column as wide as the window; without minmax(0, …) the column took the min-content width of the scene
-     (about 1130 px), so a narrow desktop window clipped the heading, the right cards and the sample bar. */
-  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   min-height: 0;
@@ -22,7 +19,6 @@ html:has(.orbital-lab) body {
 }
 .orbital-lab > .lab-spread {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
   min-height: 0;
@@ -473,6 +469,16 @@ html:has(.orbital-lab) body {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+/* #349: on the laptop layout the scene is one column as wide as the window. Without minmax(0, …) the column took the
+   scene's min-content width (about 1130 px), so a window narrower than that clipped the heading (and the first-visit
+   strip in it), the right-hand cards and the sample bar. */
+@media (min-width: 761px) {
+  .orbital-lab,
+  .orbital-lab > .lab-spread {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Narrow screens: the scene keeps one screen; the station rail scrolls inside the field. */
