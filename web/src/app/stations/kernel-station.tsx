@@ -23,6 +23,7 @@ import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
 import { TextField } from './text-field';
 import { SnapshotStrip, type SnapView } from './snapshots';
+import { PREVIEW_VERSION, writePreview } from './preview-cache.mjs';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
@@ -263,6 +264,32 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     });
   }, [outcome, result, declared]);
   const past = history.key === expKey ? history.draws : [];
+
+  // #290: each completed draw (never a growth frame) is saved for the station card; the effect runs once per outcome.
+  useEffect(() => {
+    if (!outcome?.ok || !result || 'error' in result || outcome.job.tag === 'grow') return;
+    try {
+      const p = outcome.job.params;
+      const usable = declared.filter((d) => applies(d.when, p));
+      const sized = sizeParamOf(usable);
+      const firstInteger = usable.find((d) => Number.isInteger(p[d.key]) && p[d.key] >= 1);
+      const size = sized ? p[sized.key] : firstInteger ? p[firstInteger.key] : undefined;
+      const readout = result.readouts.find((r) => numeric(r.observed));
+      if (size === undefined || !readout || !numeric(readout.observed)) return;
+      const storage = window.localStorage;
+      writePreview(storage, {
+        version: PREVIEW_VERSION,
+        station: station.id,
+        seed: outcome.job.seed,
+        params: { ...p },
+        size,
+        key: { label: mathToPlain(readout.label), value: readout.observed },
+        marks: [],
+      });
+    } catch {
+      // A preview is a convenience: storage that is full or unavailable never disturbs the station.
+    }
+  }, [outcome, result, declared, station.id]);
 
   const [tracked, setTracked] = useState<string | null>(null);
   /** A line of the live formula lit by the picture (#124: hovering a circle lights its method's formula). */
