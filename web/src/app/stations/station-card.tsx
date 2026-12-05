@@ -51,7 +51,7 @@ export function StationCard({ station, active, animate = true }: { station: Kern
         </>
       )}
       <span className="orbit-preview-provenance">
-        <span>{ready ? t('Demonstration', 'Демонстрация') : t(`Kernel · #${station.issue}`, `Ядро · #${station.issue}`)}</span>
+        <span>{ready ? t('Demonstration', 'Демонстрация') : t('In preparation', 'В подготовке')}</span>
         <span>{t(`Lecture ${station.lectures}`, station.lectures)}</span>
       </span>
     </a>
