@@ -220,7 +220,12 @@ export function Observatory({
             >
               <RotateCw size={13} aria-hidden="true" /> {t('Resample', 'Новая выборка')}
             </button>
-            <p className="orbit-console-note">{sharedSampleNote()}</p>
+            <p className="orbit-console-note" tabIndex={0} title={sharedSampleDetail()} aria-describedby="atlas-sample-detail">
+              {sharedSampleNote()}
+            </p>
+            <span id="atlas-sample-detail" hidden>
+              {sharedSampleDetail()}
+            </span>
             <div className="orbit-formula" aria-hidden="true">
               <Tex tex={String.raw`\bar{x}_n = \frac{1}{n}\sum_{i=1}^{n} x_i`} />
             </div>
@@ -278,14 +283,28 @@ const seedHelp = () =>
 
 /** #348: what the scene's active sample is and who reads it; station names come from the catalog, in the current language. */
 function sharedSampleNote() {
-  const names = stations.filter((s) => s.kind === 'legacy' && !s.hidden).map((s) => s.name);
-  const en = names.map((n) => `“${n}”`).join(', '), ru = names.map((n) => `«${n}»`).join(', ');
-  const many = names.length > 1;
-  const tail = names.length
-    ? t(
-        `; ${en} ${many ? 'use' : 'uses'} it until ${many ? 'they have runs of their' : 'it has a run of its'} own. Other stations draw their own samples.`,
-        `, ${ru} ${many ? 'берут' : 'берёт'} её, пока нет своего прогона. Остальные станции строят собственные выборки.`,
-      )
-    : t('. Stations draw their own samples.', '. Станции строят собственные выборки.');
-  return t('One shared random sample: the Sample record shows it', 'Общая случайная выборка: её показывает «Журнал выборки»') + tail;
+  const names = legacyNames();
+  // "the Sample record, “A” and “B”": commas between names, one "and" before the last
+  const list = (first: string, rest: string[], and: string) => {
+    const all = [first, ...rest];
+    return all.length < 2 ? first : `${all.slice(0, -1).join(', ')} ${and} ${all[all.length - 1]}`;
+  };
+  const en = list('the Sample record', names.map((n) => `“${n}”`), 'and');
+  const ru = list('«Журнал выборки»', names.map((n) => `«${n}»`), 'и');
+  return t(`Shared by ${en}; other stations draw their own.`, `Её используют ${ru}; остальные станции строят свою.`);
 }
+
+/** The longer story behind the note, for its tooltip: a legacy station keeps its own run once it has one. */
+function sharedSampleDetail() {
+  const names = legacyNames();
+  if (!names.length) return t('Stations draw their own samples.', 'Станции строят собственные выборки.');
+  const many = names.length > 1;
+  const en = names.map((n) => `“${n}”`).join(', '), ru = names.map((n) => `«${n}»`).join(', ');
+  return t(
+    `${en} ${many ? 'start' : 'starts'} from this sample until ${many ? 'they have runs of their' : 'it has a run of its'} own; “Use Active Sample” there takes it again.`,
+    `${ru} ${many ? 'начинают' : 'начинает'} с этой выборки, пока нет своего прогона; кнопка «Взять активную выборку» там снова берёт её.`,
+  );
+}
+
+/** Visible stations that read the scene's active sample (the prototype instruments), in the current language. */
+const legacyNames = () => stations.filter((s) => s.kind === 'legacy' && !s.hidden).map((s) => s.name);
