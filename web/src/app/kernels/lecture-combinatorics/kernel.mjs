@@ -1,5 +1,6 @@
 // L1 combinatorics kernel (#38): urn counts, the hypergeometric law (L1 ex. 8) and the number of empty boxes when
-// n balls fall into m boxes (L1, n = 5), each exact next to a seeded simulation. Discovery spike, not product code.
+// n balls fall into m boxes (L1, n = 5), each exact next to a seeded simulation.
+// The editable-urn work is ported from draft PR #227 (8ef4fbb); its legacy spike paths stay frozen.
 // No DOM and no unseeded randomness: the same params and seed give the same bytes.
 import { fixtureUint32 } from '../simulation-engine/engine.mjs';
 import { countOf, enumerate } from '../lecture-outcome-space/kernel.mjs';
