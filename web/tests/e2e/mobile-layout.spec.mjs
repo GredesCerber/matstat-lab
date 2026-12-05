@@ -10,7 +10,11 @@ const stationPaths = [
 // The seed sits in a closed "Reproducibility & tools" fold. Set open directly: a click would leave focus on the <summary>.
 async function openTools(dock) {
   const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
-  await fold.evaluate((d) => { d.open = true; });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 const box = async (locator) => {
