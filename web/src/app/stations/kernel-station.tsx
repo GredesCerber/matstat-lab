@@ -23,7 +23,9 @@ import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
 import { TextField } from './text-field';
 import { SnapshotStrip, type SnapView } from './snapshots';
+import { MINIATURE_BOX } from './miniature-math.mjs';
 import { PREVIEW_VERSION, writePreview } from './preview-cache.mjs';
+import { marksFromResult } from './preview-marks.mjs';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
@@ -284,7 +286,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
         params: { ...p },
         size,
         key: { label: mathToPlain(readout.label), value: readout.observed },
-        marks: [],
+        marks: marksFromResult(result, MINIATURE_BOX),
       });
     } catch {
       // A preview is a convenience: storage that is full or unavailable never disturbs the station.
