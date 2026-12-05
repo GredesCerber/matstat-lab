@@ -2598,3 +2598,96 @@ html:has(.orbital-lab) body {
   opacity: 1;
   stroke-width: 2.4;
 }
+
+/* Theory beside the experiment (#292): a short idea, the primary formula with its view, assumptions and limits next to it, details folded. */
+.theory-companion {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #333;
+}
+.companion-idea {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d6d6d6;
+}
+.companion-formula {
+  padding: 2px 0 2px 12px;
+  border-left: 2px solid var(--signal);
+}
+.companion-formula[data-off] {
+  opacity: 0.6;
+  border-left-style: dashed;
+}
+.companion-formula .tex-display {
+  justify-content: flex-start;
+  text-align: left;
+}
+.companion-qualifier {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #b5b5b5;
+}
+.companion-qualifiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c4c4c4;
+}
+.companion-qualifiers h3,
+.companion-sources + h3,
+.companion-fold h3 {
+  margin: 0 0 4px;
+  font: 500 11px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f8f8f;
+}
+.companion-qualifiers ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.companion-live {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  font: 12px/1.4 var(--mono);
+  color: #c4c4c4;
+}
+.companion-live > div {
+  display: flex;
+  gap: 6px;
+}
+.companion-live dt {
+  color: #8f8f8f;
+}
+.companion-live dd {
+  margin: 0;
+}
+.companion-fold p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c4c4c4;
+}
+.companion-sources {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 13px;
+}
+.companion-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--signal);
+}
+.companion-sources small,
+.companion-caveat {
+  color: #9a9a9a;
+}
