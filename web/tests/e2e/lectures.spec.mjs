@@ -4,7 +4,11 @@ import { expect, test } from '@playwright/test';
 // would leave focus on the <summary>, and the autoplay keys ignore a focused summary.
 async function openTools(dock) {
   const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
-  await fold.evaluate((d) => { d.open = true; });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 // #50: interactive lectures inside the scene — drawer, step player, experiment links, presenter mode, portraits.
@@ -100,6 +104,7 @@ test('a kernel station opened from a lecture keeps the seed, and a rerun keeps t
   // A rerun with a new seed rewrites the hash and keeps the reference to the step.
   await page.goto('/#station/contract-fixture?seed=7&n=2000&lecture=2&step=1');
   const dock = page.getByTestId('station-dock');
+  await expect(dock.getByRole('link', { name: 'Back to lecture 2, step 1' })).toBeVisible();
   await openTools(dock);
   await dock.getByLabel('Random seed').fill('11');
   await expect(page).toHaveURL(/seed=11.*&lecture=2&step=1$/);

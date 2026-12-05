@@ -12,7 +12,11 @@ async function readouts(dock) {
 // would leave focus on the <summary>, and the autoplay keys ignore a focused summary.
 async function openTools(dock) {
   const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
-  await fold.evaluate((d) => { d.open = true; });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 test('Time machine: ← and → step through draws, the scrubber and a typed draw land on the same seed as a fresh run', async ({ page }) => {
