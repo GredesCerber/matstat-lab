@@ -26,10 +26,8 @@ import { SnapshotStrip, type SnapView } from './snapshots';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
-/** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
-const sources = import.meta.glob('../kernels/*/kernel.mjs');
-const keyFor = (kernel: string) => `../kernels/${kernel}/kernel.mjs`;
-export const kernelAvailable = (kernel: string) => keyFor(kernel) in sources;
+/** Every lecture kernel, loaded lazily: `src/app/kernels/<id>/kernel.mjs`. */
+import { kernelAvailable, keyFor, sources } from './kernel-sources';
 
 const formats = new Map<string, Intl.NumberFormat>();
 const format = (v: number) => {
