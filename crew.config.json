@@ -120,6 +120,7 @@
   "stack": "web-node",
   "scaffold": [],
   "phase": "build",
+  "build_since": "2026-12-03T04:08:58.000Z",
   "ecc": {
     "enabled": true,
     "version": "2.2.3",

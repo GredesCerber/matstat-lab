@@ -12,14 +12,16 @@ process.stdin.on('end', () => {
   clearTimeout(giveUp);
   try {
     const hook = JSON.parse(text);
-    const command = hook?.tool_name === 'Bash' ? hook.tool_input?.command : null;
+    // Claude Code's two shell tools; on Windows without Git Bash only PowerShell exists
+    const shell = hook?.tool_name === 'Bash' ? 'posix' : hook?.tool_name === 'PowerShell' ? 'powershell' : null;
+    const command = shell ? hook.tool_input?.command : null;
     // only a command that mentions git or gh can be a finding: for everything else crew is not even started
     if (typeof command !== 'string' || !/\b(git|gh)\b/.test(command)) return;
     // The arguments are constants and the command itself goes over stdin: nothing the agent typed reaches a command
     // line. On Windows crew is an npm .cmd shim, which only cmd can start.
     const win = process.platform === 'win32';
     const asked = spawnSync(win ? 'cmd' : 'crew', [...(win ? ['/d', '/c', 'crew'] : []), 'drift', '--json'], {
-      input: JSON.stringify({ command, cwd: hook.cwd, session: hook.session_id }),
+      input: JSON.stringify({ command, cwd: hook.cwd, session: hook.session_id, ...(shell === 'powershell' ? { shell } : {}) }),
       encoding: 'utf8', timeout: 5000, windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
     });
     const message = JSON.parse(asked.stdout).artifacts?.message;
