@@ -5,8 +5,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import katex from 'katex';
-import { COMPANION, COMPANION_EXAMPLES } from '../../src/app/stations/companion-data.ts';
+import { COMPANION, COMPANION_DROPPED_LINKS, COMPANION_EXAMPLES } from '../../src/app/stations/companion-data.ts';
 import { companionExamples, companionFor, formulaApplies } from '../../src/app/stations/companion-lookup.ts';
+import { INTERPRETATION_LABELS } from '../../src/app/stations/interpretation-labels.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const map = JSON.parse(readFileSync(fileURLToPath(new URL('../../../docs/research/scientific-companion-map.json', import.meta.url)), 'utf8'));
@@ -31,6 +32,40 @@ test('the generated companion data agrees with the map, field by field', () => {
     assert.deepEqual(c.formulaWhen, s.formulaWhen, `${s.id}.formulaWhen`);
   }
   assert.equal(COMPANION_EXAMPLES.length, map.workedExamples.length);
+});
+
+test('the companion sources are the map sources minus the documented drop list; every dropped link is in that list', () => {
+  const key = (station, lecture, step) => `${station}|${lecture}.${step}`;
+  const dropped = new Map(COMPANION_DROPPED_LINKS.map((d) => [key(d.station, d.lecture, d.step), d]));
+  assert.equal(dropped.size, COMPANION_DROPPED_LINKS.length, 'the drop list has no duplicates');
+  assert.equal(COMPANION_DROPPED_LINKS.length, 16, 'the generated header says 16 links are dropped');
+  const mapLinks = new Map();
+  for (const s of map.stations) {
+    for (const x of s.sources) mapLinks.set(key(s.id, x.lecture, x.step), { ...x, station: s.id });
+    const expected = s.sources.map((x) => key(s.id, x.lecture, x.step)).filter((k) => !dropped.has(k));
+    const actual = COMPANION[s.id].sources.map((x) => key(s.id, x.lecture, x.step));
+    assert.deepEqual(actual, expected, `${s.id}: sources differ from the map minus the drop list`);
+  }
+  assert.equal(mapLinks.size, map.stations.reduce((n, s) => n + s.sources.length, 0), 'no station repeats a map link');
+  for (const [k, d] of dropped) {
+    const link = mapLinks.get(k);
+    assert.ok(link, `${k}: dropped, but the map does not give this link`);
+    assert.equal(d.title, link.title, `${k}: the drop list gives another title than the map`);
+  }
+  const shown = Object.values(COMPANION).reduce((n, c) => n + c.sources.length, 0);
+  assert.equal(shown, mapLinks.size - dropped.size, 'the companions show the map links that are not dropped (26 of 42)');
+});
+
+test('every interpretation key the map uses has a label, in English and Russian, in the component table', () => {
+  const used = new Set();
+  for (const s of map.stations) Object.keys(s.interpretation ?? {}).forEach((k) => used.add(k));
+  for (const c of Object.values(COMPANION)) Object.keys(c.interpretation).forEach((k) => used.add(k));
+  assert.ok(used.size > 0, 'the map has interpretation keys');
+  for (const k of used) {
+    assert.ok(Object.hasOwn(INTERPRETATION_LABELS, k), `interpretation key "${k}" has no label in interpretation-labels.ts`);
+    const [en, ru] = INTERPRETATION_LABELS[k];
+    assert.ok(en.trim().length > 0 && ru.trim().length > 0, `interpretation key "${k}": empty label`);
+  }
 });
 
 test('every idea is at most 45 words and every station has a primary formula, assumptions and limits', () => {

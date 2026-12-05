@@ -1,7 +1,7 @@
 /* Generated from docs/research/scientific-companion-map.json (schema statum-scientific-companion/v1, sourceCommit 4e1ca14a3aa20155bd303cd3185af12ec308c3bc).
  * Do not edit by hand: the unit test tests/unit/companion.test.mjs compares this file with the JSON.
  * Sources kept only where the lecture step exists and its title is the one the map gives; the map's step numbers
- * for the condensed scripts disagree in 24 places (dropped here, not linked): 1.7 "The urn scheme: four formulas"; 1.3 "Kinds of events. A complete group"; 1.5 "Combinatorics. Arrangements and permutations"; 2.4 "Total probability formula"; 1.15 "Statistical definition of probability"; 1.16 "Geometric definition of probability"; 9.6 "Exact versus approximate"; 6.3 "The three sigma rule"; 7.1 "Markov and Chebyshev inequalities"; 7.3 "Chebyshev's theorem: a corridor of many paths"; 7.4 "Bernoulli's theorem. The bound against reality"; 7.5 "When the law fails"; 10.1 "Population and sample"; 10.3 "Frequencies and relative frequencies"; 10.6 "Sample mean and variance". */
+ * for the condensed scripts disagree in 16 places (dropped here, not linked; the list is COMPANION_DROPPED_LINKS below, checked by the unit test): urn 1.7 "The urn scheme: four formulas"; events 1.3 "Kinds of events. A complete group"; combinatorics 1.5 "Combinatorics. Arrangements and permutations"; bayes-tree 2.4 "Total probability formula"; frequency 1.15 "Statistical definition of probability"; darts 1.16 "Geometric definition of probability"; bernoulli 9.6 "Exact versus approximate"; moments 6.3 "The three sigma rule"; lln 7.1 "Markov and Chebyshev inequalities"; lln 7.3 "Chebyshev's theorem: a corridor of many paths"; lln 7.4 "Bernoulli's theorem. The bound against reality"; lln 7.5 "When the law fails"; sample 10.1 "Population and sample"; sample 10.3 "Frequencies and relative frequencies"; sample 10.6 "Sample mean and variance"; contract-fixture 1.15 "Statistical definition of probability". */
 export type CompanionSource = { lecture: number; step: number; title: string; href: string; relation: string };
 export type CompanionWhen = Record<string, number[]> | Record<string, number[]>[];
 export type CompanionEntry = {
@@ -19,6 +19,26 @@ export type CompanionEntry = {
   provenanceCaveat?: string;
 };
 export type CompanionExample = { id: string; stations: string[]; inputs: Record<string, number | number[]>; method: string };
+
+/** The lecture links the map gives a station that the companion does not show: the step numbers disagree with the script. */
+export const COMPANION_DROPPED_LINKS: { station: string; lecture: number; step: number; title: string }[] = [
+  { station: 'urn', lecture: 1, step: 7, title: 'The urn scheme: four formulas' },
+  { station: 'events', lecture: 1, step: 3, title: 'Kinds of events. A complete group' },
+  { station: 'combinatorics', lecture: 1, step: 5, title: 'Combinatorics. Arrangements and permutations' },
+  { station: 'bayes-tree', lecture: 2, step: 4, title: 'Total probability formula' },
+  { station: 'frequency', lecture: 1, step: 15, title: 'Statistical definition of probability' },
+  { station: 'darts', lecture: 1, step: 16, title: 'Geometric definition of probability' },
+  { station: 'bernoulli', lecture: 9, step: 6, title: 'Exact versus approximate' },
+  { station: 'moments', lecture: 6, step: 3, title: 'The three sigma rule' },
+  { station: 'lln', lecture: 7, step: 1, title: 'Markov and Chebyshev inequalities' },
+  { station: 'lln', lecture: 7, step: 3, title: "Chebyshev's theorem: a corridor of many paths" },
+  { station: 'lln', lecture: 7, step: 4, title: "Bernoulli's theorem. The bound against reality" },
+  { station: 'lln', lecture: 7, step: 5, title: 'When the law fails' },
+  { station: 'sample', lecture: 10, step: 1, title: 'Population and sample' },
+  { station: 'sample', lecture: 10, step: 3, title: 'Frequencies and relative frequencies' },
+  { station: 'sample', lecture: 10, step: 6, title: 'Sample mean and variance' },
+  { station: 'contract-fixture', lecture: 1, step: 15, title: 'Statistical definition of probability' },
+];
 
 export const COMPANION: Record<string, CompanionEntry> = {
   "urn": {

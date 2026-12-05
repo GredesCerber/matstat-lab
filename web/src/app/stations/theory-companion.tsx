@@ -3,6 +3,7 @@ import { MathText, Tex } from '../math';
 import { lectureText, t, useLang } from '../i18n';
 import ruCompanion from '../content/i18n/ru/companion.json';
 import { companionExamples, companionFor, formulaApplies } from './companion-lookup';
+import { INTERPRETATION_LABELS } from './interpretation-labels';
 
 /** A live readout as the table on screen shows it: the same formatted text, so the companion cannot disagree with it. */
 export type LiveReadout = { key: string; label: string; observed: string; theory?: string };
@@ -45,10 +46,9 @@ export function TheoryCompanion({ station, params, seed, draw, live }: {
   const tx = (s: string) => (lang === 'en' ? s : RU[s] ?? s);
   const onView = formulaApplies(entry.formulaWhen, params);
   const examples = companionExamples(station);
-  const interpretation: Record<string, string> = {
-    singleRun: t('One run', 'Один прогон'),
-    repeatedSampling: t('Repeated sampling', 'Повторные выборки'),
-  };
+  const interpretation: Record<string, string> = Object.fromEntries(
+    Object.entries(INTERPRETATION_LABELS).map(([key, [en, ru]]) => [key, t(en, ru)]),
+  );
   return (
     <section className="theory-companion" aria-label={t('Theory beside the experiment', 'Теория рядом с опытом')}>
       <p className="companion-idea"><MathText text={tx(entry.brief)} /></p>
