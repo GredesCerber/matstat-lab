@@ -2,7 +2,7 @@
 .orbital-lab {
   --orbit-rule: #383838;
   --orbit-quiet: #969696;
-  --orbit-rail: clamp(205px, 19.4vw, 280px);
+  --orbit-rail: clamp(205px, 17vw, 420px);
   --orbit-window: #0c0c0c;
   --orbit-fade: 200ms;
   --orbit-cycle: 8s;
@@ -55,7 +55,7 @@
 .orbital-field {
   position: relative;
   isolation: isolate;
-  height: clamp(510px, calc(100svh - 291px), 672px);
+  height: clamp(510px, calc(100svh - 291px), 1100px);
   background: radial-gradient(ellipse at 50% 51%, #171717 0, #0e0e0e 36%, transparent 70%);
 }
 .orbital-field::before {
@@ -312,13 +312,13 @@
 }
 .orbit-preview-label {
   color: #eee;
-  font: 550 clamp(12px, 1.04vw, 15px) var(--sans);
+  font: 550 clamp(12px, 0.9vw, 22px) var(--sans);
   letter-spacing: -0.025em;
 }
 .orbit-preview-chart {
   display: block;
   width: 100%;
-  height: 40px;
+  height: clamp(40px, 3.2vw, 72px);
   color: #c5c5c5;
 }
 .orbit-preview-meta {
