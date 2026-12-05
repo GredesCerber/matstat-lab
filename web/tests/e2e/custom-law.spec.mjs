@@ -3,7 +3,11 @@ import { test, expect } from '@playwright/test';
 // The notes sit in a closed "Why this happens" fold. Set open directly: a click would leave focus on the <summary>.
 async function openNotes(dock) {
   const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Why this happens|Почему так происходит/ });
-  await fold.evaluate((d) => { d.open = true; });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
 }
 
 // #88: a law typed by the student: validated inline, typeset, previewed (pmf/pdf and CDF), and used as a source.
