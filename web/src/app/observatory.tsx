@@ -220,7 +220,12 @@ export function Observatory({
             >
               <RotateCw size={13} aria-hidden="true" /> {t('Resample', 'Новая выборка')}
             </button>
-            <p className="orbit-console-note" title={sharedSampleDetail()}>{sharedSampleNote()}</p>
+            <p className="orbit-console-note" tabIndex={0} title={sharedSampleDetail()} aria-describedby="atlas-sample-detail">
+              {sharedSampleNote()}
+            </p>
+            <span id="atlas-sample-detail" hidden>
+              {sharedSampleDetail()}
+            </span>
             <div className="orbit-formula" aria-hidden="true">
               <Tex tex={String.raw`\bar{x}_n = \frac{1}{n}\sum_{i=1}^{n} x_i`} />
             </div>

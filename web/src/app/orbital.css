@@ -407,10 +407,12 @@
   color: #aaa;
   font-size: 12px;
 }
-.orbit-console .session-source {
+.orbit-console .session-source,
+.orbit-console .orbit-console-note {
   cursor: help;
 }
-.orbit-console .session-source:focus-visible {
+.orbit-console .session-source:focus-visible,
+.orbit-console .orbit-console-note:focus-visible {
   outline: 1px solid var(--signal);
   outline-offset: 3px;
 }
