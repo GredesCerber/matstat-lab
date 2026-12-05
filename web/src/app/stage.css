@@ -278,6 +278,21 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
 .orbital-lab .orbit-heading {
   transition: opacity 300ms var(--ease);
 }
+/*
+ * Behind an open dock the faded rails and cards leave the page once their fade has run, and the scene's ambient loops
+ * pause: nothing unseen keeps the compositor busy. Their frosted cards re-blurred the turning globe on every frame.
+ */
+.orbital-lab[data-dock='open'] :is(.orbital-nodes, .orbit-links) {
+  animation: stage-recede 0s 420ms forwards;
+}
+.orbital-lab[data-dock='open'] :is(.orbital-beacons i, .orbital-reticle, .orbit-link-pulse) {
+  animation-play-state: paused;
+}
+@keyframes stage-recede {
+  to {
+    visibility: hidden;
+  }
+}
 
 /* First light: the Earth rises out of the dark and the rails slide in. */
 @media (prefers-reduced-motion: no-preference) {
