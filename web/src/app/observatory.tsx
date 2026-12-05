@@ -51,6 +51,7 @@ export function Observatory({
   results,
   lastVisited,
   overlay,
+  ownSample = false,
 }: {
   settings: RunSettings;
   orbit: OrbitId;
@@ -61,6 +62,8 @@ export function Observatory({
   results: LastResults;
   lastVisited?: string;
   overlay?: ReactNode;
+  /** An open station runs its own seeded sample (#289): the scene's active-sample bar would name a different run. */
+  ownSample?: boolean;
 }) {
   const reduced = useStationReducedMotion();
   const [hover, setHover] = useState<string | null>(null);
@@ -90,7 +93,7 @@ export function Observatory({
   const current = orbits.find((o) => o.id === orbit)!;
   const active = openStation ?? focus ?? hover ?? (orbitStations.some((s) => s.id === lastVisited) ? lastVisited! : orbitStations[0].id);
   return (
-    <div className="atlas orbital-lab" data-dock={overlay ? 'open' : 'closed'} data-intro={intro}>
+    <div className="atlas orbital-lab" data-dock={overlay ? 'open' : 'closed'} data-own-sample={ownSample || undefined} data-intro={intro}>
       <a className="skip" href="#stations" onClick={(e) => { e.preventDefault(); document.querySelector<HTMLElement>('.orbital-nodes a')?.focus(); }}>
         {t('Skip to stations', 'К станциям')}
       </a>

@@ -359,7 +359,7 @@ export function OrbitPreview({
     [module.id, count, distribution, scale, seed, size, saved, lang],
   );
   const source = sources[distribution].label.split(' (')[0];
-  const status = saved ? t('Latest result', 'Последний результат') : t('Seeded preview', 'Пример с зерном');
+  const status = saved ? t('Saved result', 'Сохранённый результат') : t('Demonstration', 'Демонстрация');
   const valueLabel = `${data.measure}: ${data.format(data.values)}`;
   return (
     <a
@@ -369,6 +369,7 @@ export function OrbitPreview({
       data-motion={animate}
       data-saved={saved}
       data-module={module.id}
+      data-station-id={module.id}
       onClick={onActivate}
       aria-label={t(`${module.name}. ${visited ? 'Last opened. ' : ''}${status}. ${valueLabel}. ${source}, seed ${seed}, ${size} observations.`, `${module.name}. ${visited ? 'Открыта последней. ' : ''}${status}. ${valueLabel}. ${source}, зерно ${seed}, наблюдений: ${size}.`)}
     >
@@ -386,6 +387,7 @@ export function OrbitPreview({
         role="img"
         aria-label={`${data.caption}. ${data.description}`}
         className="orbit-preview-chart"
+        data-testid="station-miniature"
       >
         <path
           d={`M${left},${base}H${right}`}

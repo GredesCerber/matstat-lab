@@ -25,7 +25,7 @@ test('an orbital window shows its own saved sample and the last opened mark', as
     await expect(window).toHaveAttribute('data-saved', 'true');
     await expect(window).toHaveAttribute('data-motion', 'false');
     await expect(window).toHaveAccessibleName(
-      new RegExp(`Latest result.*seed ${run.settings.seed}, ${run.size} observations`),
+      new RegExp(`Saved result.*seed ${run.settings.seed}, ${run.size} observations`),
     );
   }
   const convergence = windows.and(page.locator('[data-module="convergence"]'));

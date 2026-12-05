@@ -1,0 +1,100 @@
+{
+  "provenance": "Original user-supplied visual references, shared with the team at the explicit user request.",
+  "references": [
+    {
+      "id": 1,
+      "file": "01-envoy-instrument.png",
+      "sha256": "0a00225d154ce119d0871db517233d59f53d2d358dd1b058aafd767784768bd4",
+      "use": "Hierarchy of primary display, adjacent parameter groups, restrained physical-instrument character.",
+      "avoid": "Dense synthesizer jargon, tiny controls, rotary knobs without a usability reason.",
+      "tasks": [
+        289,
+        291,
+        292,
+        294
+      ]
+    },
+    {
+      "id": 2,
+      "file": "02-monochrome-data-panels.png",
+      "sha256": "98f7e9fc1109b236bdf3631ada212657d6fd29032b78b82be219771ae507f4dc",
+      "use": "Strong data hierarchy, legible scientific traces and selective corner framing.",
+      "avoid": "Dashboard density, activity feeds and unrelated KPIs.",
+      "tasks": [
+        289,
+        290,
+        291,
+        294
+      ]
+    },
+    {
+      "id": 3,
+      "file": "03-beat-roots-hierarchy.png",
+      "sha256": "5b27615f3fb7fa182cb3feef94cfe3c0b508c064c86ad7885e9ab054339c53d8",
+      "use": "Quiet negative space, clear control groups and one dominant mathematical display.",
+      "avoid": "Copying sequencer controls or presenting every advanced setting at once.",
+      "tasks": [
+        289,
+        291,
+        292,
+        294,
+        296
+      ]
+    },
+    {
+      "id": 4,
+      "file": "04-technical-frames-wirefields.png",
+      "sha256": "2c3e50bfb63de60ce7c8b4ebd380e6e5f0f142c9e15bf921c65ed1067346b83d",
+      "use": "Fine measuring lines, partial frames and geometric scientific drawings.",
+      "avoid": "Heavy sci-fi armour, all-caps microcopy everywhere and meaningless warning decoration.",
+      "tasks": [
+        289,
+        290,
+        291,
+        293,
+        294
+      ]
+    },
+    {
+      "id": 5,
+      "file": "05-procedural-curve-field.png",
+      "sha256": "d8060799b1c9ed4a190a4d7ecaa5c63a5bda9a07fb72e21919292b8e979e9939",
+      "use": "Lightweight procedural curves when they correspond to the mathematical model.",
+      "avoid": "Decorative traces that look like measured data but have no computation behind them.",
+      "tasks": [
+        289,
+        290,
+        292,
+        293,
+        296
+      ]
+    },
+    {
+      "id": 6,
+      "file": "06-particle-flow-field.png",
+      "sha256": "264e154a1ce64b6d582edf0b2792179c1c987147392dfa4418e0ffe3a8647209",
+      "use": "Sparse point clouds and motion that explain a real transformation or sampling process.",
+      "avoid": "Invented simulation output, unbounded particle counts or changing numbers merely for motion.",
+      "tasks": [
+        289,
+        290,
+        293,
+        294
+      ]
+    },
+    {
+      "id": 7,
+      "file": "07-orbital-observatory.png",
+      "sha256": "fe3aa660a3a427cce48c90395de5e295aeaa64a3bab82c480f1e35dae87e407d",
+      "use": "Recognizable globe, connected scientific instruments and spatial orientation.",
+      "avoid": "A dominant full-screen globe, cinematic clutter or continuous heavy work behind the experiment.",
+      "tasks": [
+        289,
+        290,
+        293,
+        294,
+        295
+      ]
+    }
+  ]
+}
