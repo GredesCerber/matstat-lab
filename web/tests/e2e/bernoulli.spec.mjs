@@ -61,6 +61,8 @@ test('Trials machine: a row lights exactly k of its n trials, and the pile grows
 test('Trials machine in motion: rows keep arriving and balls land on the pile', async ({ page }) => {
   await page.goto('/#station/bernoulli?seed=6&n=40&p=0.3&k=12&lo=8&hi=16');
   const machine = page.getByTestId('station-dock').getByRole('region', { name: 'Trials machine' });
+  // #293: the rows tick only while the machine is on screen, so bring it into view first
+  await machine.scrollIntoViewIfNeeded();
   await expect(machine.locator('.tm-ball').first()).toBeAttached();
   await expect.poll(async () => Number(await machine.locator('.tm-total').getAttribute('data-total')), { timeout: 8000 }).toBeGreaterThan(20);
   // A new n empties the pile and starts again.

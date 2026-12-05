@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { memo, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { touchDragDirection } from '../touch-drag';
 import { useStationReducedMotion } from '../motion-preference';
 import { MathText, SvgMathText, mathToPlain } from '../math';
@@ -7,7 +7,8 @@ import { Button } from '../ui';
 import type { Surface } from './kernel-contract';
 import { clamp, lerpArray, lerpGrid, niceTicks, project, quadsByDepth, unit } from './surface-math.mjs';
 import { useTween } from './use-tween';
-import { locale, t } from '../i18n';
+import { t } from '../i18n';
+import { numberFormat } from './number-format';
 
 const W = 680, H = 340;
 const VIEWPORT = { cx: 340, cy: 180, scale: 112 };
@@ -35,7 +36,7 @@ function mixSurface(a: Surface, b: Surface, t: number): Surface | null {
 
 const fmt = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
-  return v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).replace('-', '−');
+  return numberFormat({ minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).format(v).replace('-', '−');
 };
 const stepOf = (t: number[]) => (t.length > 1 ? t[1] - t[0] : 1);
 const finiteMin = (a: number[]) => a.reduce((m, v) => (Number.isFinite(v) && v < m ? v : m), Infinity);
@@ -45,7 +46,7 @@ const pathOf = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L'
 type Item = { points: number[][]; bias?: number; kind: 'quad' | 'stem' | 'bar' | 'overlay'; h: number; cell?: [number, number]; faces?: number[][][] };
 /** #84: idle turn speed (radians per millisecond), and how long a drag or a key holds the camera before it turns again. */
 const SPIN = 0.00016, HOLD_MS = 4000;
-const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)).toLocaleString(locale(), { maximumSignificantDigits: 4, useGrouping: false }).replace('-', '−') : '—');
+const sig4 = (v: number) => (Number.isFinite(v) ? numberFormat({ maximumSignificantDigits: 4, useGrouping: false }).format(Number(v.toPrecision(4))).replace('-', '−') : '—');
 
 type View = { yaw: number; pitch: number };
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -67,6 +68,147 @@ function placeMath(g: SVGGElement | null, x: number, y: number, anchor: 'start' 
   if (box) box.className = `svg-math-box svg-math-${anchor}`;
 }
 
+const NS = 'http://www.w3.org/2000/svg';
+type Projected = { x: number; y: number; depth: number };
+/** A pooled item node: its kind, cell and shade are kept so an unchanged value is not written again (#293). */
+type PooledNode = SVGElement & { __kind?: string; __cell?: string; __h?: string; __on?: boolean };
+
+/** Creates the node for one item once; the turn then only rewrites its attributes (no markup parsing per frame). */
+function makeItemNode(item: Item): PooledNode {
+  const el = (tag: string, cls?: string) => {
+    const e = document.createElementNS(NS, tag);
+    if (cls) e.setAttribute('class', cls);
+    return e;
+  };
+  let node: SVGElement;
+  if (item.kind === 'quad') node = el('path', 'surface-quad');
+  else if (item.kind === 'overlay') node = el('path', 'surface-overlay');
+  else if (item.kind === 'bar') {
+    // Five faces always: a face that is not seen this frame gets an empty path.
+    node = el('g', 'surface-bar3d');
+    for (let k = 0; k < 5; k++) node.append(el('path', k === 4 ? 'surface-bar-top' : 'surface-bar-side'));
+  } else {
+    node = el('g', 'surface-stem');
+    const dot = el('circle');
+    dot.setAttribute('r', '1.8');
+    node.append(el('line'), dot);
+  }
+  const n = node as PooledNode;
+  n.__kind = item.kind;
+  return n;
+}
+
+/**
+ * #293: paints the items in depth order by rewriting the pooled nodes; a node is moved in the layer only where the
+ * depth order changed. Replaces a markup string and an HTML parse of every item on every frame.
+ */
+function paintItems(host: SVGGElement, pool: PooledNode[], sorted: { item: Item; index: number; points: Projected[] }[], cursor: [number, number] | null, P: (x: number, y: number, z: number) => Projected) {
+  sorted.forEach(({ item, index, points }, k) => {
+    let node = pool[index];
+    if (!node || node.__kind !== item.kind) {
+      node?.remove();
+      pool[index] = node = makeItemNode(item);
+    }
+    if (host.children[k] !== node) host.insertBefore(node, host.children[k] ?? null);
+    const cell = item.cell ? `${item.cell[0]},${item.cell[1]}` : '';
+    if (node.__cell !== cell) {
+      node.__cell = cell;
+      if (item.cell) {
+        node.setAttribute('data-i', String(item.cell[0]));
+        node.setAttribute('data-j', String(item.cell[1]));
+      }
+    }
+    const on = Boolean(item.cell && cursor && cursor[0] === item.cell[0] && cursor[1] === item.cell[1]);
+    if (item.cell && node.__on !== on) {
+      node.__on = on;
+      if (on) node.setAttribute('data-on', 'true');
+      else node.removeAttribute('data-on');
+    }
+    if (item.kind === 'quad' || item.kind === 'bar') {
+      const h = String(clamp(item.h, 0, 1));
+      if (node.__h !== h) {
+        node.__h = h;
+        node.style.setProperty('--h', h);
+      }
+    }
+    if (item.kind === 'quad' || item.kind === 'overlay') {
+      node.setAttribute('d', `${pathOf(points)}Z`);
+    } else if (item.kind === 'bar') {
+      // Only the two sides that face the camera, then the top: a box needs no more.
+      item.faces!.forEach((f, face) => {
+        const pts = f.map((q) => P(q[0], q[1], q[2]));
+        const visible = face === 4 || pts.reduce((sum, q) => sum + q.depth, 0) / 4 < points[0].depth;
+        node.children[face].setAttribute('d', visible ? `${pathOf(pts)}Z` : '');
+      });
+    } else {
+      const [a, b] = points;
+      const [line, dot] = [node.children[0], node.children[1]];
+      line.setAttribute('x1', String(a.x));
+      line.setAttribute('y1', String(a.y));
+      line.setAttribute('x2', String(b.x));
+      line.setAttribute('y2', String(b.y));
+      dot.setAttribute('cx', String(b.x));
+      dot.setAttribute('cy', String(b.y));
+    }
+  });
+  while (host.children.length > sorted.length) host.lastElementChild?.remove();
+  pool.length = sorted.length;
+}
+
+type Geo = Pick<Model, 'items' | 'x0' | 'x1' | 'y0' | 'y1' | 'zmax'>;
+
+/**
+ * The geometry of one surface frame: the axis extents, the height cap and the quad, bar, overlay and stem items.
+ * Pure, so a glide frame builds it without a React render (#293).
+ */
+export function layoutSurface(s: Surface): Geo {
+  const { x: xs, y: ys, z, zSample, overlay, wall } = s;
+  const bars = Boolean(s.bars);
+  const zTop = Math.max(finiteMax(z.flat()), zSample ? finiteMax(zSample.flat()) : 0, overlay ? finiteMax(overlay.flat()) : 0, wall ? finiteMax(wall.z) : 0);
+  const x0 = finiteMin(xs), x1 = finiteMax(xs), y0 = finiteMin(ys), y1 = finiteMax(ys);
+  const zmax = Math.min(Number.isFinite(zTop) && zTop > 0 ? zTop : 1, s.zCeil ?? Infinity) * 1.05;
+  const out: Item[] = [];
+  const node = (g: number[][], i: number, j: number) => [unit(xs[i], x0, x1), unit(ys[j], y0, y1), ZLO + clamp(g[j][i] / zmax, 0, 1.2)];
+  if (bars) {
+    // #84: one box per node; half a cell wide (or a fixed width on a single row/column), zero heights left out.
+    const hx = xs.length > 1 ? 0.8 / (xs.length - 1) : 0.4, hy = ys.length > 1 ? 0.8 / (ys.length - 1) : 0.4;
+    for (let j = 0; j < ys.length; j++)
+      for (let i = 0; i < xs.length; i++) {
+        const v = z[j][i];
+        if (!(v > zmax * 1e-3)) continue;
+        const cx = unit(xs[i], x0, x1), cy = unit(ys[j], y0, y1), top = ZLO + clamp(v / zmax, 0, 1.2);
+        const c = (dx: number, dy: number, zz: number) => [cx + dx * hx, cy + dy * hy, zz];
+        out.push({ kind: 'bar', h: v / zmax, cell: [i, j], points: [[cx, cy, (ZLO + top) / 2]], faces: [
+          [c(-1, -1, ZLO), c(1, -1, ZLO), c(1, -1, top), c(-1, -1, top)],
+          [c(1, -1, ZLO), c(1, 1, ZLO), c(1, 1, top), c(1, -1, top)],
+          [c(1, 1, ZLO), c(-1, 1, ZLO), c(-1, 1, top), c(1, 1, top)],
+          [c(-1, 1, ZLO), c(-1, -1, ZLO), c(-1, -1, top), c(-1, 1, top)],
+          [c(-1, -1, top), c(1, -1, top), c(1, 1, top), c(-1, 1, top)],
+        ] });
+      }
+  } else
+    for (let j = 0; j + 1 < ys.length; j++)
+      for (let i = 0; i + 1 < xs.length; i++) {
+        const h = (z[j][i] + z[j][i + 1] + z[j + 1][i + 1] + z[j + 1][i]) / 4 / zmax;
+        if (Number.isFinite(h)) out.push({ kind: 'quad', h, cell: [i, j], points: [node(z, i, j), node(z, i + 1, j), node(z, i + 1, j + 1), node(z, i, j + 1)] });
+      }
+  if (overlay)
+    for (let j = 0; j + 1 < ys.length; j++)
+      for (let i = 0; i + 1 < xs.length; i++) {
+        const h = (overlay[j][i] + overlay[j][i + 1] + overlay[j + 1][i + 1] + overlay[j + 1][i]) / 4 / zmax;
+        if (Number.isFinite(h)) out.push({ kind: 'overlay', h, bias: 0.01, points: [node(overlay, i, j), node(overlay, i + 1, j), node(overlay, i + 1, j + 1), node(overlay, i, j + 1)] });
+      }
+  if (zSample)
+    for (let j = 0; j < ys.length; j++)
+      for (let i = 0; i < xs.length; i++) {
+        const v = zSample[j]?.[i];
+        if (!(v > zmax * 1e-3)) continue;
+        const px = unit(xs[i], x0, x1), py = unit(ys[j], y0, y1);
+        out.push({ kind: 'stem', h: 0, bias: 0.02, points: [[px, py, ZLO], [px, py, ZLO + clamp(v / zmax, 0, 1.2)]] });
+      }
+  return { items: out, x0, x1, y0, y1, zmax };
+}
+
 /** Everything the painter needs besides the view; rebuilt by React when params, the tween or the cursor change. */
 type Model = {
   items: Item[]; xs: number[]; ys: number[]; z: number[][]; zmax: number; x0: number; x1: number; y0: number; y1: number;
@@ -83,12 +225,22 @@ type CountedSvg = SVGSVGElement & { __paints?: number; __commits?: number };
  * idle turn costs no React render. React renders only when the surface, the cursor or the labels change.
  */
 function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: string }) {
-  const shown = useTween(surface, mixSurface);
+  /** #293: a glide paints each frame from here; React commits the surface only when the glide ends. */
+  const paintState = useRef<{ surface: Surface; geo: Geo } | null>(null);
+  const cursorNow = useRef<[number, number] | null>(null);
+  const pool = useRef<PooledNode[]>([]);
+  const onFrame = useCallback((v: Surface) => {
+    paintState.current = { surface: v, geo: layoutSurface(v) };
+    paint.current();
+  }, []);
+  const shown = useTween(surface, mixSurface, 280, onFrame);
+  const committed = useMemo(() => ({ surface: shown, geo: layoutSurface(shown) }), [shown]);
   const view = useRef<View>(DEFAULT_VIEW);
   const drag = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
   const hintId = useId();
-  const { x: xs, y: ys, z, zSample, labels, overlay, wall } = shown;
-  const bars = Boolean(shown.bars);
+  // Labels and what is shown come from the surface itself, so they change when the glide starts, as before (#293).
+  const { x: xs, y: ys, z } = shown;
+  const { zSample, labels, overlay, wall } = surface;
   /** #84: the camera turns by itself while idle and on screen; a drag or a key holds it for HOLD_MS; reduced motion keeps a still 3/4 view. */
   const reduced = useStationReducedMotion();
   const heldUntil = useRef(0);
@@ -104,68 +256,15 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       return prev && next && prev[0] === next[0] && prev[1] === next[1] ? prev : next;
     });
 
-  const { x0, x1, y0, y1, zmax } = useMemo(() => {
-    const zTop = Math.max(finiteMax(z.flat()), zSample ? finiteMax(zSample.flat()) : 0, overlay ? finiteMax(overlay.flat()) : 0, wall ? finiteMax(wall.z) : 0);
-    return {
-      x0: finiteMin(xs), x1: finiteMax(xs), y0: finiteMin(ys), y1: finiteMax(ys),
-      zmax: Math.min(Number.isFinite(zTop) && zTop > 0 ? zTop : 1, shown.zCeil ?? Infinity) * 1.05,
-    };
-  }, [xs, ys, z, zSample, overlay, wall, shown.zCeil]);
-
-  const items = useMemo(() => {
-    const out: Item[] = [];
-    const node = (g: number[][], i: number, j: number) => [unit(xs[i], x0, x1), unit(ys[j], y0, y1), ZLO + clamp(g[j][i] / zmax, 0, 1.2)];
-    if (bars) {
-      // #84: one box per node; half a cell wide (or a fixed width on a single row/column), zero heights left out.
-      const hx = xs.length > 1 ? 0.8 / (xs.length - 1) : 0.4, hy = ys.length > 1 ? 0.8 / (ys.length - 1) : 0.4;
-      for (let j = 0; j < ys.length; j++)
-        for (let i = 0; i < xs.length; i++) {
-          const v = z[j][i];
-          if (!(v > zmax * 1e-3)) continue;
-          const cx = unit(xs[i], x0, x1), cy = unit(ys[j], y0, y1), top = ZLO + clamp(v / zmax, 0, 1.2);
-          const c = (dx: number, dy: number, zz: number) => [cx + dx * hx, cy + dy * hy, zz];
-          out.push({ kind: 'bar', h: v / zmax, cell: [i, j], points: [[cx, cy, (ZLO + top) / 2]], faces: [
-            [c(-1, -1, ZLO), c(1, -1, ZLO), c(1, -1, top), c(-1, -1, top)],
-            [c(1, -1, ZLO), c(1, 1, ZLO), c(1, 1, top), c(1, -1, top)],
-            [c(1, 1, ZLO), c(-1, 1, ZLO), c(-1, 1, top), c(1, 1, top)],
-            [c(-1, 1, ZLO), c(-1, -1, ZLO), c(-1, -1, top), c(-1, 1, top)],
-            [c(-1, -1, top), c(1, -1, top), c(1, 1, top), c(-1, 1, top)],
-          ] });
-        }
-    } else
-      for (let j = 0; j + 1 < ys.length; j++)
-        for (let i = 0; i + 1 < xs.length; i++) {
-          const h = (z[j][i] + z[j][i + 1] + z[j + 1][i + 1] + z[j + 1][i]) / 4 / zmax;
-          if (Number.isFinite(h)) out.push({ kind: 'quad', h, cell: [i, j], points: [node(z, i, j), node(z, i + 1, j), node(z, i + 1, j + 1), node(z, i, j + 1)] });
-        }
-    if (overlay)
-      for (let j = 0; j + 1 < ys.length; j++)
-        for (let i = 0; i + 1 < xs.length; i++) {
-          const h = (overlay[j][i] + overlay[j][i + 1] + overlay[j + 1][i + 1] + overlay[j + 1][i]) / 4 / zmax;
-          if (Number.isFinite(h)) out.push({ kind: 'overlay', h, bias: 0.01, points: [node(overlay, i, j), node(overlay, i + 1, j), node(overlay, i + 1, j + 1), node(overlay, i, j + 1)] });
-        }
-    if (zSample)
-      for (let j = 0; j < ys.length; j++)
-        for (let i = 0; i < xs.length; i++) {
-          const v = zSample[j]?.[i];
-          if (!(v > zmax * 1e-3)) continue;
-          const px = unit(xs[i], x0, x1), py = unit(ys[j], y0, y1);
-          out.push({ kind: 'stem', h: 0, bias: 0.02, points: [[px, py, ZLO], [px, py, ZLO + clamp(v / zmax, 0, 1.2)]] });
-        }
-    return out;
-  }, [xs, ys, z, zSample, overlay, bars, x0, x1, y0, y1, zmax]);
-
-  const model = useRef<Model | null>(null);
-  model.current = { items, xs, ys, z, zmax, x0, x1, y0, y1, wall, cursor };
 
   /** Writes every view-dependent element for the current camera. Called after each React commit and by the turn. */
   const paint = useRef(() => {
-    const m = model.current, svg = svgRef.current;
-    if (!m || !svg) return;
+    const st = paintState.current, svg = svgRef.current;
+    if (!st || !svg) return;
+    const m: Model = { ...st.geo, xs: st.surface.x, ys: st.surface.y, z: st.surface.z, wall: st.surface.wall, cursor: cursorNow.current };
     const v = view.current;
     const P = (x: number, y: number, zz: number) => project([x, y, zz], v, VIEWPORT);
     const wx = (q: number) => unit(q, m.x0, m.x1), wy = (q: number) => unit(q, m.y0, m.y1), wz = (q: number) => ZLO + clamp(q / m.zmax, 0, 1.2);
-    const on = (cell?: [number, number]) => (m.cursor && cell && m.cursor[0] === cell[0] && m.cursor[1] === cell[1] ? ' data-on="true"' : '');
     const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
     const floor = corners.map(([x, y]) => P(x, y, ZLO));
     const centre = P(0, 0, 0);
@@ -197,22 +296,7 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
       layer.wall.current.innerHTML = html;
     }
 
-    if (layer.items.current) {
-      const parts: string[] = [];
-      for (const { item, points } of quadsByDepth(m.items, v, VIEWPORT)) {
-        const cell = item.cell ? ` data-i="${item.cell[0]}" data-j="${item.cell[1]}"` : '';
-        if (item.kind === 'quad') parts.push(`<path class="surface-quad"${cell}${on(item.cell)} style="--h: ${clamp(item.h, 0, 1)}" d="${pathOf(points)}Z"/>`);
-        else if (item.kind === 'overlay') parts.push(`<path class="surface-overlay" d="${pathOf(points)}Z"/>`);
-        else if (item.kind === 'bar') {
-          // Only the two sides that face the camera, then the top: a box needs no more.
-          const faces = item.faces!.map((f, k) => ({ k, pts: f.map((q) => P(q[0], q[1], q[2])) }))
-            .filter(({ k, pts }) => k === 4 || pts.reduce((sum, q) => sum + q.depth, 0) / 4 < points[0].depth)
-            .map(({ k, pts }) => `<path class="${k === 4 ? 'surface-bar-top' : 'surface-bar-side'}" d="${pathOf(pts)}Z"/>`).join('');
-          parts.push(`<g class="surface-bar3d"${cell}${on(item.cell)} style="--h: ${clamp(item.h, 0, 1)}">${faces}</g>`);
-        } else parts.push(`<g class="surface-stem"><line x1="${points[0].x}" y1="${points[0].y}" x2="${points[1].x}" y2="${points[1].y}"/><circle cx="${points[1].x}" cy="${points[1].y}" r="1.8"/></g>`);
-      }
-      layer.items.current.innerHTML = parts.join('');
-    }
+    if (layer.items.current) paintItems(layer.items.current, pool.current, quadsByDepth(m.items, v, VIEWPORT), m.cursor, P);
 
     if (layer.cursor.current) {
       let html = '';
@@ -244,6 +328,10 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     svg.setAttribute('data-yaw', v.yaw.toFixed(3));
     svg.__paints = (svg.__paints ?? 0) + 1;
   });
+  cursorNow.current = cursor;
+  useLayoutEffect(() => {
+    paintState.current = committed;
+  }, [committed]);
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (svg) svg.__commits = (svg.__commits ?? 0) + 1;
@@ -384,13 +472,13 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
         </g>
       </svg>
       <figcaption>
-        <span className="chart-key chart-key--line tone-signal"><i /><MathText text={keyLabel ?? shown.keyLabel ?? t(`Theory ${labels.z}`, `Теория ${labels.z}`)} /></span>
-        {zSample && <span className="surface-key-sample"><i /><MathText text={shown.sampleLabel ?? t('Sample density (2D histogram)', 'Выборочная плотность (двумерная гистограмма)')} /></span>}
-        {overlay && <span className="surface-key-overlay"><i /><MathText text={shown.overlayLabel ?? t('Approximation', 'Приближение')} /></span>}
+        <span className="chart-key chart-key--line tone-signal"><i /><MathText text={keyLabel ?? surface.keyLabel ?? t(`Theory ${labels.z}`, `Теория ${labels.z}`)} /></span>
+        {zSample && <span className="surface-key-sample"><i /><MathText text={surface.sampleLabel ?? t('Sample density (2D histogram)', 'Выборочная плотность (двумерная гистограмма)')} /></span>}
+        {overlay && <span className="surface-key-overlay"><i /><MathText text={surface.overlayLabel ?? t('Approximation', 'Приближение')} /></span>}
         {wall && <span className="surface-key-wall"><i /><MathText text={wall.label} /></span>}
         <span className="surface-readout" aria-live="polite">
           {cursor && cursor[0] < xs.length && cursor[1] < ys.length
-            ? <MathText text={`$${labels.x.replace(/\$/g, '')} = ${sig4(xs[cursor[0]])}$, $${labels.y.replace(/\$/g, '')} = ${sig4(ys[cursor[1]])}$, ${labels.z.includes('$') ? labels.z : `$${labels.z}$`} $= ${sig4(z[cursor[1]][cursor[0]])}$${shown.rowNotes?.[cursor[1]] ? `; ${shown.rowNotes[cursor[1]]}` : ''}`} />
+            ? <MathText text={`$${labels.x.replace(/\$/g, '')} = ${sig4(xs[cursor[0]])}$, $${labels.y.replace(/\$/g, '')} = ${sig4(ys[cursor[1]])}$, ${labels.z.includes('$') ? labels.z : `$${labels.z}$`} $= ${sig4(z[cursor[1]][cursor[0]])}$${surface.rowNotes?.[cursor[1]] ? `; ${surface.rowNotes[cursor[1]]}` : ''}`} />
             : null}
         </span>
         <span id={hintId} className="surface-hint">{t('Drag or arrow keys turn it; Shift + arrows or the pointer read a point.', 'Поворачивайте перетаскиванием или стрелками; Shift + стрелки или указатель показывают значения в точке.')}</span>
