@@ -5,6 +5,7 @@ import { Slider } from '../ui';
 import { t, useLang } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
 import * as B from './bench-math.mjs';
+import { useOnScreen } from './use-on-screen';
 import './bench.css';
 
 /**
@@ -19,10 +20,11 @@ export const hasBench = (id: string) => (BENCH_STATIONS as readonly string[]).in
 /** A line at the top of a station that says there is a bench below and scrolls to it. */
 export function BenchJump() {
   useLang();
+  const reduced = useStationReducedMotion();
   return (
     <button type="button" className="bench-jump" onClick={(e) => {
       const bench = e.currentTarget.closest('.scene-dock-body, .outputs')?.querySelector<HTMLElement>('[data-testid="lab-bench"]');
-      bench?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      bench?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
       bench?.querySelector<HTMLElement>('.bench-throws button')?.focus({ preventScroll: true });
     }}>
       <i aria-hidden="true" />{t('Lab bench: throw it yourself', 'Лабораторный стол: бросьте сами')}<span aria-hidden="true">↓</span>
@@ -57,22 +59,6 @@ const ti = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,
 const fr = (m: number, n: number, d = 3) => (n ? `= \\dfrac{${ti(m)}}{${ti(n)}} = ${tn(m / n, d)}` : '');
 const ease = (e: number) => 1 - (1 - Math.min(1, Math.max(0, e))) ** 3;
 const MAX_KEPT = 4000;
-
-/** Is the bench on screen and the tab visible? Throwing on its own stops otherwise. */
-function useOnScreen(ref: React.RefObject<HTMLElement | null>) {
-  const [on, setOn] = useState(true);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return;
-    let inView = true;
-    const update = () => setOn(inView && !document.hidden);
-    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; update(); });
-    io.observe(el);
-    document.addEventListener('visibilitychange', update);
-    return () => { io.disconnect(); document.removeEventListener('visibilitychange', update); };
-  }, [ref]);
-  return on;
-}
 
 /** Calls `fn` every `ms` while `on`. */
 function useTrickle(on: boolean, ms: number, fn: () => void) {
@@ -149,10 +135,24 @@ function BenchFrame({ title, kicker, tabs, stage, side, label }: {
 }
 
 function Tabs<T extends string>({ value, options, onChange, label }: { value: T; options: [T, string][]; onChange: (v: T) => void; label: string }) {
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  // roving tabIndex: only the selected radio is in the tab order; the arrows move the selection and the focus
+  const stop = options.some(([v]) => v === value) ? value : options[0]?.[0];
+  const move = (from: number, step: number) => {
+    const next = (from + step + options.length) % options.length;
+    onChange(options[next][0]);
+    buttons.current[next]?.focus();
+  };
   return (
     <span className="bench-tabs" role="radiogroup" aria-label={label}>
-      {options.map(([v, name]) => (
-        <button key={v} type="button" role="radio" aria-checked={v === value} onClick={() => onChange(v)}>{name}</button>
+      {options.map(([v, name], i) => (
+        <button key={v} ref={(el) => { buttons.current[i] = el; }} type="button" role="radio" aria-checked={v === value}
+          tabIndex={v === stop ? 0 : -1} onClick={() => onChange(v)}
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            e.preventDefault();
+            move(i, e.key === 'ArrowRight' ? 1 : -1);
+          }}>{name}</button>
       ))}
     </span>
   );
@@ -194,7 +194,7 @@ function Controls({ verb, onThrow, playing, onPlaying, onClear, total, unit }: {
           {playing ? t('Pause', 'Пауза') : t('Go on', 'Дальше')}
         </button>
         <button type="button" onClick={onClear}><RotateCcw size={13} aria-hidden />{t('Clear', 'Очистить')}</button>
-        <span className="bench-total" aria-live="polite"><b>{total.toLocaleString('ru-RU').replace(/ /g, ' ')}</b> {unit}</span>
+        <span className="bench-total" aria-live={playing ? 'off' : 'polite'}><b>{total.toLocaleString('ru-RU').replace(/ /g, ' ')}</b> {unit}</span>
       </div>
     </div>
   );
@@ -643,7 +643,9 @@ function CoinBench({ seed }: { seed: number }) {
       ctx.fillStyle = lit ? '#e8e48526' : '#ffffff0a';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      if (mode === 'coin') ctx.arc(0, 0, s, 0, Math.PI * 2); else ctx.roundRect(-s, -s, 2 * s, 2 * s, 3);
+      if (mode === 'coin') ctx.arc(0, 0, s, 0, Math.PI * 2);
+      else if (typeof ctx.roundRect === 'function') ctx.roundRect(-s, -s, 2 * s, 2 * s, 3);
+      else ctx.rect(-s, -s, 2 * s, 2 * s);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = lit ? C.signal : '#bdbdbd';
@@ -812,7 +814,10 @@ function DiceBench({ seed }: { seed: number }) {
       ctx.fillStyle = '#161616';
       ctx.strokeStyle = '#bdbdbd';
       ctx.lineWidth = 1.3;
-      ctx.beginPath(); ctx.roundRect(-ds / 2, -ds / 2, ds, ds, 6); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(-ds / 2, -ds / 2, ds, ds, 6);
+      else ctx.rect(-ds / 2, -ds / 2, ds, ds);
+      ctx.fill(); ctx.stroke();
       ctx.fillStyle = C.ink;
       pips(ctx, face, ds / 2.2);
       ctx.restore();
@@ -912,6 +917,8 @@ const SIZE = 5;
 function BayesBench({ seed }: { seed: number }) {
   const root = useRef<HTMLDivElement>(null);
   const [urns, setUrns] = useState([3, 2, 1]);
+  // a zero urn stays zero; one urn goes down only while another urn still holds balls, so some urn always stays
+  const fewerUrns = (u: number[], i: number) => (u[i] === 0 || u.filter(Boolean).length <= 1 ? u : u.map((v, j) => (j === i ? v - 1 : v)));
   const [yellow, setYellow] = useState([1, 3, 5]);
   const { r, restart } = useSeeded(seed, 31);
   const [obs, setObs] = useState({ n: 0, hits: [0, 0, 0], miss: [0, 0, 0] });
@@ -949,7 +956,7 @@ function BayesBench({ seed }: { seed: number }) {
         label={t('Lab bench: Bayes with three kinds of urns', 'Лабораторный стол: формула Байеса и урны трёх составов')}
         title={t('Which urn was it? A = the ball is yellow', 'Из какой урны шар? A — шар жёлтый')}
         stage={
-          <svg className="bench-svg" viewBox={`0 0 ${VB.w} ${VB.h}`} role="img"
+          <svg className="bench-svg" viewBox={`0 0 ${VB.w} ${VB.h}`} role="group"
             aria-label={t(`Three kinds of urns. ${obs.n} trials, ${m} yellow balls.`, `Урны трёх составов. Испытаний: ${obs.n}, жёлтых шаров: ${m}.`)}>
             {urns.map((c, i) => {
               const x = col(i), post = m ? obs.hits[i] / m : 0;
@@ -982,8 +989,8 @@ function BayesBench({ seed }: { seed: number }) {
                       onClick={() => setUrns((u) => u.map((v, j) => (j === i ? Math.min(9, v + 1) : v)))}
                       onKeyDown={(e) => { if (e.key === 'Enter') setUrns((u) => u.map((v, j) => (j === i ? Math.min(9, v + 1) : v))); }}>＋</text>
                     <text role="button" tabIndex={0} x={x + 98} y={192} className="bench-svg-step" aria-label={t(`Fewer urns H${i + 1}`, `Меньше урн H${i + 1}`)}
-                      onClick={() => setUrns((u) => u.map((v, j) => (j === i ? Math.max(0, v - 1) || (u.filter(Boolean).length > 1 ? 0 : 1) : v)))}
-                      onKeyDown={(e) => { if (e.key === 'Enter') setUrns((u) => u.map((v, j) => (j === i ? Math.max(0, v - 1) || (u.filter(Boolean).length > 1 ? 0 : 1) : v))); }}>－</text>
+                      onClick={() => setUrns((u) => fewerUrns(u, i))}
+                      onKeyDown={(e) => { if (e.key === 'Enter') setUrns((u) => fewerUrns(u, i)); }}>－</text>
                   </g>
                 </g>
               );

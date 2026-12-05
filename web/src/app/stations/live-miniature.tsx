@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { rng, binomialPmf } from './bench-math.mjs';
+import { useOnScreen } from './use-on-screen';
 import { t } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
 
@@ -681,6 +682,8 @@ export function LiveMiniature({ id, animate, label, onValue }: { id: string; ani
   const mini = MINIS[id];
   const canvas = useRef<HTMLCanvasElement>(null);
   const reduced = useStationReducedMotion();
+  // a card scrolled out of view (or on a hidden tab) does not keep stepping
+  const visible = useOnScreen(canvas);
   const sim = useRef<Sim | null>(null);
   const valueCb = useRef(onValue);
   valueCb.current = onValue;
@@ -711,10 +714,10 @@ export function LiveMiniature({ id, animate, label, onValue }: { id: string; ani
     valueCb.current(fmt(sim.current?.value() ?? null, mini.digits ?? 3));
     const ro = new ResizeObserver(paint);
     ro.observe(c);
-    if (reduced || !animate) return () => ro.disconnect();
+    if (reduced || !animate || !visible) return () => ro.disconnect();
     const off = subscribe(() => { for (let i = 0; i < (mini.speed ?? 1); i++) sim.current?.step(); paint(); });
     return () => { off(); ro.disconnect(); };
-  }, [mini, animate, reduced]);
+  }, [mini, animate, reduced, visible]);
   if (!mini) return null;
   return <canvas ref={canvas} className="station-live" data-testid="station-miniature" role="img" aria-label={label} />;
 }
