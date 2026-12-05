@@ -22,6 +22,7 @@ import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
 import { TextField } from './text-field';
+import { TheoryCompanion, type LiveReadout } from './theory-companion';
 import { SnapshotStrip, type SnapView } from './snapshots';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
@@ -345,6 +346,14 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {onView.formula.map((line, i) => <div key={i} className="live-formula-line" data-on={lineFocus === i || undefined}><Tex tex={line} display /></div>)}
     </div>
   );
+  // The theory beside the live experiment (#292): read from the job that produced the result on screen.
+  const companion = onView && outcome?.ok && (
+    <TheoryCompanion station={station.id} params={outcome.job.params} seed={outcome.job.seed} draw={draws + 1}
+      live={onView.readouts.filter((r) => r.observed != null).map((r): LiveReadout => ({
+        key: r.key, label: r.label, observed: `${show(r.observed)}${r.unit ? ` ${r.unit}` : ''}`,
+        theory: r.theory != null ? `${show(r.theory)}${r.unit ? ` ${r.unit}` : ''}` : undefined,
+      }))} />
+  );
   const notes = onView && onView.notes.length > 0 && (
     <div className="station-notes">
       <PanelHeading icon={<CircleHelp size={16} aria-hidden />} title={t('Reading the view', 'Как читать результат')} />
@@ -405,8 +414,10 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
             </tbody>
           </table>
           {instrument && formula}
+          {instrument && companion}
           {trackKey && <Trace draws={past} readoutKey={trackKey} kernel={station.kernel} />}
           {!instrument && notes}
+          {!instrument && companion}
         </>
       )}
     </Panel>
