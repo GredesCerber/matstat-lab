@@ -465,10 +465,36 @@ html:has(.orbital-lab) body {
 }
 .scene-dock .orbital-record {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 18px;
   margin: 0;
   padding: 0;
   border: 0;
+}
+/* #348: the source line, the intro and the trefoil take the full width; the sequence and the frequencies sit side by side. */
+.scene-dock .orbital-record > .session-source,
+.scene-dock .orbital-record > .record-intro,
+.scene-dock .orbital-record > .record-figure:last-child {
+  grid-column: 1 / -1;
+}
+.scene-dock .orbital-record > .session-source {
+  margin: 0;
+}
+.record-intro,
+.record-caption {
+  margin: 0 0 10px;
+  max-width: 62ch;
+  color: #c4c4c4;
+  font: 12px/1.45 var(--sans);
+}
+.record-intro {
+  margin: 0;
+  color: #dcdcdc;
+}
+@media (max-width: 560px) {
+  .scene-dock .orbital-record {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Narrow screens: the scene keeps one screen; the station rail scrolls inside the field. */
