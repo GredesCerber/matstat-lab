@@ -14,7 +14,7 @@ test('L8 reads as a story: text beside a live figure, and the hash follows the s
   const player = page.getByTestId('lecture-player');
   await expect(page.getByTestId('lecture-dock')).toHaveClass(/scene-dock--story/);
   await expect(player.locator('canvas.figure-canvas')).toBeVisible();
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 1 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 1 / 9');
   await expect(page.getByTestId('story-beat')).toHaveText('One term');
   expect(await fits(page)).toBe(true);
 
@@ -22,7 +22,7 @@ test('L8 reads as a story: text beside a live figure, and the hash follows the s
   await expect(page).toHaveURL(/#lecture\/8\/2$/);
   await expect(page.getByTestId('story-beat')).toContainText('independent terms');
   await page.keyboard.press('End');
-  await expect(page).toHaveURL(/#lecture\/8\/8$/);
+  await expect(page).toHaveURL(/#lecture\/8\/9$/);
   await page.keyboard.press('Home');
   await expect(page).toHaveURL(/#lecture\/8\/1$/);
 
@@ -36,7 +36,7 @@ test('L8 reads as a story: text beside a live figure, and the hash follows the s
 
   // a deep link opens at its step
   await page.goto('/#lecture/8/6');
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 9');
   await expect(page.getByTestId('story-beat')).toHaveText('The normal law appears');
 });
 
@@ -107,7 +107,7 @@ test('the figure expands into its full station, and Esc folds back to the same s
   await expect(page.getByTestId('station-dock')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#lecture\/8\/6$/);
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 9');
   // A Bernoulli source has no full station: the button says so instead of linking
   await page.locator('[data-step="6"]').getByRole('button', { name: /rare coin/ }).click();
   await expect(page.getByTestId('story-open-station')).toHaveCount(0);
@@ -173,14 +173,14 @@ test('a math portal previews another lecture live over the figure; Esc comes bac
   await page.keyboard.press('Escape');
   await expect(portal).toHaveCount(0);
   await expect(page).toHaveURL(/#lecture\/11\/4$/);
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 4 / 7');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 4 / 8');
   await expect(link).toBeFocused();
 
   await link.click();
   await page.getByTestId('story-portal-go').click();
   await expect(page).toHaveURL(/#lecture\/8\/6$/);
   await expect(page.getByTestId('story-beat')).toHaveText('The normal law appears');
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 6 / 9');
   await expect(page.locator('[data-step="6"]').getByTestId('story-portal')).toHaveAccessibleName(/Lecture 11, A wall of intervals/);
   expect(await fits(page)).toBe(true);
 });
@@ -199,7 +199,7 @@ test('scientist cards sit in the figure while their step is read, open in place 
   await expect(more).toHaveAttribute('aria-expanded', 'true');
   await expect(lindeberg).toContainText('In 1922 he proved');
   await page.keyboard.press('ArrowDown');
-  await expect(page.getByTestId('step-counter')).toHaveText('Step 7 / 8');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 7 / 9');
   await expect(cards).toHaveCount(0);
   expect(await fits(page)).toBe(true);
 });
@@ -378,9 +378,9 @@ test('L5 random variable: outcomes carry values, the staircase sums the stems le
   await page.goto('/#lecture/5/2');
   await expect(page.getByTestId('story-beat')).toHaveText('The staircase of a discrete law');
   const two = page.locator('[data-step="2"]').getByTestId('live-formula');
-  // seed 505: 355 of the 600 sums are at most 7, as on the Distribution function station
-  await expect(two.nth(0).locator('[data-v="F"][data-role="res"]')).toHaveText('0.5833');
-  await expect(two.nth(1).locator('[data-v="Fn"][data-role="res"]')).toHaveText('0.5917');
+  // seed 505: 263 of the 600 sums are less than 7, as on the Distribution function station
+  await expect(two.nth(0).locator('[data-v="F"][data-role="res"]')).toHaveText('0.4167');
+  await expect(two.nth(1).locator('[data-v="Fn"][data-role="res"]')).toHaveText('0.4383');
   await two.nth(0).locator('[data-v="x"][data-role="edit"]').click();
   await page.locator('[data-step="2"]').getByRole('textbox').fill('6.5');
   await page.locator('[data-step="2"]').getByRole('textbox').press('Enter');
