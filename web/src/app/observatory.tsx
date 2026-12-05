@@ -284,8 +284,14 @@ const seedHelp = () =>
 /** #348: what the scene's active sample is and who reads it; station names come from the catalog, in the current language. */
 function sharedSampleNote() {
   const names = legacyNames();
-  const en = names.map((n) => ` and “${n}”`).join(''), ru = names.map((n) => ` и ${'«' + n + '»'}`).join('');
-  return t(`Shared by the Sample record${en}; other stations draw their own.`, `Её используют «Журнал выборки»${ru}; остальные станции строят свою.`);
+  // "the Sample record, “A” and “B”": commas between names, one "and" before the last
+  const list = (first: string, rest: string[], and: string) => {
+    const all = [first, ...rest];
+    return all.length < 2 ? first : `${all.slice(0, -1).join(', ')} ${and} ${all[all.length - 1]}`;
+  };
+  const en = list('the Sample record', names.map((n) => `“${n}”`), 'and');
+  const ru = list('«Журнал выборки»', names.map((n) => `«${n}»`), 'и');
+  return t(`Shared by ${en}; other stations draw their own.`, `Её используют ${ru}; остальные станции строят свою.`);
 }
 
 /** The longer story behind the note, for its tooltip: a legacy station keeps its own run once it has one. */
