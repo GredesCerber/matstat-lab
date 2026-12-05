@@ -235,6 +235,8 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
   const readouts = [
     { key: 'bias-n', label: 'Bias of $s^2$ with divisor $n$ (124)', observed: sn.bias, theory: th['var-n'].bias, convention: band(sn) },
     { key: 'bias-n1', label: 'Bias of $s^2$ with divisor $n - 1$ (126)', observed: sn1.bias, theory: 0, convention: band(sn1) },
+    { key: 'var-n', label: 'Variance of $s^2$, divisor $n$', observed: sn.variance, theory: th['var-n'].variance },
+    { key: 'var-n1', label: 'Variance of $s^2$, divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance },
     { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: `± ${fmt(4 * sn.mseSE)} (4 SE)` },
     { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: `± ${fmt(4 * sn1.mseSE)} (4 SE)` },
     { key: 'var-mean', label: '$D\\bar{x}$, variance of the mean (123)', observed: sm.variance, theory: s2 / n },
@@ -296,6 +298,13 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
 }
 
 // ---------------------------------------------------------------- Confidence station
+/** What each interval method takes for granted; shown next to its coverage. */
+export const ASSUMPTIONS = Object.freeze({
+  'approx-mean': 'Needs $\\bar{x}$ to be nearly normal (CLT, $n > 20$) and replaces $\\sigma$ by $s$ without correcting the quantile, so it is too narrow at small $n$.',
+  't-mean': 'Needs independent normal data with unknown $\\sigma$; exact for every $n \\ge 2$ then, only approximate for a skewed law.',
+  'approx-variance': 'Needs $s^2$ to be nearly normal with $\\sigma_{s^2} = \\sqrt{2/(n-1)}\\,s^2$, true for normal data at large $n$; it ignores the skew of $s^2$.',
+  'chi2-variance': 'Needs independent normal data; exact for every $n \\ge 2$ then, and it loses coverage for a skewed law (kurtosis $\\neq 0$).',
+});
 export const COVERAGE_GRID = Object.freeze([3, 5, 8, 12, 20, 30, 50, 80, 100]);
 function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
   const target = t === 1 ? 'variance' : 'mean', sigma = 1, truth = target === 'variance' ? 1 : MU;
@@ -305,8 +314,9 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
   const readouts = [
     ...here.map((c) => ({
       key: `coverage-${c.id}`, label: `Coverage at $n = ${n}$: ${c.label}`, observed: c.coverage, theory: gamma,
-      convention: `${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
+      convention: `nominal $\\gamma = ${gamma}$; ${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
     })),
+    ...here.map((c) => ({ key: `assumptions-${c.id}`, label: `Assumptions: ${c.label}`, observed: ASSUMPTIONS[c.id], theory: null })),
     ...here.map((c) => ({ key: `width-${c.id}`, label: `Mean width: ${c.label}`, observed: c.meanWidth, theory: null })),
     { key: 'l11-s2', label: 'L11 example: $s^2$ of the 22 values', observed: ex.s2, theory: null, convention: `lecture prints ${L11_PRINTED.s2}` },
     { key: 'l11-t', label: `L11 example: $t$ interval for $M$ ($\\gamma = ${gamma}$)`, observed: `$${fmt(ex.tMean.lower)} < M < ${fmt(ex.tMean.upper)}$`, theory: null,
