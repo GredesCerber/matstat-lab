@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useCallback, useId, useLayoutEffect, useMemo, useRef } from 'react';
 import { MathText, SvgMathText, mathToPlain } from '../math';
 import type { Series } from './kernel-contract';
 import { lerp, lerpArray } from './surface-math.mjs';
@@ -63,6 +63,72 @@ function mixFrame(from: Frame, to: Frame, t: number): Frame | null {
   return { series, ext: [lerp(f[0], g[0], t), lerp(f[1], g[1], t), lerp(f[2], g[2], t), lerp(f[3], g[3], t)] };
 }
 
+type Geo = { W: number; H: number; L: number; R: number; T: number; B: number };
+type Groups = { grid: SVGGElement | null; plot: SVGGElement | null; ticks: SVGGElement | null };
+const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * #293: paints one frame of the chart into its three groups as SVG markup. The glide calls this about 30 times a second
+ * without a React render; the groups' children are not React-managed, so React never overwrites them.
+ */
+function paintChart(out: Groups, f: Frame, { W, H, L, R, T, B }: Geo, focus?: string | null) {
+  if (!f.ext || !out.grid || !out.plot || !out.ticks) return;
+  const [x0, x1, y0, y1] = f.ext;
+  const series = f.series;
+  const finite = (v: number) => Number.isFinite(v);
+  const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 4);
+  const xs_ = xt.length > 1 ? xt[1] - xt[0] : 1, ys_ = yt.length > 1 ? yt[1] - yt[0] : 1;
+  const sx = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
+  const sy = (y: number) => H - B - ((y - y0) / (y1 - y0)) * (H - T - B);
+  const pts = (s: Series, ys2: number[] = s.y) =>
+    s.x.map((x, i) => [x, ys2[i]] as const).filter(([x, y]) => finite(x) && finite(y));
+  const poly = (s: Series) => pts(s).map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join('');
+  const steps = (s: Series) => {
+    const p = pts(s);
+    if (!p.length) return '';
+    let d = `M${sx(x0).toFixed(1)},${sy(0).toFixed(1)}`;
+    for (const [x, y] of p) d += `H${sx(x).toFixed(1)}V${sy(y).toFixed(1)}`;
+    return d + `H${sx(x1).toFixed(1)}`;
+  };
+  const base = sy(Math.max(y0, Math.min(0, y1)));
+
+  out.grid.innerHTML =
+    yt.map((v) => `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}"/>`).join('') +
+    xt.map((v) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}"/>`).join('');
+  out.ticks.innerHTML =
+    yt.map((v) => `<text x="${L - 7}" y="${sy(v) + 3.5}" text-anchor="end">${esc(tickText(v, ys_))}</text>`).join('') +
+    xt.map((v) => `<text x="${sx(v)}" y="${H - B + 15}" text-anchor="middle">${esc(tickText(v, xs_))}</text>`).join('');
+
+  out.plot.innerHTML = series.map((s) => {
+    const cls = `chart-series chart-series--${s.kind} tone-${s.tone ?? 'default'}${s.thin ? ' chart-series--thin' : ''}${focus && s.id === focus ? ' chart-series--lit' : ''}`;
+    if (s.kind === 'band' && s.y2) {
+      const up = pts(s, s.y2), lo = pts(s);
+      if (!up.length) return '';
+      const d = up.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x)},${sy(y)}`).join('') +
+        [...lo].reverse().map(([x, y]) => `L${sx(x)},${sy(y)}`).join('') + 'Z';
+      return `<path class="${cls}" d="${d}"/>`;
+    }
+    if (s.kind === 'hist') {
+      const p = pts(s);
+      const w = p.length > 1 ? sx(p[1][0]) - sx(p[0][0]) : 6;
+      return `<g class="${cls}">${p.map(([x, y]) =>
+        `<rect x="${sx(x) + 0.5}" y="${Math.min(base, sy(y))}" width="${Math.max(0.5, w - 1)}" height="${Math.abs(base - sy(y))}"/>`).join('')}</g>`;
+    }
+    if (s.kind === 'pmf') {
+      const p = pts(s).filter(([x]) => x >= x0 && x <= x1);
+      const r = p.length > 80 ? 0 : 2.2;
+      return `<g class="${cls}">${p.map(([x, y]) =>
+        `<g><line x1="${sx(x)}" x2="${sx(x)}" y1="${base}" y2="${sy(y)}"/>${r > 0 ? `<circle cx="${sx(x)}" cy="${sy(y)}" r="${r}"/>` : ''}</g>`).join('')}</g>`;
+    }
+    if (s.kind === 'points') {
+      return `<g class="${cls}${s.marker ? ` chart-marker--${s.marker}` : ''}">${pts(s).map(([x, y]) =>
+        `<circle cx="${sx(x)}" cy="${sy(y)}" r="${s.marker ? 3.6 : 1.8}"/>`).join('')}</g>`;
+    }
+    if (s.kind === 'rule') return `<g class="${cls}">${s.x.filter(finite).map((x) => `<line x1="${sx(x)}" x2="${sx(x)}" y1="${T}" y2="${H - B}"/>`).join('')}</g>`;
+    return `<path class="${cls}" d="${s.kind === 'ecdf' ? steps(s) : poly(s)}"/>`;
+  }).join('');
+}
+
 export function Chart({
   series,
   xLabel,
@@ -88,27 +154,24 @@ export function Chart({
     () => ({ series, ext: extents(series, dx0 == null || dx1 == null ? undefined : [dx0, dx1], dy0 == null || dy1 == null ? undefined : [dy0, dy1]) }),
     [series, dx0, dx1, dy0, dy1],
   );
-  const shown = useTween(target, mixFrame);
   const W = width, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 42 : 28;
-  const finite = (v: number) => Number.isFinite(v);
+  const grid = useRef<SVGGElement>(null), plot = useRef<SVGGElement>(null), ticksG = useRef<SVGGElement>(null);
+  // #293: the glide paints each frame here; React renders the frame only when the glide ends (or on a snap).
+  const paintRef = useRef<(f: Frame) => void>(() => {});
+  paintRef.current = (f) => paintChart({ grid: grid.current, plot: plot.current, ticks: ticksG.current }, f, { W, H, L, R, T, B }, focus);
+  const latest = useRef<Frame | null>(null);
+  const onFrame = useCallback((f: Frame) => {
+    latest.current = f;
+    paintRef.current(f);
+  }, []);
+  const shown = useTween(target, mixFrame, 280, onFrame);
+  useLayoutEffect(() => {
+    latest.current = shown;
+  }, [shown]);
+  useLayoutEffect(() => {
+    if (latest.current) paintRef.current(latest.current);
+  }, [shown, focus, W, H, L, R, T, B]);
   if (!shown.ext) return <p className="chart-empty">{t('No data to plot yet.', 'Данных для графика пока нет.')}</p>;
-  const [x0, x1, y0, y1] = shown.ext;
-  series = shown.series;
-  const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 4);
-  const xs_ = xt.length > 1 ? xt[1] - xt[0] : 1, ys_ = yt.length > 1 ? yt[1] - yt[0] : 1;
-  const sx = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
-  const sy = (y: number) => H - B - ((y - y0) / (y1 - y0)) * (H - T - B);
-  const pts = (s: Series, ys2: number[] = s.y) =>
-    s.x.map((x, i) => [x, ys2[i]] as const).filter(([x, y]) => finite(x) && finite(y));
-  const poly = (s: Series) => pts(s).map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join('');
-  const steps = (s: Series) => {
-    const p = pts(s);
-    if (!p.length) return '';
-    let d = `M${sx(x0).toFixed(1)},${sy(0).toFixed(1)}`;
-    for (const [x, y] of p) d += `H${sx(x).toFixed(1)}V${sy(y).toFixed(1)}`;
-    return d + `H${sx(x1).toFixed(1)}`;
-  };
-  const base = sy(Math.max(y0, Math.min(0, y1)));
   const label = series.map((s) => mathToPlain(s.label ?? s.id)).join(', ');
   return (
     <figure className="chart">
@@ -118,43 +181,11 @@ export function Chart({
             <rect x={L} y={T} width={W - L - R} height={H - T - B} />
           </clipPath>
         </defs>
-        <g className="chart-grid" aria-hidden="true">
-          {yt.map((v) => <line key={'y' + v} x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} />)}
-          {xt.map((v) => <line key={'x' + v} x1={sx(v)} x2={sx(v)} y1={T} y2={H - B} />)}
-        </g>
-        <g clipPath={`url(#${clip})`}>
-          {series.map((s, si) => {
-            const cls = `chart-series chart-series--${s.kind} tone-${s.tone ?? 'default'}${s.thin ? ' chart-series--thin' : ''}${focus && s.id === focus ? ' chart-series--lit' : ''}`;
-            if (s.kind === 'band' && s.y2) {
-              const up = pts(s, s.y2), lo = pts(s);
-              if (!up.length) return null;
-              const d = up.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x)},${sy(y)}`).join('') +
-                [...lo].reverse().map(([x, y]) => `L${sx(x)},${sy(y)}`).join('') + 'Z';
-              return <path key={s.id + si} className={cls} d={d} />;
-            }
-            if (s.kind === 'hist') {
-              const p = pts(s);
-              const w = p.length > 1 ? sx(p[1][0]) - sx(p[0][0]) : 6;
-              return <g key={s.id + si} className={cls}>{p.map(([x, y], i) => (
-                <rect key={i} x={sx(x) + 0.5} y={Math.min(base, sy(y))} width={Math.max(0.5, w - 1)} height={Math.abs(base - sy(y))} />
-              ))}</g>;
-            }
-            if (s.kind === 'pmf') {
-              const p = pts(s).filter(([x]) => x >= x0 && x <= x1);
-              const r = p.length > 80 ? 0 : 2.2;
-              return <g key={s.id + si} className={cls}>{p.map(([x, y], i) => (
-                <g key={i}><line x1={sx(x)} x2={sx(x)} y1={base} y2={sy(y)} />{r > 0 && <circle cx={sx(x)} cy={sy(y)} r={r} />}</g>
-              ))}</g>;
-            }
-            if (s.kind === 'points') return <g key={s.id + si} className={`${cls}${s.marker ? ` chart-marker--${s.marker}` : ''}`}>{pts(s).map(([x, y], i) => <circle key={i} cx={sx(x)} cy={sy(y)} r={s.marker ? 3.6 : 1.8} />)}</g>;
-            if (s.kind === 'rule') return <g key={s.id + si} className={cls}>{s.x.filter(finite).map((x, i) => <line key={i} x1={sx(x)} x2={sx(x)} y1={T} y2={H - B} />)}</g>;
-            return <path key={s.id + si} className={cls} d={s.kind === 'ecdf' ? steps(s) : poly(s)} />;
-          })}
-        </g>
+        <g ref={grid} className="chart-grid" aria-hidden="true" />
+        <g clipPath={`url(#${clip})`}><g ref={plot} /></g>
         <g className="chart-axis" aria-hidden="true">
           <path d={`M${L},${T}V${H - B}H${W - R}`} />
-          {yt.map((v) => <text key={'ty' + v} x={L - 7} y={sy(v) + 3.5} textAnchor="end">{tickText(v, ys_)}</text>)}
-          {xt.map((v) => <text key={'tx' + v} x={sx(v)} y={H - B + 15} textAnchor="middle">{tickText(v, xs_)}</text>)}
+          <g ref={ticksG} />
           {xLabel && <SvgMathText className="chart-title" x={(L + W - R) / 2} y={H - 6} anchor="middle" text={xLabel} />}
           {yLabel && <SvgMathText className="chart-title" x={L - 44} y={12} anchor="start" text={yLabel} />}
         </g>
