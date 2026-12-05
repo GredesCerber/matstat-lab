@@ -4,17 +4,21 @@
   "scientists": [
     "de-moivre",
     "laplace",
-    "chebyshev",
-    "lyapunov"
+    "lyapunov",
+    "levy",
+    "chebyshev"
   ],
+  "status": "draft",
   "steps": [
     {
       "title": "Characteristic function",
-      "idea": "The characteristic function of a sum of independent variables is the product of their characteristic functions.",
+      "idea": "The question of the lecture: how do we find the law of a sum of independent variables without computing a convolution every time? The answer is a new characteristic of a random variable. **Definition.** The **characteristic function** of a random variable $X$ is the expectation of the complex variable $e^{itX}$. Experiment: every value $x$ is a unit arrow turned by the angle $tx$; the characteristic function is the mean of these arrows.",
       "formula": [
-        "\\varphi(t) = M e^{it\\xi}",
-        "\\varphi_{\\xi+\\eta}(t) = \\varphi_\\xi(t)\\, \\varphi_\\eta(t)"
+        "\\varphi_X(t) = M\\bigl(e^{itX}\\bigr) = \\sum_k e^{itx_k}\\,p_k",
+        "\\varphi_X(t) = \\int_{-\\infty}^{\\infty} e^{itx} f(x)\\,dx"
       ],
+      "example": "Example. Find the characteristic function of $X$, the number of occurrences of an event $A$ in one trial, $P(A) = p$.\nSolution. $X$ takes the values 0 and 1 with probabilities $q = 1 - p$ and $p$.\n$\\varphi_X(t) = e^{it \\cdot 0} q + e^{it \\cdot 1} p = q + p\\,e^{it}$.\nAnswer: $\\varphi_X(t) = q + p\\,e^{it}$. At $t = \\pi$: $\\varphi = q - p = 1 - 2p$.",
+      "notes": "On the station choose the Bernoulli law and type $t = 3.14$: the mean arrow lands at $1 - 2p$.",
       "experiment": {
         "station": "charfn",
         "seed": 121,
@@ -29,11 +33,33 @@
       }
     },
     {
-      "title": "Sum of independent variables",
-      "idea": "Adding independent variables multiplies their characteristic functions: the arrow of the sum turns by both angles at once.",
+      "title": "Properties of the characteristic function",
+      "idea": "The characteristic function exists for every random variable, since $|e^{itX}| = 1$. **Properties.** 1) $\\varphi(0) = 1$; 2) $|\\varphi(t)| \\le 1$; 3) $\\varphi_{aX + b}(t) = e^{itb}\\,\\varphi_X(at)$; 4) if $M(X^k)$ exists, then $M(X^k) = \\dfrac{\\varphi^{(k)}(0)}{i^k}$. For a symmetric law $\\varphi$ is real. Shift the normal law on the station: the arrows turn, but their length stays the same.",
       "formula": [
-        "\\varphi_{\\xi+\\eta}(t) = M e^{it\\xi}\\, M e^{it\\eta} = \\varphi_\\xi(t)\\,\\varphi_\\eta(t)"
+        "M(X) = \\dfrac{\\varphi'(0)}{i}, \\qquad M(X^2) = -\\varphi''(0), \\qquad D(X) = -\\varphi''(0) + \\bigl(\\varphi'(0)\\bigr)^2"
       ],
+      "example": "Example. $X \\sim N(a, \\sigma)$ has $\\varphi(t) = e^{ita - \\sigma^2 t^2 / 2}$. Find $M(X)$ and $D(X)$.\nSolution. $\\varphi'(t) = (ia - \\sigma^2 t)\\,\\varphi(t)$, so $\\varphi'(0) = ia$ and $M(X) = a$. $\\varphi''(0) = -\\sigma^2 + (ia)^2 = -\\sigma^2 - a^2$, so $M(X^2) = \\sigma^2 + a^2$ and $D(X) = \\sigma^2$.\nAnswer: $M(X) = a$, $D(X) = \\sigma^2$.",
+      "experiment": {
+        "station": "charfn",
+        "seed": 123,
+        "params": {
+          "law": 4,
+          "motion": 0,
+          "t": 1,
+          "n": 800,
+          "a": 1,
+          "s": 1
+        },
+        "label": "Shift the normal law and watch the arrows turn"
+      }
+    },
+    {
+      "title": "Sum of independent variables",
+      "idea": "**Theorem.** The characteristic function of a sum of independent random variables equals the product of their characteristic functions. Indeed, $e^{it(X + Y)} = e^{itX} e^{itY}$, and for independent factors the expectation of a product is the product of expectations. On the station the arrow of the sum turns by both angles at once.",
+      "formula": [
+        "\\varphi_{X+Y}(t) = M\\bigl(e^{itX}\\bigr)\\, M\\bigl(e^{itY}\\bigr) = \\varphi_X(t)\\,\\varphi_Y(t)"
+      ],
+      "example": "Example. Find the characteristic function of the number $m$ of occurrences of $A$ in $n$ independent trials, $P(A) = p$.\nSolution. $m = X_1 + \\dots + X_n$, where $X_k$ is the number of occurrences in the $k$-th trial, $\\varphi_{X_k}(t) = q + p\\,e^{it}$. By the theorem\n$\\varphi_m(t) = \\bigl(q + p\\,e^{it}\\bigr)^n$.\nAnswer: $\\bigl(q + p\\,e^{it}\\bigr)^n$. Hence $M(m) = \\varphi_m'(0)/i = np$, without summing the binomial series.",
       "experiment": {
         "station": "charfn",
         "seed": 122,
@@ -50,9 +76,62 @@
       }
     },
     {
+      "title": "Uniqueness and continuity",
+      "idea": "**Theorem (uniqueness).** The characteristic function determines the law of distribution uniquely. **Theorem (continuity, P. Lévy).** If the characteristic functions $\\varphi_n(t)$ converge to $\\varphi(t)$ for every $t$ and $\\varphi$ is continuous at $0$, then the laws $F_n(x)$ converge to the law $F(x)$ with the characteristic function $\\varphi$. So a limit theorem for sums turns into a limit of products. On the station: the binomial law's curve is already close to the normal one.",
+      "formula": [
+        "\\varphi_n(t) \\to \\varphi(t) \\quad \\Longrightarrow \\quad F_n(x) \\to F(x)"
+      ],
+      "example": "Example. Prove that the sum of independent $X \\sim N(a_1, \\sigma_1)$ and $Y \\sim N(a_2, \\sigma_2)$ is normal.\nSolution. $\\varphi_{X+Y}(t) = e^{ita_1 - \\sigma_1^2 t^2/2} \\cdot e^{ita_2 - \\sigma_2^2 t^2/2} = e^{it(a_1 + a_2) - (\\sigma_1^2 + \\sigma_2^2) t^2/2}$. This is the characteristic function of a normal law; by uniqueness the law is normal.\nAnswer: $X + Y \\sim N\\bigl(a_1 + a_2, \\sqrt{\\sigma_1^2 + \\sigma_2^2}\\bigr)$.",
+      "notes": "History: A. M. Lyapunov (1857–1918, Russia) proved the central limit theorem with characteristic functions in 1901; P. Lévy (1886–1971, France) made them the main tool of limit theorems.",
+      "scientists": [
+        "lyapunov",
+        "levy"
+      ],
+      "experiment": {
+        "station": "charfn",
+        "seed": 124,
+        "params": {
+          "law": 1,
+          "motion": 0,
+          "t": 1,
+          "n": 1000,
+          "p": 0.3,
+          "m": 20
+        },
+        "label": "Compare the binomial curve with the normal one"
+      }
+    },
+    {
+      "title": "The de Moivre–Laplace theorem",
+      "idea": "The number $m$ of occurrences of $A$ in $n$ trials is a sum of $n$ independent identical terms with $M = p$ and $D = pq$. So the integral de Moivre–Laplace theorem of lecture 3 is a special case of the central limit theorem. **Theorem.** If the probability $p$ of an event in each of $n$ independent trials is constant, $0 < p < 1$, then for large $n$ the probability that the number of occurrences lies between $a$ and $b$ is approximately the difference of Laplace functions. On the ridge, binomial laws for growing $n$ turn into the bell.",
+      "formula": [
+        "P(a \\le m \\le b) \\approx \\Phi(x_2) - \\Phi(x_1), \\qquad x_1 = \\dfrac{a - np}{\\sqrt{npq}}, \\quad x_2 = \\dfrac{b - np}{\\sqrt{npq}}",
+        "\\varphi_{\\frac{m - np}{\\sqrt{npq}}}(t) = \\left(q\\,e^{-itp/\\sqrt{npq}} + p\\,e^{itq/\\sqrt{npq}}\\right)^{n} \\xrightarrow[\\;n\\to\\infty\\;]{} e^{-t^2/2}"
+      ],
+      "example": "History: A. de Moivre (1667–1754, England) obtained the theorem for $p = 1/2$ in 1733; P. S. Laplace (1749–1827, France) extended it to any $p$ in 1812. The proof with characteristic functions takes one line: expand the bracket to the second order in $t/\\sqrt{n}$ and use $(1 - t^2/2n)^n \\to e^{-t^2/2}$.",
+      "scientists": [
+        "de-moivre",
+        "laplace"
+      ],
+      "experiment": {
+        "station": "clt",
+        "seed": 125,
+        "params": {
+          "view": 3,
+          "source": 2,
+          "p": 0.2,
+          "nmax": 40,
+          "law": 1,
+          "n": 12,
+          "R": 4000
+        },
+        "label": "Watch binomial laws turn into the bell"
+      }
+    },
+    {
       "title": "Exact versus approximate",
-      "idea": "The normal approximation of a binomial probability has an error you can measure.",
-      "example": "Lecture answer 0.92135 (normal), exact binomial 0.9520.",
+      "idea": "The approximation has an error that can be measured. For small $n$ or for $p$ close to 0 or 1 it grows: the binomial law is skewed, and the bell is symmetric. Then use the Poisson formula (lecture 3) or compute exactly.",
+      "example": "Example. The probability that a part is non-standard is 0.2. Find the probability that among 50 parts there are at least 6 non-standard ones.\nSolution. Experiment: check a part; $n = 50$. Event $A$: the part is non-standard, $p = 0.2$, $q = 0.8$. $np = 10$, $\\sqrt{npq} = \\sqrt{8} \\approx 2.83$. Event: $6 \\le m \\le 50$.\n$x_1 = \\dfrac{6 - 10}{2.83} = -1.41$, $x_2 = \\dfrac{50 - 10}{2.83} = 14.1$.\n$P \\approx \\Phi(14.1) - \\Phi(-1.41) = 0.5 + 0.4207 = 0.9207$.\nAnswer: about 0.92. The exact binomial sum gives 0.9520; the correction $a - 0.5$ instead of $a$ gives $0.5 + \\Phi(1.59) = 0.9441$.",
       "scientists": [
         "de-moivre",
         "laplace"
@@ -66,9 +145,18 @@
           "k": 10,
           "lo": 6,
           "hi": 50
-        }
+        },
+        "label": "Compare the exact binomial probability with the normal one"
       }
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "The characteristic function $\\varphi_X(t) = M(e^{itX})$ exists for every variable, determines its law and gives its moments by differentiation. For independent terms characteristic functions multiply, and convergence of characteristic functions means convergence of laws. This is how the central limit theorem is proved, and the de Moivre–Laplace theorem is its special case for the number of successes. Next: mathematical statistics — from a known law to an unknown one, judged by a sample.",
+      "formula": [
+        "X \\sim \\Pi(\\lambda):\\ \\varphi(t) = e^{\\lambda(e^{it} - 1)}, \\qquad X \\sim N(a, \\sigma):\\ \\varphi(t) = e^{ita - \\sigma^2 t^2/2}, \\qquad X \\sim \\operatorname{Exp}(\\lambda):\\ \\varphi(t) = \\dfrac{\\lambda}{\\lambda - it}"
+      ],
+      "example": "1. Find the characteristic function of the Poisson law $P(X = k) = \\dfrac{\\lambda^k e^{-\\lambda}}{k!}$ and with it $M(X)$.\n2. Using characteristic functions, prove that the sum of independent Poisson variables with $\\lambda_1$ and $\\lambda_2$ is a Poisson variable.\n3. The probability of a hit is 0.8. Find the probability that 400 shots give between 310 and 330 hits.",
+      "notes": "Answers. 1: $\\varphi(t) = \\sum_k e^{itk}\\dfrac{\\lambda^k e^{-\\lambda}}{k!} = e^{\\lambda(e^{it} - 1)}$, $M(X) = \\varphi'(0)/i = \\lambda$. 2: $\\varphi = e^{(\\lambda_1 + \\lambda_2)(e^{it} - 1)}$, a Poisson law with $\\lambda_1 + \\lambda_2$. 3: $np = 320$, $\\sqrt{npq} = 8$; $P \\approx 2\\Phi(1.25) = 0.7888$."
     }
-  ],
-  "status": "draft"
+  ]
 }

@@ -407,9 +407,22 @@
   color: #aaa;
   font-size: 12px;
 }
-.orbit-formula-dots {
-  margin-left: 12px;
-  color: #777;
+.orbit-console .session-source {
+  cursor: help;
+}
+.orbit-console .session-source:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 3px;
+}
+/* #348: one plain line on what the active sample is and which stations read it. */
+.orbit-console-note {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 560px;
+  margin: 0;
+  color: #c4c4c4;
+  font: 11px/1.4 var(--sans);
+  letter-spacing: 0;
 }
 .orbital-record {
   grid-template-columns: 0.75fr 1.2fr 1fr;
