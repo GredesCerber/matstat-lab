@@ -44,8 +44,23 @@ export function TrialsMachine({ machine, drawKey }: { machine: Data; drawKey: nu
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawKey, key, reduced]);
 
+  // #293: the rows tick only while the machine is on screen in a visible tab; off screen the timer is cleared.
+  const box = useRef<SVGSVGElement>(null);
+  const [live, setLive] = useState(false);
   useEffect(() => {
-    if (reduced) return;
+    const el = box.current;
+    if (!el || reduced) return;
+    let inView = false;
+    const sync = () => setLive(inView && !document.hidden);
+    const io = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; sync(); });
+    if (!io) inView = true;
+    io?.observe(el);
+    document.addEventListener('visibilitychange', sync);
+    sync();
+    return () => { io?.disconnect(); document.removeEventListener('visibilitychange', sync); };
+  }, [reduced]);
+  useEffect(() => {
+    if (reduced || !live) return;
     const timer = setInterval(() => {
       const row = queue.current.shift();
       if (row) {
@@ -63,7 +78,7 @@ export function TrialsMachine({ machine, drawKey }: { machine: Data; drawKey: nu
       }
     }, ROW_MS);
     return () => clearInterval(timer);
-  }, [reduced]);
+  }, [reduced, live]);
 
   const [a, b] = machine.window;
   const span = b - a + 1;
@@ -90,7 +105,7 @@ export function TrialsMachine({ machine, drawKey }: { machine: Data; drawKey: nu
         {machine.n > cells && <span className="tm-fold">{t(`1 cell = ${Number((machine.n / cells).toFixed(1))} trials`, `1 клетка = ${String(Number((machine.n / cells).toFixed(1))).replace('.', ',')} испытаний`)}</span>}
         <span className="tm-total" data-total={pile.total}>{t(`${pile.total} rows on the pile`, `строк в куче: ${pile.total}`)}</span>
       </div>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img"
+      <svg ref={box} viewBox={`0 0 ${W} ${H}`} role="img"
         aria-label={t(`Rows of ${machine.n} trials collapse into counts; ${pile.total} counts are piled up against the exact law`, `Строки по ${machine.n} испытаний сворачиваются в числа успехов; ${pile.total} чисел сложены в кучу рядом с точным законом`)}>
         {shown.map((row, i) => {
           const y = TOP + i * ROW_H;

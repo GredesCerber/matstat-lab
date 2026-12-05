@@ -4,7 +4,7 @@ import { easeOutCubic } from './surface-math.mjs';
 
 /**
  * Returns `target`, but when it changes, glides from the value currently shown to the new one over
- * `duration` ms with an ease-out. `mix(from, to, t)` returns the blend, or null when the two are not
+ * `duration` ms with an ease-out (about 30 steps a second). `mix(from, to, t)` returns the blend, or null when the two are not
  * comparable (then the value snaps). Reduced motion snaps. The frame loop is cancelled on unmount.
  */
 export function useTween<T>(target: T, mix: (from: T, to: T, t: number) => T | null, duration = 280): T {
@@ -26,10 +26,15 @@ export function useTween<T>(target: T, mix: (from: T, to: T, t: number) => T | n
       return;
     }
     const t0 = performance.now();
+    // #293: the glide commits about 30 times a second, not every display frame: each commit is a React render.
+    let last = -Infinity;
     const tick = (now: number) => {
       const k = Math.min(1, (now - t0) / duration);
       if (k >= 1) return commit(target);
-      commit(mixRef.current(from, target, easeOutCubic(k)) ?? target);
+      if (now - last >= 33) {
+        last = now;
+        commit(mixRef.current(from, target, easeOutCubic(k)) ?? target);
+      }
       frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
