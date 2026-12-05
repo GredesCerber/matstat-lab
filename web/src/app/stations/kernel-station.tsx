@@ -22,6 +22,7 @@ import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
 import { TextField } from './text-field';
+import { BenchJump, hasBench, LabBench } from './lab-bench';
 import { SnapshotStrip, type SnapView } from './snapshots';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
@@ -353,6 +354,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   );
   const outputs = (
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
+      {hasBench(station.id) && <BenchJump />}
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
         progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
       {!instrument && snapshotStrip}
@@ -374,6 +376,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}
+          {/* the tangible experiment sits beside the charts it explains, after the station's own figure */}
+          {hasBench(station.id) && <LabBench station={station.id} seed={origin} />}
           {view.series.length > 0 && (
             <div className="chart-stage">
               <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} domain={view.domain} focus={seriesFocus} width={paired ? 460 : undefined} />
