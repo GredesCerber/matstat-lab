@@ -3,6 +3,13 @@ import { parseRoute, stationHash } from '../../src/app/stations/route.ts';
 import { resolveParams } from '../../src/app/stations/kernel-contract.ts';
 import { ticks } from '../../src/app/stations/chart.tsx';
 
+// The seed, pace, time machine and snapshots sit in a closed "Reproducibility & tools" fold. Set open directly: a click
+// would leave focus on the <summary>, and the autoplay keys ignore a focused summary.
+async function openTools(dock) {
+  const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
+  await fold.evaluate((d) => { d.open = true; });
+}
+
 test('route parsing never throws and only accepts what the UI accepts', () => {
   expect(parseRoute('#station/urn?seed=%E0').seed).toBe(null);
   expect(parseRoute('#station/urn?%=1').params).toEqual({});
@@ -41,6 +48,7 @@ test('a contract kernel renders as a station and its URL reproduces the run', as
   await page.goto('/#station/contract-fixture?seed=7&n=2000&p=0.3');
   const dock = page.getByTestId('station-dock');
   await expect(dock.getByLabel('Trials n', { exact: true })).toHaveValue('2000');
+  await openTools(dock);
   await expect(dock.getByLabel('Random seed')).toHaveValue('7');
   await expect(dock.getByRole('img', { name: /m\/k/ })).toBeVisible();
   const readout = dock.getByRole('row', { name: /Relative frequency/ });
