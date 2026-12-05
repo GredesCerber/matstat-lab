@@ -1,6 +1,6 @@
 import type { RendererFactory } from './plate-canvas';
 import { globeRadius } from './orbit-links';
-import { drawSatellites, drawStars } from './orbital-atmosphere';
+import { drawSatellites, drawStars, sprite } from './orbital-atmosphere';
 import landRows from './land-runs.json';
 
 type Vector = { x: number; y: number; z: number };
@@ -96,8 +96,8 @@ const tones = ['#505050', '#656565', '#7d7d7d', '#949494', '#a9a9a9', '#bfbfbf',
  * #195: the gradients of the static layers (the glow around the globe, the ocean disc and the station halo) depend
  * only on the globe's place and radius, so they are made once per size and context and reused every frame. The glow
  * is filled over its own square, not the whole canvas, and the halo gradient sits at the origin and is moved by a
- * translate. Plain fills, no offscreen sprites: a sprite copied between an accelerated and an unaccelerated canvas
- * costs a readback per frame.
+ * translate. Plain fills for these: a canvas sprite copied between an accelerated and an unaccelerated canvas costs a
+ * readback per frame. Text is the exception (see `sprite`): it is an immutable ImageBitmap, uploaded once.
  */
 type Cache = { key: string; glow: CanvasGradient; ocean: CanvasGradient; halo: CanvasGradient };
 const caches = new WeakMap<CanvasRenderingContext2D, Cache>();
@@ -124,6 +124,21 @@ function gradients(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   caches.set(ctx, made);
   return made;
 }
+const CODE_BASELINE = 10;
+const codeSprite = (code: string, dpr: number) =>
+  sprite(
+    'code|' + code,
+    dpr,
+    (ctx) => {
+      ctx.font = '9px "IBM Plex Mono", monospace';
+      return { width: ctx.measureText(code).width + 1, height: CODE_BASELINE + 4 };
+    },
+    (ctx) => {
+      ctx.font = '9px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#d3d3d3';
+      ctx.fillText(code, 0, CODE_BASELINE);
+    },
+  );
 function paint(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -131,6 +146,7 @@ function paint(
   seconds: number,
   surface: Surface,
   yaw: number,
+  dpr: number,
 ) {
   ctx.clearRect(0, 0, w, h);
   const cx = w * 0.5,
@@ -177,7 +193,7 @@ function paint(
   const reach = r * 1.38;
   ctx.fillStyle = cached.glow;
   ctx.fillRect(cx - reach, cy - reach, 2 * reach, 2 * reach);
-  const scene = { x: cx, y: cy, radius: r, width: w, height: h, time: seconds };
+  const scene = { x: cx, y: cy, radius: r, width: w, height: h, time: seconds, dpr };
   drawStars(ctx, scene);
   drawSatellites(ctx, scene, false);
   ctx.beginPath();
@@ -287,9 +303,9 @@ function paint(
     ctx.stroke();
     circle(p.x, p.y, 2.1, '#cfcfcf');
     if (r > 105 && i < 4) {
-      ctx.font = '9px "IBM Plex Mono", monospace';
-      ctx.fillStyle = '#d3d3d3';
-      ctx.fillText(station.code, p.x + 7, p.y - 5);
+      // The code's baseline sits 5 px above the station; a sprite, so no font is set per frame.
+      const code = codeSprite(station.code, dpr);
+      ctx.drawImage(code.image, Math.round((p.x + 7) * dpr) / dpr, Math.round((p.y - 5 - CODE_BASELINE) * dpr) / dpr, code.width, code.height);
     }
   });
   drawSatellites(ctx, scene, true);
@@ -301,7 +317,7 @@ export const earthPlate: RendererFactory = (canvas) => {
   return {
     draw(f) {
       ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
-      paint(ctx, f.width, f.height, f.time, f.mesh ? 'mesh' : 'points', f.yaw);
+      paint(ctx, f.width, f.height, f.time, f.mesh ? 'mesh' : 'points', f.yaw, f.dpr);
     },
   };
 };

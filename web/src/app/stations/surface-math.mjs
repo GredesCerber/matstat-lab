@@ -7,13 +7,19 @@
 
 /** Project a world point to the screen. `depth` grows away from the viewer. */
 export function project(point, view = {}, viewport = {}) {
-  const [x, y, z] = point;
+  return projector(view, viewport)(point[0], point[1], point[2]);
+}
+
+/** `project` for one camera, with its sines and cosines worked out once: `(x, y, z) => { x, y, depth }`. */
+export function projector(view = {}, viewport = {}) {
   const { yaw = 0, pitch = 0 } = view;
   const { cx = 0, cy = 0, scale = 1 } = viewport;
   const cosY = Math.cos(yaw), sinY = Math.sin(yaw), cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-  const xr = x * cosY - y * sinY;
-  const yr = x * sinY + y * cosY;
-  return { x: cx + xr * scale, y: cy - (z * cosP + yr * sinP) * scale, depth: yr * cosP - z * sinP };
+  return (x, y, z) => {
+    const xr = x * cosY - y * sinY;
+    const yr = x * sinY + y * cosY;
+    return { x: cx + xr * scale, y: cy - (z * cosP + yr * sinP) * scale, depth: yr * cosP - z * sinP };
+  };
 }
 
 /**
@@ -22,11 +28,13 @@ export function project(point, view = {}, viewport = {}) {
  * A positive `bias` pulls the item toward the viewer (drawn later among equals).
  */
 export function quadsByDepth(items, view, viewport) {
+  const P = projector(view, viewport);
   return items
     .map((item, index) => {
-      const points = item.points.map((p) => project(p, view, viewport));
-      const depth = points.reduce((s, p) => s + p.depth, 0) / points.length - (item.bias ?? 0);
-      return { item, index, points, depth };
+      const points = item.points.map((p) => P(p[0], p[1], p[2]));
+      let depth = 0;
+      for (const p of points) depth += p.depth;
+      return { item, index, points, depth: depth / points.length - (item.bias ?? 0) };
     })
     .sort((a, b) => b.depth - a.depth || a.index - b.index);
 }
