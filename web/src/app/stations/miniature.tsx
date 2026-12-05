@@ -1,12 +1,12 @@
-import { miniatureMarks, MINIATURE_BOX } from './miniature-math.mjs';
+import { miniatureMarks, MINIATURE_BOX, type MiniatureMark } from './miniature-math.mjs';
 
 /**
  * #289: a small mathematical picture of what a lecture station shows, for its card on the orbit.
- * The marks come from closed-form laws or a fixed seed (miniature-math.mjs), so the card calls it a demonstration,
- * never a user's run. Nothing here runs a kernel: the home stays cheap.
+ * Without `marks` the marks come from closed-form laws or a fixed seed (miniature-math.mjs): a demonstration.
+ * With `marks` (#290) they are the path marks of the station's saved completed run. Nothing here runs a kernel.
  */
-export function StationMiniature({ id, label }: { id: string; label: string }) {
-  const marks = miniatureMarks(id);
+export function StationMiniature({ id, label, marks: given }: { id: string; label: string; marks?: readonly MiniatureMark[] }) {
+  const marks = given ?? miniatureMarks(id);
   if (!marks) return null;
   const { width, height, base } = MINIATURE_BOX;
   return (
