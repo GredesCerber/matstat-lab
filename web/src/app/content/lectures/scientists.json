@@ -190,7 +190,7 @@
       "portrait": {
         "file": "bayes.webp",
         "kind": "engraving",
-        "author": "unknown engraver",
+        "author": "unknown author, from the bioquest.org and York reprints",
         "date": "19th c.?",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif",
@@ -231,7 +231,7 @@
       "portrait": {
         "file": "bertrand.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from scienceworld.wolfram.com",
         "date": "",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:Bertrand.jpg"
@@ -290,7 +290,7 @@
       "portrait": {
         "file": "markov.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from History of the USSR Academy of Sciences (1964)",
         "date": "1870s",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:AAMarkov.jpg"
@@ -310,7 +310,7 @@
       "portrait": {
         "file": "lyapunov.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from Osipov and Bagalej, Kharkiv University (1908)",
         "date": "before 1908",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:Aleksandr_Lyapunov.jpg"
@@ -410,7 +410,7 @@
       "portrait": {
         "file": "pearson.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from Wikimedia Commons (1910)",
         "date": "1910",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:Karl_Pearson.jpg"
@@ -428,7 +428,7 @@
       "portrait": {
         "file": "glivenko.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from lebedyn.org (c. 1916)",
         "date": "c. 1916",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:Гливенко_Валерий_Иванович.jpg"
@@ -447,7 +447,7 @@
       "portrait": {
         "file": "gosset.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from Gosset's obituary in Annals of Eugenics",
         "date": "",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:William_Sealy_Gosset.jpg"
@@ -465,7 +465,7 @@
       "portrait": {
         "file": "fisher.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from the University of Adelaide (1913)",
         "date": "1913",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:Youngronaldfisher2.JPG"
@@ -483,7 +483,7 @@
       "portrait": {
         "file": "snedecor.webp",
         "kind": "photograph",
-        "author": "unknown photographer",
+        "author": "unknown photographer, from the American Statistical Association (1915)",
         "date": "1915",
         "license": "Public domain",
         "source": "https://commons.wikimedia.org/wiki/File:1915-george-snedecor.jpg",
