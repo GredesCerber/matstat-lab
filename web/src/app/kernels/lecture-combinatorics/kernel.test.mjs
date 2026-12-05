@@ -1,11 +1,13 @@
 // Discovery-only checks for #38. Run from this folder: node --test kernel.test.mjs
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
   BAND_Z, LECTURE_N5, binom, emptyBoxes, enumerateEmptyBoxes, fraction, hypergeometric, identicalBallsInBoxes, meta, polynomialCoefficient,
   run, stations, urnCount, urnOutcomeProbability, urnOutcomes,
 } from './kernel.mjs';
+import { fixtureUint32 } from '../simulation-engine/engine.mjs';
 
 const SEEDS = [1, 2, 3, 20261125, 4294967295];
 
@@ -161,4 +163,125 @@ test('AC5: same params and seed give byte-identical JSON; no Math.random, no DOM
   assert.notEqual(JSON.stringify(run({ view: 3 }, { seed: 1 })), JSON.stringify(run({ view: 3 }, { seed: 2 })));
   const src = readFileSync(new URL('./kernel.mjs', import.meta.url), 'utf8');
   assert.ok(!/Math\.random|document\.|window\./.test(src));
+});
+
+// ---------- the recorded trial (#356) ----------
+const TRIAL_CASES = [
+  { view: 1, scheme: 0, n: 3, k: 2 }, { view: 1, scheme: 1, n: 4, k: 2 }, { view: 1, scheme: 2, n: 5, k: 3 }, { view: 1, scheme: 3, n: 3, k: 2 },
+  { view: 1, scheme: 3, n: 3, k: 1 }, { view: 1, scheme: 1, n: 1, k: 1 }, { view: 1, scheme: 3, n: 3, k: 0 }, { view: 1, scheme: 1, n: 2, k: 3 }, { view: 1, scheme: 0, n: 12, k: 8 },
+  { view: 2, N: 10, K: 4, r: 4, s: 2 }, { view: 2, N: 10, K: 4, r: 4, s: 0 }, { view: 2, N: 5, K: 5, r: 3, s: 3 },
+  { view: 3, balls: 5, boxes: 5 }, { view: 3, balls: 2, boxes: 4 }, { view: 3, balls: 6, boxes: 2 },
+];
+const u01 = (seed, stream, idx) => (fixtureUint32(seed, stream, idx, 0x0c38) + 0.5) / 2 ** 32;
+
+test('trial: same params and seed give an identical trial; it has the documented shape for every view', () => {
+  for (const params of TRIAL_CASES) {
+    for (const seed of SEEDS) {
+      const a = run(params, { seed }).trial;
+      assert.deepEqual(a, run(params, { seed }).trial);
+      assert.equal(a.view, params.view);
+      assert.equal(typeof a.matched, 'boolean');
+      assert.ok('sample' in a && 'target' in a && typeof a.label === 'string');
+    }
+  }
+});
+
+test('trial view 1: the sample is repetition 0, the target is "all k numbers equal" (event of the `same` counter)', () => {
+  for (const params of TRIAL_CASES.filter((c) => c.view === 1)) {
+    for (const seed of SEEDS) {
+      const out = run(params, { seed });
+      const { sample, matched, target } = out.trial;
+      assert.equal(target.event, 'all-equal');
+      const { scheme, n, k } = params;
+      if (urnCount(scheme, n, k) === 0n) { assert.equal(sample, null); assert.equal(matched, false); continue; }
+      assert.equal(sample.length, k);
+      // Independent replay of repetition 0 (stream 1, indices t).
+      let expected;
+      if (scheme === 0 || scheme === 3) expected = Array.from({ length: k }, (_, t) => Math.min(n - 1, Math.floor(u01(seed, 1, t) * n)));
+      else {
+        const a = Array.from({ length: n }, (_, j) => j);
+        for (let t = 0; t < k; t++) { const r = t + Math.min(n - t - 1, Math.floor(u01(seed, 1, t) * (n - t))); [a[t], a[r]] = [a[r], a[t]]; }
+        expected = a.slice(0, k);
+      }
+      if (scheme >= 2) expected.sort((x, y) => x - y);
+      assert.deepEqual(sample, expected, `${JSON.stringify(params)} seed ${seed}`);
+      assert.equal(matched, k > 0 && sample.every((b) => b === sample[0]));
+      // Agreement with the counters: repetition 0 was counted, so its sample has at least one observed hit.
+      if (out.urnSamples.length) assert.ok(out.urnSamples.find((u) => u.sample.join(',') === sample.join(',')).observed >= 1);
+    }
+  }
+  assert.equal(run({ view: 1, scheme: 3, n: 3, k: 1 }, { seed: 1 }).trial.matched, true);
+  assert.equal(run({ view: 1, scheme: 3, n: 3, k: 0 }, { seed: 1 }).trial.matched, false);
+  // Both outcomes occur across seeds, so the flag is not a constant.
+  const flags = new Set([...SEEDS, 4, 5, 6, 7, 8, 9].map((seed) => run({ view: 1, scheme: 0, n: 2, k: 2 }, { seed }).trial.matched));
+  assert.deepEqual([...flags].sort(), [false, true]);
+});
+
+test('trial view 2: red count of repetition 0, target s (the event A_s), matched iff red === s', () => {
+  for (const params of TRIAL_CASES.filter((c) => c.view === 2)) {
+    for (const seed of SEEDS) {
+      const out = run(params, { seed });
+      const { N, K, r, s } = params;
+      const a = Array.from({ length: N }, (_, j) => j);
+      let red = 0;
+      for (let t = 0; t < r; t++) { const j = t + Math.min(N - t - 1, Math.floor(u01(seed, 2, t) * (N - t))); [a[t], a[j]] = [a[j], a[t]]; if (a[t] < K) red++; }
+      assert.equal(out.trial.sample, red);
+      assert.equal(out.trial.target, s);
+      assert.equal(out.trial.matched, red === s);
+      // Counter agreement: that red count was observed at least once in the frequencies.
+      assert.ok(out.series.find((x) => x.id === 'freq').y[red] > 0);
+    }
+  }
+});
+
+test('trial view 3: placement of repetition 0, target "no empty box" (e = 0, the `empty0` counter)', () => {
+  for (const params of TRIAL_CASES.filter((c) => c.view === 3)) {
+    for (const seed of SEEDS) {
+      const out = run(params, { seed });
+      const { balls, boxes } = params;
+      const placed = Array.from({ length: balls }, (_, b) => Math.min(boxes - 1, Math.floor(u01(seed, 3, b) * boxes)));
+      const empty = boxes - new Set(placed).size;
+      assert.deepEqual(out.trial.sample, { boxes: placed, empty });
+      assert.equal(out.trial.target, 0);
+      assert.equal(out.trial.matched, empty === 0);
+      assert.ok(out.series.find((x) => x.id === 'freq').y[empty] > 0);
+    }
+  }
+  // Fewer balls than boxes: some box is always empty, so the target can never match.
+  assert.equal(run({ view: 3, balls: 2, boxes: 4 }, { seed: 1 }).trial.matched, false);
+});
+
+test('trial: every existing output is byte-identical to the pre-change kernel (sha256 of JSON minus `trial`)', () => {
+  // Recorded by running the unmodified kernel before #356 was implemented: [params, seed, first 16 hex of sha256].
+  const SNAPSHOT = [
+    ['{"view":1,"scheme":0,"n":3,"k":2}', 1, '1dfb5773d0fe20af'],
+    ['{"view":1,"scheme":1,"n":4,"k":2}', 1, '889232093fb4ffac'],
+    ['{"view":1,"scheme":2,"n":5,"k":3}', 1, '43c8c166ce65d3dd'],
+    ['{"view":1,"scheme":3,"n":3,"k":2}', 1, '2af94289df52c1a9'],
+    ['{"view":1,"scheme":1,"n":2,"k":3}', 1, 'bd2bc70f4bdb8fb7'],
+    ['{"view":1,"scheme":3,"n":3,"k":0}', 1, 'ecc2edbd27f50ca1'],
+    ['{"view":1,"scheme":0,"n":12,"k":8}', 1, '5fbd548eeeecfce7'],
+    ['{"view":2,"N":10,"K":4,"r":4,"s":2}', 1, '7b7c56c612ed56be'],
+    ['{"view":2,"N":10,"K":4,"r":4,"s":0}', 1, '06a6478ed30278f9'],
+    ['{"view":2,"N":5,"K":5,"r":3,"s":3}', 1, '8b42ef47d45e3019'],
+    ['{"view":3,"balls":5,"boxes":5}', 1, '70a1eb0e4875a9d1'],
+    ['{"view":3,"balls":2,"boxes":4}', 1, '54dedbd04fa49c34'],
+    ['{"view":1,"scheme":0,"n":3,"k":2}', 20261125, 'a0bf4eb3ec92f1d7'],
+    ['{"view":1,"scheme":1,"n":4,"k":2}', 20261125, '689adeeaf310051f'],
+    ['{"view":1,"scheme":2,"n":5,"k":3}', 20261125, 'a26368915ac66a38'],
+    ['{"view":1,"scheme":3,"n":3,"k":2}', 20261125, '184425daea2f90e3'],
+    ['{"view":1,"scheme":1,"n":2,"k":3}', 20261125, 'bd2bc70f4bdb8fb7'],
+    ['{"view":1,"scheme":3,"n":3,"k":0}', 20261125, 'ecc2edbd27f50ca1'],
+    ['{"view":1,"scheme":0,"n":12,"k":8}', 20261125, '5fbd548eeeecfce7'],
+    ['{"view":2,"N":10,"K":4,"r":4,"s":2}', 20261125, '571202684c397b25'],
+    ['{"view":2,"N":10,"K":4,"r":4,"s":0}', 20261125, '6d2b157b12447619'],
+    ['{"view":2,"N":5,"K":5,"r":3,"s":3}', 20261125, '8b42ef47d45e3019'],
+    ['{"view":3,"balls":5,"boxes":5}', 20261125, '42e667c5baf3d1e4'],
+    ['{"view":3,"balls":2,"boxes":4}', 20261125, '3d0d8d78b5ecbe82'],
+  ];
+  for (const [params, seed, hash] of SNAPSHOT) {
+    const { trial, ...rest } = run(JSON.parse(params), { seed });
+    assert.ok(trial);
+    assert.equal(createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0, 16), hash, `${params} seed ${seed}`);
+  }
 });
