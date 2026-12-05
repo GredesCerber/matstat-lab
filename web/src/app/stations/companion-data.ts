@@ -220,21 +220,21 @@ export const COMPANION: Record<string, CompanionEntry> = {
       {
         "lecture": 2,
         "step": 3,
-        "title": "Independence, pairwise and mutual",
+        "title": "Independence: pairwise and mutual",
         "href": "#lecture/2/3",
         "relation": "experiment"
       },
       {
         "lecture": 2,
         "step": 3,
-        "title": "Independence, pairwise and mutual",
+        "title": "Independence: pairwise and mutual",
         "href": "#lecture/2/3",
         "relation": "experiment"
       },
       {
         "lecture": 2,
         "step": 3,
-        "title": "Independence, pairwise and mutual",
+        "title": "Independence: pairwise and mutual",
         "href": "#lecture/2/3",
         "relation": "experiment"
       }
@@ -907,7 +907,7 @@ export const COMPANION: Record<string, CompanionEntry> = {
       {
         "lecture": 2,
         "step": 3,
-        "title": "Independence, pairwise and mutual",
+        "title": "Independence: pairwise and mutual",
         "href": "#lecture/2/3",
         "relation": "prerequisite"
       }
