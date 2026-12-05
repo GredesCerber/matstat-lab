@@ -362,7 +362,7 @@ const cdfParams = [
   { key: 'map', label: 'Mapping $X$ (0 the sum $\\omega_1 + \\omega_2$ · 1 the maximum · 2 the difference $|\\omega_1 - \\omega_2|$ · 3 the number of sixes · 4 linear $a\\,\\omega_1 + b\\,\\omega_2$)', min: 0, max: 4, step: 1, default: 0 },
   { key: 'a', label: 'Coefficient $a$ (mapping 4)', min: -3, max: 3, step: 1, default: 2 },
   { key: 'b', label: 'Coefficient $b$ (mapping 4)', min: -3, max: 3, step: 1, default: -1 },
-  { key: 'x', label: 'Bound $x$ in $F(x) = P(X \\le x)$', min: -20, max: 20, step: 0.05, default: 7 },
+  { key: 'x', label: 'Bound $x$ in $F(x) = P(X < x)$', min: -20, max: 20, step: 0.05, default: 7 },
   { key: 'n', label: 'Experiments $n$', min: 10, max: 5000, step: 10, default: 600 },
 ];
 /** Experiments of each draw that fly from Ω to the number line. */
@@ -417,7 +417,7 @@ function linear(a, b) {
 }
 
 function runCdf({ source, map, a, b, x, n }, seed) {
-  const share = (xs) => xs.reduce((k, v) => (v <= x ? k + 1 : k), 0) / xs.length;
+  const share = (xs) => xs.reduce((k, v) => (v < x ? k + 1 : k), 0) / xs.length; // F(x) = P(X < x), the course's convention
   if (source === 0) {
     const values = diceMapping(map, a, b);
     const support = [...new Set(values)].sort((p, q) => p - q);
@@ -426,21 +426,21 @@ function runCdf({ source, map, a, b, x, n }, seed) {
     const picks = Array.from({ length: n }, (_, i) => Math.floor(uni(seed, 116, i) * 36));
     const xs = picks.map((k) => values[k]);
     const counts = support.map((v) => xs.filter((w) => w === v).length);
-    const below = ways.reduce((acc, w, i) => (support[i] <= x ? acc + w : acc), 0);
+    const below = ways.reduce((acc, w, i) => (support[i] < x ? acc + w : acc), 0);
     const F = below / 36;
     const lo = support[0] - 1, hi = support.at(-1) + 1;
     const Fs = support.map((_, i) => ways.slice(0, i + 1).reduce((p, q) => p + q, 0) / 36);
     const series = [
       { id: 'freq', kind: 'hist', tone: 'muted', label: 'Share of the $n$ experiments, $n_k/n$', x: support.map((v) => v - 0.5), y: counts.map((c) => r6(c / n)) },
       { id: 'pmf', kind: 'pmf', label: '$P(X = x_k)$', x: support, y: pmf.map(r6) },
-      { id: 'pmf-left', kind: 'pmf', tone: 'accent', label: 'the terms of $F(x)$: $x_k \\le x$', x: support, y: pmf.map((q, i) => (support[i] <= x ? r6(q) : 0)) },
+      { id: 'pmf-left', kind: 'pmf', tone: 'accent', label: 'the terms of $F(x)$: $x_k < x$', x: support, y: pmf.map((q, i) => (support[i] < x ? r6(q) : 0)) },
       { id: 'bound', kind: 'rule', tone: 'accent', label: 'bound $x$', x: [x], y: [] },
     ];
     const linked = [
       { id: 'ecdf', kind: 'ecdf', label: 'Empirical $F_n(x)$', ...ecdfSeries(xs, lo, hi) },
-      { id: 'cdf', kind: 'ecdf', tone: 'signal', label: '$F(x)$: right-continuous steps, jumps $p_k$', x: support, y: Fs.map(r6) },
-      { id: 'cdf-closed', kind: 'points', tone: 'signal', marker: 'dot', label: '$F(x_k)$ includes the jump', x: support, y: Fs.map(r6) },
-      { id: 'cdf-open', kind: 'points', tone: 'signal', marker: 'open', label: 'the value just left of $x_k$', x: support, y: Fs.map((v, i) => r6(v - pmf[i])) },
+      { id: 'cdf', kind: 'ecdf', tone: 'signal', label: '$F(x)$: left-continuous steps, jumps $p_k$', x: support, y: Fs.map(r6) },
+      { id: 'cdf-closed', kind: 'points', tone: 'signal', marker: 'dot', label: '$F(x_k) = P(X < x_k)$, before the jump', x: support, y: Fs.map((v, i) => r6(v - pmf[i])) },
+      { id: 'cdf-open', kind: 'points', tone: 'signal', marker: 'open', label: 'the value just right of $x_k$', x: support, y: Fs.map(r6) },
       { id: 'level', kind: 'line', tone: 'accent', label: '$F(x)$ at the bound', x: [lo, x], y: [r6(F), r6(F)] },
       { id: 'bound', kind: 'rule', tone: 'accent', label: 'bound $x$', x: [x], y: [] },
     ];
@@ -450,17 +450,17 @@ function runCdf({ source, map, a, b, x, n }, seed) {
       axes: { x: 'value $x$', y: 'probability' },
       domain: { x: [lo, hi] },
       readouts: [
-        { key: 'F', label: '$F(x) = P(X \\le x)$', observed: r6(share(xs)), theory: r6(F), convention: 'observed: the share of experiments with $X \\le x$' },
+        { key: 'F', label: '$F(x) = P(X < x)$', observed: r6(share(xs)), theory: r6(F), convention: 'observed: the share of experiments with $X < x$' },
         { key: 'jump', label: 'Jump of $F$ at $x$: $P(X = x)$', observed: r6(xs.filter((v) => v === x).length / n), theory: r6((values.filter((v) => v === x).length) / 36), convention: 'zero between the values $x_k$' },
         { key: 'mean', label: 'Expectation $MX$', observed: r6(xs.reduce((p, q) => p + q, 0) / n), theory: r6(mean) },
         { key: 'values', label: 'Values of $X$', observed: support.length, theory: support.length, convention: `from ${support[0]} to ${support.at(-1)}` },
       ],
       formula: [
-        `X(\\omega) = ${names[map]} \\qquad F(${r6(x)}) = P(X \\le ${r6(x)}) = \\sum_{x_k \\le ${r6(x)}} p_k = \\dfrac{${below}}{36} = ${r6(F)}`,
+        `X(\\omega) = ${names[map]} \\qquad F(${r6(x)}) = P(X < ${r6(x)}) = \\sum_{x_k < ${r6(x)}} p_k = \\dfrac{${below}}{36} = ${r6(F)}`,
       ],
       notes: [
         'L5: a random variable is a function $X(\\omega)$ on the outcome space. Each of the 36 equally likely outcomes of two dice carries its value; outcomes with the same value pool their probability $\\tfrac{1}{36}$.',
-        'The distribution function $F(x) = P(X \\le x)$ of a discrete variable is a staircase: it jumps by $p_k$ at each value $x_k$ and is continuous from the right, so $F(x_k)$ already includes the jump (filled dot), the open dot is the limit from the left.',
+        'The distribution function $F(x) = P(X < x)$ of a discrete variable is a staircase: it jumps by $p_k$ at each value $x_k$ and is continuous from the left, so $F(x_k)$ does not yet include the jump (filled dot), the open dot is the limit from the right.',
         'Type or slide $x$: the highlighted stems are exactly the terms summed into $F(x)$. Between two values nothing changes.',
       ],
       series,
@@ -498,7 +498,7 @@ function runCdf({ source, map, a, b, x, n }, seed) {
     axes: { x: 'value $t$', y: 'density $f(t)$' },
     domain: { x: [lo, hi] },
     readouts: [
-      { key: 'F', label: '$F(x) = P(X \\le x)$', observed: r6(share(xs)), theory: r6(F), convention: 'observed: the share of experiments with $X \\le x$' },
+      { key: 'F', label: '$F(x) = P(X < x)$', observed: r6(share(xs)), theory: r6(F), convention: 'observed: the share of experiments with $X < x$' },
       { key: 'area', label: 'Shaded area $\\int_{-\\infty}^{x} f(t)\\,dt$', observed: r6(area), theory: r6(F), convention: 'observed: trapezoid quadrature of the drawn density' },
       { key: 'jump', label: 'Jump of $F$ at $x$: $P(X = x)$', observed: r6(xs.filter((v) => v === x).length / n), theory: 0, convention: 'a continuous law gives every single point probability 0' },
       { key: 'mean', label: 'Expectation $MX$', observed: r6(xs.reduce((p, q) => p + q, 0) / n), theory: law.mean },

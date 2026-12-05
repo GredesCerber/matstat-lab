@@ -1,17 +1,20 @@
 {
   "lecture": 8,
   "title": "The central limit theorem",
-  "status": "draft",
-  "story": true,
   "scientists": [
+    "de-moivre",
+    "laplace",
+    "lyapunov",
     "lindeberg",
     "levy",
-    "lyapunov"
+    "galton"
   ],
+  "status": "draft",
+  "story": true,
   "steps": [
     {
       "title": "One term",
-      "idea": "Start with one random variable $X$, here an exponential waiting time. Its law is lopsided: most values are small, a few are large.",
+      "idea": "The question of the lecture: the law of large numbers says where the mean of many variables goes; but what law does their sum obey? Experiment first. Take one random variable $X$, here an exponential waiting time. Its law is lopsided: most values are small, a few are large.",
       "figure": {
         "id": "clt-factory",
         "beat": "source",
@@ -41,12 +44,12 @@
       ],
       "layers": {
         "intuition": "Each dot that falls is one value of $X$. They pile up near zero, exactly where the density is high.",
-        "definition": "All the theorem asks of one term: an expectation $a = MX$ and a finite variance $\\sigma^2 = DX > 0$."
+        "definition": "All the theorem asks of one term: an expectation $a = M(X)$ and a finite variance $\\sigma^2 = D(X) > 0$."
       }
     },
     {
       "title": "Many independent terms",
-      "idea": "Take $n$ independent copies $X_1, \\dots, X_n$ of the same law. Each one falls into its own slot of the machine.",
+      "idea": "Take $n$ independent copies $X_1, \\dots, X_n$ of the same law: the same experiment repeated under an unchanged set of conditions. Each one falls into its own slot of the machine.",
       "figure": {
         "id": "clt-factory",
         "beat": "terms"
@@ -77,7 +80,7 @@
     },
     {
       "title": "The sum",
-      "idea": "The machine adds the terms up. The sum $S_n$ drifts away and spreads out as $n$ grows: its mean is $na$ and its variance $n\\sigma^2$.",
+      "idea": "The machine adds the terms up. The sum $Y = X_1 + \\dots + X_n$ drifts away and spreads out as $n$ grows: by the properties of expectation and variance $M(Y) = na$ and, for independent terms, $D(Y) = n\\sigma^2$.",
       "figure": {
         "id": "clt-factory",
         "beat": "sum",
@@ -90,12 +93,12 @@
         "M\\lv{S}{S_n} = n\\,\\lv{a}{a}, \\qquad D\\lv{S}{S_n} = n\\,\\lv{sigma}{\\sigma}^2"
       ],
       "layers": {
-        "details": "Expectation is always additive. Variance is additive for independent terms: $D(X_1 + \\dots + X_n) = DX_1 + \\dots + DX_n = n\\sigma^2$, so the spread of $S_n$ grows like $\\sigma\\sqrt{n}$."
+        "details": "Expectation is always additive. Variance is additive for independent terms: $D(X_1 + \\dots + X_n) = D(X_1) + \\dots + D(X_n) = n\\sigma^2$, so the spread of the sum grows like $\\sigma\\sqrt{n}$."
       }
     },
     {
       "title": "Centre and scale",
-      "idea": "To compare sums of different length, subtract the mean and divide by the standard deviation. The result $z$ always has mean $0$ and variance $1$; only its shape can change.",
+      "idea": "To compare sums of different length, centre and normalize them: subtract the expectation and divide by the standard deviation. The result $z$ always has $M(z) = 0$ and $D(z) = 1$; only the shape of its law can change.",
       "figure": {
         "id": "clt-factory",
         "beat": "standardize",
@@ -112,7 +115,7 @@
     },
     {
       "title": "Thousands of sums",
-      "idea": "Repeat the whole experiment thousands of times. Every standardized sum drops into the histogram. Its shape no longer looks like the exponential law.",
+      "idea": "Repeat the whole experiment thousands of times. Every normalized sum drops into the histogram. Its shape no longer looks like the exponential law: it becomes symmetric and bell-shaped.",
       "figure": {
         "id": "clt-factory",
         "beat": "histogram",
@@ -149,7 +152,10 @@
     },
     {
       "title": "The central limit theorem",
-      "idea": "As $n$ grows, the law of $z$ approaches the standard normal law, whatever the law of one term, as long as its variance is finite. This is the Lindeberg–Lévy theorem.",
+      "idea": "The laws of large numbers establish that the mean of many variables approaches a constant. Under fairly general conditions the combined action of many random variables leads to the normal law. The group of theorems describing these conditions is called the **central limit theorem**. **Theorem (Lindeberg–Lévy).** If $X_1, X_2, \\dots$ are independent, identically distributed, with $M(X_k) = a$ and finite $D(X_k) = \\sigma^2$, then the law of the normalized sum tends to the standard normal law $N(0, 1)$.",
+      "formula": [
+        "P\\!\\left(\\alpha < \\dfrac{Y - na}{\\sigma\\sqrt{n}} < \\beta\\right) \\xrightarrow[\\;n\\to\\infty\\;]{} \\Phi(\\beta) - \\Phi(\\alpha), \\qquad \\Phi(x) = \\dfrac{1}{\\sqrt{2\\pi}} \\int_{0}^{x} e^{-t^2/2}\\, dt"
+      ],
       "figure": {
         "id": "clt-factory",
         "beat": "normal",
@@ -158,10 +164,7 @@
         }
       },
       "live": [
-        "\\sup_{x}\\,\\bigl|\\,P(\\lv{z}{z} < x) - \\lv{Phi}{\\Phi}(x)\\bigr| = \\lres{ks} \\qquad \\text{at } n = \\lval{n}"
-      ],
-      "formula": [
-        "P\\!\\left(\\alpha < \\dfrac{S_n - na}{\\sigma\\sqrt{n}} < \\beta\\right) \\xrightarrow[\\;n\\to\\infty\\;]{} \\dfrac{1}{\\sqrt{2\\pi}} \\int_{\\alpha}^{\\beta} e^{-x^2/2}\\, dx"
+        "\\sup_{x}\\,\\Bigl|\\,P(\\lv{z}{z} < x) - \\bigl(\\tfrac12 + \\lv{Phi}{\\Phi}(x)\\bigr)\\Bigr| = \\lres{ks} \\qquad \\text{at } n = \\lval{n}"
       ],
       "whatIf": [
         {
@@ -190,16 +193,17 @@
           }
         }
       ],
+      "example": "Example. A die is thrown 100 times. Find the probability that the sum of points lies between 330 and 380.\nSolution. Experiment: throw a die; $n = 100$. Value $X_k$: the points on the $k$-th throw, $M(X_k) = 3.5$, $D(X_k) = \\tfrac{35}{12}$. Value $Y$: the sum of points, $M(Y) = 350$, $\\sigma(Y) = \\sqrt{100 \\cdot \\tfrac{35}{12}} \\approx 17.08$. Event: $330 < Y < 380$.\n$P \\approx \\Phi\\left(\\dfrac{380 - 350}{17.08}\\right) - \\Phi\\left(\\dfrac{330 - 350}{17.08}\\right) = \\Phi(1.76) + \\Phi(1.17) = 0.4608 + 0.3790 = 0.8398$.\nAnswer: about 0.84.",
       "layers": {
         "intuition": "Every term pushes the sum a little left or right. With many small independent pushes the details of one push wash out; only its mean and variance survive. That is why the bell is universal.",
-        "definition": "Lindeberg–Lévy: if $X_1, X_2, \\dots$ are independent, identically distributed, $MX_k = a$ and $0 < DX_k = \\sigma^2 < \\infty$, then $P\\left(\\frac{S_n - na}{\\sigma\\sqrt{n}} < x\\right) \\to \\Phi(x)$ for every $x$.",
-        "details": "Through characteristic functions (lecture 9): $\\varphi_z(t) = \\left(\\varphi_{X - a}\\!\\left(\\frac{t}{\\sigma\\sqrt{n}}\\right)\\right)^{n} = \\left(1 - \\frac{t^2}{2n} + o\\!\\left(\\frac{1}{n}\\right)\\right)^{n} \\to e^{-t^2/2}$, the characteristic function of $N(0, 1)$. The yellow number is the Kolmogorov distance; it falls toward the Monte Carlo noise of 4000 sums, about $0.03$."
+        "definition": "In practice: for large $n$ the sum $Y$ is approximately $N\\bigl(na, \\sigma\\sqrt{n}\\bigr)$, so $P(y_1 < Y < y_2) \\approx \\Phi\\left(\\dfrac{y_2 - na}{\\sigma\\sqrt{n}}\\right) - \\Phi\\left(\\dfrac{y_1 - na}{\\sigma\\sqrt{n}}\\right)$, where $\\Phi$ is the Laplace function (odd, $\\Phi(\\infty) = 0.5$).",
+        "details": "Through characteristic functions (lecture 9): $\\varphi_z(t) = \\left(\\varphi_{X - a}\\!\\left(\\frac{t}{\\sigma\\sqrt{n}}\\right)\\right)^{n} = \\left(1 - \\frac{t^2}{2n} + o\\!\\left(\\frac{1}{n}\\right)\\right)^{n} \\to e^{-t^2/2}$, the characteristic function of $N(0, 1)$. The yellow number is the Kolmogorov distance; it drops to Monte Carlo noise for 4000 sums, about $0.03$."
       },
+      "notes": "Ask the room to predict the histogram for $n = 1$ before clicking the chip.",
       "scientists": [
         "lindeberg",
         "levy"
       ],
-      "notes": "Ask the room to predict the histogram for $n = 1$ before clicking the chip.",
       "portals": [
         {
           "lecture": 11,
@@ -209,7 +213,7 @@
     },
     {
       "title": "Three sources, one limit",
-      "idea": "Run three factories side by side: a uniform term, an exponential term and a coin. Single terms look nothing alike, yet the standardized sums meet at the same bell. The skewed ones arrive later.",
+      "idea": "Run three factories side by side: a uniform term, an exponential term and a coin. Single terms look nothing alike, yet the normalized sums meet at the same bell. The skewed ones arrive later. History: A. de Moivre (1667–1754, England) saw the bell in coin tosses in 1733, P. S. Laplace (1749–1827, France) extended it to sums of observation errors, and F. Galton (1822–1911, England) built a board of pins on which falling balls show it.",
       "figure": {
         "id": "clt-factory",
         "beat": "race",
@@ -246,16 +250,21 @@
           }
         }
       ],
+      "example": "Trap: «the sum of many variables is always normal». The terms must be independent, have finite variances, and none of them may dominate. A sum of Cauchy variables never becomes normal, and a sum of strongly dependent terms may not either.",
       "layers": {
         "details": "Berry–Esseen: the distance to $\\Phi$ is at most $C\\,\\dfrac{M|X - a|^3}{\\sigma^3\\sqrt{n}}$. A skewed or rare-event term has a large third moment, so it needs a larger $n$."
       }
     },
     {
       "title": "Lyapunov condition",
-      "idea": "The terms need not share one law, as long as no single term dominates the sum.",
+      "idea": "The terms need not share one law, as long as no single term dominates the sum. **Theorem (Lyapunov).** If $X_1, \\dots, X_n$ are independent, $M(X_k) = a_k$, $D(X_k) = \\sigma_k^2$, the third absolute central moments $M|X_k - a_k|^3 = m_k$ exist and the condition below holds, then as $n \\to \\infty$ the law of $Y = X_1 + \\dots + X_n$ approaches the normal law with $M(Y) = \\sum a_k$ and $D(Y) = \\sum \\sigma_k^2$. A. M. Lyapunov (1857–1918, Russia), Chebyshev's student, proved it in 1901.",
       "formula": [
-        "\\dfrac{1}{B_n^{3}} \\sum_{k=1}^{n} M\\left|X_k - a_k\\right|^{3} \\xrightarrow[\\;n\\to\\infty\\;]{} 0, \\qquad B_n^2 = \\sum_{k=1}^{n} DX_k"
+        "\\lim_{n\\to\\infty} \\dfrac{\\sum_{k=1}^{n} m_k}{\\left(\\sum_{k=1}^{n} \\sigma_k^2\\right)^{3/2}} = 0"
       ],
+      "example": "Example. The time to serve one customer is a random variable with $M(X) = 2$ min and $\\sigma(X) = 1$ min. Find the probability that 100 customers are served in less than 3.5 hours.\nSolution. Experiment: serve a customer; $n = 100$. Value $Y$: the total time, $M(Y) = 200$ min, $\\sigma(Y) = 1 \\cdot \\sqrt{100} = 10$ min. Event: $Y < 210$.\n$P(Y < 210) \\approx 0.5 + \\Phi\\left(\\dfrac{210 - 200}{10}\\right) = 0.5 + \\Phi(1) = 0.5 + 0.3413 = 0.8413$.\nAnswer: about 0.84.",
+      "layers": {
+        "intuition": "Measurement errors, heights, the weight of a package of grain: each is the sum of many small independent causes, none of which dominates. That is why the normal law is met so often in practice."
+      },
       "scientists": [
         "lyapunov"
       ],
@@ -270,6 +279,19 @@
         },
         "label": "Distance to the normal law against $n$"
       }
+    },
+    {
+      "title": "Lecture summary. Problems",
+      "idea": "The sum of many independent variables, none of which dominates, is approximately normal: $Y \\approx N\\bigl(\\sum a_k, \\sqrt{\\sum \\sigma_k^2}\\bigr)$, whatever the laws of the terms. For identical terms $P(y_1 < Y < y_2) \\approx \\Phi\\left(\\frac{y_2 - na}{\\sigma\\sqrt{n}}\\right) - \\Phi\\left(\\frac{y_1 - na}{\\sigma\\sqrt{n}}\\right)$. The skewer the term, the larger $n$ is needed. Next: characteristic functions, the tool that proves the theorem, and the de Moivre–Laplace theorem as its special case.",
+      "figure": {
+        "id": "clt-factory",
+        "beat": "race",
+        "params": {
+          "n": 30
+        }
+      },
+      "example": "1. A coin is tossed 400 times. Find the probability that heads come up more than 210 times.\n2. 300 numbers are rounded to integers; each rounding error is uniform on $[-0.5; 0.5]$. Find the probability that the total error is less than 10 in absolute value.\n3. 48 random numbers uniform on $[0; 1]$ are added. Find $P(22 < Y < 26)$.",
+      "notes": "Answers. 1: $na = 200$, $\\sigma\\sqrt{n} = 10$; $P = 0.5 - \\Phi(1) = 0.1587$. 2: $D(Y) = 300 \\cdot \\tfrac{1}{12} = 25$, $\\sigma = 5$; $P = 2\\Phi(2) = 0.9545$. 3: $M(Y) = 24$, $D(Y) = 4$; $P = 2\\Phi(1) = 0.6827$."
     }
   ]
 }
