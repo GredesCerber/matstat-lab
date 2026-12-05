@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { KernelStation } from './catalog';
 import { kernelAvailable } from './kernel-station';
@@ -28,8 +28,10 @@ function shortValue(value: number) {
  */
 export function StationCard({ station, active }: { station: KernelStation; active: boolean }) {
   const ready = kernelAvailable(station.kernel);
-  const [saved] = useState(() => readPreview(browserStorage(), station.id));
-  // A saved key label keeps its language of the day it was saved in; translate the known prefix and the kernel's own table.
+  // Re-read when the card becomes active or stops being active (a dock opens or closes), so a rerun shows its new saved run.
+  const saved = useMemo(() => readPreview(browserStorage(), station.id), [station.id, active]);
+  // A saved key label keeps its language of the day it was saved in. Known kernel labels are translated by kernelText;
+  // a label it does not translate stays English (known gap: no Russian for the rest of the kernel labels; do not invent translations).
   const keyLabel = (label: string) => kernelText(station.kernel, label).replace(/^Your experiment\b/, t('Your experiment', 'Ваш опыт'));
   const provenance = saved
     ? t(`Saved run · seed ${saved.seed} · n=${saved.size}`, `Сохранённый прогон · зерно ${saved.seed} · n=${saved.size}`)

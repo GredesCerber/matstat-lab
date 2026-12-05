@@ -8,6 +8,9 @@ export const MAX_PREVIEW_MARKS = 200;
 
 const f1 = (v) => v.toFixed(1);
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
+// Loops, not Math.max(...xs): a spread of a long series passes too many arguments and throws a RangeError.
+const maxOf = (xs) => xs.reduce((a, b) => (b > a ? b : a), -Infinity);
+const minOf = (xs) => xs.reduce((a, b) => (b < a ? b : a), Infinity);
 
 /** The first series of a result that can be drawn as a mini chart, or null. */
 function sourceSeries(result) {
@@ -26,7 +29,8 @@ export function marksFromResult(result, box = { width: 120, height: 36, base: 33
   const span = base - 4;
   const values = series.y.filter(finite);
   if (values.length === 0) return [];
-  const top = Math.max(...values) > 0 ? Math.max(...values) : 1;
+  const peak = maxOf(values);
+  const top = peak > 0 ? peak : 1;
   const yAt = (v) => Math.max(2, Math.min(base, base - (v / top) * span));
 
   if (series.kind === 'hist' || series.kind === 'pmf') {
@@ -40,7 +44,7 @@ export function marksFromResult(result, box = { width: 120, height: 36, base: 33
       const to = Math.max(from + 1, Math.floor(((c + 1) * n) / cells));
       const group = series.y.slice(from, to).filter(finite);
       if (group.length === 0) continue;
-      const h = Math.max(...group);
+      const h = maxOf(group);
       const x0 = c * w + 0.8;
       const x1 = (c + 1) * w - 0.8;
       marks.push({ d: `M${f1(x0)},${base}V${f1(yAt(h))}H${f1(x1)}V${base}`, tone: 'quiet', fill: true });
@@ -52,8 +56,8 @@ export function marksFromResult(result, box = { width: 120, height: 36, base: 33
   const xs = series.y.map((_, i) => (Array.isArray(series.x) && finite(series.x[i]) ? series.x[i] : i));
   const pairs = series.y.map((v, i) => ({ x: xs[i], v })).filter((p) => finite(p.x) && finite(p.v));
   if (pairs.length === 0) return [];
-  const xMin = Math.min(...pairs.map((p) => p.x));
-  const xMax = Math.max(...pairs.map((p) => p.x));
+  const xMin = minOf(pairs.map((p) => p.x));
+  const xMax = maxOf(pairs.map((p) => p.x));
   const xSpan = xMax > xMin ? xMax - xMin : 1;
   const stride = Math.ceil(pairs.length / MAX_PREVIEW_MARKS);
   const points = pairs.filter((_, i) => i % stride === 0).map((p) => `${f1(((p.x - xMin) / xSpan) * width)},${f1(yAt(p.v))}`);

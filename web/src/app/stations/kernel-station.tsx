@@ -283,7 +283,6 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
         version: PREVIEW_VERSION,
         station: station.id,
         seed: outcome.job.seed,
-        params: { ...p },
         size,
         key: { label: mathToPlain(readout.label), value: readout.observed },
         marks: marksFromResult(result, MINIATURE_BOX),

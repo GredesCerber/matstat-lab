@@ -9,6 +9,7 @@ export const PREVIEW_LIMIT = 24;
 export const PREVIEW_PREFIX = 'statum-lab:v1:preview:';
 export const PREVIEW_INDEX = 'statum-lab:v1:preview-index';
 const MAX_MARKS = 200;
+const MAX_D = 4000;
 const MAX_SIZE = 100000;
 const TONES = ['signal', 'quiet'];
 
@@ -20,19 +21,34 @@ function integerIn(value, min, max) {
   return typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
 }
 
-/** The record itself when it is a valid current-version preview, otherwise null. */
+/**
+ * A copy of the record with only the declared fields when it is a valid current-version preview, otherwise null.
+ * Undeclared fields (for example a stale `params`) are dropped, so what is stored is exactly the declared shape.
+ */
 export function validPreview(record) {
   if (!isRecord(record) || record.version !== PREVIEW_VERSION) return null;
   if (typeof record.station !== 'string' || record.station === '') return null;
   if (!isRecord(record.key) || typeof record.key.label !== 'string' || !Number.isFinite(record.key.value)) return null;
   if (!integerIn(record.size, 1, MAX_SIZE) || !integerIn(record.seed, 0, 0xffffffff)) return null;
   if (!Array.isArray(record.marks) || record.marks.length > MAX_MARKS) return null;
+  const marks = [];
   for (const mark of record.marks) {
-    if (!isRecord(mark) || typeof mark.d !== 'string') return null;
+    if (!isRecord(mark) || typeof mark.d !== 'string' || mark.d.length > MAX_D) return null;
     if (mark.tone !== undefined && !TONES.includes(mark.tone)) return null;
     if (mark.fill !== undefined && typeof mark.fill !== 'boolean') return null;
+    const copy = { d: mark.d };
+    if (mark.tone !== undefined) copy.tone = mark.tone;
+    if (mark.fill !== undefined) copy.fill = mark.fill;
+    marks.push(copy);
   }
-  return record;
+  return {
+    version: record.version,
+    station: record.station,
+    key: { label: record.key.label, value: record.key.value },
+    size: record.size,
+    seed: record.seed,
+    marks,
+  };
 }
 
 /**
@@ -40,9 +56,10 @@ export function validPreview(record) {
  * oldest entries beyond PREVIEW_LIMIT. An invalid record leaves the cache as it is. Returns the cache.
  */
 export function putPreview(cache, key, record) {
-  if (!validPreview(record)) return cache;
+  const clean = validPreview(record);
+  if (!clean) return cache;
   cache.delete(key);
-  cache.set(key, record);
+  cache.set(key, clean);
   while (cache.size > PREVIEW_LIMIT) cache.delete(cache.keys().next().value);
   return cache;
 }
@@ -79,18 +96,44 @@ export function readPreview(storage, station) {
 
 /**
  * Saves the latest run of a station in `storage`, keeping at most PREVIEW_LIMIT stations: the least recently
- * saved one is removed when a new one arrives. Returns whether the record was stored.
+ * saved one is removed when a new one arrives. The index is written first; if the record write then fails, the
+ * index is restored, so no index entry names a record that was not stored. Returns whether the record was stored.
  */
 export function writePreview(storage, record) {
-  if (!validPreview(record)) return false;
+  const clean = validPreview(record);
+  if (!clean) return false;
+  let previousIndex;
   try {
-    const order = readIndex(storage).filter((id) => id !== record.station);
-    order.push(record.station);
-    while (order.length > PREVIEW_LIMIT) storage.removeItem(PREVIEW_PREFIX + order.shift());
-    storage.setItem(PREVIEW_PREFIX + record.station, JSON.stringify(record));
-    storage.setItem(PREVIEW_INDEX, JSON.stringify(order));
-    return true;
+    previousIndex = storage.getItem(PREVIEW_INDEX);
   } catch {
     return false;
   }
+  const order = readIndex(storage).filter((id) => id !== clean.station);
+  order.push(clean.station);
+  const evicted = [];
+  while (order.length > PREVIEW_LIMIT) evicted.push(order.shift());
+  try {
+    storage.setItem(PREVIEW_INDEX, JSON.stringify(order));
+  } catch {
+    return false;
+  }
+  try {
+    storage.setItem(PREVIEW_PREFIX + clean.station, JSON.stringify(clean));
+  } catch {
+    try {
+      if (previousIndex === null) storage.removeItem(PREVIEW_INDEX);
+      else storage.setItem(PREVIEW_INDEX, previousIndex);
+    } catch {
+      // Nothing more can be done; readIndex treats a corrupt index as empty.
+    }
+    return false;
+  }
+  for (const id of evicted) {
+    try {
+      storage.removeItem(PREVIEW_PREFIX + id);
+    } catch {
+      // An evicted record that cannot be removed is only a stale convenience entry.
+    }
+  }
+  return true;
 }

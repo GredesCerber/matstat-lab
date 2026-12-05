@@ -36,6 +36,17 @@ test('#290: non-finite values are skipped', () => {
   assert.deepEqual(marksFromResult(result([{ id: 'h', kind: 'hist', x: [0], y: [Number.NaN] }]), MINIATURE_BOX), []);
 });
 
+test('#290: a long series does not throw (no argument-spread RangeError)', () => {
+  const n = 300000;
+  const y = Array.from({ length: n }, (_, i) => (i * 37) % 101);
+  const x = Array.from({ length: n }, (_, i) => i);
+  const hist = marksFromResult(result([{ id: 'h', kind: 'hist', x, y }]), MINIATURE_BOX);
+  assert.equal(hist.length, MAX_PREVIEW_MARKS);
+  const line = marksFromResult(result([{ id: 'l', kind: 'line', x, y }]), MINIATURE_BOX);
+  assert.equal(line.length, 1);
+  assert.ok(!/NaN|Infinity/.test(line[0].d));
+});
+
 test('#290: the number of marks is capped at 200', () => {
   const many = Array.from({ length: 500 }, (_, i) => (i % 7) + 1);
   const hist = marksFromResult(result([{ id: 'h', kind: 'hist', x: many.map((_, i) => i), y: many }]), MINIATURE_BOX);
