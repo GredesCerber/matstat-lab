@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 4175);
 const mobileSpec = '**/mobile-layout.spec.mjs';
+// #399: lecture chart labels at phone widths; sets its own viewports, so it also runs on the desktop project.
+const phoneLabelSpec = '**/lecture-chart-labels.spec.mjs';
 // Timing and frame-rate specs: they measure fps, frame counts and animation sweeps, and miss their budgets
 // when the suite shares the CPU. They run apart, one worker, with `npm run e2e:timing`; `npm run e2e`
 // (crew check) runs everything else. Stabilising them is a separate task.
@@ -31,7 +33,7 @@ export default defineConfig({
     { name: 'timing', testMatch: timingSpecs },
     ...touchViewports.map(([name, width, height]) => ({
       name,
-      testMatch: mobileSpec,
+      testMatch: [mobileSpec, phoneLabelSpec],
       use: { viewport: { width, height }, isMobile: true, hasTouch: true },
     })),
   ],
