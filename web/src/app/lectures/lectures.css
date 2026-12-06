@@ -219,6 +219,29 @@
   border-color: var(--signal);
 }
 
+/* #407: a step's right column holds its live figure (and the portraits under it); a step without one is full width. */
+.lecture-step.is-solo .lecture-text {
+  max-width: none;
+}
+.lecture-side {
+  flex: 0 0 min(46%, 620px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lecture-figure {
+  position: relative;
+  flex: 1;
+  min-height: 320px;
+}
+.lecture-portraits--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0 0 14px;
+}
+
 /* Portrait slot: a fixed box sized for 40 × 20 characters of the owner's art. */
 .lecture-portraits {
   display: flex;
@@ -324,6 +347,16 @@ html[data-present] .portrait figcaption {
   .lecture-player {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto;
+  }
+  .lecture-step {
+    flex-direction: column;
+  }
+  .lecture-side {
+    flex: none;
+    width: 100%;
+  }
+  .lecture-figure {
+    min-height: 240px;
   }
   .lecture-steps {
     grid-row: auto;
