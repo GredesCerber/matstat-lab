@@ -167,6 +167,8 @@ async function renderedContrast(page, chart, baselinePng, index, points, opacity
 
 for (const [lang, legendName] of [['en', /n\s*[-−]\s*1/], ['ru', /n\s*[-−]\s*1/]]) {
   test(`estimation: histograms and reference lines are distinct and the legend matches (${lang})`, async ({ page }) => {
+    // Render/decode six screenshot states per locale; allow the same proof under full-suite worker contention.
+    test.setTimeout(90_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript((l) => localStorage.setItem('statum-lab:lang', l), lang);
