@@ -68,7 +68,7 @@ test('the 3D surface stops in a hidden tab and off screen, and turns again when 
 test('the cube stops turning in a hidden tab and off screen', async ({ page }) => {
   await installClock(page);
   await page.goto('/#station/darts?seed=3&view=4&dim=3&N=8000');
-  const svg = page.getByTestId('station-dock').locator('figure.board--cube svg');
+  const svg = page.getByTestId('station-dock').locator('figure.board--cube svg[data-yaw]');
   await advanceUntil(page, async () => (await svg.locator('.cube-dot').count()) === 1200, { timeout: 30_000 });
   const yaw = () => svg.getAttribute('data-yaw');
   const turned = async () => Number(await yaw());

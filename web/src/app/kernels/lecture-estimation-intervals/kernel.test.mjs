@@ -107,7 +107,7 @@ test('AC3: the station reports hits/R and its Monte Carlo band per method', () =
   assert.equal(cov.length, 2);
   for (const r of cov) {
     assert.equal(r.theory, 0.95);
-    assert.match(r.convention, /^\d+\/2000 hits; 99\.9% Monte Carlo band 0\.\d{3}–0\.\d{3}/);
+    assert.match(r.convention, /^nominal \$\\gamma = 0\.95\$; \d+\/2000 hits; 99\.9% Monte Carlo band 0\.\d{3}–0\.\d{3}/);
   }
   assert.match(cov[0].convention, /below the band/);
   const band = out.series.find((s) => s.kind === 'band');
@@ -191,4 +191,49 @@ test('AC4: small expected counts are flagged, and the band uses the non-degenera
   assert.ok(out.notes.some((n) => n.includes('limit of the normal approximation')));
   const big = k.run({ n1: 1000, p1: 0.485, n2: 1000, p2: 0.485, alpha: 0.05, R: 200 }, { seed: 1, station: 'homogeneity' });
   assert.doesNotMatch(big.readouts.find((x) => x.key === 'rejection-rate').convention, /roughly normal/);
+});
+
+// ---------------------------------------------------------------- #232: variance of both divisors, nominal level and assumptions
+test('#232: Estimation shows bias, variance and MSE for both divisors, equal to an independent computation from the same draws', () => {
+  const seed = 232, n = 6, sigma = 1.5, R = 1500, s2 = sigma ** 2;
+  const out = k.run({ ...defaults('estimation'), n, sigma, law: 0, R, view: 0 }, { seed, station: 'estimation' });
+  const byKey = Object.fromEntries(out.readouts.map((r) => [r.key, r]));
+  for (const [suffix, divisor] of [['n', 'n'], ['n1', 'n-1']]) {
+    const vals = [];
+    for (let r = 0; r < R; r++) vals.push(k.variance(k.sampleOf({ law: 0, mu: 0, sigma, n, seed, stream: 1000 + n, r }), divisor));
+    const m = vals.reduce((a, b) => a + b, 0) / R;
+    const variance = vals.reduce((a, v) => a + (v - m) ** 2, 0) / (R - 1);
+    const mse = vals.reduce((a, v) => a + (v - s2) ** 2, 0) / R;
+    close(byKey[`bias-${suffix}`].observed, m - s2, 1e-9, `bias ${divisor}`);
+    close(byKey[`var-${suffix}`].observed, variance, 1e-9, `variance ${divisor}`);
+    close(byKey[`mse-${suffix}`].observed, mse, 1e-9, `mse ${divisor}`);
+    // The decomposition MSE = bias² + variance (variance with the 1/R factor) ties the three rows together.
+    close(byKey[`mse-${suffix}`].observed, byKey[`bias-${suffix}`].observed ** 2 + byKey[`var-${suffix}`].observed * (R - 1) / R, 1e-9, `decomposition ${divisor}`);
+  }
+  const th = k.oracles(n, s2, 0);
+  close(byKey['var-n'].theory, th['var-n'].variance, 1e-12);
+  close(byKey['var-n1'].theory, th['var-n-1'].variance, 1e-12);
+  close(byKey['var-n1'].theory, 2 * s2 ** 2 / (n - 1), 1e-12);
+});
+
+test('#232: Confidence shows the nominal level and the assumptions of every method beside its observed coverage', () => {
+  for (const target of [0, 1]) {
+    const seed = 232, R = 1000, gamma = 0.95, n = 10;
+    const out = k.run({ ...defaults('confidence'), n, gamma, target, R, law: 0, view: 0 }, { seed, station: 'confidence' });
+    const byKey = Object.fromEntries(out.readouts.map((r) => [r.key, r]));
+    const truth = target === 1 ? 1 : 0;
+    for (const m of k.METHODS[target === 1 ? 'variance' : 'mean']) {
+      let hits = 0;
+      for (let r = 0; r < R; r++) {
+        const ci = m.build(k.sampleOf({ law: 0, mu: 0, sigma: 1, n, seed, stream: 100 + n, r }), gamma);
+        if (ci.lower <= truth && truth <= ci.upper) hits++;
+      }
+      const cov = byKey[`coverage-${m.id}`];
+      assert.equal(cov.observed, hits / R);
+      assert.equal(cov.theory, gamma);
+      assert.ok(cov.convention.startsWith(`nominal $\\gamma = 0.95$; ${hits}/1000 hits`), cov.convention);
+      assert.equal(byKey[`assumptions-${m.id}`].observed, k.ASSUMPTIONS[m.id]);
+      assert.match(byKey[`assumptions-${m.id}`].observed, /^Needs /);
+    }
+  }
 });
