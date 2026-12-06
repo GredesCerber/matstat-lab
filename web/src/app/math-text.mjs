@@ -131,8 +131,26 @@ export function texToPlain(tex) {
   return plain(tex).replace(/\s+/g, ' ').trim();
 }
 
-/** Text with `$…$` formulas as plain Unicode text. */
+/**
+ * Splits plain text (no `$` formulas) on its emphasis markers: `**bold**` is `strong`, `*italic*` is `em`.
+ * A marker without its pair, or an asterisk with a space after it, stays as text (`2 * 3` is not emphasis).
+ */
+export function splitEmphasis(text) {
+  const parts = [];
+  const re = /\*\*([^*]+?)\*\*|\*([^*\s][^*]*?)\*/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push({ kind: 'text', value: text.slice(last, m.index) });
+    parts.push(m[1] !== undefined ? { kind: 'strong', value: m[1] } : { kind: 'em', value: m[2] });
+    last = re.lastIndex;
+  }
+  if (last < text.length) parts.push({ kind: 'text', value: text.slice(last) });
+  return parts;
+}
+
+/** Text with `$…$` formulas as plain Unicode text; emphasis markers are dropped. */
 export function mathToPlain(text) {
-  if (typeof text !== 'string' || !text.includes('$')) return text;
-  return splitMath(text).map((p) => (p.math ? texToPlain(p.value) : p.value)).join('');
+  if (typeof text !== 'string' || !/[$*]/.test(text)) return text;
+  return splitMath(text).map((p) => (p.math ? texToPlain(p.value) : splitEmphasis(p.value).map((q) => q.value).join(''))).join('');
 }
