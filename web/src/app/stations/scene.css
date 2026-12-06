@@ -2711,3 +2711,7 @@ html:has(.orbital-lab) body {
 .outcome-icon[data-reduced] .oi-dart {
   transition: none;
 }
+
+/* #333: the Urn trial's ball and outcome icon, beside the sample's count; wraps on a 390 px station. */
+.urn-trial { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4em; margin-left: 0.6em; }
+.urn-trial-ball { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; }

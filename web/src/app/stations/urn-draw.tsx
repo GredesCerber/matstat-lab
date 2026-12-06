@@ -1,7 +1,9 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { t, useLang } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
-import type { Urn } from './kernel-contract';
+import type { Urn, UrnTrial } from './kernel-contract';
+import { OutcomeIcon } from './outcome-icon';
+import { urnOutcome } from './outcome-icon-math.mjs';
 
 /**
  * #89: your own urn, drawn live. The balls you typed sit in the urn grouped by colour; the first sample of the draw
@@ -33,7 +35,7 @@ function trayLayout(count: number) {
   return { r, at: (t: number) => ({ x: TRAY.x + cell / 2 + (t % 15) * cell, y: TRAY.y + Math.floor(t / 15) * (cell + 6) }) };
 }
 
-export function UrnDraw({ urn, drawKey }: { urn: Urn; drawKey: number }) {
+export function UrnDraw({ urn, drawKey, trial }: { urn: Urn; drawKey: number; trial?: UrnTrial | null }) {
   useLang();
   const reduced = useStationReducedMotion();
   const N = urn.counts.reduce((a, b) => a + b, 0);
@@ -62,6 +64,9 @@ export function UrnDraw({ urn, drawKey }: { urn: Urn; drawKey: number }) {
   const out = new Set(urn.replace ? [] : drawn);
   const hits = drawn.filter((b) => colourOf[b] === urn.focus).length;
   const done = step >= total;
+  // #333: the recorded trial's ball and whether it met the target; read from the kernel, never drawn here.
+  const trialOutcome = urnOutcome(trial);
+  const trialBall = trial && trial.drawn.length ? trial.drawn[0] : null;
   const colourName = (i: number) => t(`colour ${i + 1}`, `цвет ${i + 1}`);
   const summary = t(
     `Urn of ${N} balls (${urn.counts.map((c, i) => `${c} of colour ${i + 1}`).filter((s) => !s.startsWith('0 ')).join(', ')}); ${urn.r} drawn ${urn.replace ? 'with' : 'without'} replacement; the first sample holds ${first ? first.colours.filter((c) => c === urn.focus).length : 0} balls of colour ${urn.focus + 1}`,
@@ -101,6 +106,13 @@ export function UrnDraw({ urn, drawKey }: { urn: Urn; drawKey: number }) {
       </svg>
       <p className="urn-count" data-done={done || undefined}>
         {t(`N = ${N} balls`, `N = ${N} шаров`)} · {t(`X = ${hits} of colour ${urn.focus + 1}`, `X = ${hits} цвета ${urn.focus + 1}`)}{done ? '' : '…'}
+        {trialOutcome && trialBall !== null && (
+          <span className="urn-trial" data-matched={trialOutcome === 'hit' || undefined}>
+            <i className="urn-trial-ball" style={{ background: URN_COLOURS[colourOf[trialBall]] }} aria-hidden />
+            <OutcomeIcon key={drawKey} outcome={trialOutcome} reduced={reduced}
+              label={trialOutcome === 'hit' ? t('matches the target', 'совпадает с целью') : t('does not match the target', 'не совпадает с целью')} />
+          </span>
+        )}
       </p>
       <ol className="urn-samples" aria-label={t('Samples of this draw', 'Выборки этого прогона')}>
         {urn.samples.map((s, i) => (
