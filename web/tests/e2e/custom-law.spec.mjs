@@ -1,5 +1,15 @@
 import { test, expect } from '@playwright/test';
 
+// The notes sit in a closed "Why this happens" fold. Set open directly: a click would leave focus on the <summary>.
+async function openNotes(dock) {
+  const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Why this happens|Почему так происходит/ });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 // #88: a law typed by the student: validated inline, typeset, previewed (pmf/pdf and CDF), and used as a source.
 test('LLN: a typed discrete law is validated, typeset and drives the running means', async ({ page }) => {
   await page.goto('/#station/lln?seed=4&law=5&N=2000');
@@ -59,6 +69,7 @@ test('Sample and Fit: a typed law is the true law and the hypothesis', async ({ 
   await page.goto('/#station/fit?seed=6&view=1&law=3&h0=3&n=300&custom=0%201%202%20%7C%200.2%200.5%200.3');
   const readouts = dock.getByRole('table', { name: 'Readouts' });
   await expect(readouts.getByRole('row', { name: /^Pearson decision/ })).toContainText('do not reject');
+  await openNotes(dock);
   await expect(dock.getByText(/Each cell is one value of the typed law/).first()).toBeVisible();
   // The field shows for H0 = typed alone, too.
   await page.goto('about:blank');

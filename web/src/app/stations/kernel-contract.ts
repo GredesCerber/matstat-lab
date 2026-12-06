@@ -122,7 +122,10 @@ export type EventSquare = {
 export type BayesTree = {
   priors: number[]; lik: number[]; joint: number[]; pA: number; post: number[] | null;
   H: number[]; HA: number[]; A: number; n: number; particles: number[][]; keys: string[];
+  symbol?: 'H' | 'B';
+  observe?: { truth: number; seq: number[]; beliefs: (number[] | null)[] };
 };
+export type Urn = { counts: number[]; replace: boolean; r: number; focus: number; samples: { balls: number[]; colours: number[] }[]; law: string[] };
 /**
  * The characteristic function on the complex plane (#121): the sample `xs`, how many vectors to draw (`shown`), the
  * t range [-T, T], the typed `t`, whether t sweeps by itself (`motion`), and the exact φ on the grid `ts` as [re, im].
@@ -157,6 +160,7 @@ export type KernelResult = {
   meet?: Meet;
   square?: EventSquare;
   tree?: BayesTree;
+  urn?: Urn;
   phasor?: Phasor;
   machine?: TrialsMachine;
 };
