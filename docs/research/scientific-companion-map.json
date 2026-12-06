@@ -4,7 +4,7 @@
     "sourceCommit": "4e1ca14a3aa20155bd303cd3185af12ec308c3bc",
     "cataloguePath": "spikes/visual-foundation/src/stations/catalog.ts",
     "catalogueSha256": "2d3fc5ee0ae765feb2d9b744cab89a6f4b51c840643f82bd017b2452deb7495b",
-    "lectureRoot": "spikes/visual-foundation/lectures",
+    "lectureRoot": "web/src/app/content/lectures",
     "referenceGuide": "https://github.com/GredesCerber/matstat-lab/blob/79d48dbee1bd152bb014e9ccbf785b827a36dd12/design/scientific-instrument/REFERENCES.md",
     "checkedWith": "Node.js v24.15.0; no generated Monte Carlo results in this content map",
     "hashEncoding": "UTF-8 text normalized to LF"
