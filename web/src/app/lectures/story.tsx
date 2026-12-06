@@ -313,6 +313,7 @@ function StorySection({ step: s, index, active, present, lecture, figureId, para
               <MathText text={tx(w.label)} />
             </button>
           ))}
+          <small className="story-whatif-hint">{T.whatIfHint}</small>
         </div>
       ) : null}
       {layers.length ? (
