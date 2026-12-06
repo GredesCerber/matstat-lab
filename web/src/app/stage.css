@@ -56,7 +56,7 @@
   }
   /* #289: the globe is the lab's compact identity, not its navigation; the station cards lead. */
   .orbital-lab .orbital-disc {
-    --globe-box: min(30vw, 52svh, 400px);
+    --globe-box: min(30vw, 52svh, 860px);
     inset: 0;
     width: var(--globe-box);
     height: var(--globe-box);
