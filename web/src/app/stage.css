@@ -369,6 +369,29 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
     --hud-bar: 56px;
   }
 }
+/*
+ * #411: at phone width the orbit fits the screen with any pointer. The header row wraps instead of pushing the
+ * one-column grid wider than the viewport, and the grid and status bar may shrink, so the station cards and the
+ * status bar are never cut at the right edge.
+ */
+@media (max-width: 760px) {
+  .orbital-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .orbital-lab .lab-bar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 64px;
+    row-gap: 6px;
+    min-width: 0;
+  }
+  .orbital-lab .lab-spread,
+  .orbital-lab .orbital-instruments,
+  .orbital-lab .orbit-console,
+  .orbital-lab .orbit-console-note {
+    min-width: 0;
+  }
+}
 @media (pointer: coarse) {
   .orbital-lab .lab-session > :is(a, button),
   .orbital-lab .orbit-switch a,
