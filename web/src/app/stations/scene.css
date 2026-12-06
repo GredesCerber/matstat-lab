@@ -2628,6 +2628,42 @@ html:has(.orbital-lab) body {
   stroke-width: 2.4;
 }
 
+/* #333: the outcome icon beside a board's count; wraps with the caption, never overlays the controls. */
+.outcome-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: var(--ink);
+}
+.outcome-icon svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  max-height: none;
+}
+.outcome-icon .oi-shape {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.outcome-icon .oi-mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.outcome-icon[data-outcome='hit'] { color: var(--signal); }
+.outcome-icon[data-outcome='miss'] { color: #c9a0a0; }
+.outcome-icon[data-motion='on'] svg {
+  transform-origin: center;
+  animation: oi-pop 420ms ease-out 1;
+}
+@keyframes oi-pop {
+  from { transform: scale(0.4); opacity: 0.2; }
+  to { transform: scale(1); opacity: 1; }
+}
 /* #89: sequential evidence and the user's urn. */
 .bt-observe { margin-top: 6px; }
 .bt-observe-head { margin: 0 0 6px; color: #a8a8a8; font: 11px var(--mono); }
