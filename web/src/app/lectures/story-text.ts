@@ -9,6 +9,7 @@ export const STORY_TEXT = {
   get demoHint() { return t('Each step sets the experiment up for you.', 'Каждый шаг сам настраивает эксперимент.'); },
   get exploreHint() { return t('Your values stay as you read on. Type any of them.', 'Ваши значения сохраняются при чтении дальше. Любое можно ввести с клавиатуры.'); },
   get whatIf() { return t('What if…', 'А что, если…'); },
+  get whatIfHint() { return t('Each chip sets a value in the figure: the picture and the formula above it change with it.', 'Каждая кнопка задаёт значение на рисунке: рисунок и формула над ним меняются вместе с ним.'); },
   get layers() {
     return {
       intuition: t('Intuition', 'Интуиция'),

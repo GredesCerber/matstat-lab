@@ -205,6 +205,11 @@
   text-transform: uppercase;
   margin-right: 4px;
 }
+.story-whatif-hint {
+  flex-basis: 100%;
+  color: var(--grey);
+  font: 12px var(--sans);
+}
 .story-whatif button {
   padding: 5px 11px;
   border: 1px dashed rgb(232 228 133 / 0.5);

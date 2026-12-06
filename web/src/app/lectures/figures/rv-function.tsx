@@ -38,6 +38,7 @@ export function RvFunction({ beat, params, seed, hot, playing, reduced, runKey, 
       n: k, x, map, source,
       Fn: e.F, F: cont ? c.law.cdf(x) : diceF(d, x), area: cont ? areaLeft(c.law, x) : null,
       jumpn: e.jump, jump: cont ? 0 : diceJump(d, x), xbar: e.mean, MX: cont ? c.law.mean : d.mean, values: d.support.length,
+      gap: e.mean == null ? null : Math.abs(e.mean - (cont ? c.law.mean : d.mean)),
     };
   }, onResults, 120, playing);
 
@@ -51,8 +52,8 @@ export function RvFunction({ beat, params, seed, hot, playing, reduced, runKey, 
       {beat === 'mapping' && (
         <>
           <Label x={0.05} y={0.04}>{t(`$X(\\omega) = ${names[map]}$ on the 36 outcomes of two dice`, `$X(\\omega) = ${namesRu[map]}$ на 36 исходах двух костей`)}</Label>
-          <Label x={0.05} y={0.9}>{t('$\\omega_1$ down, $\\omega_2$ across', '$\\omega_1$ — строки, $\\omega_2$ — столбцы')}</Label>
-          <Label x={0.55} y={0.4}>{t(`${int(count)} experiments: $n_k/n$ against $p_k$`, `${int(count)} опытов: $n_k/n$ против $p_k$`)}</Label>
+          <Label x={0.05} y={0.9}>{t('$\\omega_1$ down, $\\omega_2$ across; yellow dot = one experiment on its way to its bar', '$\\omega_1$ — строки, $\\omega_2$ — столбцы; жёлтая точка — опыт в пути к своему столбику')}</Label>
+          <Label x={0.55} y={0.4}>{t(`${int(count)} experiments: bars = frequency $n_k/n$, yellow ticks = probability $p_k$`, `${int(count)} опытов: столбики — частота $n_k/n$, жёлтые штрихи — вероятность $p_k$`)}</Label>
         </>
       )}
       {beat === 'staircase' && (
