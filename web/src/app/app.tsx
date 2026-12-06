@@ -11,7 +11,7 @@ import { Observatory, SampleRecord } from './observatory';
 import { historyPrefix, readLastResults, readLastVisited, writeLastResult, writeLastVisited, type LastResult } from './last-results';
 import type { ModuleId } from './modules';
 import { LabNotesContent } from './lab-shell';
-import { findStation, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
+import { findStation, orbitOfLecture, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
 import { isStationOpen, lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
 import { findLecture } from './lectures/catalog';
 // The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
@@ -79,7 +79,9 @@ function StationApp() {
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
   const [orbit, setOrbit] = useState<OrbitId>(() => {
     const station = route.station ? findStation(route.station) : null;
-    return station?.orbit ?? route.orbit ?? readOrbit();
+    // A lecture opened directly shows the orbit that lists it (#390), not the stored or the default one.
+    const lectureOrbit = route.lecture ? orbitOfLecture(route.lecture.n, readOrbit()) : null;
+    return station?.orbit ?? route.orbit ?? lectureOrbit ?? readOrbit();
   });
   const [results, setResults] = useState(readLastResults);
   const [lastVisited, setLastVisited] = useState<string | undefined>(readLastVisited);
@@ -104,6 +106,10 @@ function StationApp() {
       const s = next.station ? findStation(next.station) : null;
       if (s) setOrbit(s.orbit);
       else if (next.orbit) setOrbit(next.orbit);
+      else if (next.lecture) {
+        const n = next.lecture.n;
+        setOrbit((current) => orbitOfLecture(n, current) ?? current);
+      }
     };
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
