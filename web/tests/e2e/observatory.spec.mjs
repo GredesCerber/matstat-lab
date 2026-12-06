@@ -104,10 +104,10 @@ test('static preference changes live and the notes drawer restores focus', async
   await page.goto('/');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('.orbital-field')).toHaveAttribute('data-playing', 'false');
-  await page.getByRole('link', { name: 'Lab notes' }).click();
-  await expect(page.getByRole('heading', { name: 'Lab notes', exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'About the lab' }).click();
+  await expect(page.getByRole('heading', { name: 'About the lab', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('link', { name: 'Lab notes' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'About the lab' })).toBeFocused();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('.orbital-field')).toHaveAttribute('data-playing', 'true');
 });

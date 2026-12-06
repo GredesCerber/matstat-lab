@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { MathText, mathToPlain } from './math';
-import { fitToRange, parseNumberInput } from './stations/autoplay-math.mjs';
+import { fitToRange, fitTyped, outsideRange, parseNumberInput } from './stations/autoplay-math.mjs';
 import { locale, t } from './i18n';
 
 export function Button({ children, variant = 'secondary', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' }) {
@@ -43,8 +43,12 @@ export function Slider({ id, label, value, display, min, max, step, onChange }: 
       setText(null);
       return;
     }
-    const fitted = fitToRange(parsed, min, max, step);
-    flash(fitted !== parsed ? t(`Kept within ${fmtBound(min)} … ${fmtBound(max)}, step ${fmtBound(step)}`, `Ограничено диапазоном ${fmtBound(min)} … ${fmtBound(max)}, шаг ${fmtBound(step)}`) : null);
+    const fitted = fitTyped(parsed, min, max, step);
+    const range = outsideRange(parsed, min, max);
+    // #381: a value outside the slider's range is never changed silently; the note gives the allowed range.
+    flash(range
+      ? t(`Kept within ${fmtBound(range.min)} … ${fmtBound(range.max)}, step ${fmtBound(step)}`, `Ограничено диапазоном ${fmtBound(range.min)} … ${fmtBound(range.max)}, шаг ${fmtBound(step)}`)
+      : fitted !== parsed ? t(`Rounded to the step ${fmtBound(step)}`, `Округлено до шага ${fmtBound(step)}`) : null);
     setText(null);
     if (fitted !== value) onChange(fitted);
   };
