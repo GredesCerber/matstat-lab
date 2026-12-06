@@ -25,7 +25,7 @@ async function frameGaps(page, ms = 10000) {
 test('a scene with an autoplaying station holds the 60 fps budget under a 4x CPU slowdown', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto(SCATTER);
-  await expect(page.locator('.autoplay')).toHaveAttribute('data-playing', 'true');
+  await expect(page.locator('.autoplay:not(.autoplay--tools)')).toHaveAttribute('data-playing', 'true');
   await page.waitForTimeout(1500);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -41,7 +41,7 @@ test('a scene with an autoplaying station holds the 60 fps budget under a 4x CPU
 test('reduced motion: autoplay opens stopped and the globe stops its frame loop', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(SCATTER);
-  await expect(page.locator('.autoplay')).toHaveAttribute('data-playing', 'false');
+  await expect(page.locator('.autoplay:not(.autoplay--tools)')).toHaveAttribute('data-playing', 'false');
   const canvas = page.locator('canvas').first();
   await expect(canvas).toBeVisible();
   await page.waitForTimeout(1000);
@@ -51,7 +51,7 @@ test('reduced motion: autoplay opens stopped and the globe stops its frame loop'
   expect(await frames()).toBe(f);
   // controls still answer at once: Play starts the experiment
   await page.locator('.autoplay-main').click();
-  await expect(page.locator('.autoplay')).toHaveAttribute('data-playing', 'true');
+  await expect(page.locator('.autoplay:not(.autoplay--tools)')).toHaveAttribute('data-playing', 'true');
 });
 
 test('a readout scrolled out of view stops cycling its samples', async ({ page }) => {
