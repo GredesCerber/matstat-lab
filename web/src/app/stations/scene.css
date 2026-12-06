@@ -251,6 +251,24 @@ html:has(.orbital-lab) body {
   overscroll-behavior: contain;
   padding: 14px 18px 18px;
 }
+/* #414: a panel whose content runs past its bottom edge says so: a fade and a label over the last 44 px. */
+.scene-dock-cue {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  color: #d8d8d8;
+  font: 11px / 1 var(--mono);
+  letter-spacing: 0.04em;
+  background: linear-gradient(to bottom, rgb(8 8 8 / 0), rgb(8 8 8 / 0.94) 60%);
+  pointer-events: none;
+}
 
 /* Embedded prototype instruments inside the dock. */
 .station-legacy .instrument-grid {
@@ -2702,3 +2720,9 @@ html:has(.orbital-lab) body {
 .urn-dots i[data-focus] { opacity: 1; box-shadow: 0 0 0 1px var(--ink); }
 .urn-x { flex: none; }
 .urn-draw[data-reduced] .urn-drawn, .urn-draw[data-reduced] .urn-ball { animation: none; transition: none; }
+/* #414: at 1440x900 the chart takes what the panel has left, so its x-axis title and the rows under it stay on the first screen. */
+@media (min-width: 1100px) and (max-height: 960px) {
+  .orbital-lab .scene-dock .chart svg {
+    max-height: max(160px, calc(100dvh - 560px));
+  }
+}
