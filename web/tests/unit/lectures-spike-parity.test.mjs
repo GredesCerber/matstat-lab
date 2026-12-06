@@ -1,43 +1,28 @@
-// #343: the lecture scripts served from web/ are the ones rewritten in the spike by #327, step by step, in en and ru.
+// #451: lecture scripts live only in web/; spikes/visual-foundation is a frozen archive.
+// The parity test against the spike copy is gone: a lecture fix under web/ must not need a matching spike change.
+// This check keeps the app self-contained: nothing in web/src may import or load anything from spikes/ (#228 AC2).
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-// The spike is read as data only, never imported: web/ stays self-contained (#228 AC2). If the spike is ever removed
-// from the repository, these tests are skipped instead of failing.
-const webRoot = fileURLToPath(new URL('../../', import.meta.url));
-const web = join(webRoot, 'src/app/content') + '/';
-const spike = join(webRoot, '..', 'spikes', 'visual-foundation') + '/';
-const skip = existsSync(spike) ? false : 'the spike sources are not in this checkout';
-const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
-const names = Array.from({ length: 12 }, (_, i) => `L${String(i + 1).padStart(2, '0')}.json`);
-
-test('every English script in web/ equals its spike source, step by step', { skip }, () => {
-  for (const f of names) {
-    const ours = read(web + 'lectures/' + f);
-    const theirs = read(spike + 'lectures/' + f);
-    assert.equal(ours.title, theirs.title, `${f}: title`);
-    assert.equal(ours.steps.length, theirs.steps.length, `${f}: number of steps`);
-    theirs.steps.forEach((step, i) => assert.deepEqual(ours.steps[i], step, `${f}: step ${i + 1} (${step.title})`));
-    assert.deepEqual(ours, theirs, `${f}: whole script`);
+const src = join(fileURLToPath(new URL('../../', import.meta.url)), 'src');
+function* files(dir) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) yield* files(p);
+    else if (/\.(m?[jt]sx?|css|html|json)$/.test(e.name)) yield p;
   }
-});
+}
+// import/export ... from '<spec>', import('<spec>'), require('<spec>'), new URL('<spec>', ...), CSS url(<spec>).
+const loaders = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bnew URL\s*\(\s*|\burl\s*\(\s*)(['"])([^'"]*spikes\/[^'"]*)\1/g;
 
-test('every Russian script in web/ equals its spike source, string by string', { skip }, () => {
-  for (const f of names) {
-    // The ru file maps each English string of the script to its Russian text.
-    const ours = read(web + 'i18n/ru/lectures/' + f);
-    const theirs = read(spike + 'i18n/ru/lectures/' + f);
-    assert.deepEqual(Object.keys(ours), Object.keys(theirs), `${f}: the same English strings, in order`);
-    for (const [en, ru] of Object.entries(theirs)) assert.equal(ours[en], ru, `${f}: ${en.slice(0, 60)}`);
-    // Every translated step title of the English script is present.
-    for (const step of read(web + 'lectures/' + f).steps) assert.ok(step.title in ours, `${f}: ru title for ${step.title}`);
+test('the app does not import or load anything from spikes/', () => {
+  const offenders = [];
+  for (const f of files(src)) {
+    const text = readFileSync(f, 'utf8');
+    for (const m of text.matchAll(loaders)) offenders.push(`${f}: ${m[2]}`);
   }
-});
-
-test('the scientist roster and its translation equal the spike', { skip }, () => {
-  assert.deepEqual(read(web + 'lectures/scientists.json'), read(spike + 'lectures/scientists.json'));
-  assert.deepEqual(read(web + 'i18n/ru/scientists.json'), read(spike + 'i18n/ru/scientists.json'));
+  assert.deepEqual(offenders, []);
 });
