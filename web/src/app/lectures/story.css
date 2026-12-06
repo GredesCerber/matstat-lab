@@ -959,6 +959,34 @@ html[data-present] .story {
   }
 }
 
+/* #412: on a phone the scientist cards stop floating over the figure. They sit in the flow under it, at full width,
+   so they cover neither the chart nor its table and their names are not cut. The figure keeps at least 240 px.
+   Placed after the card rules above, which it overrides. */
+@media (max-width: 760px) {
+  .story {
+    grid-template-rows: auto minmax(130px, 1fr) auto;
+  }
+  .story-stage {
+    min-height: min-content;
+  }
+  .story-figure {
+    flex: none;
+    min-height: 240px;
+  }
+  .scientist-cards {
+    position: static;
+    width: auto;
+    margin: 8px 12px 0;
+  }
+  .scientist-card {
+    min-width: 0;
+  }
+  .scientist-card-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 /* ---------------------------------------------------------------- the hypothesis court (L12) */
 .court-errors {
   font-size: 13px;
