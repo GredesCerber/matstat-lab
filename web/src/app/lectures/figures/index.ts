@@ -11,6 +11,7 @@ import { LlnCorridor } from './lln-corridor';
 import { CentreMass } from './centre-mass';
 import { GeoDarts } from './geo-darts';
 import { RvFunction } from './rv-function';
+import { CharfnArrows } from './charfn-arrows';
 
 /** Live lecture figures by id. The spec (specs.mjs) says what they share; the component draws them. */
 const components: Record<string, ComponentType<FigureProps>> = {
@@ -23,6 +24,7 @@ const components: Record<string, ComponentType<FigureProps>> = {
   'centre-mass': CentreMass,
   'geo-darts': GeoDarts,
   'rv-function': RvFunction,
+  'charfn-arrows': CharfnArrows,
 };
 
 const russian = new Map<string, FigureSpec>();

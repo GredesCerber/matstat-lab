@@ -339,6 +339,25 @@ export const FIGURES = Object.freeze({
       params: { sigmaKnown: 1, a0: 0, mu: a, sigma: 1, n: Math.round(n), alpha, tail: Math.round(tail), R: 1000, view: 0, truth: Math.round(truth) },
     }),
   },
+  'charfn-arrows': {
+    title: 'The characteristic function as arrows',
+    seed: 121,
+    beats: ['arrows'],
+    beatTitles: { arrows: 'Unit arrows, each turned by its angle' },
+    params: {
+      p: { label: 'Probability $p$ of the value 1', min: 0.01, max: 0.99, step: 0.01, default: 0.3 },
+      n: { label: 'Arrows $n$', min: 10, max: 500, step: 10, default: 60 },
+      t: { label: 'Parameter $t$ (while playing, the arrows swing between $-t$ and $t$)', min: 0.1, max: 6.3, step: 0.01, default: 3.14 },
+    },
+    vars: {
+      t: { color: PALETTE.signal, hint: 'Parameter $t$: every arrow $e^{itx_j}$ is turned by $tx_j$. Type a new value: the arrows turn.', digits: 2 },
+      p: { color: PALETTE.mint, hint: 'Probability that a value equals 1; the rest equal 0.', digits: 2 },
+      n: { color: PALETTE.ink, hint: 'How many values $x_j$ are drawn, one arrow each.', digits: 0 },
+      re: { color: PALETTE.violet, hint: 'Real part of the mean arrow $\\hat\\varphi(t)$.', digits: 3 },
+      im: { color: PALETTE.violet, hint: 'Imaginary part of the mean arrow $\\hat\\varphi(t)$.', digits: 3 },
+    },
+    station: ({ p, n, t }) => ({ station: 'charfn', params: { view: 0, law: 0, motion: 1, t, n: Math.min(5000, Math.max(10, Math.round(n))), p } }),
+  },
 });
 
 /** Russian texts of the specs (i18n/README.md): the same keys, Russian values. */
@@ -597,6 +616,22 @@ export const RU = Object.freeze({
       delta: 'Центр закона $H_1$: $\\delta = \\dfrac{(a - a_0)\\sqrt{n}}{\\sigma}$.',
       rej: 'Доля уже рассмотренных выборок с вердиктом «отвергнуть $H_0$».',
       count: 'Сколько выборок уже рассмотрено.',
+    },
+  },
+  'charfn-arrows': {
+    title: 'Характеристическая функция как стрелки',
+    beatTitles: { arrows: 'Единичные стрелки, каждая повёрнута на свой угол' },
+    params: {
+      p: 'Вероятность $p$ значения 1',
+      n: 'Число стрелок $n$',
+      t: 'Параметр $t$ (при показе стрелки качаются между $-t$ и $t$)',
+    },
+    vars: {
+      t: 'Параметр $t$: каждая стрелка $e^{itx_j}$ повёрнута на угол $tx_j$. Введите новое значение: стрелки повернутся.',
+      p: 'Вероятность того, что значение равно 1; иначе оно равно 0.',
+      n: 'Сколько значений $x_j$ нарисовано: по одной стрелке на каждое.',
+      re: 'Действительная часть средней стрелки $\\hat\\varphi(t)$.',
+      im: 'Мнимая часть средней стрелки $\\hat\\varphi(t)$.',
     },
   },
 });
