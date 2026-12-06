@@ -166,7 +166,8 @@ function StationApp() {
   } else if (lecture && route.lecture) {
     overlay = (
       <SceneDock key="lecture" className={`scene-dock--lecture${lecture.story ? ' scene-dock--story' : ''}`} title={lectureText(lecture.lecture, lecture.title)} testId="lecture-dock"
-        eyebrow={<><i /> {t('LECTURE', 'ЛЕКЦИЯ')} {lecture.lecture}{lecture.status !== 'ready' ? t(' · DRAFT SCRIPT', ' · ЧЕРНОВИК СЦЕНАРИЯ') : ''}</>} onClose={close}>
+        eyebrow={<><i /> {t('LECTURE', 'ЛЕКЦИЯ')} {lecture.lecture}{lecture.status !== 'ready' ? t(' · DRAFT', ' · ЧЕРНОВИК') : ''}</>}
+        lead={lecture.status !== 'ready' ? t('Draft: this lecture is being revised, so its text may change.', 'Черновик: лекция дорабатывается, текст может измениться.') : undefined} onClose={close}>
         <Suspense fallback={null}><LecturePlayer lecture={lecture} step={route.lecture.step} present={route.present} /></Suspense>
       </SceneDock>
     );
