@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { KernelStation } from './catalog';
-import { kernelAvailable } from './kernel-station';
+import { kernelAvailable } from './kernel-sources';
 import { stationHash } from './route';
 import { MathText, mathToPlain } from '../math';
 import { StationMiniature } from './miniature';
