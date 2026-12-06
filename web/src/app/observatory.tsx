@@ -246,15 +246,24 @@ export function SampleRecord({ settings }: { settings: RunSettings }) {
   const playing = !paused && !reduced;
   return (
     <div className="record orbital-record">
-      <p className="session-source">
-        {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
-      </p>
-      <p className="record-intro">
-        {t(
-          `The scene's shared sample: ${int(settings.count)} values, model “${sources[settings.distribution].label.split(' (')[0]}”, seed ${settings.seed}. Resample on the scene draws a new one, and all three figures follow it.`,
-          `Общая выборка сцены: ${int(settings.count)} значений, модель «${sources[settings.distribution].label.split(' (')[0]}», зерно ${settings.seed}. «Новая выборка» на сцене создаёт другую, и все три рисунка меняются вместе с ней.`,
-        )}
-      </p>
+      <div className="record-head">
+        <p className="record-purpose">
+          {t(
+            'This panel shows the scene\'s current sample and saves nothing; to get a different sample, press “Resample” on the scene.',
+            'Здесь показана текущая выборка сцены, и ничего не сохраняется; чтобы получить другую выборку, нажмите «Новая выборка» на сцене.',
+          )}
+        </p>
+        <p className="session-source" title={seedHelp()}>
+          {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
+        </p>
+        <p className="record-seed">{seedHelp()}</p>
+        <p className="record-intro">
+          {t(
+            `The scene's shared sample: ${int(settings.count)} values, model “${sources[settings.distribution].label.split(' (')[0]}”, seed ${settings.seed}. Resample on the scene draws a new one, and all three figures follow it.`,
+            `Общая выборка сцены: ${int(settings.count)} значений, модель «${sources[settings.distribution].label.split(' (')[0]}», зерно ${settings.seed}. «Новая выборка» на сцене создаёт другую, и все три рисунка меняются вместе с ней.`,
+          )}
+        </p>
+      </div>
       <div className="record-figure">
         <FigureCaption number="A">{t('Draw sequence', 'Последовательность значений')}</FigureCaption>
         <p className="record-caption">{t('The first 48 values of your sample in the order they were drawn: each value is a random point, with no pattern from one to the next.', 'Первые 48 значений вашей выборки в том порядке, в каком они выпали: каждое — случайная точка, без закономерности от одного к другому.')}</p>
