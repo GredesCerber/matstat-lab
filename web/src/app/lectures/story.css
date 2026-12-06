@@ -107,6 +107,11 @@
   overflow-y: hidden;
   scrollbar-width: none;
 }
+/* #398: a formula too wide even at the smallest fit scrolls, and the strip says so with a visible scroll bar. */
+.live-formula.live-formula--scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--signal) 60%, transparent) transparent;
+}
 .live-formula .katex-display {
   margin: 0.2em 0;
 }
