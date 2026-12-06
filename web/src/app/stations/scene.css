@@ -2666,3 +2666,48 @@ html:has(.orbital-lab) body {
 .urn-dots i[data-focus] { opacity: 1; box-shadow: 0 0 0 1px var(--ink); }
 .urn-x { flex: none; }
 .urn-draw[data-reduced] .urn-drawn, .urn-draw[data-reduced] .urn-ball { animation: none; transition: none; }
+
+/* #333: the darts outcome icon, beside the board's count. Black and white with the yellow accent for a hit. */
+.outcome-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font: 11px var(--mono);
+}
+.board .outcome-icon svg {
+  width: 28px;
+  height: 28px;
+  max-height: none;
+  flex: none;
+  overflow: visible;
+}
+.oi-target {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.oi-hit {
+  fill: var(--signal);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.oi-miss {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* The dart starts above its mark and lands with a transition; a new trial remounts the icon, so no animation queues up. */
+.oi-dart {
+  transform: translateY(-14px);
+  opacity: 0;
+  transition: transform 260ms ease-out, opacity 160ms ease-out;
+}
+.outcome-icon[data-landed] .oi-dart {
+  transform: none;
+  opacity: 1;
+}
+.outcome-icon[data-reduced] .oi-dart {
+  transition: none;
+}

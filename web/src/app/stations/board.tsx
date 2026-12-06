@@ -3,6 +3,8 @@ import { touchDragDirection } from '../touch-drag';
 import { t, useLang } from '../i18n';
 import { project } from './surface-math.mjs';
 import { useStationReducedMotion } from '../motion-preference';
+import { OutcomeIcon } from './outcome-icon';
+import { latestOutcome } from './outcome-icon-math.mjs';
 import type { Board as Data } from './kernel-contract';
 
 /**
@@ -105,11 +107,17 @@ function Needles({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'ne
 function Darts({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'region' }>; drawKey: number; reduced: boolean }) {
   const { runs, darts, hits } = board;
   const W = 300, inside = hits.filter(Boolean).length;
+  // #333: the latest trial's recorded outcome, beside the count; keyed by the draw so each new trial replaces it.
+  const last = latestOutcome(darts, hits);
   return (
     <figure className="board board--region" data-reduced={reduced || undefined}>
       <figcaption className="board-head">
         <b>{t('Darts in the unit square', 'Дротики в единичном квадрате')}</b>
         <span className="board-count" data-count={inside}>{t(`${inside} of the first ${darts.length} land in A`, `${inside} из первых ${darts.length} попали в A`)}</span>
+        {last && (
+          <OutcomeIcon key={drawKey} outcome={last.hit ? 'hit' : 'miss'} reduced={reduced}
+            label={last.hit ? t('hit', 'попадание') : t('miss', 'промах')} />
+        )}
       </figcaption>
       <svg viewBox={`-14 -8 ${W + 22} ${W + 28}`} role="img"
         aria-label={t(`The region A shaded in the unit square; ${inside} of ${darts.length} darts land in it`, `Область A закрашена в единичном квадрате; в неё попали ${inside} из ${darts.length} дротиков`)}>
