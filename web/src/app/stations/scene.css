@@ -136,6 +136,12 @@ html:has(.orbital-lab) body {
 .station-miniature-mark[d*='h.01'] {
   stroke-width: 2.4;
 }
+/* #290: the headline value of a saved completed run, above its summary. */
+.station-card-key {
+  color: #e8e8e8;
+  font: 12px/1.2 var(--mono, monospace);
+}
+
 .station-card-summary {
   flex: 1;
   color: #bdbdbd;
