@@ -3,7 +3,7 @@ import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'luci
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
-import { choicesOf, grownSize, GROWTH, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
+import { choicesOf, grownSize, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
 import type { KernelStation as KernelStationInfo } from './catalog';
@@ -427,7 +427,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               <Choice key={p.key} id={`p-${p.key}`} title={choice.title} options={choice.options} value={params[p.key]}
                 onChange={(v) => setParams({ ...params, [p.key]: v })} />
             ) : (
-              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={show(params[p.key])}
+              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={isAutoZero(p, params[p.key]) ? t('auto', 'авто') : show(params[p.key])}
                 min={p.min} max={p.max} step={p.step} onChange={(v) => setParams({ ...params, [p.key]: v })} />
             );
           })}
@@ -437,7 +437,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               onChange={(v) => setTexts((x) => ({ ...x, [p.key]: v }))} />
           ))}
           {!instrument && seedField}
-          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 20 000 · 1/3 · π/4.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 20 000 · 1/3 · π/4.')}</p>
+          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 1/3 · π/4. A value outside the slider range is kept at its limit, and the box says so.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 1/3 · π/4. Значение вне диапазона ползунка ограничивается его пределом, и поле сообщает об этом.')}</p>
         </div>
         {instrument && (
           <>
