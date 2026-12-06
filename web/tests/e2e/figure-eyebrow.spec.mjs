@@ -24,12 +24,20 @@ test('L6 step 6 shows the sums of uniforms under its own eyebrow, not the centre
   await expect(eyebrow(page)).toHaveText('Sums of uniforms');
 });
 
-test('L6 in Russian: step 3 and step 6 eyebrows do not say центр масс', async ({ page }) => {
+test('L6 in Russian: step 3 eyebrow is the three sigma rule', async ({ page }) => {
   await page.goto('/?lang=ru#lecture/6/3');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(eyebrow(page)).toHaveText('Правило трёх сигм');
+});
+
+test('L6 in Russian: step 6 eyebrow is the sums of uniforms', async ({ page }) => {
   await page.goto('/?lang=ru#lecture/6/6');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(eyebrow(page)).toHaveText('Суммы равномерных');
+});
+
+test('L6 in Russian: step 1 eyebrow is the centre of mass', async ({ page }) => {
   await page.goto('/?lang=ru#lecture/6/1');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(eyebrow(page)).toHaveText('Центр масс');
 });
