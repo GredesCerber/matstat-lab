@@ -85,10 +85,14 @@ export function chiSquareVarianceInterval(x, gamma) {
   return { method: 'chi2-variance', lower: (n - 1) * s2 / hiQ, upper: (n - 1) * s2 / loQ, estimate: s2, critical: [loQ, hiQ], df: n - 1 };
 }
 export const METHODS = Object.freeze({
-  mean: [{ id: 'approx-mean', label: 'Normal approximation (129)', build: approxMeanInterval, tone: 'accent' },
-    { id: 't-mean', label: 'Student $t$ (136)', build: tMeanInterval, tone: 'default' }],
-  variance: [{ id: 'approx-variance', label: 'Normal approximation (130)', build: approxVarianceInterval, tone: 'accent' },
-    { id: 'chi2-variance', label: '$\\chi^2$ (138)', build: chiSquareVarianceInterval, tone: 'default' }],
+  mean: [{ id: 'approx-mean', label: 'Normal approximation (129)', build: approxMeanInterval, tone: 'accent',
+    assumption: 'large $n$ (CLT, about $n > 20$); the normal quantile stands in for $t$, so the interval is too narrow for small $n$' },
+    { id: 't-mean', label: 'Student $t$ (136)', build: tMeanInterval, tone: 'default',
+      assumption: 'normal data (exact at every $n \\ge 2$); a skewed law breaks the guarantee' }],
+  variance: [{ id: 'approx-variance', label: 'Normal approximation (130)', build: approxVarianceInterval, tone: 'accent',
+    assumption: 'large $n$; treats $s^2$ as normal, so it is not robust to a skewed law' },
+    { id: 'chi2-variance', label: '$\\chi^2$ (138)', build: chiSquareVarianceInterval, tone: 'default',
+      assumption: 'normal data (exact at every $n \\ge 2$); a skewed law breaks the guarantee' }],
 });
 
 // ---------------------------------------------------------------- the L11 worked example
@@ -159,7 +163,7 @@ export function coverageAt({ n, R, gamma, law, mu, sigma, target, seed }) {
       width[j] += ci.upper - ci.lower;
     });
   }
-  return methods.map((m, j) => ({ id: m.id, label: m.label, tone: m.tone, hits: hits[j], R, coverage: hits[j] / R, meanWidth: width[j] / R }));
+  return methods.map((m, j) => ({ id: m.id, label: m.label, tone: m.tone, assumption: m.assumption, hits: hits[j], R, coverage: hits[j] / R, meanWidth: width[j] / R }));
 }
 
 // ---------------------------------------------------------------- contract
@@ -235,6 +239,8 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
   const readouts = [
     { key: 'bias-n', label: 'Bias of $s^2$ with divisor $n$ (124)', observed: sn.bias, theory: th['var-n'].bias, convention: band(sn) },
     { key: 'bias-n1', label: 'Bias of $s^2$ with divisor $n - 1$ (126)', observed: sn1.bias, theory: 0, convention: band(sn1) },
+    { key: 'var-s2-n', label: 'Variance of $s^2$ with divisor $n$', observed: sn.variance, theory: th['var-n'].variance, convention: `over $R = ${R}$ replicates` },
+    { key: 'var-s2-n1', label: 'Variance of $s^2$ with divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance, convention: `over $R = ${R}$ replicates` },
     { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: `± ${fmt(4 * sn.mseSE)} (4 SE)` },
     { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: `± ${fmt(4 * sn1.mseSE)} (4 SE)` },
     { key: 'var-mean', label: '$D\\bar{x}$, variance of the mean (123)', observed: sm.variance, theory: s2 / n },
@@ -308,6 +314,7 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
       convention: `${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
     })),
     ...here.map((c) => ({ key: `width-${c.id}`, label: `Mean width: ${c.label}`, observed: c.meanWidth, theory: null })),
+    ...here.map((c) => ({ key: `assume-${c.id}`, label: `Assumptions: ${c.label}`, observed: c.assumption, theory: null })),
     { key: 'l11-s2', label: 'L11 example: $s^2$ of the 22 values', observed: ex.s2, theory: null, convention: `lecture prints ${L11_PRINTED.s2}` },
     { key: 'l11-t', label: `L11 example: $t$ interval for $M$ ($\\gamma = ${gamma}$)`, observed: `$${fmt(ex.tMean.lower)} < M < ${fmt(ex.tMean.upper)}$`, theory: null,
       convention: `$t = ${fmt(ex.tMean.critical)}$${gamma === 0.95 ? `; lecture prints $${L11_PRINTED.tMean.join(' < M < ')}$` : ''}` },
