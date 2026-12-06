@@ -134,12 +134,12 @@ export function polynomialCoefficient(rs) {
   for (const r of rs) den *= fact(r);
   return fact(rs.reduce((a, b) => a + b, 0)) / den;
 }
-/** Empty boxes after one random placement (stream 3, indices 64·i + b). */
-function drawEmpty(n, m, seed, i) {
-  const used = new Set();
-  for (let b = 0; b < n; b++) used.add(Math.min(m - 1, Math.floor(u01(seed, 3, 64 * i + b) * m)));
-  return m - used.size;
+/** The box (0 … m−1) of each of the n balls in one random placement (stream 3, indices 64·i + b). */
+function drawBoxes(n, m, seed, i) {
+  return Array.from({ length: n }, (_, b) => Math.min(m - 1, Math.floor(u01(seed, 3, 64 * i + b) * m)));
 }
+/** Empty boxes after one random placement. */
+const drawEmpty = (n, m, seed, i) => m - new Set(drawBoxes(n, m, seed, i)).size;
 
 
 // ---------- view 4: your own urn (#89), up to six colours, with or without replacement ----------
@@ -211,11 +211,17 @@ function runOwn(v, seed) {
       : 'Without replacement the urn changes after every draw: $X$ is hypergeometric (L1, formula 3). Its variance is smaller by the factor $\\frac{N-r}{N-1}$.',
     simNote(R),
   ];
+  // The recorded trial (#356) for view 4: repetition 0, the sample urn.samples[0]; X counts colour f + 1 in it.
+  const first = samples[0] ?? { balls: [], colours: [] };
+  const hits0 = first.colours.filter((c) => c === f).length;
+  const trial = trialOf(4, { balls: first.balls, colours: first.colours, hits: hits0 }, { colour: f + 1 }, hits0 > 0,
+    `${hits0} of ${r} drawn ${hits0 === 1 ? 'is' : 'are'} colour ${f + 1}; target: at least one ball of colour ${f + 1}`);
   if (!replace && v.draws > N) notes.unshift(`Without replacement the urn has only ${N} balls, so $r$ is ${N}, not ${v.draws}.`);
   return {
     axes: { x: `balls of colour ${f + 1} in the sample $s$`, y: 'probability' },
     readouts, series, notes, formula,
     urn: { counts, replace, r, focus: f, samples, law: p.map((x) => fraction(x, q)) },
+    trial,
   };
 }
 
@@ -253,6 +259,23 @@ function normalize(q) {
   return out;
 }
 
+// ---------- the recorded trial (#356) ----------
+// One extra, optional result field `trial: { view, sample, target, matched, label }` so the UI can show the outcome of a
+// single draw without drawing randomness of its own. It is repetition i = 0 of the same seeded stream the counters use
+// (drawUrn / drawRed / drawBoxes with i = 0), and `matched` is exactly whether repetition 0 counted as a hit of the event
+// that view's counters measure:
+//   view 1 (numbered balls): sample = the drawn numbers (sorted when unordered); target = "all k numbers equal", the event of
+//     the readout `same` (counter allEqual: k > 0 and every ball equals the first). With k = 0 nothing can match; when the
+//     scheme admits no sample (N = 0, e.g. k > n without replacement) nothing is drawn and sample is null.
+//   view 2 (red/white balls): sample = the number of red balls among the r drawn; target = s, the event A_s of the readout
+//     `ps` (counter freq[s]); matched = (red count === s).
+//   view 3 (balls in boxes): sample = { boxes: box of each ball, empty: number of empty boxes }; target = 0 empty boxes
+//     ("no box stays empty", the readout `empty0`, counter freq[0]); matched = (empty === 0). The view counts every e at
+//     once, so its first listed event is the one the trial is compared with.
+//   view 4 (your own urn, #89): sample = { balls, colours, hits } of repetition 0 (= urn.samples[0]); target = { colour: the
+//     focus colour }; hits = X, the count of that colour, the variable whose law the view shows; matched = (hits > 0).
+const trialOf = (view, sample, target, matched, label) => ({ view, sample, target, matched, label });
+
 const simNote = (R) => `Simulated frequencies come from ${R} seeded repetitions; bands are $\\pm${BAND_Z}$ standard errors, omitted when $R\\,P(1-P) < ${MIN_SPREAD}$.`;
 
 function runUrn({ scheme, n, k, R }, seed) {
@@ -270,6 +293,10 @@ function runUrn({ scheme, n, k, R }, seed) {
       if (k > 0 && s.every((b) => b === s[0])) allEqual++;
     }
   }
+  const first = N > 0n ? drawUrn(scheme, n, k, seed, 0) : null;
+  const sameNumber = first != null && k > 0 && first.every((b) => b === first[0]);
+  const trial = trialOf(1, first, { event: 'all-equal', text: 'all k numbers equal' }, sameNumber,
+    first == null ? 'no sample exists for these parameters' : `drawn ${first.length ? `(${first.join(', ')})` : 'nothing (k = 0)'}; target: all k numbers equal`);
   const exact = outcomes.map((s) => urnOutcomeProbability(scheme, n, k, s));
   const { ordered, repetition } = URN_SCHEMES[scheme];
   const unorderedWithReplacement = !ordered && repetition;
@@ -309,6 +336,7 @@ function runUrn({ scheme, n, k, R }, seed) {
     axes: { x: 'sample, in lexicographic order', y: 'probability' },
     readouts, series, notes,
     urnSamples: outcomes.map((s, j) => ({ sample: s, exact: fraction(exact[j].p, exact[j].q), observed: hits[j] })),
+    trial,
   };
 }
 
@@ -322,6 +350,8 @@ function runHyper({ N, K, r, s, R }, seed) {
   const variance = N > 1 ? (r * (K / N) * (1 - K / N) * (N - r)) / (N - 1) : 0;
   const xs = p.map((_, j) => j);
   const bands = P.map((v) => band(v, R));
+  const red0 = drawRed(N, K, r, seed, 0);
+  const trial = trialOf(2, red0, s, red0 === s, `${red0} red among ${r} drawn; target: A_${s} (exactly ${s} red)`);
   const readouts = [
     { key: 'ps', label: `$P(A_{${s}}) = C_{${K}}^{${s}}\\,C_{${N - K}}^{${r - s}} / C_{${N}}^{${r}}$`, theory: r6(P[s]), exact: fraction(p[s], q), observed: r6(freq[s] / R), band: bands[s], convention: 'exact, formula (3)' },
     { key: 'sum', label: '$\\sum_s P(A_s)$', theory: fraction(sum, q), observed: r6(freq.reduce((a, b) => a + b, 0) / R), convention: 'exact: Vandermonde, $\\sum_s C_k^s C_{n-k}^{r-s} = C_n^r$' },
@@ -342,6 +372,7 @@ function runHyper({ N, K, r, s, R }, seed) {
       simNote(R),
     ],
     pmf: p.map((v) => fraction(v, q)),
+    trial,
   };
 }
 
@@ -352,6 +383,9 @@ function runBoxes({ balls, boxes, R }, seed) {
   const P = p.map((v) => ratio(v, q));
   const xs = p.map((_, e) => e);
   const bands = P.map((v) => band(v, R));
+  const placed = drawBoxes(balls, boxes, seed, 0);
+  const empty0 = boxes - new Set(placed).size;
+  const trial = trialOf(3, { boxes: placed, empty: empty0 }, 0, empty0 === 0, `${empty0} empty box${empty0 === 1 ? '' : 'es'}; target: no empty box (e = 0)`);
   const readouts = xs.map((e) => ({
     key: `empty${e}`, label: `$P(e = ${e})$, $e$ the number of empty boxes`, theory: r6(P[e]), exact: fraction(p[e], q), observed: r6(freq[e] / R), band: bands[e],
     convention: 'exact: $C_m^e\\,S(n, m-e)\\,(m-e)!/m^n$',
@@ -370,7 +404,7 @@ function runBoxes({ balls, boxes, R }, seed) {
     simNote(R),
   ];
   if (balls === 5 && boxes === 5) notes.push('The lecture answers for $n = 5$: 24/625, 48/125, 12/25, 12/125, 1/625; all five agree with the exact values.');
-  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)) };
+  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)), trial };
 }
 
 export function run(q = {}, { seed = 1 } = {}) {
