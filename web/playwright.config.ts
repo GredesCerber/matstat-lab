@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 4175);
 const mobileSpec = '**/mobile-layout.spec.mjs';
+// #411: orbit home grid at 360 and 390 px; the phone projects run it (the spec itself also covers a fine pointer).
+const orbitHomeSpec = '**/orbit-home-grid.spec.mjs';
 const touchViewports = [
   ['phone-360', 360, 800],
   ['phone-390', 390, 844],
@@ -16,10 +18,10 @@ export default defineConfig({
   // than the 5 s default, so assertions wait up to 15 s.
   expect: { timeout: 15_000 },
   projects: [
-    { name: 'desktop', testIgnore: mobileSpec },
+    { name: 'desktop', testIgnore: [mobileSpec, orbitHomeSpec] },
     ...touchViewports.map(([name, width, height]) => ({
       name,
-      testMatch: mobileSpec,
+      testMatch: ['phone-360', 'phone-390'].includes(name) ? [mobileSpec, orbitHomeSpec] : mobileSpec,
       use: { viewport: { width, height }, isMobile: true, hasTouch: true },
     })),
   ],
