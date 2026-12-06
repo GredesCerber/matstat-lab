@@ -103,13 +103,17 @@ const tones = ['#505050', '#656565', '#7d7d7d', '#949494', '#a9a9a9', '#bfbfbf',
 type Cache = { key: string; glow: CanvasGradient; ocean: CanvasGradient; halo: CanvasGradient };
 const caches = new WeakMap<CanvasRenderingContext2D, Cache>();
 const HALO = 10;
-function gradients(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): Cache {
-  const key = `${cx}|${cy}|${r}`;
+function gradients(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, edge: number): Cache {
+  const key = `${cx}|${cy}|${r}|${edge}`;
   const hit = caches.get(ctx);
   if (hit && hit.key === key) return hit;
-  const glow = ctx.createRadialGradient(cx - r * 0.15, cy - r * 0.12, r * 0.7, cx, cy, r * 1.38);
+  // The glow must reach zero inside the canvas: on a wide screen r * 1.38 is past the canvas edge, and a non-zero
+  // alpha there shows as a square.
+  const glowEnd = Math.min(r * 1.38, edge);
+  const glowAt = Math.min(0.57, (r * 1.38 * 0.57) / glowEnd);
+  const glow = ctx.createRadialGradient(cx - r * 0.15, cy - r * 0.12, Math.min(r * 0.7, glowEnd * 0.5), cx, cy, glowEnd);
   glow.addColorStop(0, 'rgba(141,141,141,0)');
-  glow.addColorStop(0.57, 'rgba(128,128,128,.095)');
+  glow.addColorStop(glowAt, 'rgba(128,128,128,.095)');
   glow.addColorStop(1, 'rgba(128,128,128,0)');
   const ocean = ctx.createRadialGradient(cx - r * 0.37, cy - r * 0.47, r * 0.03, cx + r * 0.2, cy + r * 0.24, r * 1.24);
   ocean.addColorStop(0, '#141414');
@@ -173,7 +177,7 @@ function paint(
     ctx.fillStyle = color;
     ctx.fill();
   }
-  const cached = gradients(ctx, cx, cy, r);
+  const cached = gradients(ctx, cx, cy, r, Math.min(w, h) / 2 - 1);
   // Beyond r·1.38 from the centre the glow is fully transparent: fill only its square.
   const reach = r * 1.38;
   ctx.fillStyle = cached.glow;
