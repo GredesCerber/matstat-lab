@@ -2,9 +2,9 @@ import { Fragment, memo, useMemo, type ReactNode } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import './math.css';
-import { mathToPlain, splitMath, texToPlain } from './math-text.mjs';
+import { mathToPlain, splitEmphasis, splitMath, texToPlain } from './math-text.mjs';
 
-export { mathToPlain, splitMath, texToPlain };
+export { mathToPlain, splitEmphasis, splitMath, texToPlain };
 
 const cache = new Map<string, string>();
 /** KaTeX HTML (with MathML for screen readers). Bad input renders as red source instead of throwing. */
@@ -26,11 +26,20 @@ export const Tex = memo(function Tex({ tex, display = false, className }: { tex:
   return <Tag className={`tex${display ? ' tex-display' : ''}${className ? ' ' + className : ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
-/** Plain text with inline formulas between `$…$` (write `\$` for a dollar sign). Text without `$` renders unchanged.
+/** Plain text with inline formulas between `$…$` (write `\$` for a dollar sign), and `**bold**` / `*italic*` emphasis (#379).
+ * Text without `$` or `*` renders unchanged.
  * Memoized: a chart legend re-renders on every glide step with the same labels. */
 export const MathText = memo(function MathText({ text }: { text: ReactNode }): ReactNode {
-  if (typeof text !== 'string' || !text.includes('$')) return text;
-  return splitMath(text).map((part, i) => (part.math ? <Tex key={i} tex={part.value} /> : <Fragment key={i}>{part.value}</Fragment>));
+  if (typeof text !== 'string' || !/[$*]/.test(text)) return text;
+  return splitMath(text).map((part, i) => {
+    if (part.math) return <Tex key={i} tex={part.value} />;
+    return splitEmphasis(part.value).map((p, j) => {
+      const key = `${i}-${j}`;
+      if (p.kind === 'strong') return <strong key={key}>{p.value}</strong>;
+      if (p.kind === 'em') return <em key={key}>{p.value}</em>;
+      return <Fragment key={key}>{p.value}</Fragment>;
+    });
+  });
 });
 
 /**
