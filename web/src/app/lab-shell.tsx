@@ -28,22 +28,23 @@ export function LabNotesContent() {
       <h3>{t('Geometric studies', 'Геометрические этюды')}</h3>
         <p>
           {t(
-            'The trefoil winds twice around a torus and three times through its hole. The yellow cross-section sits at the probability coordinate ',
-            'Трилистник дважды обвивает тор и трижды проходит через его отверстие. Жёлтое сечение стоит на вероятностной координате ',
+            'The trefoil study is a knot drawn on a torus. On the Knot tab of the sample record, a value of your sample sits on the trefoil and the share of its length marked by the yellow band is ',
+            'Этюд «Трилистник» — узел, нарисованный на торе. На вкладке «Узел» журнала выборки значение x вашей выборки стоит на трилистнике, а доля его длины, отмеченная жёлтой полосой, равна ',
           )}
           <Tex tex="F(x)" />
           {t(
-            ' of the inspected draw. Choose the draw readout to advance through the sample. Drag it horizontally or use the left and right arrow keys to turn it. The Earth study projects Natural Earth land data onto a rotating sphere. The ASCII satellites, starfield and links are simulated.',
-            ' выбранного значения. Нажмите на показание значения, чтобы перейти к следующему. Поворачивайте фигуру перетаскиванием по горизонтали или стрелками влево и вправо. Этюд «Земля» проецирует данные о суше Natural Earth на вращающуюся сферу. ASCII-спутники, звёздное небо и связи смоделированы.',
+            '. Step through the values to see F(x) spread evenly from 0 to 1. Drag a figure horizontally or use the left and right arrow keys to turn it. The Earth study projects Natural Earth land data onto a rotating sphere.',
+            '. Переходите от значения к значению: значения F(x) равномерно распределены от 0 до 1. Поворачивайте фигуру перетаскиванием по горизонтали или стрелками влево и вправо. Этюд «Земля» проецирует данные о суше Natural Earth на вращающуюся сферу.',
           )}
         </p>
         <h3>{t('Reading the sample', 'Как читать выборку')}</h3>
         <p>
           {t(
-            'Each experiment uses a seeded sequence. The trace shows the first 48 draws in order. The ASCII histogram counts observations in 34 equal-width bins. Sample variance uses ',
-            'Каждый эксперимент использует последовательность с заданным зерном. Трасса показывает первые 48 значений по порядку. ASCII-гистограмма считает наблюдения в 34 интервалах равной ширины. Выборочная дисперсия вычисляется с делителем ',
+            'Each experiment uses a seeded sequence, so the same seed gives the same draws. The trace shows the first 48 draws in order. The ASCII histogram counts observations in 34 equal-width bins. F(x) is the distribution function: the probability that a draw is at most x. Sample variance divides by ',
+            'Каждый эксперимент использует последовательность с заданным зерном, поэтому одно и то же зерно даёт те же значения. Трасса показывает первые 48 значений по порядку. ASCII-гистограмма считает наблюдения в 34 интервалах равной ширины. F(x) — функция распределения: вероятность того, что значение не больше x. Выборочная дисперсия делится на ',
           )}
-          <Tex tex="n - 1" />.
+          <Tex tex="n - 1" />
+          {t(', the number of observations minus one.', ', то есть на число наблюдений без единицы.')}
         </p>
         <h3>{t('Moving around', 'Навигация')}</h3>
       <p>
@@ -85,7 +86,7 @@ export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: 
         {action}
         <a href="#lectures" className="lab-tool"><GraduationCap size={14} aria-hidden="true" /> {t('Lectures', 'Лекции')}</a>
         <a href="#record" className="lab-tool">{t('Sample record', 'Журнал выборки')}</a>
-        <a href="#notes" className="lab-tool"><BookOpen size={14} aria-hidden="true" /> {t('Lab notes', 'Заметки')}</a>
+        <a href="#notes" className="lab-tool"><BookOpen size={14} aria-hidden="true" /> {t('About the lab', 'О лаборатории')}</a>
         <button
           type="button"
           className="lab-tool lab-lang"

@@ -10,6 +10,23 @@ export const orbits = [
 ] as const;
 export type OrbitId = (typeof orbits)[number]['id'];
 
+/** The first and last lecture of each orbit (the labels above). Lecture 6 is listed by two orbits (#390). */
+const orbitLectureRange: Record<OrbitId, readonly [number, number]> = {
+  probability: [1, 3],
+  variables: [4, 6],
+  limits: [6, 9],
+  statistics: [10, 12],
+};
+/**
+ * The orbit that lists lecture `n`, for a lecture opened directly (#390). When two orbits list it, `preferred` (the orbit
+ * already shown) wins if it is one of them; otherwise the first in the course order. Null outside lectures 1–12.
+ */
+export const orbitOfLecture = (n: number, preferred?: OrbitId | null): OrbitId | null => {
+  const listing = orbits.map((o) => o.id).filter((id) => n >= orbitLectureRange[id][0] && n <= orbitLectureRange[id][1]);
+  if (preferred && listing.includes(preferred)) return preferred;
+  return listing[0] ?? null;
+};
+
 type Base = { id: string; name: string; orbit: OrbitId; lectures: string; summary: string; hidden?: boolean };
 /** A station backed by one of the six existing prototype instruments. */
 export type LegacyStation = Base & { kind: 'legacy'; module: ModuleId };
@@ -54,9 +71,9 @@ export const stations: readonly Station[] = [
     summary: 'Add uniforms and compare the exact piecewise density with the simulated sum.' },
   { kind: 'legacy', id: 'convergence', name: 'Convergence', orbit: 'limits', lectures: 'L7', module: 'convergence',
     summary: 'Track the running sample mean as the number of observations grows.' },
-  { kind: 'kernel', id: 'lln', name: 'Chebyshev & LLN', orbit: 'limits', lectures: 'L7', kernel: 'lecture-limit-theorems', issue: 41,
+  { kind: 'kernel', id: 'lln', name: 'Law of large numbers (LLN)', orbit: 'limits', lectures: 'L7', kernel: 'lecture-limit-theorems', issue: 41,
     summary: 'Set the Chebyshev bound $1/k^2$ against real tails, and watch running means settle, except for Cauchy.' },
-  { kind: 'kernel', id: 'clt', name: 'CLT', orbit: 'limits', lectures: 'L8 · L9', kernel: 'lecture-limit-theorems', issue: 41,
+  { kind: 'kernel', id: 'clt', name: 'Central limit theorem (CLT)', orbit: 'limits', lectures: 'L8 · L9', kernel: 'lecture-limit-theorems', issue: 41,
     summary: 'Standardise sums of independent draws and compare them with the normal law.' },
   { kind: 'kernel', id: 'charfn', name: 'Characteristic function', orbit: 'limits', lectures: 'L9', kernel: 'lecture-limit-theorems', issue: 121,
     summary: 'Every value $x_j$ turns into a unit vector $e^{itx_j}$; their mean is $\\hat\\varphi(t)$, and it settles on $\\varphi(t) = M e^{itX}$.' },
@@ -99,9 +116,9 @@ const ru: Record<string, { name: string; summary: string }> = {
   scatter: { name: 'Рассеяние', summary: 'Задайте $\\rho$ и смотрите, как меняется облако и $r$ рядом с ним; у параболы и кольца $r \\approx 0$, хотя зависимость видна.' },
   convolution: { name: 'Композиция', summary: 'Сложите равномерные величины и сравните точную кусочную плотность с моделью суммы.' },
   convergence: { name: 'Сходимость', summary: 'Следите за скользящим выборочным средним по мере роста числа наблюдений.' },
-  lln: { name: 'Чебышёв и ЗБЧ', summary: 'Граница Чебышёва $1/k^2$ против настоящих хвостов; средние стабилизируются — кроме закона Коши.' },
+  lln: { name: 'Закон больших чисел (ЗБЧ)', summary: 'Граница Чебышёва $1/k^2$ против настоящих хвостов; средние стабилизируются — кроме закона Коши.' },
   charfn: { name: 'Характеристическая функция', summary: 'Каждое значение $x_j$ превращается в единичный вектор $e^{itx_j}$; их среднее — $\\hat\\varphi(t)$, и оно садится на $\\varphi(t) = M e^{itX}$.' },
-  clt: { name: 'ЦПТ', summary: 'Стандартизуйте суммы независимых величин и сравните их с нормальным законом.' },
+  clt: { name: 'Центральная предельная теорема (ЦПТ)', summary: 'Стандартизуйте суммы независимых величин и сравните их с нормальным законом.' },
   sample: { name: 'Выборка', summary: 'Постройте вариационный ряд, таблицу частот, гистограмму и эмпирическую функцию распределения.' },
   fit: { name: 'Согласие', summary: 'Проверьте гипотезу о законе распределения по критериям Колмогорова и $\\chi^2$ Пирсона.' },
   estimation: { name: 'Оценивание', summary: 'Повторяйте выборки: $s^2$ с делителем $n$ смещена, с $n - 1$ — нет. Сравните их средний квадрат ошибки.' },
