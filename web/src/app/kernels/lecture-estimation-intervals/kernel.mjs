@@ -390,13 +390,13 @@ function runHomogeneity({ n1, p1, n2, p2, alpha, R }, seed) {
   const flag = rejected < lo ? ' — below the band' : rejected > hi ? ' — above the band' : '';
   const ex = homogeneityTest(480, 1000, 490, 1000, alpha), one = proportionTest(480, 1000, 0.5, alpha);
   const readouts = [
-    { key: 'z-first', label: 'Your experiment: $z$ (139)', observed: first.ok ? first.z : '—', theory: null, convention: `$m_1 = ${first.m1}$ of ${n1}, $m_2 = ${first.m2}$ of ${n2}` },
+    { key: 'z-first', label: 'Your experiment: $z$', observed: first.ok ? first.z : '—', theory: null, convention: `$m_1 = ${first.m1}$ of ${n1}, $m_2 = ${first.m2}$ of ${n2}` },
     { key: 'p-first', label: 'Your experiment: two-sided $p$-value $2\\Phi(-|z|)$', observed: first.ok ? first.pValue : '—', theory: null, convention: '$\\Phi$ is the normal CDF from $-\\infty$' },
     { key: 'decision-first', label: `Decision at $\\alpha = ${alpha}$`, observed: first.ok ? (first.reject ? 'reject $H_0\\colon p_1 = p_2$' : 'do not reject $H_0$') : '$z$ undefined', theory: null, convention: `critical $|z| = ${fmt(crit, 3)}$` },
     { key: 'rejection-rate', label: same ? 'Rejection rate under $H_0$ (type I error)' : 'Rejection rate under $H_1$ (power)', observed: valid ? rejected / valid : null, theory: expected,
       convention: `${rejected}/${valid} rejections; 99.9% band ${fmt(lo / (valid || 1), 3)}–${fmt(hi / (valid || 1), 3)}${flag}${same ? '' : '; theory is the normal approximation'}${rough ? `; the smallest expected count is ${fmt(smallest, 1)} (below 10), so z is only roughly normal` : ''}` },
     { key: 'l11-z', label: 'L11 example: $z$ for 480/1000 and 490/1000', observed: ex.z, theory: null, convention: `$p = ${fmt(ex.pValue, 3)}$; lecture prints $-0.447$` },
-    { key: 'l11-z140', label: 'L11 example: $z$ (140) for $H_0\\colon p = 0.5$, series 1', observed: one.z, theory: null,
+    { key: 'l11-z140', label: 'L11 example: $z$ for $H_0\\colon p = 0.5$, series 1', observed: one.z, theory: null,
       convention: 'lecture writes the numerator as 0.480 − 0.490 but its value −1.26 matches 0.480 − 0.5' },
   ];
   const lim = 4, bins = 32, w = 2 * lim / bins, c = new Array(bins).fill(0);
@@ -409,7 +409,7 @@ function runHomogeneity({ n1, p1, n2, p2, alpha, R }, seed) {
   ];
   if (first.ok) series.push({ id: 'first', kind: 'rule', tone: 'muted', label: 'your $z$', x: [first.z], y: [0] });
   const notes = [
-    'Formula 139 pools both series: $\\tilde{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}$. Under $H_0\\colon p_1 = p_2$ the statistic is approximately $N(0, 1)$.',
+    'The pooled estimate combines both series: $\\tilde{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}$. Under $H_0\\colon p_1 = p_2$ the statistic is approximately $N(0, 1)$.',
     'Set $p_1 = p_2$ to see the type I error stay near $\\alpha$; move them apart to see the power grow with $n_1$ and $n_2$.',
     rough ? `Here $np$ or $n(1 - p)$ is as small as ${fmt(smallest, 1)}: $z$ is discrete and skewed, so its rejection rate can leave the band around $\\alpha$. That is the limit of the normal approximation, not a simulation error.` : 'Every series expects at least 10 successes and 10 failures, so the normal approximation of $z$ is reasonable.',
     degenerate ? `${degenerate} replicate(s) had $\\tilde{p} = 0$ or $1$, where $z$ is undefined; they are left out.` : 'No replicate was degenerate ($\\tilde{p} = 0$ or $1$).',
