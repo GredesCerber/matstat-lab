@@ -141,6 +141,8 @@ export const FIGURES = Object.freeze({
     seed: 606,
     beats: ['beam', 'sigma', 'slide', 'sums'],
     beatTitles: { beam: 'The beam balances at the mean', sigma: 'Bands of one, two and three sigma', slide: 'The box slides along the density', sums: 'Sums of uniforms' },
+    // The eyebrow names the chart of the step; only the lever (beam) keeps the station's own name (#408).
+    eyebrows: { sigma: 'The three sigma rule', slide: 'Convolution of densities', sums: 'Sums of uniforms' },
     params: {
       x1: { label: 'Value $x_1$', min: -5, max: 5, step: 0.1, default: -3 },
       x2: { label: 'Value $x_2$', min: -5, max: 5, step: 0.1, default: -1 },
@@ -434,6 +436,7 @@ export const RU = Object.freeze({
   'centre-mass': {
     title: 'Центр масс',
     beatTitles: { beam: 'Рычаг уравновешен в среднем', sigma: 'Полосы в одну, две и три сигмы', slide: 'Прямоугольник скользит по плотности', sums: 'Суммы равномерных' },
+    eyebrows: { sigma: 'Правило трёх сигм', slide: 'Свёртка плотностей', sums: 'Суммы равномерных' },
     params: {
       x1: 'Значение $x_1$', x2: 'Значение $x_2$', x3: 'Значение $x_3$', x4: 'Значение $x_4$',
       p1: 'Вес $p_1$', p2: 'Вес $p_2$', p3: 'Вес $p_3$', p4: 'Вес $p_4$',
@@ -606,6 +609,7 @@ export function russianSpec(id, spec) {
     ...spec,
     title: ru.title,
     beatTitles: ru.beatTitles,
+    eyebrows: ru.eyebrows ?? spec.eyebrows,
     params: Object.fromEntries(Object.entries(spec.params).map(([k, p]) => [k, { ...p, label: ru.params[k] ?? p.label }])),
     vars: Object.fromEntries(Object.entries(spec.vars).map(([k, v]) => [k, { ...v, hint: ru.vars[k] ?? v.hint }])),
   };
