@@ -6,7 +6,7 @@ test.use({ storageState: { cookies: [], origins: [] } });
 /** Latin words a Russian screen shows outside formulas, code and ASCII art. */
 async function englishOnScreen(page) {
   return page.evaluate(() => {
-    const skip = '.katex, code, pre, kbd, [translate="no"], script, style, .sr-only, .portrait-placeholder';
+    const skip = '.katex, code, pre, kbd, [translate="no"], script, style, .sr-only';
     const words = new Set();
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode())

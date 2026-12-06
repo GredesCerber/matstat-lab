@@ -53,7 +53,26 @@ export type Lecture = {
   story?: boolean;
   steps: Step[];
 };
-export type Scientist = { slug: string; name: string; years: string; lectures: number[]; contribution: string; more?: string };
+/** Where a portrait comes from: the image kind, its author and date, the licence and the source page. */
+export type PortraitRecord = { file: string; kind: PortraitKind; author: string; date: string; license: string; source: string; note?: string };
+export type Scientist = { slug: string; name: string; years: string; lectures: number[]; contribution: string; more?: string; portrait?: PortraitRecord };
+
+export const PORTRAIT_KINDS = {
+  engraving: { en: 'Engraving', ru: 'гравюра' },
+  painting: { en: 'Painting', ru: 'живопись' },
+  drawing: { en: 'Drawing', ru: 'рисунок' },
+  lithograph: { en: 'Lithograph', ru: 'литография' },
+  photograph: { en: 'Photograph', ru: 'фотография' },
+} as const;
+export type PortraitKind = keyof typeof PORTRAIT_KINDS;
+/** The licences a portrait may carry: public domain or an attribution licence the source line satisfies. */
+const PORTRAIT_LICENSES = /^(Public domain|CC0|CC BY(-SA)? \d\.\d( [A-Z]{2})?)$/;
+
+/** The catalogue code on a plate: the scientist's number in the roster and the image's year, e.g. `SL·A 07 / 1686`. */
+export function archiveCode(index: number, date: string) {
+  const year = /\d{4}/.exec(date)?.[0] ?? (/(\d{2})th/.exec(date) ? `${/(\d{2})th/.exec(date)![1]}··` : '····');
+  return `SL·A ${String(index + 1).padStart(2, '0')} / ${year}`;
+}
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const SLUG = /^[a-z][a-z0-9-]*$/;
@@ -207,47 +226,19 @@ export function validateRoster(value: unknown): string[] {
     if (!isText(s.years)) errors.push(`${s.slug}: years are required`);
     if (!isText(s.contribution)) errors.push(`${s.slug}: contribution is required`);
     if (s.more != null && !isText(s.more)) errors.push(`${s.slug}: more must be text`);
+    if (s.portrait != null) {
+      const p = s.portrait;
+      if (p.file !== `${s.slug}.webp`) errors.push(`${s.slug}: portrait.file must be "${s.slug}.webp"`);
+      if (!(p.kind in PORTRAIT_KINDS)) errors.push(`${s.slug}: portrait.kind must be one of ${Object.keys(PORTRAIT_KINDS).join(', ')}`);
+      if (typeof p.author !== 'string' || typeof p.date !== 'string') errors.push(`${s.slug}: portrait.author and portrait.date must be text (empty when unknown)`);
+      if (!PORTRAIT_LICENSES.test(p.license ?? '')) errors.push(`${s.slug}: portrait.license "${p.license}" is not a free licence`);
+      if (!/^https:\/\/\S+$/.test(p.source ?? '')) errors.push(`${s.slug}: portrait.source must be the https page of the original`);
+      // every record is attributed to its author, public domain included: the source line is what the reader sees
+      if (!isText(p.author)) errors.push(`${s.slug}: a ${p.license} portrait needs its author for attribution`);
+    }
     if (!Array.isArray(s.lectures) || !s.lectures.length || !s.lectures.every((n) => Number.isInteger(n) && n >= 1 && n <= 12))
       errors.push(`${s.slug}: lectures must list numbers from 1 to 12`);
   });
   return errors;
 }
 
-/** The portrait slot: art up to this size shows at full size; larger art is scaled down to fit, never wrapped. */
-export const PORTRAIT = { columns: 40, lines: 20 } as const;
-/** Beyond this the file is surely not a portrait; the rest is cut so a pasted log cannot freeze the page. */
-export const PORTRAIT_LIMIT = { columns: 200, lines: 100 } as const;
-
-/** Plain-text art, whole lines kept; null when the file is empty or is not plain text (e.g. an HTML fallback page). */
-export function fitPortrait(text: string | null | undefined): string | null {
-  if (text == null) return null;
-  const clean = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\t/g, '    ');
-  if (!clean.trim()) return null;
-  if (/^\s*<(!doctype|html|head|body)/i.test(clean)) return null;
-  const lines = clean.replace(/\n+$/, '').split('\n').slice(0, PORTRAIT_LIMIT.lines);
-  return lines.map((line) => Array.from(line).slice(0, PORTRAIT_LIMIT.columns).join('').replace(/\s+$/, '')).join('\n');
-}
-
-/** Columns and lines of fitted art, and the scale (at most 1) that fits it into the slot. */
-export function portraitScale(art: string) {
-  const rows = art.split('\n');
-  const columns = Math.max(1, ...rows.map((r) => Array.from(r).length));
-  const lines = rows.length;
-  return { columns, lines, scale: Math.min(1, PORTRAIT.columns / columns, PORTRAIT.lines / lines) };
-}
-
-/**
- * The typewriter reveal at frame `k`: a diagonal sweep, so every line types at once from the left and lower
- * lines start a little later. Hidden characters become spaces, so the art never shifts while it appears.
- * Returns the art itself once `k` passes the last character.
- */
-export function revealPortrait(art: string, k: number): string {
-  const rows = art.split('\n');
-  if (k >= revealFrames(art)) return art;
-  return rows.map((row, r) => Array.from(row).map((ch, c) => (c + 2 * r < k ? ch : ' ')).join('').replace(/\s+$/, '')).join('\n');
-}
-/** Frames until the sweep has typed every character. */
-export const revealFrames = (art: string) => {
-  const rows = art.split('\n');
-  return Math.max(0, ...rows.map((row, r) => Array.from(row).length + 2 * r));
-};

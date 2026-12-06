@@ -38,6 +38,8 @@ test('every Russian script in web/ equals its spike source, string by string', {
 });
 
 test('the scientist roster and its translation equal the spike', { skip }, () => {
-  assert.deepEqual(read(web + 'lectures/scientists.json'), read(spike + 'lectures/scientists.json'));
+  // The spike predates the archive portrait records (#98): compare everything but the portrait field.
+  const withoutPortraits = (r) => ({ ...r, scientists: r.scientists.map(({ portrait, ...s }) => s) });
+  assert.deepEqual(withoutPortraits(read(web + 'lectures/scientists.json')), withoutPortraits(read(spike + 'lectures/scientists.json')));
   assert.deepEqual(read(web + 'i18n/ru/scientists.json'), read(spike + 'i18n/ru/scientists.json'));
 });

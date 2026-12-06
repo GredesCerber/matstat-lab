@@ -192,7 +192,9 @@ test('scientist cards sit in the figure while their step is read, open in place 
   const lindeberg = cards.locator('.scientist-card[data-slug="lindeberg"]');
   await expect(lindeberg).toContainText('Jarl Waldemar Lindeberg');
   await expect(lindeberg).toContainText('1876–1932');
-  await expect(lindeberg.locator('.portrait')).toBeVisible();
+  // No free image of Lindeberg in open archives: the card shows a labelled empty record in the same slot.
+  await expect(lindeberg.locator('.archive-portrait')).toHaveAttribute('data-state', 'missing');
+  await expect(cards.locator('.scientist-card[data-slug="levy"] .archive-portrait')).toHaveAttribute('data-state', /still|reveal/);
   const more = lindeberg.locator('.scientist-card-toggle');
   await expect(more).toHaveText(/More/);
   await more.click();

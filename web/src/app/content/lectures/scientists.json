@@ -9,6 +9,14 @@
         1
       ],
       "contribution": "With Fermat, founded probability in the 1654 letters on games of chance.",
+      "portrait": {
+        "file": "pascal.webp",
+        "kind": "engraving",
+        "author": "Gérard Edelinck",
+        "date": "17th c.",
+        "license": "CC BY-SA 4.0",
+        "source": "https://commons.wikimedia.org/wiki/File:FR-631136102_GRA_6025_Portrait_de_Blaise_Pascal_par_Edelinck_(cropped).jpg"
+      },
       "more": "In letters to Fermat in 1654 he solved the problem of points: how to divide the stakes of an interrupted game. His arithmetic triangle gives the numbers $C_n^m$."
     },
     {
@@ -19,6 +27,14 @@
         1
       ],
       "contribution": "Pascal's correspondent; counted outcomes of interrupted games.",
+      "portrait": {
+        "file": "fermat.webp",
+        "kind": "painting",
+        "author": "Rolland Lefebvre",
+        "date": "17th c.",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Pierre_de_Fermat3.jpg"
+      },
       "more": "In the correspondence of 1654 he solved the problem of points by listing all equally possible continuations of the game: the classical definition of probability in action."
     },
     {
@@ -30,7 +46,15 @@
         6
       ],
       "contribution": "The first book on probability and the value of a chance: the expectation.",
-      "more": "In 1657 he published On reasoning in games of chance, the first printed book on probability. He defined the value of a chance as what a fair player would pay to play, $\\sum_i x_i p_i$ in today's notation, and solved Pascal's and Fermat's problems with it."
+      "more": "In 1657 he published On reasoning in games of chance, the first printed book on probability. He defined the value of a chance as what a fair player would pay to play, $\\sum_i x_i p_i$ in today's notation, and solved Pascal's and Fermat's problems with it.",
+      "portrait": {
+        "file": "huygens.webp",
+        "kind": "drawing",
+        "author": "Bernard Vaillant",
+        "date": "1686",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Christiaan-huygens4.jpg"
+      }
     },
     {
       "slug": "newton",
@@ -41,6 +65,14 @@
         3
       ],
       "contribution": "The binomial theorem behind the binomial coefficients.",
+      "portrait": {
+        "file": "newton.webp",
+        "kind": "painting",
+        "author": "Godfrey Kneller",
+        "date": "1689",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:GodfreyKneller-IsaacNewton-1689.jpg"
+      },
       "more": "He proved the binomial expansion $(a + b)^n = \\sum_{m=0}^{n} C_n^m a^m b^{n-m}$ for any exponent. Its coefficients count combinations and give the Bernoulli formula."
     },
     {
@@ -53,7 +85,15 @@
         7
       ],
       "contribution": "Bernoulli scheme and the first law of large numbers.",
-      "more": "His book Ars Conjectandi, published in 1713 after his death, proved that the relative frequency of an event converges to its probability. He called it his golden theorem; it took him about twenty years."
+      "more": "His book Ars Conjectandi, published in 1713 after his death, proved that the relative frequency of an event converges to its probability. He called it his golden theorem; it took him about twenty years.",
+      "portrait": {
+        "file": "bernoulli-jacob.webp",
+        "kind": "painting",
+        "author": "Niklaus Bernoulli",
+        "date": "1687",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Jakob_Bernoulli.jpg"
+      }
     },
     {
       "slug": "de-moivre",
@@ -66,6 +106,14 @@
         9
       ],
       "contribution": "Normal approximation to the binomial law.",
+      "portrait": {
+        "file": "de-moivre.webp",
+        "kind": "painting",
+        "author": "Joseph Highmore",
+        "date": "1736",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Abraham_de_Moivre_by_Joseph_Highmore.jpg"
+      },
       "more": "In \"The Doctrine of Chances\" (1718) he solved many problems of games of chance. In 1733 he found that the binomial probabilities for a fair coin follow the curve $e^{-x^2/2}$: the first form of the central limit theorem, later generalized by Laplace."
     },
     {
@@ -81,7 +129,15 @@
         12
       ],
       "contribution": "Classical probability and the integral limit theorem.",
-      "more": "He proved that the sum of many small independent errors is nearly normal, the first central limit theorem, and with de Moivre the integral theorem for the binomial law. His Analytic theory of probabilities (1812) gathered the field into one book."
+      "more": "He proved that the sum of many small independent errors is nearly normal, the first central limit theorem, and with de Moivre the integral theorem for the binomial law. His Analytic theory of probabilities (1812) gathered the field into one book.",
+      "portrait": {
+        "file": "laplace.webp",
+        "kind": "painting",
+        "author": "Jean-Baptiste Paulin Guérin",
+        "date": "1838",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Pierre-Simon,_marquis_de_Laplace_(1745-1827)_-_Guérin.jpg"
+      }
     },
     {
       "slug": "gauss",
@@ -93,7 +149,15 @@
         6
       ],
       "contribution": "The normal law and its bell curve.",
-      "more": "He derived the normal law in 1809 from the rule that the arithmetic mean is the most probable value of a measured quantity, and used it in the method of least squares. The bell curve $\\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-(x-a)^2/(2\\sigma^2)}$ carries his name."
+      "more": "He derived the normal law in 1809 from the rule that the arithmetic mean is the most probable value of a measured quantity, and used it in the method of least squares. The bell curve $\\frac{1}{\\sigma\\sqrt{2\\pi}} e^{-(x-a)^2/(2\\sigma^2)}$ carries his name.",
+      "portrait": {
+        "file": "gauss.webp",
+        "kind": "painting",
+        "author": "Gottlieb Biermann after C. A. Jensen",
+        "date": "1887",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Gauss.jpg"
+      }
     },
     {
       "slug": "poisson",
@@ -105,7 +169,15 @@
         7
       ],
       "contribution": "Law of rare events and his law of large numbers.",
-      "more": "He extended Bernoulli's law of large numbers to trials whose success probabilities change from trial to trial, and named the law of large numbers. His law of rare events describes counts of unlikely events in many trials."
+      "more": "He extended Bernoulli's law of large numbers to trials whose success probabilities change from trial to trial, and named the law of large numbers. His law of rare events describes counts of unlikely events in many trials.",
+      "portrait": {
+        "file": "poisson.webp",
+        "kind": "lithograph",
+        "author": "François-Séraphin Delpech",
+        "date": "before 1840",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Simeon_Poisson_(cropped).jpg"
+      }
     },
     {
       "slug": "bayes",
@@ -115,6 +187,15 @@
         2
       ],
       "contribution": "Inverse probability: posterior from prior and likelihood.",
+      "portrait": {
+        "file": "bayes.webp",
+        "kind": "engraving",
+        "author": "unknown author, from the bioquest.org and York reprints",
+        "date": "19th c.?",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif",
+        "note": "The only known portrait; its authenticity is doubtful."
+      },
       "more": "His essay, published after his death in 1763, showed how to turn the probability of an event given a hypothesis into the probability of the hypothesis given the event."
     },
     {
@@ -127,7 +208,15 @@
         10
       ],
       "contribution": "Coin-toss runs and the needle problem.",
-      "more": "Naturalist and director of the King's Garden in Paris. In 1777 he posed the needle problem, the first question of geometric probability, and solved it: a needle of length $l$ crosses one of the lines $d$ apart with probability $2l/(\\pi d)$."
+      "more": "Naturalist and director of the King's Garden in Paris. In 1777 he posed the needle problem, the first question of geometric probability, and solved it: a needle of length $l$ crosses one of the lines $d$ apart with probability $2l/(\\pi d)$.",
+      "portrait": {
+        "file": "buffon.webp",
+        "kind": "painting",
+        "author": "François-Hubert Drouais",
+        "date": "1753",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:François_Hubert_Drouais_-_Portrait_of_Buffon.jpg"
+      }
     },
     {
       "slug": "bertrand",
@@ -138,7 +227,15 @@
         4
       ],
       "contribution": "The chord paradox: 'random' needs a stated scheme.",
-      "more": "In his Calculus of probabilities (1889) he asked for the chance that a random chord is longer than the side of the inscribed triangle and showed three answers. The paradox taught that a geometric probability must name the law by which the point is thrown."
+      "more": "In his Calculus of probabilities (1889) he asked for the chance that a random chord is longer than the side of the inscribed triangle and showed three answers. The paradox taught that a geometric probability must name the law by which the point is thrown.",
+      "portrait": {
+        "file": "bertrand.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from scienceworld.wolfram.com",
+        "date": "",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Bertrand.jpg"
+      }
     },
     {
       "slug": "bernstein",
@@ -149,6 +246,14 @@
         2
       ],
       "contribution": "Pairwise but not mutual independence example.",
+      "portrait": {
+        "file": "bernstein.webp",
+        "kind": "photograph",
+        "author": "Boris Velyashev",
+        "date": "1947",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Математик_Сергей_Натанович_Бернштейн._1947_г.jpg"
+      },
       "more": "In 1917 he was the first to build probability theory on axioms. He also showed that pairwise independence of events does not imply their independence in total."
     },
     {
@@ -162,7 +267,15 @@
         11
       ],
       "contribution": "Chebyshev inequality and law of large numbers.",
-      "more": "In 1867 he proved the inequality $P(|X - MX| \\ge \\varepsilon) \\le DX/\\varepsilon^2$ and with it the law of large numbers for independent variables with bounded variances. He founded the St Petersburg school of probability; Markov and Lyapunov were his students."
+      "more": "In 1867 he proved the inequality $P(|X - MX| \\ge \\varepsilon) \\le DX/\\varepsilon^2$ and with it the law of large numbers for independent variables with bounded variances. He founded the St Petersburg school of probability; Markov and Lyapunov were his students.",
+      "portrait": {
+        "file": "chebyshev.webp",
+        "kind": "photograph",
+        "author": "Atelier Nadar",
+        "date": "1875–1895",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:M._Tchebycheef_-_btv1b53181332k_(cropped).jpg"
+      }
     },
     {
       "slug": "markov",
@@ -173,7 +286,15 @@
         7
       ],
       "contribution": "Markov inequality and his form of the law of large numbers.",
-      "more": "A student of Chebyshev. He extended the law of large numbers to dependent variables and, doing so, invented the chains that bear his name. His inequality $P(X \\ge a) \\le MX/a$ holds for any nonnegative $X$."
+      "more": "A student of Chebyshev. He extended the law of large numbers to dependent variables and, doing so, invented the chains that bear his name. His inequality $P(X \\ge a) \\le MX/a$ holds for any nonnegative $X$.",
+      "portrait": {
+        "file": "markov.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from History of the USSR Academy of Sciences (1964)",
+        "date": "1870s",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:AAMarkov.jpg"
+      }
     },
     {
       "slug": "lyapunov",
@@ -185,7 +306,15 @@
         9
       ],
       "contribution": "Central limit theorem under the Lyapunov condition.",
-      "more": "In 1901 he proved the central limit theorem for independent terms with different laws, using characteristic functions. His condition asks the third absolute moments to grow slower than the variance, so that no single term dominates the sum."
+      "more": "In 1901 he proved the central limit theorem for independent terms with different laws, using characteristic functions. His condition asks the third absolute moments to grow slower than the variance, so that no single term dominates the sum.",
+      "portrait": {
+        "file": "lyapunov.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from Osipov and Bagalej, Kharkiv University (1908)",
+        "date": "before 1908",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Aleksandr_Lyapunov.jpg"
+      }
     },
     {
       "slug": "khinchin",
@@ -210,7 +339,15 @@
         12
       ],
       "contribution": "Axioms of probability and the goodness-of-fit test.",
-      "more": "His 1933 book gave probability its axioms through measure theory. The same year he found the limit law of $\\sqrt{n}\\,\\sup_x |F_n(x) - F(x)|$, the basis of the Kolmogorov goodness-of-fit test."
+      "more": "His 1933 book gave probability its axioms through measure theory. The same year he found the limit law of $\\sqrt{n}\\,\\sup_x |F_n(x) - F(x)|$, the basis of the Kolmogorov goodness-of-fit test.",
+      "portrait": {
+        "file": "kolmogorov.webp",
+        "kind": "photograph",
+        "author": "Konrad Jacobs",
+        "date": "",
+        "license": "CC BY-SA 2.0 DE",
+        "source": "https://commons.wikimedia.org/wiki/File:Andrej_Nikolajewitsch_Kolmogorov.jpg"
+      }
     },
     {
       "slug": "lindeberg",
@@ -231,7 +368,15 @@
         9
       ],
       "contribution": "Central limit theorem for i.i.d. sums (with Lindeberg).",
-      "more": "He studied sums of independent variables through characteristic functions and found every law that can appear as their limit: the stable laws. His continuity theorem is the standard tool for proving limit theorems."
+      "more": "He studied sums of independent variables through characteristic functions and found every law that can appear as their limit: the stable laws. His continuity theorem is the standard tool for proving limit theorems.",
+      "portrait": {
+        "file": "levy.webp",
+        "kind": "photograph",
+        "author": "Konrad Jacobs",
+        "date": "",
+        "license": "CC BY-SA 2.0 DE",
+        "source": "https://commons.wikimedia.org/wiki/File:Paul_Pierre_Levy_1886-1971.jpg"
+      }
     },
     {
       "slug": "cauchy",
@@ -241,7 +386,15 @@
         7
       ],
       "contribution": "A law whose running means never settle.",
-      "more": "He gave analysis its rigour: limits, continuity and convergent series. The law named after him, with density $\\dfrac{1}{\\pi(1 + x^2)}$, is the classic counterexample: it has no mean, and the mean of $n$ of its draws has the same law as one draw."
+      "more": "He gave analysis its rigour: limits, continuity and convergent series. The law named after him, with density $\\dfrac{1}{\\pi(1 + x^2)}$, is the classic counterexample: it has no mean, and the mean of $n$ of its draws has the same law as one draw.",
+      "portrait": {
+        "file": "cauchy.webp",
+        "kind": "painting",
+        "author": "Jean Roller",
+        "date": "c. 1840",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:French_School_-_Portrait_of_Augustin-Louis_Cauchy_(1789-1857).jpg"
+      }
     },
     {
       "slug": "pearson",
@@ -253,7 +406,15 @@
         12
       ],
       "contribution": "The $\\chi^2$ goodness-of-fit test; long coin-toss runs.",
-      "more": "In 1900 he introduced the statistic $\\chi^2 = \\sum \\dfrac{(n_i - np_i)^2}{np_i}$ and its limit law: the first general goodness-of-fit test. He also founded the journal Biometrika and, in London, the first university department of statistics."
+      "more": "In 1900 he introduced the statistic $\\chi^2 = \\sum \\dfrac{(n_i - np_i)^2}{np_i}$ and its limit law: the first general goodness-of-fit test. He also founded the journal Biometrika and, in London, the first university department of statistics.",
+      "portrait": {
+        "file": "pearson.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from Wikimedia Commons (1910)",
+        "date": "1910",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Karl_Pearson.jpg"
+      }
     },
     {
       "slug": "glivenko",
@@ -263,7 +424,15 @@
         10
       ],
       "contribution": "The empirical distribution function converges to the true one.",
-      "more": "In 1933 he proved that the empirical distribution function converges to the true one uniformly, with probability one. Generalised by Cantelli, the result is often called the fundamental theorem of mathematical statistics."
+      "more": "In 1933 he proved that the empirical distribution function converges to the true one uniformly, with probability one. Generalised by Cantelli, the result is often called the fundamental theorem of mathematical statistics.",
+      "portrait": {
+        "file": "glivenko.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from lebedyn.org (c. 1916)",
+        "date": "c. 1916",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Гливенко_Валерий_Иванович.jpg"
+      }
     },
     {
       "slug": "gosset",
@@ -274,7 +443,15 @@
         12
       ],
       "contribution": "The t distribution for small samples.",
-      "more": "A chemist at the Guinness brewery in Dublin, he worked with very small samples of barley and malt. In 1908 he published the law of $\\dfrac{\\bar{x} - a}{s/\\sqrt{n}}$ under the pen name Student, because the brewery did not let its staff publish."
+      "more": "A chemist at the Guinness brewery in Dublin, he worked with very small samples of barley and malt. In 1908 he published the law of $\\dfrac{\\bar{x} - a}{s/\\sqrt{n}}$ under the pen name Student, because the brewery did not let its staff publish.",
+      "portrait": {
+        "file": "gosset.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from Gosset's obituary in Annals of Eugenics",
+        "date": "",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:William_Sealy_Gosset.jpg"
+      }
     },
     {
       "slug": "fisher",
@@ -284,7 +461,15 @@
         12
       ],
       "contribution": "The F distribution for comparing variances (with Snedecor).",
-      "more": "He built much of modern statistics: maximum likelihood, the analysis of variance and the design of experiments. The F law for the ratio of two sample variances is named after him; Snedecor tabulated it."
+      "more": "He built much of modern statistics: maximum likelihood, the analysis of variance and the design of experiments. The F law for the ratio of two sample variances is named after him; Snedecor tabulated it.",
+      "portrait": {
+        "file": "fisher.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from the University of Adelaide (1913)",
+        "date": "1913",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Youngronaldfisher2.JPG"
+      }
     },
     {
       "slug": "snedecor",
@@ -294,7 +479,16 @@
         12
       ],
       "contribution": "Tabulated and named the F distribution (with Fisher).",
-      "more": "An American statistician at Iowa State College. In 1934 he tabulated the law of the ratio of two variances for everyday use and named it $F$ in honour of Fisher."
+      "more": "An American statistician at Iowa State College. In 1934 he tabulated the law of the ratio of two variances for everyday use and named it $F$ in honour of Fisher.",
+      "portrait": {
+        "file": "snedecor.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from the American Statistical Association (1915)",
+        "date": "1915",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:1915-george-snedecor.jpg",
+        "note": "At work, Iowa State College."
+      }
     },
     {
       "slug": "cardano",

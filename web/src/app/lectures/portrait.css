@@ -1,0 +1,360 @@
+/*
+ * Scientific Archive portraits: a plate from the lab's own archive.
+ * Reveal (about 1.5 s, once): corner marks draw in; the dithered twin assembles from horizontal slices; a scan line
+ * passes and the clean print develops behind it; then the plate is still. Reduced motion: the still plate at once.
+ */
+@property --dev {
+  syntax: '<percentage>';
+  inherits: true;
+  initial-value: 100%;
+}
+
+.archive-portrait {
+  --ap-w: 220px;
+  --ap-mark: #8d8d8a;
+  --lag: calc(var(--order, 0) * 160ms); /* plates side by side develop one after another */
+  margin: 0;
+  width: var(--ap-w);
+  min-width: 0;
+}
+.ap-plate {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  background: #0a0a0a;
+  isolation: isolate;
+  user-select: none;
+}
+
+/* the print itself dissolves into the dark of the scene: soft at the sides, deep at the bottom */
+.ap-print {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  --dissolve: radial-gradient(118% 88% at 50% 34%, #000 46%, rgb(0 0 0 / 0.5) 70%, transparent 96%);
+  --edges: linear-gradient(transparent, #000 10%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-image: var(--dissolve), var(--edges);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--dissolve), var(--edges);
+  mask-composite: intersect;
+}
+.ap-photo {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.04);
+  transform: translate3d(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -5px), 0);
+  transition: transform 900ms var(--ease);
+}
+
+/* ---------------------------------------------------------------- reveal */
+.archive-portrait[data-state='reveal'] .ap-print {
+  animation: ap-develop 820ms cubic-bezier(0.55, 0, 0.25, 1) calc(var(--lag) + 460ms) both;
+}
+@keyframes ap-develop {
+  from {
+    --dev: -12%;
+  }
+  to {
+    --dev: 112%;
+  }
+}
+.archive-portrait[data-state='reveal'] .ap-photo {
+  -webkit-mask-image: linear-gradient(#000 calc(var(--dev) - 12%), transparent var(--dev));
+  mask-image: linear-gradient(#000 calc(var(--dev) - 12%), transparent var(--dev));
+  animation: ap-expose 760ms ease-out calc(var(--lag) + 700ms) both;
+}
+@keyframes ap-expose {
+  from {
+    filter: grayscale(1) brightness(1.55) contrast(1.35);
+  }
+}
+/* the dithered twin, cut into slices that settle into register */
+.ap-develop {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(transparent calc(var(--dev) - 12%), #000 var(--dev));
+  mask-image: linear-gradient(transparent calc(var(--dev) - 12%), #000 var(--dev));
+  animation: ap-done 200ms linear calc(var(--lag) + 1300ms) both;
+}
+@keyframes ap-done {
+  to {
+    opacity: 0;
+  }
+}
+.ap-develop i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--i) * 100% / 9);
+  height: calc(100% / 9 + 0.5px);
+  background-size: 100% 900%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.8;
+  animation: ap-slice 420ms steps(5, end) calc(var(--lag) + var(--i) * 34ms) both;
+}
+@keyframes ap-slice {
+  0% {
+    opacity: 0;
+    transform: translateX(var(--dx));
+  }
+  35% {
+    opacity: 0.8;
+    transform: translateX(calc(var(--dx) * -0.4));
+  }
+  100% {
+    opacity: 0.8;
+    transform: none;
+  }
+}
+.ap-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgb(244 244 242 / 0.9);
+  box-shadow:
+    0 0 6px rgb(232 228 133 / 0.55),
+    0 -18px 22px -10px rgb(232 228 133 / 0.12);
+  animation: ap-scan 820ms cubic-bezier(0.55, 0, 0.25, 1) calc(var(--lag) + 460ms) both;
+}
+@keyframes ap-scan {
+  0% {
+    top: -12%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 112%;
+    opacity: 0;
+  }
+}
+
+/* film grain: one static texture, never animated */
+.ap-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1.6 -0.3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- instrument marks */
+.ap-corners i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border: 0 solid var(--ap-mark);
+}
+.ap-corners i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-width: 1px 0 0 1px;
+  transform-origin: 0 0;
+}
+.ap-corners i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-width: 1px 1px 0 0;
+  transform-origin: 100% 0;
+}
+.ap-corners i:nth-child(3) {
+  bottom: 0;
+  left: 0;
+  border-width: 0 0 1px 1px;
+  transform-origin: 0 100%;
+}
+.ap-corners i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+  border-width: 0 1px 1px 0;
+  transform-origin: 100% 100%;
+}
+.archive-portrait[data-state='loading'] .ap-corners i,
+.archive-portrait[data-state='reveal'] .ap-corners i {
+  animation: ap-mark 380ms var(--ease) both;
+}
+.ap-corners i:nth-child(2) {
+  animation-delay: calc(var(--lag) + 50ms) !important;
+}
+.ap-corners i:nth-child(3) {
+  animation-delay: calc(var(--lag) + 100ms) !important;
+}
+.ap-corners i:nth-child(4) {
+  animation-delay: calc(var(--lag) + 150ms) !important;
+}
+@keyframes ap-mark {
+  from {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.ap-code {
+  display: flex;
+  margin: 7px 0 0;
+  justify-content: space-between;
+  gap: 8px;
+  color: #8f8f8b;
+  font: 8.5px/1 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ap-code b {
+  font-weight: 400;
+  color: #c4c4c0;
+}
+.ap-code b::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 6px 1px 0;
+  background: var(--signal);
+}
+.archive-portrait[data-state='loading'] .ap-code b {
+  color: #6f6f6c;
+}
+.archive-portrait[data-state='reveal'] .ap-code {
+  animation: ap-type 600ms steps(8, end) calc(var(--lag) + 900ms) both;
+}
+@keyframes ap-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* no free image yet: an empty record, still part of the archive */
+.ap-void {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 42%, rgb(255 255 255 / 0.06), transparent 62%),
+    radial-gradient(rgb(255 255 255 / 0.09) 0.7px, transparent 1px) 0 0 / 5px 5px;
+}
+.ap-void span {
+  color: #b9b9b5;
+  font: 400 calc(var(--ap-w) * 0.2) / 1 var(--serif);
+  letter-spacing: 0.04em;
+}
+.ap-void small {
+  color: #7a7a77;
+  font: 8.5px/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------- caption: name, years, contribution, source */
+.ap-caption {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+}
+.ap-name {
+  font: 500 14px/1.2 var(--sans);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.ap-years {
+  color: var(--grey);
+  font: 10px var(--mono);
+  letter-spacing: 0.06em;
+}
+.ap-line {
+  margin-top: 3px;
+  color: #b9b9b5;
+  font-size: 12px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.ap-source {
+  margin-top: 4px;
+  color: #77776f;
+  font: 9px/1.4 var(--mono);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.ap-source:hover,
+.ap-source:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ap-note {
+  display: block;
+  margin-top: 2px;
+  text-decoration: none;
+}
+.archive-portrait:is([data-state='loading'], [data-state='reveal']) .ap-caption > * {
+  animation: ap-rise 520ms var(--ease) both;
+}
+.archive-portrait .ap-caption > :nth-child(1) {
+  animation-delay: calc(var(--lag) + 760ms) !important;
+}
+.archive-portrait .ap-caption > :nth-child(2) {
+  animation-delay: calc(var(--lag) + 860ms) !important;
+}
+.archive-portrait .ap-caption > :nth-child(3) {
+  animation-delay: calc(var(--lag) + 980ms) !important;
+}
+.archive-portrait .ap-caption > :nth-child(4) {
+  animation-delay: calc(var(--lag) + 1120ms) !important;
+}
+@keyframes ap-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+/* ---------------------------------------------------------------- variants */
+.archive-portrait.is-card {
+  --ap-w: 68px;
+}
+.archive-portrait.is-card .ap-corners i {
+  width: 6px;
+  height: 6px;
+}
+.archive-portrait.is-card .ap-source {
+  margin: 0;
+}
+.archive-portrait.is-card .ap-void small {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .archive-portrait *,
+  .archive-portrait .ap-caption > * {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* the develop layer is fully opaque without the animation, whatever --dev holds */
+  .archive-portrait .ap-develop {
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

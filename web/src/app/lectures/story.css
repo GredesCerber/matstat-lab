@@ -899,18 +899,6 @@ html[data-present] .story {
   border-left: 2px solid var(--signal);
   pointer-events: auto;
 }
-.scientist-card .portrait {
-  --cell: 3px;
-}
-.scientist-card .portrait figcaption {
-  display: none;
-}
-.scientist-card .portrait-placeholder small {
-  display: none;
-}
-.scientist-card .portrait-placeholder span {
-  font-size: 13px;
-}
 .scientist-card-text p {
   margin: 0;
 }
@@ -934,6 +922,11 @@ html[data-present] .story {
   font: 12px/1.45 var(--sans);
   animation: card-in 300ms var(--ease) both;
 }
+.scientist-card-source {
+  margin-top: 6px !important;
+  display: grid;
+  animation: card-in 300ms var(--ease) both;
+}
 .scientist-card .scientist-card-toggle {
   display: inline-flex;
   align-items: center;
@@ -954,7 +947,8 @@ html[data-present] .story {
 @media (prefers-reduced-motion: reduce) {
   .scientist-cards,
   .scientist-cards.is-leaving,
-  .scientist-card-more {
+  .scientist-card-more,
+  .scientist-card-source {
     animation: none;
   }
 }
