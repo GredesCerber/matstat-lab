@@ -43,7 +43,7 @@ test('Shape lab: typed gamma and beta parameters update the moments in the live 
   const formula = dock.getByRole('group', { name: 'Live formula' });
   await expect(formula).toContainText('=6');
   await expect(formula).toContainText('=18');
-  const a = dock.getByLabel(/Shape: k \(law 6\).*typed value/);
+  const a = dock.getByLabel(/Shape: k \(gamma law\).*typed value/);
   await a.fill('4');
   await a.press('Enter');
   await expect(formula).toContainText('=12');
