@@ -2602,10 +2602,14 @@ html:has(.orbital-lab) body {
 /* Theory beside the experiment (#292): a short idea, the primary formula with its view, assumptions and limits next to it, details folded. */
 .theory-companion {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid #333;
+}
+.theory-companion > * {
+  min-width: 0;
 }
 .companion-idea {
   margin: 0;
