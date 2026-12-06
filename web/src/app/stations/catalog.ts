@@ -1,5 +1,5 @@
 import type { ModuleId } from '../modules';
-import { localized } from '../i18n-core';
+import { localized } from '../i18n-core.ts';
 
 /** Lecture blocks. Each one is an orbit of stations around the globe (docs/research/lecture-module-map.md). */
 export const orbits = [

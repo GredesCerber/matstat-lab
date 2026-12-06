@@ -19,8 +19,10 @@ test('the field grows n live up to N, with bars, the approximation sheet and the
   await advanceUntil(page, async () => (await dock.getByText(GROWING).count()) === 0, { timeout: 90_000 });
   const surface = dock.locator('svg.surface-svg');
   await expect(surface).toBeVisible();
-  expect(await dock.locator('g.surface-bar3d').count()).toBeGreaterThan(100);
-  expect(await dock.locator('path.surface-overlay').count()).toBeGreaterThan(100);
+  // The bars and the sheet are painted on the surface's canvas; the SVG counts what the last frame drew (`svg.__items`).
+  const items = await surface.evaluate((el) => el.__items);
+  expect(items.bar).toBeGreaterThan(100);
+  expect(items.overlay).toBeGreaterThan(100);
   await expect(dock.locator('.surface-key-overlay')).toBeVisible();
   // The error strip: one point per n.
   expect(await dock.locator('.chart-series--points').first().locator('circle').count()).toBe(24);

@@ -230,3 +230,85 @@ test('#118 particle shares match the exact branches within the fixture band; par
     assert.equal(JSON.stringify(out), JSON.stringify(tree({ n: 20000 }, seed)));
   }
 });
+
+// ---------- #89: observations arrive one by one and the tree reweights ----------
+import { sequentialBayes, MAX_OBS } from './kernel.mjs';
+/** Independent Bayes step: P(H_i | o) = P(H_i) P(o | H_i) / Σ_j P(H_j) P(o | H_j), with P(Ā | H) = 1 − P(A | H). */
+const bayesStep = (prior, lik, o) => {
+  const w = prior.map((q, i) => q * (o ? lik[i] : 1 - lik[i]));
+  const s = w.reduce((m, v) => m + v, 0);
+  return w.map((v) => v / s);
+};
+const view3 = (q, seed = 1) => run({ view: 3, q1: 0.5, q2: 0.3, q3: 0.2, l1: 0.2, l2: 0.5, l3: 0.9, obs: 10, truth: 3, n: 4000, ...q }, { seed });
+
+test('#89 the Bayes view declares typed observations and the true hypothesis', () => {
+  for (const st of ['bayes', 'bayes-hypotheses', 'bayes-tree']) {
+    const ps = stations[st].params;
+    const obs = ps.find((p) => p.key === 'obs'), truth = ps.find((p) => p.key === 'truth');
+    assert.ok(obs && truth, st);
+    assert.equal(obs.max, MAX_OBS);
+    assert.deepEqual([truth.min, truth.max, truth.step], [1, 3, 1]);
+  }
+});
+
+test('#89 AC2: each arriving observation reweights the tree by the Bayes formula to 1e-12', () => {
+  for (const seed of SEEDS) {
+    for (const [st, q] of [['bayes', {}], ['bayes-tree', {}], ['bayes', { q1: 0.1, q2: 0.1, q3: 0.8, l1: 0.95, l2: 0.4, l3: 0.03, truth: 1, obs: MAX_OBS }]]) {
+      const out = st === 'bayes' ? view3(q, seed) : run({ q1: 0.5, q2: 0.3, q3: 0.2, l1: 0.2, l2: 0.5, l3: 0.9, obs: 10, truth: 3, n: 4000, ...q }, { seed, station: st });
+      const { observe, priors, lik } = out.tree;
+      assert.equal(observe.seq.length, q.obs ?? 10);
+      assert.equal(observe.beliefs.length, observe.seq.length + 1);
+      observe.beliefs[0].forEach((b, i) => close(b, priors[i], 1e-15));
+      for (let j = 0; j < observe.seq.length; j++) {
+        const expected = bayesStep(observe.beliefs[j], lik, observe.seq[j]);
+        observe.beliefs[j + 1].forEach((b, i) => close(b, expected[i], 1e-12));
+        close(observe.beliefs[j + 1].reduce((m, v) => m + v, 0), 1, 1e-12);
+      }
+      // The pure helper agrees with what the kernel reports.
+      assert.deepEqual(sequentialBayes(priors, lik, observe.seq), observe.beliefs);
+    }
+  }
+});
+
+test('#89 AC2: observations come from the true hypothesis; the posterior of the truth grows over many observations', () => {
+  let ones = 0, total = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const o = view3({ obs: MAX_OBS }, seed).tree.observe;
+    ones += o.seq.reduce((m, v) => m + v, 0); total += o.seq.length;
+  }
+  const p = ones / total; // P(A | H_3) = 0.9
+  assert.ok(Math.abs(p - 0.9) < BAND_Z * Math.sqrt(0.9 * 0.1 / total), `share of A ${p}`);
+  const o = view3({ obs: MAX_OBS }, 5).tree.observe;
+  assert.ok(o.beliefs.at(-1)[2] > o.beliefs[0][2]);
+});
+
+test('#89 AC2: an impossible observation stops the updates and says so', () => {
+  // P(A | H_i) = 1 for all hypotheses but the truth's prior is zero: every observation is A, Ā never happens.
+  const out = view3({ l1: 1, l2: 1, l3: 1, obs: 4 });
+  assert.ok(out.tree.observe.seq.every((o) => o === 1));
+  out.tree.observe.beliefs.forEach((b) => b.forEach((v, i) => close(v, out.tree.priors[i], 1e-15)));
+  // A zero prior on the truth: Ā can arrive (l3 = 0.5) although no hypothesis with mass explains it.
+  const odd = view3({ q1: 0.5, q2: 0.5, q3: 0, l1: 1, l2: 1, l3: 0.5, truth: 3, obs: 12 }, 2);
+  const at = odd.tree.observe.seq.indexOf(0);
+  assert.ok(at >= 0, 'the seed gives an Ā');
+  assert.equal(odd.tree.observe.beliefs[at + 1], null);
+  assert.ok(odd.notes.some((n) => n.includes('impossible')));
+});
+
+test('#89 AC3: total probability and Bayes are typeset with the typed numbers', () => {
+  const out = view3({ obs: 0 });
+  assert.ok(out.formula.some((l) => l.includes('P(A) = \\sum') && l.includes('0.5 \\cdot 0.2 + 0.3 \\cdot 0.5 + 0.2 \\cdot 0.9') && l.includes('0.43')), out.formula.join('\n'));
+  assert.ok(out.formula.some((l) => l.includes('P(B_3 \\mid A) = \\dfrac{P(B_3)\\,P(A \\mid B_3)}{P(A)}') && l.includes('\\dfrac{0.18}{0.43}') && l.includes('0.4186')), out.formula.join('\n'));
+  // With observations the last line is the update after the last one.
+  const seq = view3({}).tree.observe.seq;
+  const withObs = view3({});
+  assert.ok(withObs.formula.at(-1).includes(`m = ${seq.length}`), withObs.formula.at(-1));
+});
+
+test('#89 AC4: the same inputs and seed give the same observations; view 3 numbers still match the earlier counts', () => {
+  assert.equal(JSON.stringify(view3({}, 9)), JSON.stringify(view3({}, 9)));
+  assert.notDeepEqual(view3({}, 10).tree.observe.seq, view3({}, 9).tree.observe.seq);
+  // Observations use their own stream: the particle counts do not depend on how many observations are asked for.
+  const a = byKey(view3({ obs: 0 }, 4)), b = byKey(view3({ obs: 20 }, 4));
+  for (const k of ['pA', 'post1', 'post2', 'post3']) assert.equal(a[k].observed, b[k].observed);
+});
