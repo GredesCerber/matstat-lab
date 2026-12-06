@@ -67,3 +67,13 @@ export async function click(page, locator) {
   while (!done) await advance(page, 16);
   await clicked;
 }
+
+/**
+ * Waits for a lazily loaded part of the page to be on screen. The station UI and the lecture player load on demand and
+ * mount behind a Suspense fallback whose timers belong to the page's clock, so the clock moves until the locator
+ * resolves (#344).
+ */
+export async function shown(page, locator) {
+  await advanceUntil(page, async () => (await locator.count()) > 0, { timeout: 90_000 });
+  await expect(locator.first()).toBeVisible();
+}

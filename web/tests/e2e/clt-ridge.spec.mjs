@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { advanceUntil, click, installClock } from './frame-clock.mjs';
+import { advanceUntil, click, installClock, shown } from './frame-clock.mjs';
 
 // The clock waits for the page's work, not for a wall-clock limit: under the parallel run the page needs more real
 // time to do the same work, so a test gets a roomy limit and the budgets below stay as they were.
@@ -15,12 +15,11 @@ test('the ridge fills live, carries phi on the wall and reads D_n per slice', as
   const dock = page.getByTestId('station-dock');
   const surface = dock.locator('svg.surface-svg');
   // the first result is scheduled on the page's clock, so the clock moves until the surface is there
-  await advanceUntil(page, async () => (await surface.count()) > 0, { timeout: 90_000 });
-  await expect(surface).toBeVisible();
+  await shown(page, surface);
   await expect(dock.locator('g.surface-wall path.surface-wall-curve')).toHaveCount(1);
   await expect(dock.locator('.surface-key-wall')).toContainText(/φ|varphi|far wall|дальней стенке/);
   // Growth: R climbs to its target while the ridge fills.
-  await expect(dock.getByText(GROWING)).toBeVisible();
+  await shown(page, dock.getByText(GROWING));
   await advanceUntil(page, async () => (await dock.getByText(GROWING).count()) === 0, { timeout: 90_000 });
   // The D_n chart has one point per slice.
   await expect(dock.locator('.chart-series--points circle').first()).toBeVisible();
@@ -43,7 +42,7 @@ test('the same params and seed give the same ridge after a reload', async ({ pag
   const read = async () => {
     const dock = page.getByTestId('station-dock');
     await expect(dock).toBeVisible();
-    await expect(dock.getByText(GROWING)).toBeVisible();
+    await shown(page, dock.getByText(GROWING));
     await advanceUntil(page, async () => (await dock.getByText(GROWING).count()) === 0, { timeout: 90_000 });
     await click(page, dock.getByRole('button', { name: /Stop|Стоп|Pause|Пауза/ }).first());
     return dock.locator('table.readouts tbody').innerText();

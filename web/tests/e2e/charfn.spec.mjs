@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { advanceUntil, click, installClock } from './frame-clock.mjs';
+import { advanceUntil, click, installClock, shown } from './frame-clock.mjs';
 
 // The clock waits for the page's work, not for a wall-clock limit: under the parallel run the page needs more real
 // time to do the same work, so a test gets a roomy limit and the budgets below stay as they were.
@@ -44,6 +44,7 @@ test('Characteristic function: a typed t, φ(0) = 1, and the lecture 9 link open
   await installClock(page);
   await page.goto('/#station/charfn?seed=2&law=0&motion=1&t=0&n=300&p=0.3');
   const ph = page.getByTestId('station-dock').getByRole('region', { name: 'Characteristic function on the complex plane' });
+  await shown(page, ph.locator('.ph-mean-dot'));
   await expect(ph.locator('.ph-mean-dot').first()).toHaveAttribute('data-re', '1.0000');
   const typed = page.getByTestId('station-dock').getByLabel(/Value of t, typed value/);
   await typed.fill('3.14');
@@ -65,6 +66,7 @@ test('Sum view: histogram of X + Y, factor arrows, and the product matches the s
   await page.goto('/#station/charfn?seed=5&view=1&law=5&law2=3&motion=1&t=1&n=3000&lambda=1&a2=0&s2=1');
   const dock = page.getByTestId('station-dock');
   const ph = dock.getByRole('region', { name: 'Characteristic function on the complex plane' });
+  await shown(page, ph.locator('.ph-factor-arrow'));
   await expect(ph.locator('.ph-factor-arrow')).toHaveCount(2);
   await expect(ph.locator('.ph-strip-part')).toHaveCount(4);
   await expect(ph.locator('.ph-factor[data-part="X"]')).toContainText('0.500 + 0.500i'); // 1/(1 - i)

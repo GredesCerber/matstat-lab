@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { advance, click, advanceUntil, installClock, settled } from './frame-clock.mjs';
+import { advance, click, advanceUntil, installClock, settled, shown } from './frame-clock.mjs';
 
 // The clock waits for the page's work, not for a wall-clock limit: under the parallel run the page needs more real
 // time to do the same work, so a test gets a roomy limit and the budgets below stay as they were.
@@ -20,9 +20,8 @@ async function grownField(page) {
   await installClock(page);
   await page.goto('/#station/bernoulli?seed=3&view=2&pf=0.3&N=24&approx=1');
   const svg = page.locator('svg.surface-svg');
-  await advanceUntil(page, async () => (await svg.count()) > 0, { timeout: 90_000 });
-  await expect(svg).toBeVisible();
-  await expect(growing(page)).toBeVisible();
+  await shown(page, svg);
+  await shown(page, growing(page));
   await advanceUntil(page, async () => (await growing(page).count()) === 0);
   await advanceUntil(page, async () => (await prop(svg, '__paints')) > 10);
   return svg;
@@ -94,7 +93,7 @@ test('the phasor sweep renders at most 30 times a second', async ({ page }) => {
   await installClock(page);
   await page.goto('/#station/charfn?seed=4&law=4&motion=1&t=1&n=2000');
   const t = page.locator('.phasor .ph-t');
-  await expect(t).toBeVisible();
+  await shown(page, t);
   await click(page, page.getByTestId('station-dock').getByRole('radio', { name: /sweeps by itself/ }));
   await expect(page.locator('section.phasor')).toHaveAttribute('data-sweep', 'true');
   await advance(page, 500);
@@ -114,7 +113,7 @@ test('the beam stops its loop once it has settled, and a new mean starts it agai
   await installClock(page);
   await page.goto('/#station/balance?seed=4&x1=-3&p1=0.2&x2=-1&p2=0.3&x3=1.5&p3=0.4&x4=4&p4=0.1');
   const svg = page.locator('section.beam svg');
-  await expect(svg).toBeVisible();
+  await shown(page, svg);
   const frames = () => prop(svg, '__frames');
   await settled(page, frames);
   const f = await frames();
