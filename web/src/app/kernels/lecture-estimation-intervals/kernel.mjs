@@ -259,10 +259,10 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
     };
     const xs = Array.from({ length: bins }, (_, i) => i * w);
     series = [
-      { id: 'hist-n1', kind: 'hist', tone: 'default', label: '$s^2$ with $n - 1$', x: xs, y: hist(e.vn1) },
-      { id: 'hist-n', kind: 'hist', tone: 'muted', label: '$s^2$ with $n$', x: xs, y: hist(e.vn) },
+      { id: 'hist-n1', kind: 'hist', tone: 'divisor-n1', label: '$s^2$ with $n - 1$', x: xs, y: hist(e.vn1) },
+      { id: 'hist-n', kind: 'hist', tone: 'divisor-n', label: '$s^2$ with $n$', x: xs, y: hist(e.vn) },
       { id: 'truth', kind: 'rule', tone: 'signal', label: 'true $\\sigma^2$', x: [s2], y: [0] },
-      { id: 'mean-n', kind: 'rule', tone: 'accent', label: 'average of $s^2$ with $n$', x: [sn.mean], y: [0] },
+      { id: 'mean-n', kind: 'rule', tone: 'divisor-n', label: 'average of $s^2$ with $n$', x: [sn.mean], y: [0] },
     ];
     axes = { x: 'estimate of $\\sigma^2$', y: 'density' };
   } else {
