@@ -504,3 +504,12 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   text-decoration: underline 1px var(--signal);
   text-underline-offset: 6px;
 }
+/*
+ * #411: at phone width the header row wraps instead of pushing the one-column orbit grid wider than the viewport.
+ * A taller header shrinks the orbit field, so the globe engine and node list keep their size (flex: none).
+ */
+@media (max-width: 760px) {
+  .orbital-lab .lab-bar { min-width: 0; flex-wrap: wrap; height: auto; row-gap: 6px; }
+  .orbital-lab .lab-session { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .orbital-lab .orbital-field > :is(.orbital-engine, .orbital-nodes) { flex: none; }
+}
