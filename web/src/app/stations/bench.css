@@ -1,0 +1,377 @@
+/* The way down to the bench, at the top of a station that has one. */
+.bench-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 5px 10px;
+  border: 1px solid #4a4a3a;
+  background: #e8e4850a;
+  color: #e9e9e9;
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+.bench-jump i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 8px #e8e48599;
+}
+.bench-jump span {
+  color: var(--signal);
+}
+.bench-jump:hover {
+  border-color: var(--signal);
+}
+.bench-jump:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+}
+.bench {
+  scroll-margin-top: 12px;
+}
+
+/* The lab bench (lab-bench.tsx): a tangible experiment beside a station's charts. B/W with the one yellow signal. */
+.bench {
+  margin: 14px 0 6px;
+  border: 1px solid #2c2c2c;
+  border-top-color: #4a4a3a;
+  background: linear-gradient(180deg, #13130f 0%, #0c0c0c 46%);
+  position: relative;
+}
+.bench::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 10px;
+  height: 8px;
+  border-top: 1px solid var(--signal);
+  border-left: 1px solid var(--signal);
+  pointer-events: none;
+}
+.bench-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px 9px;
+  border-bottom: 1px solid #222;
+}
+.bench-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #9a9a9a;
+  font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.bench-kicker i {
+  width: 6px;
+  height: 6px;
+  background: var(--signal);
+  border-radius: 50%;
+  box-shadow: 0 0 8px #e8e48599;
+}
+.bench-head b {
+  color: #f0f0f0;
+  font: 550 15px var(--sans);
+  letter-spacing: -0.01em;
+}
+.bench-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  margin-left: auto;
+  border: 1px solid #333;
+}
+.bench .bench-tabs button {
+  border: 0;
+  background: transparent;
+  color: #a9a9a9;
+  font: 11px var(--mono);
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.bench .bench-tabs button + button {
+  border-left: 1px solid #333;
+}
+.bench .bench-tabs button[aria-checked='true'] {
+  background: #ececec;
+  color: #0b0b0b;
+}
+.bench-tabs button:focus-visible,
+.bench-controls button:focus-visible,
+.bench-canvas:focus-visible,
+.bench-svg [tabindex]:focus-visible {
+  outline: 1px solid var(--signal);
+  outline-offset: 2px;
+}
+.bench-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(250px, 1fr);
+  gap: 0;
+}
+.bench-stage {
+  position: relative;
+  min-height: 280px;
+  border-right: 1px solid #222;
+}
+.bench-canvas {
+  display: block;
+  width: 100%;
+  height: 300px;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.bench-canvas--tall {
+  height: 340px;
+}
+.bench-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 10px 8px 6px;
+  font-family: var(--mono);
+}
+.bench-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  min-width: 0;
+}
+.bench-readout {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--signal);
+  background: #e8e48508;
+  overflow-x: auto;
+}
+.bench-line {
+  color: #ececec;
+  font-size: 15px;
+  white-space: nowrap;
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+}
+.bench-note {
+  margin: 2px 0 0;
+  color: #9d9d9d;
+  font: 11px/1.45 var(--sans);
+  white-space: normal;
+}
+.bench-params {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.bench-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.bench-throws {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #3a3a3a;
+}
+.bench-throws button {
+  border: 0;
+  background: #151515;
+  color: #f0f0f0;
+  font: 500 13px var(--mono);
+  padding: 9px 0;
+  cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+.bench-throws button + button {
+  border-left: 1px solid #3a3a3a;
+}
+.bench-throws button:hover {
+  background: var(--signal);
+  color: #0b0b0b;
+}
+.bench-throws button:active {
+  transform: translateY(1px);
+}
+.bench-typed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.bench-typed label {
+  color: #bdbdbd;
+  font: 12px var(--sans);
+  white-space: nowrap;
+}
+.bench-typed label i {
+  font-family: 'Instrument Serif', serif;
+  font-size: 15px;
+}
+.bench-typed input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  background: #0b0b0b;
+  border: 1px solid #3a3a3a;
+  color: #f2f2f2;
+  font: 13px var(--mono);
+  padding: 6px 8px;
+  text-align: right;
+}
+.bench-typed input[aria-invalid='true'] {
+  border-color: #b98b5a;
+}
+.bench-typed input:focus {
+  outline: none;
+  border-color: var(--signal);
+}
+.bench-typed button,
+.bench-run button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #3a3a3a;
+  background: transparent;
+  color: #d8d8d8;
+  font: 12px var(--sans);
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.bench-typed button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bench-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bench-run button[aria-pressed='true'] {
+  border-color: #6a6948;
+}
+.bench-total {
+  margin-left: auto;
+  color: #9a9a9a;
+  font: 11px var(--mono);
+}
+.bench-total b {
+  color: #f0f0f0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bayes: urns drawn in SVG, every ball a button. */
+.bench-svg-label {
+  fill: #e6e6e6;
+  font-size: 12px;
+}
+.bench-svg-small {
+  fill: #9a9a9a;
+  font-size: 9.5px;
+}
+.bench-svg-value {
+  fill: #f0f0f0;
+  font-size: 12px;
+}
+.bench-svg-urn {
+  fill: none;
+  stroke: #6d6d6d;
+  stroke-width: 1.4;
+}
+.bench-svg-ball {
+  fill: #d9d9d9;
+  stroke: #0b0b0b;
+  cursor: pointer;
+  transition: fill 160ms;
+}
+.bench-svg-ball[data-yellow] {
+  fill: var(--signal);
+}
+.bench-svg-ball:hover {
+  stroke: #fff;
+}
+.bench-svg-tube {
+  fill: #ffffff06;
+  stroke: #4a4a4a;
+}
+.bench-svg-fill {
+  fill: #e8e4852e;
+  stroke: var(--signal);
+  stroke-width: 0.8;
+  transition: y 200ms, height 200ms;
+}
+.bench-svg-theory {
+  stroke: #f0f0f0;
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+  transition: y1 200ms, y2 200ms;
+}
+.bench-svg-step {
+  fill: #d0d0d0;
+  font-size: 15px;
+  cursor: pointer;
+}
+.bench-svg-step:hover {
+  fill: var(--signal);
+}
+.bench-svg-drop {
+  fill: #d9d9d9;
+  animation: bench-drop 760ms cubic-bezier(0.5, 0, 0.75, 0.3) forwards;
+}
+.bench-svg-drop[data-yellow] {
+  fill: var(--signal);
+}
+@keyframes bench-drop {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(0, 140px);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1100px) {
+  .bench-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bench-stage {
+    border-right: 0;
+    border-bottom: 1px solid #222;
+  }
+}
+@media (max-width: 560px) {
+  .bench-canvas {
+    height: 240px;
+  }
+  .bench-canvas--tall {
+    height: 300px;
+  }
+  .bench-tabs {
+    margin-left: 0;
+  }
+  .bench-line {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bench-svg-drop {
+    animation: none;
+    opacity: 0;
+  }
+  .bench-svg-fill,
+  .bench-svg-theory,
+  .bench-svg-ball {
+    transition: none;
+  }
+}

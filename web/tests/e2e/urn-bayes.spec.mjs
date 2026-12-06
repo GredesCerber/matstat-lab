@@ -22,7 +22,7 @@ test('Urn: typed colours are drawn live, with and without replacement, beside th
   await expect(page).toHaveURL(/c6=4/, { timeout: 5000 });
 
   // With replacement the urn stays whole: no holes, and the law becomes binomial.
-  await dock.getByRole('radio', { name: 'with replacement' }).click();
+  await dock.getByRole('radiogroup', { name: 'Drawing' }).getByRole('radio', { name: 'with replacement' }).click();
   await expect(urn).toHaveAttribute('data-replace', 'true');
   await expect(urn.locator('.urn-drawn')).toHaveCount(5);
   await expect(urn.locator('.urn-ball[data-out]')).toHaveCount(0);
