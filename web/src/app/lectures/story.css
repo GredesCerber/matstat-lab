@@ -465,6 +465,11 @@
 .figure-label--end {
   transform: translateX(-100%);
 }
+/* a caption that wraps inside the panel's right third instead of running past its edge (#399) */
+.figure-label.figure-label--wrap {
+  max-width: 34%;
+  white-space: normal;
+}
 .figure-label.is-hot {
   color: var(--signal);
   text-shadow: 0 0 14px rgb(232 228 133 / 0.6);

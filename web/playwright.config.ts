@@ -2,6 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 4175);
 const mobileSpec = '**/mobile-layout.spec.mjs';
+// #399: lecture chart labels; the spec opens its own 360 and 390 px contexts, so the two phone projects run it
+// (the desktop project already runs every spec except mobileSpec).
+const phoneLabelSpec = '**/lecture-chart-labels.spec.mjs';
+const phoneProjects = ['phone-360', 'phone-390'];
 const touchViewports = [
   ['phone-360', 360, 800],
   ['phone-390', 390, 844],
@@ -19,7 +23,7 @@ export default defineConfig({
     { name: 'desktop', testIgnore: mobileSpec },
     ...touchViewports.map(([name, width, height]) => ({
       name,
-      testMatch: mobileSpec,
+      testMatch: phoneProjects.includes(name) ? [mobileSpec, phoneLabelSpec] : mobileSpec,
       use: { viewport: { width, height }, isMobile: true, hasTouch: true },
     })),
   ],
