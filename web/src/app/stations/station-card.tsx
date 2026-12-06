@@ -16,7 +16,7 @@ export function StationCard({ station, active }: { station: KernelStation; activ
       className="orbit-preview station-card"
       data-active={active}
       data-ready={ready}
-      aria-label={t(`${station.name}. Lecture ${station.lectures}. ${ready ? 'Ready.' : `Kernel in progress, issue ${station.issue}.`} ${mathToPlain(station.summary)}`, `${station.name}. ${station.lectures}. ${ready ? 'Готова.' : `Ядро в работе, задача ${station.issue}.`} ${mathToPlain(station.summary)}`)}
+      aria-label={t(`${station.name}. Lecture ${station.lectures}. ${ready ? 'Demonstration available.' : `Kernel in progress, issue ${station.issue}.`} ${mathToPlain(station.summary)}`, `${station.name}. ${station.lectures}. ${ready ? 'Демонстрация доступна.' : `Ядро в работе, задача ${station.issue}.`} ${mathToPlain(station.summary)}`)}
     >
       <span className="orbit-preview-head">
         <span className="orbit-preview-label">{station.name}</span>

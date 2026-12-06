@@ -39,6 +39,13 @@
   font-style: normal;
   opacity: 0.7;
 }
+.lecture-list-draft-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 1.35;
+  opacity: 0.85;
+}
 
 /* The player fills the dock body: steps on the left, the step in the middle, controls at the bottom. */
 .lecture-player {
