@@ -100,6 +100,29 @@ export function choicesOf(param) {
   return { title: m[1].trim(), options };
 }
 
+/**
+ * The value a typed number takes in a parameter box (#381). The exact value is kept (1/3 stays 1/3, not the nearest
+ * step); only integer parameters (step ≥ 1) are rounded to their grid. Out-of-range values are clamped to [min, max].
+ */
+export function fitTyped(value, min, max, step) {
+  const lo = Math.min(min, max), hi = Math.max(min, max);
+  if (step >= 1) return fitToRange(value, min, max, step);
+  return Number(Math.min(hi, Math.max(lo, value)).toPrecision(12));
+}
+
+/** The allowed range when a typed value lies outside it (#381), else null. */
+export function outsideRange(value, min, max) {
+  const lo = Math.min(min, max), hi = Math.max(min, max);
+  return value < lo || value > hi ? { min: lo, max: hi } : null;
+}
+
+/**
+ * A count parameter whose label says that 0 means automatic — "Intervals $k$ ($0 = 5 \lg n$)" — shows 0 as "auto" (#381).
+ */
+export function isAutoZero(param, value) {
+  return value === 0 && param != null && /\(\s*\$?0\s*=/.test(param.label ?? '');
+}
+
 /** The parameter that sets how much is simulated: replicates first, then trials, sample size, Monte Carlo runs. */
 export function sizeParamOf(params) {
   const order = ['R', 'N', 'n', 'reps'];
