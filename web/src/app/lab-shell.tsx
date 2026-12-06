@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { ArrowUpRight, BookOpen, GraduationCap } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ArrowUpRight, BookOpen, Ellipsis, GraduationCap } from 'lucide-react';
 import { Tex } from './math';
 import { orbits, type OrbitId } from './stations/catalog';
 import { orbitHash } from './stations/route';
@@ -64,6 +64,27 @@ export function LabNotesContent() {
 }
 export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: ReactNode }) {
   const lang = useLang();
+  // On a narrow screen the sample journal and the language switch sit in the overflow menu (see stage.css).
+  const [moreOpen, setMoreOpen] = useState(false);
+  const session = useRef<HTMLDivElement>(null);
+  const moreToggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMoreOpen(false);
+      moreToggle.current?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!session.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [moreOpen]);
   return (
     <header className="lab-bar">
       <div className="lab-brand">
@@ -77,24 +98,40 @@ export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: 
       <nav aria-label={t('Lecture orbits', 'Орбиты лекций')} className="orbit-switch">
         {orbits.map((o) => (
           <a key={o.id} href={orbitHash(o.id)} aria-current={orbit === o.id ? 'true' : undefined} title={t(`Lectures ${o.lectures}`, o.lectures)}>
-            <b>{o.numeral}</b> {o.name}
+            <b>{o.numeral}</b> <span className="orbit-name-full">{o.name}</span><span className="orbit-name-short">{o.short}</span>
           </a>
         ))}
       </nav>
-      <div className="lab-session">
+      <div className="lab-session" ref={session}>
         {action}
-        <a href="#lectures" className="lab-tool"><GraduationCap size={14} aria-hidden="true" /> {t('Lectures', 'Лекции')}</a>
-        <a href="#record" className="lab-tool">{t('Sample record', 'Журнал выборки')}</a>
-        <a href="#notes" className="lab-tool"><BookOpen size={14} aria-hidden="true" /> {t('Lab notes', 'Заметки')}</a>
+        <a href="#lectures" className="lab-tool"><GraduationCap size={14} aria-hidden="true" /> <span className="lab-tool-label">{t('Lectures', 'Лекции')}</span></a>
+        <a href="#notes" className="lab-tool lab-notes"><BookOpen size={14} aria-hidden="true" /> <span className="lab-tool-label">{t('Lab notes', 'Заметки')}</span></a>
+        <div id="lab-more" className="lab-more-panel" role="group" aria-label={t('More', 'Ещё')} hidden={!moreOpen}>
+          <a href="#record" className="lab-tool lab-sample" onClick={() => setMoreOpen(false)}>{t('Sample record', 'Журнал выборки')}</a>
+          <button
+            type="button"
+            className="lab-tool lab-lang"
+            lang={lang === 'en' ? 'ru' : 'en'}
+            aria-label={lang === 'en' ? 'Переключить на русский' : 'Switch to English'}
+            title={lang === 'en' ? 'Русский' : 'English'}
+            onClick={() => {
+              setMoreOpen(false);
+              setLang(lang === 'en' ? 'ru' : 'en');
+            }}
+          >
+            {lang === 'en' ? 'RU' : 'EN'}
+          </button>
+        </div>
         <button
+          ref={moreToggle}
           type="button"
-          className="lab-tool lab-lang"
-          lang={lang === 'en' ? 'ru' : 'en'}
-          aria-label={lang === 'en' ? 'Переключить на русский' : 'Switch to English'}
-          title={lang === 'en' ? 'Русский' : 'English'}
-          onClick={() => setLang(lang === 'en' ? 'ru' : 'en')}
+          className="lab-tool lab-more-toggle"
+          aria-expanded={moreOpen}
+          aria-controls="lab-more"
+          onClick={() => setMoreOpen((open) => !open)}
         >
-          {lang === 'en' ? 'RU' : 'EN'}
+          <Ellipsis size={18} aria-hidden="true" />
+          <span className="lab-tool-label">{t('More', 'Ещё')}</span>
         </button>
       </div>
     </header>

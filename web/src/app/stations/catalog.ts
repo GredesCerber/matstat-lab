@@ -3,10 +3,10 @@ import { localized } from '../i18n-core.ts';
 
 /** Lecture blocks. Each one is an orbit of stations around the globe (docs/research/lecture-module-map.md). */
 export const orbits = [
-  localized({ id: 'probability', numeral: 'I', name: 'Probability', lectures: 'L1–L3' } as const, { name: 'Вероятность', lectures: 'Лекции 1–3' }),
-  localized({ id: 'variables', numeral: 'II', name: 'Random variables', lectures: 'L4–L6' } as const, { name: 'Случайные величины', lectures: 'Лекции 4–6' }),
-  localized({ id: 'limits', numeral: 'III', name: 'Limit theorems', lectures: 'L6–L9' } as const, { name: 'Предельные теоремы', lectures: 'Лекции 6–9' }),
-  localized({ id: 'statistics', numeral: 'IV', name: 'Statistics', lectures: 'L10–L12' } as const, { name: 'Статистика', lectures: 'Лекции 10–12' }),
+  localized({ id: 'probability', numeral: 'I', name: 'Probability', short: 'Prob', lectures: 'L1–L3' } as const, { name: 'Вероятность', short: 'Вер.', lectures: 'Лекции 1–3' }),
+  localized({ id: 'variables', numeral: 'II', name: 'Random variables', short: 'Vars', lectures: 'L4–L6' } as const, { name: 'Случайные величины', short: 'СВ', lectures: 'Лекции 4–6' }),
+  localized({ id: 'limits', numeral: 'III', name: 'Limit theorems', short: 'Limits', lectures: 'L6–L9' } as const, { name: 'Предельные теоремы', short: 'Пред.', lectures: 'Лекции 6–9' }),
+  localized({ id: 'statistics', numeral: 'IV', name: 'Statistics', short: 'Stats', lectures: 'L10–L12' } as const, { name: 'Статистика', short: 'Стат.', lectures: 'Лекции 10–12' }),
 ] as const;
 export type OrbitId = (typeof orbits)[number]['id'];
 

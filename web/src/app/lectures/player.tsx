@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { ArrowLeft, ArrowRight, FlaskConical, Presentation } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowLeft, ArrowRight, ChevronDown, FlaskConical, Presentation } from 'lucide-react';
 import { findStation } from '../stations/catalog';
 import { lectureHash, stationHash } from '../stations/route';
 import type { Lecture, Step } from './script';
@@ -48,6 +48,8 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
   const total = lecture.steps.length;
   const index = Math.min(Math.max(step, 1), total);
   const current = lecture.steps[index - 1];
+  const [stepsOpen, setStepsOpen] = useState(false);
+  const tx = (s: string | undefined) => lectureText(lecture.lecture, s);
   const go = (next: number, presenting = present) => {
     const target = lectureHash({ n: lecture.lecture, step: Math.min(Math.max(next, 1), total), present: presenting });
     if (window.location.hash !== target) window.location.hash = target;
@@ -84,9 +86,15 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
   if (!current) return <p className="station-status" role="alert">{t('This lecture script has no steps yet.', 'В сценарии этой лекции пока нет шагов.')}</p>;
   return (
     <div className="lecture-player" data-testid="lecture-player">
-      <nav className="lecture-steps" aria-label={t('Steps', 'Шаги')}>
+      {/* On a phone the step strip is folded: this control shows where the reader is and opens the full list. */}
+      <button type="button" className="lecture-steps-toggle" aria-expanded={stepsOpen} aria-controls="lecture-steps-list" onClick={() => setStepsOpen((open) => !open)}>
+        <span className="lecture-steps-count">{t('Step', 'Шаг')} {index} {t('of', 'из')} {total}</span>
+        <span className="lecture-steps-current"><MathText text={tx(current.title)} /></span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      <nav className="lecture-steps" id="lecture-steps-list" data-open={stepsOpen || undefined} aria-label={t('Steps', 'Шаги')}>
         {lecture.steps.map((s, i) => (
-          <a key={i} href={lectureHash({ n: lecture.lecture, step: i + 1, present })} aria-current={i + 1 === index ? 'step' : undefined} title={mathToPlain(lectureText(lecture.lecture, s.title))}>
+          <a key={i} href={lectureHash({ n: lecture.lecture, step: i + 1, present })} aria-current={i + 1 === index ? 'step' : undefined} title={mathToPlain(lectureText(lecture.lecture, s.title))} onClick={() => setStepsOpen(false)}>
             <span>{i + 1}</span> <MathText text={lectureText(lecture.lecture, s.title)} />
           </a>
         ))}
