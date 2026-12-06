@@ -85,16 +85,18 @@ export function hypergeometric(n, k, r) {
   const p = Array.from({ length: r + 1 }, (_, s) => binom(k, s) * binom(n - k, r - s));
   return { p, q };
 }
-/** Red balls in r draws without replacement from n balls, k of them red (stream 2, indices 64·i + t). */
-function drawRed(n, k, r, seed, i) {
+/** The ball ids drawn in r draws without replacement from n balls 0 … n−1 (stream 2, indices 64·i + t). */
+function drawSampleNoReplace(n, r, seed, i) {
   const a = Array.from({ length: n }, (_, j) => j);
-  let red = 0;
   for (let t = 0; t < r; t++) {
     const j = t + Math.min(n - t - 1, Math.floor(u01(seed, 2, 64 * i + t) * (n - t)));
     [a[t], a[j]] = [a[j], a[t]];
-    if (a[t] < k) red++;
   }
-  return red;
+  return a.slice(0, r);
+}
+/** Red balls in r draws without replacement from n balls, k of them red: the balls with id < k (stream 2). */
+function drawRed(n, k, r, seed, i) {
+  return drawSampleNoReplace(n, r, seed, i).filter((b) => b < k).length;
 }
 
 // ---------- view 3: n distinguishable balls into m distinguishable boxes ----------
@@ -134,11 +136,13 @@ export function polynomialCoefficient(rs) {
   for (const r of rs) den *= fact(r);
   return fact(rs.reduce((a, b) => a + b, 0)) / den;
 }
-/** Empty boxes after one random placement (stream 3, indices 64·i + b). */
+/** The box of each of the n balls in one random placement (stream 3, indices 64·i + b). */
+function drawPlacement(n, m, seed, i) {
+  return Array.from({ length: n }, (_, b) => Math.min(m - 1, Math.floor(u01(seed, 3, 64 * i + b) * m)));
+}
+/** Empty boxes after one random placement (stream 3). */
 function drawEmpty(n, m, seed, i) {
-  const used = new Set();
-  for (let b = 0; b < n; b++) used.add(Math.min(m - 1, Math.floor(u01(seed, 3, 64 * i + b) * m)));
-  return m - used.size;
+  return m - new Set(drawPlacement(n, m, seed, i)).size;
 }
 
 
@@ -186,6 +190,9 @@ function runOwn(v, seed) {
   const variance = replace ? r * (m / N) * (1 - m / N) : N > 1 ? (r * (m / N) * (1 - m / N) * (N - r)) / (N - 1) : 0;
   const law = replace ? 'binomial' : 'hypergeometric';
   const mode = P.indexOf(Math.max(...P));
+  const drawn0 = drawOwn(N, r, replace, seed, 0);
+  const count0 = drawn0.filter((b) => colourOf[b] === f).length;
+  const trial = { drawn: drawn0, count: count0, target: `X = ${mode}: the most likely count of colour ${f + 1}`, targetValue: mode, matched: count0 === mode };
   const readouts = [
     { key: 'pmode', label: `$P(X = ${mode})$, the most likely count of colour ${f + 1}`, theory: r6(P[mode]), exact: fraction(p[mode], q), observed: r6(freq[mode] / R), band: bands[mode], convention: `exact, ${law} law` },
     { key: 'mean', label: `Mean count of colour ${f + 1}, $MX = r\\,m/N$`, theory: r6(mean), observed: r6(freq.reduce((a, c, s) => a + c * s, 0) / R), convention: 'exact' },
@@ -216,7 +223,26 @@ function runOwn(v, seed) {
     axes: { x: `balls of colour ${f + 1} in the sample $s$`, y: 'probability' },
     readouts, series, notes, formula,
     urn: { counts, replace, r, focus: f, samples, law: p.map((x) => fraction(x, q)) },
+    trial,
   };
+}
+
+/**
+ * The recorded trial (#356) of an Urn view: repetition i = 0, drawn from the same stream as the counters, the target
+ * event it is compared with, and whether it matched. Targets per view:
+ *  - view 1 (numbered balls): `drawn` is the sample; the target is "all k balls carry the same number" (readout
+ *    `same`); `count` is null.
+ *  - view 2 (hypergeometric): `drawn` are the ball ids in draw order, red iff id < K; `count` is the red count; the
+ *    target is A_s for the chosen s (`targetValue` = s), matched when count = s.
+ *  - view 3 (balls in boxes): `drawn` is the box of each ball; `count` is the number of empty boxes e; the target is
+ *    "no box stays empty" (e = 0, `targetValue` = 0).
+ *  - view 4 (your own urn): `drawn` are the ball ids (colour of a ball by the numbering of the urn); `count` is the
+ *    number of balls of the counted colour; the target is the most likely count (readout `pmode`, `targetValue` = mode).
+ */
+/** View 1: the sample of repetition 0 and the event "all k balls carry the same number". */
+function urnTrial(scheme, n, k, seed) {
+  const drawn = drawUrn(scheme, n, k, seed, 0);
+  return { drawn, count: null, target: 'all k balls carry the same number', targetValue: null, matched: k > 0 && drawn.every((b) => b === drawn[0]) };
 }
 
 /** The lecture's printed answers for n = 5 (L1 §Classical method, the example after formula (4)). */
@@ -309,6 +335,7 @@ function runUrn({ scheme, n, k, R }, seed) {
     axes: { x: 'sample, in lexicographic order', y: 'probability' },
     readouts, series, notes,
     urnSamples: outcomes.map((s, j) => ({ sample: s, exact: fraction(exact[j].p, exact[j].q), observed: hits[j] })),
+    trial: N > 0n ? urnTrial(scheme, n, k, seed) : null,
   };
 }
 
@@ -316,6 +343,9 @@ function runHyper({ N, K, r, s, R }, seed) {
   const { p, q } = hypergeometric(N, K, r);
   const freq = new Array(r + 1).fill(0);
   for (let i = 0; i < R; i++) freq[drawRed(N, K, r, seed, i)]++;
+  const drawn0 = drawSampleNoReplace(N, r, seed, 0);
+  const red0 = drawn0.filter((b) => b < K).length;
+  const trial = { drawn: drawn0, count: red0, target: `A_${s}: ${s} red balls in the sample`, targetValue: s, matched: red0 === s };
   const P = p.map((v) => ratio(v, q));
   const sum = p.reduce((a, b) => a + b, 0n);
   const mean = (r * K) / N;
@@ -342,6 +372,7 @@ function runHyper({ N, K, r, s, R }, seed) {
       simNote(R),
     ],
     pmf: p.map((v) => fraction(v, q)),
+    trial,
   };
 }
 
@@ -349,6 +380,9 @@ function runBoxes({ balls, boxes, R }, seed) {
   const { p, q } = emptyBoxes(balls, boxes);
   const freq = new Array(boxes).fill(0);
   for (let i = 0; i < R; i++) freq[drawEmpty(balls, boxes, seed, i)]++;
+  const drawn0 = drawPlacement(balls, boxes, seed, 0);
+  const empty0 = boxes - new Set(drawn0).size;
+  const trial = { drawn: drawn0, count: empty0, target: 'e = 0: no box stays empty', targetValue: 0, matched: empty0 === 0 };
   const P = p.map((v) => ratio(v, q));
   const xs = p.map((_, e) => e);
   const bands = P.map((v) => band(v, R));
@@ -370,7 +404,7 @@ function runBoxes({ balls, boxes, R }, seed) {
     simNote(R),
   ];
   if (balls === 5 && boxes === 5) notes.push('The lecture answers for $n = 5$: 24/625, 48/125, 12/25, 12/125, 1/625; all five agree with the exact values.');
-  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)) };
+  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)), trial };
 }
 
 export function run(q = {}, { seed = 1 } = {}) {

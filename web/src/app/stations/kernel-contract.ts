@@ -127,6 +127,12 @@ export type BayesTree = {
 };
 export type Urn = { counts: number[]; replace: boolean; r: number; focus: number; samples: { balls: number[]; colours: number[] }[]; law: string[] };
 /**
+ * One recorded Urn trial (#356): repetition 0, drawn from the same stream as the counters. `drawn` is the sample or the
+ * ball ids (view 3: the box of each ball); `count` the statistic compared with the target (null in view 1); `target` the
+ * event's label; `targetValue` its number; `matched` whether the trial met it. The kernel documents each view's target.
+ */
+export type UrnTrial = { drawn: number[]; count: number | null; target: string; targetValue: number | null; matched: boolean };
+/**
  * The characteristic function on the complex plane (#121): the sample `xs`, how many vectors to draw (`shown`), the
  * t range [-T, T], the typed `t`, whether t sweeps by itself (`motion`), and the exact φ on the grid `ts` as [re, im].
  */
@@ -161,6 +167,8 @@ export type KernelResult = {
   square?: EventSquare;
   tree?: BayesTree;
   urn?: Urn;
+  /** The recorded trial of the Urn station (#356); null when the urn has no ball to draw. */
+  trial?: UrnTrial | null;
   phasor?: Phasor;
   machine?: TrialsMachine;
 };

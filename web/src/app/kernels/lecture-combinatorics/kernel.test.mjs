@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fixtureUint32 } from '../simulation-engine/engine.mjs';
+import { createHash } from 'node:crypto';
 import {
   BAND_Z, LECTURE_N5, binom, emptyBoxes, enumerateEmptyBoxes, fraction, hypergeometric, identicalBallsInBoxes, meta, polynomialCoefficient,
   run, stations, urnCount, urnOutcomeProbability, urnOutcomes,
@@ -285,4 +287,110 @@ test('#89 AC4: the same inputs and seed give the same draw sequence', () => {
     assert.equal(JSON.stringify(a), JSON.stringify(b));
     assert.notDeepEqual(own({ replace }, 78).urn.samples, a.urn.samples);
   }
+});
+
+// ---------- #356: the recorded trial (repetition 0) ----------
+
+/** The Urn stream (namespace 0x0c38) rebuilt here, independently of the kernel's private helpers. */
+const urnU01 = (seed, stream, i) => (fixtureUint32(seed, stream, i, 0x0c38) + 0.5) / 2 ** 32;
+
+test('#356 trial: repetition 0 of every view, rebuilt from its own stream, with the stated target', () => {
+  for (const seed of SEEDS) {
+    // View 1: the four schemes; the target is "all k balls carry the same number".
+    for (let scheme = 0; scheme < 4; scheme++) {
+      for (const [n, k] of [[3, 2], [5, 3], [1, 0]]) {
+        const out = run({ view: 1, scheme, n, k, R: 100 }, { seed });
+        const u = (t) => urnU01(seed, 1, t);
+        const withRepetition = scheme === 0 || scheme === 3;
+        let s;
+        if (withRepetition) s = Array.from({ length: k }, (_, t) => Math.min(n - 1, Math.floor(u(t) * n)));
+        else {
+          const a = [...Array(n).keys()];
+          for (let t = 0; t < k; t++) { const j = t + Math.min(n - t - 1, Math.floor(u(t) * (n - t))); [a[t], a[j]] = [a[j], a[t]]; }
+          s = a.slice(0, k);
+        }
+        const ordered = scheme === 0 || scheme === 1;
+        const drawn = ordered ? s : [...s].sort((x, y) => x - y);
+        const same = k > 0 && drawn.every((b) => b === drawn[0]);
+        assert.deepEqual(out.trial, { drawn, count: null, target: 'all k balls carry the same number', targetValue: null, matched: same }, `view 1 scheme ${scheme} n=${n} k=${k}`);
+      }
+    }
+    // View 1 with no sample at all (k > n without replacement): the urn has no outcome, so no trial.
+    assert.equal(run({ view: 1, scheme: 1, n: 2, k: 5, R: 100 }, { seed }).trial, null);
+
+    // View 2: A_s for the chosen s; the sample is the first r of a Fisher-Yates shuffle of ids 0 … N−1, red iff id < K.
+    for (const [N, K, r, s] of [[10, 4, 4, 2], [20, 7, 5, 0], [8, 8, 3, 3]]) {
+      const out = run({ view: 2, N, K, r, s, R: 100 }, { seed });
+      const a = [...Array(N).keys()];
+      for (let t = 0; t < r; t++) { const j = t + Math.min(N - t - 1, Math.floor(urnU01(seed, 2, t) * (N - t))); [a[t], a[j]] = [a[j], a[t]]; }
+      const drawn = a.slice(0, r);
+      const count = drawn.filter((b) => b < K).length;
+      assert.deepEqual(out.trial, { drawn, count, target: `A_${s}: ${s} red balls in the sample`, targetValue: s, matched: count === s }, `view 2 N=${N} K=${K} r=${r} s=${s}`);
+    }
+
+    // View 3: the box of each ball; the target is "no box stays empty" (e = 0).
+    for (const [balls, boxes] of [[5, 5], [4, 2], [2, 6]]) {
+      const out = run({ view: 3, balls, boxes, R: 100 }, { seed });
+      const drawn = Array.from({ length: balls }, (_, b) => Math.min(boxes - 1, Math.floor(urnU01(seed, 3, b) * boxes)));
+      const count = boxes - new Set(drawn).size;
+      assert.deepEqual(out.trial, { drawn, count, target: 'e = 0: no box stays empty', targetValue: 0, matched: count === 0 }, `view 3 n=${balls} m=${boxes}`);
+    }
+
+    // View 4: the target is the most likely count of colour 1 (urn 5 · 3 · 2, N = 10, r = 5).
+    for (const replace of [0, 1]) {
+      const out = run({ view: 4, c1: 5, c2: 3, c3: 2, replace, draws: 5, focus: 1, R: 100 }, { seed });
+      const N = 10, r = 5, colourOf = [0, 0, 0, 0, 0, 1, 1, 1, 2, 2];
+      let drawn;
+      if (replace) drawn = Array.from({ length: r }, (_, t) => Math.min(N - 1, Math.floor(urnU01(seed, 4, t) * N)));
+      else {
+        const a = [...Array(N).keys()];
+        for (let t = 0; t < r; t++) { const j = t + Math.min(N - t - 1, Math.floor(urnU01(seed, 4, t) * (N - t))); [a[t], a[j]] = [a[j], a[t]]; }
+        drawn = a.slice(0, r);
+      }
+      const count = drawn.filter((b) => colourOf[b] === 0).length;
+      const { p } = replace ? binomialPmf(N, 5, r) : hypergeometric(N, 5, r);
+      let mode = 0;
+      p.forEach((v, j) => { if (v > p[mode]) mode = j; });
+      assert.deepEqual(out.trial, { drawn, count, target: `X = ${mode}: the most likely count of colour 1`, targetValue: mode, matched: count === mode }, `view 4 replace=${replace}`);
+    }
+  }
+});
+
+test('#356 trial agrees with the counters: its outcome is one of the R repetitions', () => {
+  for (const seed of SEEDS) {
+    // The counters over R = 100 repetitions include repetition 0, so the trial's cell is never empty.
+    const h = run({ view: 2, N: 10, K: 4, r: 4, s: 2, R: 100 }, { seed });
+    assert.ok(h.series.find((x) => x.id === 'freq').y[h.trial.count] >= 0.01, 'view 2');
+    const b = run({ view: 3, balls: 5, boxes: 5, R: 100 }, { seed });
+    assert.ok(b.series.find((x) => x.id === 'freq').y[b.trial.count] >= 0.01, 'view 3');
+    const o = run({ view: 4, c1: 5, c2: 3, c3: 2, draws: 5, R: 100 }, { seed });
+    assert.ok(o.series.find((x) => x.id === 'freq').y[o.trial.count] >= 0.01, 'view 4');
+    // The first live sample of the urn is repetition 0 as well.
+    assert.deepEqual(o.urn.samples[0].balls, o.trial.drawn);
+    const v = run({ view: 1, scheme: 3, n: 4, k: 2, R: 100 }, { seed });
+    const seen = v.urnSamples.find((x) => x.sample.join(',') === v.trial.drawn.join(','));
+    assert.ok(seen && seen.observed >= 1, 'view 1 sample is among the counted outcomes');
+  }
+});
+
+// The combined digest of every existing output (the result without `trial`), computed on origin/main before #356.
+const BASE_CASES = [
+  ...[0, 1, 2, 3].flatMap((scheme) => [[3, 2], [4, 3], [6, 4], [5, 0], [2, 3]].map(([n, k]) => ({ view: 1, scheme, n, k, R: 500 }))),
+  ...[[10, 4, 4, 2], [20, 7, 5, 0], [8, 8, 3, 3], [1, 1, 1, 1]].map(([N, K, r, s]) => ({ view: 2, N, K, r, s, R: 500 })),
+  ...[[5, 5], [4, 2], [7, 3]].map(([balls, boxes]) => ({ view: 3, balls, boxes, R: 500 })),
+  ...[0, 1].map((replace) => ({ view: 4, c1: 5, c2: 3, c3: 2, replace, draws: 5, focus: 1, R: 500 })),
+];
+const BASE_DIGEST = '1c393ad24069283c6cace23ed0a8667baa2fdef963ee458534bc8d246f5647cd';
+
+test('#356 AC3: existing outputs are unchanged (digest from origin/main) and the trial repeats', () => {
+  const digest = createHash('sha256');
+  for (const seed of [1, 2, 3, 20261125, 4294967295]) {
+    for (const c of BASE_CASES) {
+      const first = run(c, { seed });
+      assert.equal(JSON.stringify(first), JSON.stringify(run(c, { seed })), `repeat ${JSON.stringify(c)} seed ${seed}`);
+      const { trial, ...rest } = first;
+      digest.update(JSON.stringify(rest));
+    }
+  }
+  assert.equal(digest.digest('hex'), BASE_DIGEST);
 });
