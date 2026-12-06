@@ -519,10 +519,23 @@ body {
 }
 .record {
   display: grid;
-  grid-template-columns: 1.02fr 1.15fr 1.12fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(20px, 3.5vw, 70px);
   padding: 28px 0 30px;
   align-items: start;
+}
+/* #384: the plain-language header of the journal spans the whole row above the three figures. */
+.record-head {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+.record-purpose,
+.record-seed {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink);
 }
 .record .edition {
   font-size: 8px;
