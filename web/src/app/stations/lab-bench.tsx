@@ -32,11 +32,11 @@ export function BenchJump() {
   );
 }
 
-export function LabBench({ station, seed }: { station: string; seed: number }) {
+export function LabBench({ station, seed, replace }: { station: string; seed: number; replace?: number }) {
   useLang();
   switch (station) {
     case 'darts': return <DartsBench seed={seed} />;
-    case 'urn': return <UrnBench seed={seed} />;
+    case 'urn': return <UrnBench seed={seed} replace={replace} />;
     case 'frequency': return <CoinBench seed={seed} />;
     case 'events': return <DiceBench seed={seed} />;
     case 'bayes': return <BayesBench seed={seed} />;
@@ -443,12 +443,13 @@ function DartsBench({ seed }: { seed: number }) {
 type UrnDraw = { colours: number[]; picks: number[]; t0: number };
 const URN_MS = 150;
 
-function UrnBench({ seed }: { seed: number }) {
+// The drawing scheme is the station's own Drawing setting (params.replace); the bench has no control of its own.
+function UrnBench({ seed, replace: mode = 0 }: { seed: number; replace?: number }) {
   const root = useRef<HTMLDivElement>(null);
   const [white, setWhite] = useState(6);
   const [yellow, setYellow] = useState(4);
   const [k, setK] = useState(3);
-  const [replace, setReplace] = useState<'no' | 'yes'>('no');
+  const replace: 'no' | 'yes' = mode === 1 ? 'yes' : 'no';
   const N = white + yellow;
   const kk = Math.min(k, replace === 'no' ? N : 12);
   const { r, restart } = useSeeded(seed, 17);
@@ -579,8 +580,6 @@ function UrnBench({ seed }: { seed: number }) {
       <BenchFrame
         label={t('Lab bench: an urn of white and yellow balls', 'Лабораторный стол: урна с белыми и жёлтыми шарами')}
         title={t('Urn', 'Урна с шарами')}
-        tabs={<Tabs label={t('Scheme', 'Схема')} value={replace} onChange={setReplace}
-          options={[['no', t('without replacement', 'без возвращения')], ['yes', t('with replacement', 'с возвращением')]]} />}
         stage={<StageCanvas stage={stage} onThrow={() => throwMany(1)}
           label={t(`Urn of ${white} white and ${yellow} yellow balls; draws of ${kk}. ${total} draws so far. Click or press Enter to draw.`, `Урна: ${white} белых и ${yellow} жёлтых шаров, выборки по ${kk}. Сделано выборок: ${total}. Щёлкните или нажмите Enter, чтобы вытянуть.`)} />}
         side={<>

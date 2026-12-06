@@ -381,7 +381,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}
           {/* the tangible experiment sits beside the charts it explains, after the station's own figure */}
-          {hasBench(station.id) && <LabBench station={station.id} seed={origin} />}
+          {hasBench(station.id) && <LabBench station={station.id} seed={origin} replace={params.replace} />}
           {view.series.length > 0 && (
             <div className="chart-stage">
               <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} domain={view.domain} focus={seriesFocus} width={paired ? 460 : undefined} />
