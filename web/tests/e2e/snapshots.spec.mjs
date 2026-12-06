@@ -4,10 +4,22 @@ import { expect, test } from '@playwright/test';
 // differs in on the legend; the address keeps it; restore reruns it exactly; at most four.
 const URL = '/#station/fit?seed=7&view=0&law=0&h0=0&n=10&reps=0';
 
+// The snapshots and the seed sit in a closed "Reproducibility & tools" fold. Set open directly: a click would leave
+// focus on the <summary>, and the autoplay keys ignore a focused summary.
+async function openTools(dock) {
+  const fold = dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
+  // Retry: a station that is still being swapped in can mount a fresh, closed fold right after the first open.
+  await expect(async () => {
+    await fold.evaluate((d) => { d.open = true; });
+    await expect(fold.locator('.instrument-disclosure-body')).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 test('Snapshots: S saves n = 10, its ghost stays under n = 1000, survives reload, hides, restores and goes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(URL);
   const dock = page.getByTestId('station-dock');
+  await openTools(dock);
   const strip = dock.getByRole('group', { name: 'Snapshots' });
   await expect(dock.getByRole('table', { name: 'Readouts' })).toBeVisible();
   const stop = dock.getByRole('button', { name: 'Stop the experiment' });
@@ -32,6 +44,7 @@ test('Snapshots: S saves n = 10, its ghost stays under n = 1000, survives reload
   // The address carries it: a reload replays the same ghost.
   const ghostPath = await chart.locator('.chart-series.tone-ghost-a').getAttribute('d');
   await page.reload();
+  await openTools(dock);
   await expect(chipA).toBeVisible();
   await expect(chart.locator('.chart-series.tone-ghost-a')).toHaveAttribute('d', ghostPath);
 
@@ -71,6 +84,7 @@ test('Snapshots: four at most, and one from another view says so instead of draw
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`${URL}&snap=A1~n:10&snap=B2~n:20&snap=C3~n:30&snap=D4~n:40~view:1`);
   const dock = page.getByTestId('station-dock');
+  await openTools(dock);
   const strip = dock.getByRole('group', { name: 'Snapshots' });
   await expect(strip.locator('.snap-chip')).toHaveCount(4);
   await expect(strip.getByRole('button', { name: 'Take a snapshot of this draw' })).toBeDisabled();
