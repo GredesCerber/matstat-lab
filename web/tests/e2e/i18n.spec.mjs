@@ -58,6 +58,8 @@ const views = [
 ];
 
 test('every Russian view fits 1280×720 and shows no English words', async ({ page }) => {
+  // #432: one test walks all 28 views (about 10 s alone); the full parallel run needs more than the default 30 s.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const found = [];

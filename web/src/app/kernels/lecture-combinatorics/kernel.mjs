@@ -1,5 +1,6 @@
 // L1 combinatorics kernel (#38): urn counts, the hypergeometric law (L1 ex. 8) and the number of empty boxes when
-// n balls fall into m boxes (L1, n = 5), each exact next to a seeded simulation. Discovery spike, not product code.
+// n balls fall into m boxes (L1, n = 5), each exact next to a seeded simulation.
+// The editable-urn work is ported from draft PR #227 (8ef4fbb); its legacy spike paths stay frozen.
 // No DOM and no unseeded randomness: the same params and seed give the same bytes.
 import { fixtureUint32 } from '../simulation-engine/engine.mjs';
 import { countOf, enumerate } from '../lecture-outcome-space/kernel.mjs';
@@ -133,11 +134,95 @@ export function polynomialCoefficient(rs) {
   for (const r of rs) den *= fact(r);
   return fact(rs.reduce((a, b) => a + b, 0)) / den;
 }
-/** Empty boxes after one random placement (stream 3, indices 64·i + b). */
-function drawEmpty(n, m, seed, i) {
-  const used = new Set();
-  for (let b = 0; b < n; b++) used.add(Math.min(m - 1, Math.floor(u01(seed, 3, 64 * i + b) * m)));
-  return m - used.size;
+/** The box (0 … m−1) of each of the n balls in one random placement (stream 3, indices 64·i + b). */
+function drawBoxes(n, m, seed, i) {
+  return Array.from({ length: n }, (_, b) => Math.min(m - 1, Math.floor(u01(seed, 3, 64 * i + b) * m)));
+}
+/** Empty boxes after one random placement. */
+const drawEmpty = (n, m, seed, i) => m - new Set(drawBoxes(n, m, seed, i)).size;
+
+
+// ---------- view 4: your own urn (#89), up to six colours, with or without replacement ----------
+/** Colours an urn may hold. */
+export const MAX_COLOURS = 6;
+/** Samples returned ball by ball for the live drawing; the counts use all R. */
+export const URN_SAMPLES = 8;
+/** C(r,s)·m^s·(N−m)^(r−s) over N^r, s = 0 … r: the binomial law of a colour drawn with replacement (BigInt). */
+export function binomialPmf(N, m, r) {
+  const q = BigInt(N) ** BigInt(r);
+  const p = Array.from({ length: r + 1 }, (_, s) => binom(r, s) * BigInt(m) ** BigInt(s) * BigInt(N - m) ** BigInt(r - s));
+  return { p, q };
+}
+/** One sample of r balls from the urn (stream 4, indices 64·i + t): ball ids 0 … N−1, numbered colour by colour. */
+function drawOwn(N, r, replace, seed, i) {
+  const u = (t) => u01(seed, 4, 64 * i + t);
+  if (replace) return Array.from({ length: r }, (_, t) => Math.min(N - 1, Math.floor(u(t) * N)));
+  const a = Array.from({ length: N }, (_, j) => j);
+  for (let t = 0; t < r; t++) { const j = t + Math.min(N - t - 1, Math.floor(u(t) * (N - t))); [a[t], a[j]] = [a[j], a[t]]; }
+  return a.slice(0, r);
+}
+
+function runOwn(v, seed) {
+  const counts = Array.from({ length: MAX_COLOURS }, (_, i) => v[`c${i + 1}`]);
+  const N = counts.reduce((a, b) => a + b, 0);
+  if (N === 0) throw new Error('The urn is empty: put at least one ball in.');
+  const replace = v.replace === 1, f = v.focus - 1, m = counts[f], R = v.R;
+  const r = replace ? v.draws : Math.min(v.draws, N);
+  const colourOf = [];
+  counts.forEach((c, i) => { for (let j = 0; j < c; j++) colourOf.push(i); });
+  const { p, q } = replace ? binomialPmf(N, m, r) : hypergeometric(N, m, r);
+  const freq = new Array(r + 1).fill(0), totals = new Array(MAX_COLOURS).fill(0), samples = [];
+  for (let i = 0; i < R; i++) {
+    const balls = drawOwn(N, r, replace, seed, i);
+    let hits = 0;
+    for (const b of balls) { totals[colourOf[b]]++; if (colourOf[b] === f) hits++; }
+    freq[hits]++;
+    if (i < URN_SAMPLES) samples.push({ balls, colours: balls.map((b) => colourOf[b]) });
+  }
+  const P = p.map((x) => ratio(x, q));
+  const xs = P.map((_, s) => s);
+  const bands = P.map((x) => band(x, R));
+  const mean = (r * m) / N;
+  const variance = replace ? r * (m / N) * (1 - m / N) : N > 1 ? (r * (m / N) * (1 - m / N) * (N - r)) / (N - 1) : 0;
+  const law = replace ? 'binomial' : 'hypergeometric';
+  const mode = P.indexOf(Math.max(...P));
+  const readouts = [
+    { key: 'pmode', label: `$P(X = ${mode})$, the most likely count of colour ${f + 1}`, theory: r6(P[mode]), exact: fraction(p[mode], q), observed: r6(freq[mode] / R), band: bands[mode], convention: `exact, ${law} law` },
+    { key: 'mean', label: `Mean count of colour ${f + 1}, $MX = r\\,m/N$`, theory: r6(mean), observed: r6(freq.reduce((a, c, s) => a + c * s, 0) / R), convention: 'exact' },
+    { key: 'variance', label: replace ? 'Variance $DX = r\\,\\frac{m}{N}\\left(1-\\frac{m}{N}\\right)$' : 'Variance $DX = r\\,\\frac{m}{N}\\left(1-\\frac{m}{N}\\right)\\frac{N-r}{N-1}$', theory: r6(variance), convention: 'exact' },
+    ...counts.flatMap((c, i) => (c > 0 ? [{ key: `mean${i + 1}`, label: `Balls of colour ${i + 1} per sample, $r\\,m_{${i + 1}}/N$`, theory: r6((r * c) / N), observed: r6(totals[i] / R), convention: 'exact' }] : [])),
+  ];
+  const series = [
+    { id: 'pmf', kind: 'pmf', tone: 'accent', label: `exact ${law} law $P(X = s)$`, x: xs, y: P.map(r6) },
+    { id: 'freq', kind: 'points', tone: 'muted', label: 'simulated frequency', x: xs, y: freq.map((c) => r6(c / R)) },
+  ];
+  const bx = xs.filter((s) => bands[s]);
+  if (bx.length) series.push({ id: 'band', kind: 'band', tone: 'muted', label: `$\\pm${BAND_Z}$ s.e.`, x: bx, y: bx.map((s) => bands[s][0]), y2: bx.map((s) => bands[s][1]) });
+  const formula = replace
+    ? [`P(X = s) = C_{${r}}^{s} \\left(\\tfrac{${m}}{${N}}\\right)^{s} \\left(1 - \\tfrac{${m}}{${N}}\\right)^{${r} - s}`,
+       `P(X = ${mode}) = C_{${r}}^{${mode}} \\left(\\tfrac{${m}}{${N}}\\right)^{${mode}} \\left(\\tfrac{${N - m}}{${N}}\\right)^{${r - mode}} = ${r6(P[mode])}`]
+    : [`P(X = s) = \\dfrac{C_{${m}}^{s}\\, C_{${N - m}}^{${r} - s}}{C_{${N}}^{${r}}}`,
+       `P(X = ${mode}) = \\dfrac{C_{${m}}^{${mode}}\\, C_{${N - m}}^{${r - mode}}}{C_{${N}}^{${r}}} = \\dfrac{${(binom(m, mode) * binom(N - m, r - mode)).toString()}}{${q.toString()}} = ${r6(P[mode])}`];
+  formula.push(`MX = r\\,\\dfrac{m}{N} = ${r} \\cdot \\dfrac{${m}}{${N}} = ${r6(mean)}`);
+  const notes = [
+    `The urn holds $N = ${N}$ balls; $X$ counts the balls of colour ${f + 1} ($m = ${m}$) among the $r = ${r}$ drawn.`,
+    replace
+      ? 'With replacement every draw sees the same urn, so the draws are independent trials with $p = m/N$: $X$ is binomial.'
+      : 'Without replacement the urn changes after every draw: $X$ is hypergeometric (L1, formula 3). Its variance is smaller by the factor $\\frac{N-r}{N-1}$.',
+    simNote(R),
+  ];
+  // The recorded trial (#356) for view 4: repetition 0, the sample urn.samples[0]; X counts colour f + 1 in it.
+  const first = samples[0] ?? { balls: [], colours: [] };
+  const hits0 = first.colours.filter((c) => c === f).length;
+  const trial = trialOf(4, { balls: first.balls, colours: first.colours, hits: hits0 }, { colour: f + 1 }, hits0 > 0,
+    `${hits0} of ${r} drawn ${hits0 === 1 ? 'is' : 'are'} colour ${f + 1}; target: at least one ball of colour ${f + 1}`);
+  if (!replace && v.draws > N) notes.unshift(`Without replacement the urn has only ${N} balls, so $r$ is ${N}, not ${v.draws}.`);
+  return {
+    axes: { x: `balls of colour ${f + 1} in the sample $s$`, y: 'probability' },
+    readouts, series, notes, formula,
+    urn: { counts, replace, r, focus: f, samples, law: p.map((x) => fraction(x, q)) },
+    trial,
+  };
 }
 
 /** The lecture's printed answers for n = 5 (L1 §Classical method, the example after formula (4)). */
@@ -145,7 +230,7 @@ export const LECTURE_N5 = ['24/625', '48/125', '12/25', '12/125', '1/625'];
 
 // ---------- parameters, stations ----------
 const params = [
-  { key: 'view', label: 'Show (1 urn counts · 2 hypergeometric law, L1 ex. 8 · 3 balls in boxes, empty boxes)', min: 1, max: 3, step: 1, default: 1 },
+  { key: 'view', label: 'Show (1 urn counts · 2 hypergeometric law, L1 ex. 8 · 3 balls in boxes, empty boxes · 4 your own urn)', min: 1, max: 4, step: 1, default: 4 },
   { key: 'scheme', label: 'Scheme (0 ordered with replacement · 1 ordered without · 2 unordered without · 3 unordered with replacement)', min: 0, max: 3, step: 1, default: 3, when: { view: [1] } },
   { key: 'n', label: 'Balls in the urn $n$', min: 1, max: 12, step: 1, default: 3, when: { view: [1] } },
   { key: 'k', label: 'Sample size $k$', min: 0, max: 8, step: 1, default: 2, when: { view: [1] } },
@@ -155,9 +240,13 @@ const params = [
   { key: 's', label: 'Red in the sample $s$', min: 0, max: 60, step: 1, default: 2, when: { view: [2] } },
   { key: 'balls', label: 'Balls $n$', min: 1, max: 12, step: 1, default: 5, when: { view: [3] } },
   { key: 'boxes', label: 'Boxes $m$', min: 1, max: 12, step: 1, default: 5, when: { view: [3] } },
+  ...[5, 3, 2, 0, 0, 0].map((d, i) => ({ key: `c${i + 1}`, label: `Balls of colour ${i + 1} $m_${i + 1}$`, min: 0, max: 30, step: 1, default: d, when: { view: [4] } })),
+  { key: 'replace', label: 'Drawing (0 without replacement · 1 with replacement)', min: 0, max: 1, step: 1, default: 0, when: { view: [4] } },
+  { key: 'draws', label: 'Balls drawn $r$', min: 1, max: 30, step: 1, default: 5, when: { view: [4] } },
+  { key: 'focus', label: 'Colour counted (1 first · 2 second · 3 third · 4 fourth · 5 fifth · 6 sixth)', min: 1, max: 6, step: 1, default: 1, when: { view: [4] } },
   { key: 'R', label: 'Simulated repetitions $R$', min: 100, max: 20000, step: 100, default: 2000 },
 ];
-export const meta = { id: 'lecture-combinatorics', lectures: ['L1'], title: 'Urn schemes, the hypergeometric law and balls in boxes', params };
+export const meta = { id: 'lecture-combinatorics', lectures: ['L1'], title: 'Urn schemes, the hypergeometric law, balls in boxes and your own urn', params };
 export const stations = { urn: { params } };
 
 const clampInt = (v, lo, hi, d) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v))) : d);
@@ -169,6 +258,23 @@ function normalize(q) {
   out.s = Math.min(out.s, out.r);
   return out;
 }
+
+// ---------- the recorded trial (#356) ----------
+// One extra, optional result field `trial: { view, sample, target, matched, label }` so the UI can show the outcome of a
+// single draw without drawing randomness of its own. It is repetition i = 0 of the same seeded stream the counters use
+// (drawUrn / drawRed / drawBoxes with i = 0), and `matched` is exactly whether repetition 0 counted as a hit of the event
+// that view's counters measure:
+//   view 1 (numbered balls): sample = the drawn numbers (sorted when unordered); target = "all k numbers equal", the event of
+//     the readout `same` (counter allEqual: k > 0 and every ball equals the first). With k = 0 nothing can match; when the
+//     scheme admits no sample (N = 0, e.g. k > n without replacement) nothing is drawn and sample is null.
+//   view 2 (red/white balls): sample = the number of red balls among the r drawn; target = s, the event A_s of the readout
+//     `ps` (counter freq[s]); matched = (red count === s).
+//   view 3 (balls in boxes): sample = { boxes: box of each ball, empty: number of empty boxes }; target = 0 empty boxes
+//     ("no box stays empty", the readout `empty0`, counter freq[0]); matched = (empty === 0). The view counts every e at
+//     once, so its first listed event is the one the trial is compared with.
+//   view 4 (your own urn, #89): sample = { balls, colours, hits } of repetition 0 (= urn.samples[0]); target = { colour: the
+//     focus colour }; hits = X, the count of that colour, the variable whose law the view shows; matched = (hits > 0).
+const trialOf = (view, sample, target, matched, label) => ({ view, sample, target, matched, label });
 
 const simNote = (R) => `Simulated frequencies come from ${R} seeded repetitions; bands are $\\pm${BAND_Z}$ standard errors, omitted when $R\\,P(1-P) < ${MIN_SPREAD}$.`;
 
@@ -187,6 +293,10 @@ function runUrn({ scheme, n, k, R }, seed) {
       if (k > 0 && s.every((b) => b === s[0])) allEqual++;
     }
   }
+  const first = N > 0n ? drawUrn(scheme, n, k, seed, 0) : null;
+  const sameNumber = first != null && k > 0 && first.every((b) => b === first[0]);
+  const trial = trialOf(1, first, { event: 'all-equal', text: 'all k numbers equal' }, sameNumber,
+    first == null ? 'no sample exists for these parameters' : `drawn ${first.length ? `(${first.join(', ')})` : 'nothing (k = 0)'}; target: all k numbers equal`);
   const exact = outcomes.map((s) => urnOutcomeProbability(scheme, n, k, s));
   const { ordered, repetition } = URN_SCHEMES[scheme];
   const unorderedWithReplacement = !ordered && repetition;
@@ -226,6 +336,7 @@ function runUrn({ scheme, n, k, R }, seed) {
     axes: { x: 'sample, in lexicographic order', y: 'probability' },
     readouts, series, notes,
     urnSamples: outcomes.map((s, j) => ({ sample: s, exact: fraction(exact[j].p, exact[j].q), observed: hits[j] })),
+    trial,
   };
 }
 
@@ -239,6 +350,8 @@ function runHyper({ N, K, r, s, R }, seed) {
   const variance = N > 1 ? (r * (K / N) * (1 - K / N) * (N - r)) / (N - 1) : 0;
   const xs = p.map((_, j) => j);
   const bands = P.map((v) => band(v, R));
+  const red0 = drawRed(N, K, r, seed, 0);
+  const trial = trialOf(2, red0, s, red0 === s, `${red0} red among ${r} drawn; target: A_${s} (exactly ${s} red)`);
   const readouts = [
     { key: 'ps', label: `$P(A_{${s}}) = C_{${K}}^{${s}}\\,C_{${N - K}}^{${r - s}} / C_{${N}}^{${r}}$`, theory: r6(P[s]), exact: fraction(p[s], q), observed: r6(freq[s] / R), band: bands[s], convention: 'exact, formula (3)' },
     { key: 'sum', label: '$\\sum_s P(A_s)$', theory: fraction(sum, q), observed: r6(freq.reduce((a, b) => a + b, 0) / R), convention: 'exact: Vandermonde, $\\sum_s C_k^s C_{n-k}^{r-s} = C_n^r$' },
@@ -259,6 +372,7 @@ function runHyper({ N, K, r, s, R }, seed) {
       simNote(R),
     ],
     pmf: p.map((v) => fraction(v, q)),
+    trial,
   };
 }
 
@@ -269,6 +383,9 @@ function runBoxes({ balls, boxes, R }, seed) {
   const P = p.map((v) => ratio(v, q));
   const xs = p.map((_, e) => e);
   const bands = P.map((v) => band(v, R));
+  const placed = drawBoxes(balls, boxes, seed, 0);
+  const empty0 = boxes - new Set(placed).size;
+  const trial = trialOf(3, { boxes: placed, empty: empty0 }, 0, empty0 === 0, `${empty0} empty box${empty0 === 1 ? '' : 'es'}; target: no empty box (e = 0)`);
   const readouts = xs.map((e) => ({
     key: `empty${e}`, label: `$P(e = ${e})$, $e$ the number of empty boxes`, theory: r6(P[e]), exact: fraction(p[e], q), observed: r6(freq[e] / R), band: bands[e],
     convention: 'exact: $C_m^e\\,S(n, m-e)\\,(m-e)!/m^n$',
@@ -287,7 +404,7 @@ function runBoxes({ balls, boxes, R }, seed) {
     simNote(R),
   ];
   if (balls === 5 && boxes === 5) notes.push('The lecture answers for $n = 5$: 24/625, 48/125, 12/25, 12/125, 1/625; all five agree with the exact values.');
-  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)) };
+  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)), trial };
 }
 
 export function run(q = {}, { seed = 1 } = {}) {
@@ -295,5 +412,6 @@ export function run(q = {}, { seed = 1 } = {}) {
   const s = seed >>> 0;
   if (v.view === 2) return runHyper(v, s);
   if (v.view === 3) return runBoxes(v, s);
+  if (v.view === 4) return runOwn(v, s);
   return runUrn(v, s);
 }

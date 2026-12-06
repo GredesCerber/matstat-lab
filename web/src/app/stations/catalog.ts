@@ -1,5 +1,5 @@
 import type { ModuleId } from '../modules';
-import { localized } from '../i18n-core';
+import { localized } from '../i18n-core.ts';
 
 /** Lecture blocks. Each one is an orbit of stations around the globe (docs/research/lecture-module-map.md). */
 export const orbits = [
@@ -9,6 +9,23 @@ export const orbits = [
   localized({ id: 'statistics', numeral: 'IV', name: 'Statistics', lectures: 'L10–L12' } as const, { name: 'Статистика', lectures: 'Лекции 10–12' }),
 ] as const;
 export type OrbitId = (typeof orbits)[number]['id'];
+
+/** The first and last lecture of each orbit (the labels above). Lecture 6 is listed by two orbits (#390). */
+const orbitLectureRange: Record<OrbitId, readonly [number, number]> = {
+  probability: [1, 3],
+  variables: [4, 6],
+  limits: [6, 9],
+  statistics: [10, 12],
+};
+/**
+ * The orbit that lists lecture `n`, for a lecture opened directly (#390). When two orbits list it, `preferred` (the orbit
+ * already shown) wins if it is one of them; otherwise the first in the course order. Null outside lectures 1–12.
+ */
+export const orbitOfLecture = (n: number, preferred?: OrbitId | null): OrbitId | null => {
+  const listing = orbits.map((o) => o.id).filter((id) => n >= orbitLectureRange[id][0] && n <= orbitLectureRange[id][1]);
+  if (preferred && listing.includes(preferred)) return preferred;
+  return listing[0] ?? null;
+};
 
 type Base = { id: string; name: string; orbit: OrbitId; lectures: string; summary: string; hidden?: boolean };
 /** A station backed by one of the six existing prototype instruments. */

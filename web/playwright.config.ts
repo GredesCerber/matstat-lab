@@ -2,17 +2,6 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 4175);
 const mobileSpec = '**/mobile-layout.spec.mjs';
-// Timing and frame-rate specs: they measure fps, frame counts and animation sweeps, and miss their budgets
-// when the suite shares the CPU. They run apart, one worker, with `npm run e2e:timing`; `npm run e2e`
-// (crew check) runs everything else. Stabilising them is a separate task.
-const timingSpecs = [
-  '**/station-loops.spec.mjs',
-  '**/figure-loops.spec.mjs',
-  '**/globe-dock.spec.mjs',
-  '**/charfn.spec.mjs',
-  '**/clt-ridge.spec.mjs',
-  '**/bernoulli-field.spec.mjs',
-];
 const touchViewports = [
   ['phone-360', 360, 800],
   ['phone-390', 390, 844],
@@ -24,11 +13,10 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '*.spec.mjs',
   // The dev server compiles a station's modules on first use; with parallel workers that can take longer
-  // than the 5 s default, so assertions wait up to 15 s. Speed itself is checked by the timing project.
+  // than the 5 s default, so assertions wait up to 15 s.
   expect: { timeout: 15_000 },
   projects: [
-    { name: 'desktop', testIgnore: [mobileSpec, ...timingSpecs] },
-    { name: 'timing', testMatch: timingSpecs },
+    { name: 'desktop', testIgnore: mobileSpec },
     ...touchViewports.map(([name, width, height]) => ({
       name,
       testMatch: mobileSpec,

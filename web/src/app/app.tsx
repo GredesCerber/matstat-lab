@@ -4,21 +4,33 @@ import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './style.css';
 import './i18n-tables';
-import { StrictMode, useCallback, useEffect, useState } from 'react';
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
 import { Observatory, SampleRecord } from './observatory';
-import { MethodPreview } from './method-preview';
 import { historyPrefix, readLastResults, readLastVisited, writeLastResult, writeLastVisited, type LastResult } from './last-results';
 import type { ModuleId } from './modules';
 import { LabNotesContent } from './lab-shell';
-import { findStation, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
-import { KernelStation } from './stations/kernel-station';
-import { lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
-import { findLecture, LectureList, LecturePlayer } from './lectures/player';
+import { findStation, orbitOfLecture, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
+import { isStationOpen, lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
+import { findLecture } from './lectures/catalog';
+// The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
+// or the lecture list opens: the scene itself starts with neither.
+const KernelStation = lazy(() => import('./stations/kernel-station').then((m) => ({ default: m.KernelStation })));
+const MethodPreview = lazy(() => import('./method-preview').then((m) => ({ default: m.MethodPreview })));
+const LecturePlayer = lazy(() => import('./lectures/player').then((m) => ({ default: m.LecturePlayer })));
+const LectureList = lazy(() => import('./lectures/player').then((m) => ({ default: m.LectureList })));
 import { SceneDock } from './stations/station-dock';
 import { lectureText, t, useLang } from './i18n';
 import { initialSettings, sources, type Distribution, type RunSettings } from './statistics.ts';
+
+// Once the scene has settled, fetch the station UI when the main thread is idle (no deadline, so it never interrupts a
+// busy frame), so the first station opens without an empty dock.
+window.addEventListener('load', () => setTimeout(() => {
+  const warm = () => void import('./stations/kernel-station').catch(() => {});
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm);
+  else warm();
+}, 2500), { once: true });
 
 /** Legacy stations take `n` (sample size), `scale` and `dist` (0 normal, 1 uniform, 2 exponential) from the hash, clamped to their sliders. */
 const distributions = Object.keys(sources) as Distribution[];
@@ -67,7 +79,9 @@ function StationApp() {
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
   const [orbit, setOrbit] = useState<OrbitId>(() => {
     const station = route.station ? findStation(route.station) : null;
-    return station?.orbit ?? route.orbit ?? readOrbit();
+    // A lecture opened directly shows the orbit that lists it (#390), not the stored or the default one.
+    const lectureOrbit = route.lecture ? orbitOfLecture(route.lecture.n, readOrbit()) : null;
+    return station?.orbit ?? route.orbit ?? lectureOrbit ?? readOrbit();
   });
   const [results, setResults] = useState(readLastResults);
   const [lastVisited, setLastVisited] = useState<string | undefined>(readLastVisited);
@@ -92,6 +106,10 @@ function StationApp() {
       const s = next.station ? findStation(next.station) : null;
       if (s) setOrbit(s.orbit);
       else if (next.orbit) setOrbit(next.orbit);
+      else if (next.lecture) {
+        const n = next.lecture.n;
+        setOrbit((current) => orbitOfLecture(n, current) ?? current);
+      }
     };
     window.addEventListener('hashchange', navigate);
     return () => window.removeEventListener('hashchange', navigate);
@@ -115,7 +133,7 @@ function StationApp() {
     return () => window.removeEventListener('storage', synchronize);
   }, []);
   useEffect(() => {
-    const title = station?.name ?? (lecture ? t(`Lecture ${lecture.lecture}`, `Лекция ${lecture.lecture}`) : route.drawer === 'notes' ? t('Lab notes', 'Заметки') : route.drawer === 'record' ? t('Sample record', 'Журнал выборки') : route.drawer === 'lectures' ? t('Lectures', 'Лекции') : orbits.find(o => o.id === orbit)!.name);
+    const title = station?.name ?? (lecture ? t(`Lecture ${lecture.lecture}`, `Лекция ${lecture.lecture}`) : route.drawer === 'notes' ? t('About the lab', 'О лаборатории') : route.drawer === 'record' ? t('Sample record', 'Журнал выборки') : route.drawer === 'lectures' ? t('Lectures', 'Лекции') : orbits.find(o => o.id === orbit)!.name);
     document.title = title + ' · STATUM LAB';
   }, [station, lecture, route.drawer, orbit, lang]);
 
@@ -134,10 +152,13 @@ function StationApp() {
       {backHash && <a className="dock-back" href={backHash}>{t(`← Back to lecture ${back!.n}, step ${back!.step}`, `← Назад к лекции ${back!.n}, шаг ${back!.step}`)}</a>}</>;
     overlay = (
       <SceneDock key={station.id} title={station.name} eyebrow={<><i /> {t('STATION · ORBIT', 'СТАНЦИЯ · ОРБИТА')} {orbits.find(o => o.id === station.orbit)!.numeral}</>} lead={lead} onClose={close} testId="station-dock">
-        {station.kind === 'kernel' ? (
+        <Suspense fallback={null}>{station.kind === 'kernel' ? (
           <KernelStation station={station} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps}
             onState={(seed, params, texts, snaps) => {
               // Replace, not push: autoplay draws must not flood the back button, and no hashchange re-mounts the station.
+              // A result that lands after the address has moved on (the way back to the lecture was followed while the
+              // lazily loaded station was still running) must not pull the address back to the station.
+              if (!isStationOpen(window.location.hash, station.id)) return;
               const hash = stationHash(station.id, seed, params, back, texts, snaps);
               if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
             }} />
@@ -145,25 +166,25 @@ function StationApp() {
           <MethodPreview id={station.module} activeSettings={legacy}
             lastResult={pinned(route) ? undefined : results[station.module]}
             onComplete={result => complete(station.module, result)} />
-        )}
+        )}</Suspense>
       </SceneDock>
     );
   } else if (lecture && route.lecture) {
     overlay = (
       <SceneDock key="lecture" className={`scene-dock--lecture${lecture.story ? ' scene-dock--story' : ''}`} title={lectureText(lecture.lecture, lecture.title)} testId="lecture-dock"
         eyebrow={<><i /> {t('LECTURE', 'ЛЕКЦИЯ')} {lecture.lecture}{lecture.status !== 'ready' ? t(' · DRAFT SCRIPT', ' · ЧЕРНОВИК СЦЕНАРИЯ') : ''}</>} onClose={close}>
-        <LecturePlayer lecture={lecture} step={route.lecture.step} present={route.present} />
+        <Suspense fallback={null}><LecturePlayer lecture={lecture} step={route.lecture.step} present={route.present} /></Suspense>
       </SceneDock>
     );
   } else if (route.drawer === 'lectures') {
     overlay = (
       <SceneDock key="lectures" side="end" title={t('Lectures', 'Лекции')} lead={t('Walk through a lecture step by step and open its experiments.', 'Пройдите лекцию шаг за шагом и откройте её эксперименты.')} onClose={close} testId="drawer-lectures">
-        <LectureList />
+        <Suspense fallback={null}><LectureList /></Suspense>
       </SceneDock>
     );
   } else if (route.drawer) {
     overlay = (
-      <SceneDock key={route.drawer} side="end" title={route.drawer === 'notes' ? t('Lab notes', 'Заметки') : t('Sample record', 'Журнал выборки')} onClose={close} testId={`drawer-${route.drawer}`}>
+      <SceneDock key={route.drawer} side="end" title={route.drawer === 'notes' ? t('About the lab', 'О лаборатории') : t('Sample record', 'Журнал выборки')} onClose={close} testId={`drawer-${route.drawer}`}>
         {route.drawer === 'notes' ? <LabNotesContent /> : <SampleRecord settings={settings} />}
       </SceneDock>
     );

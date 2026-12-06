@@ -4,6 +4,7 @@ import { t, useLang } from '../i18n';
 import { project } from './surface-math.mjs';
 import { useStationReducedMotion } from '../motion-preference';
 import type { Board as Data } from './kernel-contract';
+import { BoardOutcome } from './outcome-icon';
 
 /**
  * #90: the throws themselves. Buffon's needles fall onto ruled lines `d` apart and light up when they cross one;
@@ -13,13 +14,13 @@ import type { Board as Data } from './kernel-contract';
 const S = 100; // view units per board unit
 const fmt = (v: number) => String(Number(v.toPrecision(3))).replace('.', t('.', ','));
 
-export function Board({ board, drawKey, onFocusLine }: { board: Data; drawKey: number; onFocusLine?: (line: number | null) => void }) {
+export function Board({ board, drawKey, playing, onFocusLine }: { board: Data; drawKey: number; playing?: boolean; onFocusLine?: (line: number | null) => void }) {
   useLang();
   const reduced = useStationReducedMotion();
   if (board.kind === 'chords') return <Chords board={board} drawKey={drawKey} reduced={reduced} onFocusLine={onFocusLine} />;
-  if (board.kind === 'segment') return <Segment board={board} drawKey={drawKey} reduced={reduced} />;
-  if (board.kind === 'cube') return <Cube board={board} drawKey={drawKey} reduced={reduced} />;
-  return board.kind === 'needles' ? <Needles board={board} drawKey={drawKey} reduced={reduced} /> : <Darts board={board} drawKey={drawKey} reduced={reduced} />;
+  if (board.kind === 'segment') return <Segment board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
+  if (board.kind === 'cube') return <Cube board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
+  return board.kind === 'needles' ? <Needles board={board} drawKey={drawKey} reduced={reduced} /> : <Darts board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
 }
 
 /**
@@ -102,7 +103,7 @@ function Needles({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'ne
   );
 }
 
-function Darts({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'region' }>; drawKey: number; reduced: boolean }) {
+function Darts({ board, drawKey, reduced, playing }: { board: Extract<Data, { kind: 'region' }>; drawKey: number; reduced: boolean; playing?: boolean }) {
   const { runs, darts, hits } = board;
   const W = 300, inside = hits.filter(Boolean).length;
   return (
@@ -110,6 +111,7 @@ function Darts({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'regi
       <figcaption className="board-head">
         <b>{t('Darts in the unit square', 'Дротики в единичном квадрате')}</b>
         <span className="board-count" data-count={inside}>{t(`${inside} of the first ${darts.length} land in A`, `${inside} из первых ${darts.length} попали в A`)}</span>
+        <BoardOutcome board={board} drawKey={drawKey} playing={playing} />
       </figcaption>
       <svg viewBox={`-14 -8 ${W + 22} ${W + 28}`} role="img"
         aria-label={t(`The region A shaded in the unit square; ${inside} of ${darts.length} darts land in it`, `Область A закрашена в единичном квадрате; в неё попали ${inside} из ${darts.length} дротиков`)}>
@@ -129,7 +131,7 @@ function Darts({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'regi
 }
 
 /** #119: points thrown into [0, 1]; the region A is shaded, hits lit. Height only spreads the marks so they can be seen. */
-function Segment({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'segment' }>; drawKey: number; reduced: boolean }) {
+function Segment({ board, drawKey, reduced, playing }: { board: Extract<Data, { kind: 'segment' }>; drawKey: number; reduced: boolean; playing?: boolean }) {
   const { intervals, darts, hits } = board;
   const W = 600, H = 70, inside = hits.filter(Boolean).length;
   return (
@@ -137,6 +139,7 @@ function Segment({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'se
       <figcaption className="board-head">
         <b>{t('Points on the segment [0, 1]', 'Точки на отрезке [0, 1]')}</b>
         <span className="board-count" data-count={inside}>{t(`${inside} of the first ${darts.length} land in A`, `${inside} из первых ${darts.length} попали в A`)}</span>
+        <BoardOutcome board={board} drawKey={drawKey} playing={playing} />
       </figcaption>
       <svg viewBox={`-12 -6 ${W + 24} ${H + 34}`} role="img"
         aria-label={t(`The region A shaded on the segment from 0 to 1; ${inside} of ${darts.length} points land in it`, `Область A закрашена на отрезке от 0 до 1; в неё попали ${inside} из ${darts.length} точек`)}>
@@ -164,7 +167,7 @@ function Segment({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'se
  */
 const CUBE_EDGES: [number, number][] = [[0, 1], [1, 3], [3, 2], [2, 0], [4, 5], [5, 7], [7, 6], [6, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
 const CUBE_VIEW = { cx: 170, cy: 165, scale: 76 };
-function Cube({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'cube' }>; drawKey: number; reduced: boolean }) {
+function Cube({ board, drawKey, reduced, playing }: { board: Extract<Data, { kind: 'cube' }>; drawKey: number; reduced: boolean; playing?: boolean }) {
   const { darts, hits } = board;
   const [view, setView] = useState({ yaw: -0.7, pitch: 0.42 });
   const [held, setHeld] = useState(false);
@@ -256,6 +259,7 @@ function Cube({ board, drawKey, reduced }: { board: Extract<Data, { kind: 'cube'
       <figcaption className="board-head">
         <b>{t('Points in the unit cube', 'Точки в единичном кубе')}</b>
         <span className="board-count" data-count={inside}>{t(`${inside} of the first ${darts.length} land in A`, `${inside} из первых ${darts.length} попали в A`)}</span>
+        <BoardOutcome board={board} drawKey={drawKey} playing={playing} />
       </figcaption>
       <svg ref={svgRef} viewBox="0 0 340 330" role="img" tabIndex={0} data-yaw={view.yaw.toFixed(3)}
         aria-label={t(`Points in the unit cube, ${inside} of ${darts.length} inside A and lit; drag or use the arrow keys to turn it`, `Точки в единичном кубе, ${inside} из ${darts.length} внутри A и подсвечены; поворачивайте перетаскиванием или стрелками`)}

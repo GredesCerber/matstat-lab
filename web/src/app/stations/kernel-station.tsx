@@ -3,7 +3,7 @@ import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'luci
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
-import { choicesOf, grownSize, GROWTH, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
+import { choicesOf, grownSize, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
 import type { KernelStation as KernelStationInfo } from './catalog';
@@ -18,6 +18,7 @@ import { Constructions } from './constructions';
 import { Board } from './board';
 import { EventSquare } from './event-square';
 import { BayesTree } from './bayes-tree';
+import { UrnDraw } from './urn-draw';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
@@ -27,9 +28,7 @@ import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNA
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
-const sources = import.meta.glob('../kernels/*/kernel.mjs');
-const keyFor = (kernel: string) => `../kernels/${kernel}/kernel.mjs`;
-export const kernelAvailable = (kernel: string) => keyFor(kernel) in sources;
+import { kernelAvailable, keyFor, sources } from './kernel-sources';
 
 const formats = new Map<string, Intl.NumberFormat>();
 const format = (v: number) => {
@@ -60,6 +59,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     board: r.board,
     square: r.square,
     tree: r.tree,
+    urn: r.urn,
     phasor: r.phasor,
     machine: r.machine,
     meet: r.meet && {
@@ -197,7 +197,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, phasor: out.phasor, machine: out.machine, meet: out.meet };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -328,9 +328,11 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     : growing && size ? t(`Growing the sample · ${sizeName} ${fmtInt(job.params[size.key])} of ${fmtInt(params[size.key])}`, `Выборка растёт · ${sizeName} ${fmtInt(job.params[size.key])} из ${fmtInt(params[size.key])}`)
     : t(`${playing ? 'Live' : 'Stopped'} · draw ${draws + 1} · seed ${seed}`, `${playing ? 'Идёт' : 'Остановлено'} · прогон ${draws + 1} · зерно ${seed}`);
 
-  const instrument = INSTRUMENT.has(station.id);
+  // every kernel station uses the instrument layout: results first, model controls in the rail, tools folded
+  const instrument = true;
   const wide = useWide();
   const onView = view && !('error' in view) ? view : null;
+  const drawFirst = Boolean(onView?.urn || onView?.tree?.observe?.seq.length);
   // the density and the distribution function side by side (see scene.css): narrower drawings keep their labels legible
   const paired = instrument && wide && !!onView?.linked;
   const seedField = <SeedField seed={seed} onSeed={(v) => { setSeed(v); setDraws(0); }} />;
@@ -359,19 +361,21 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {!view ? (
         <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
       ) : 'error' in view ? (
-        <p className="station-status" role="alert">{t('The kernel rejected these parameters: ', 'Ядро отклонило эти параметры: ')}{view.error}</p>
+        <p className="station-status" role="alert">{t('The kernel rejected these parameters: ', 'Ядро отклонило эти параметры: ')}{kernelText(station.kernel, view.error)}</p>
       ) : (
         <>
-          {!instrument && formula}
+          {!instrument && !drawFirst && formula}
           {view.meet && <MeetStrip meet={view.meet} onFocus={setSeriesFocus} />}
           {view.beam && <Beam beam={view.beam} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.outcomes && outcome?.ok && <OutcomeFlight outcomes={view.outcomes} drawKey={outcome.job.seed} />}
           {view.space && outcome?.ok && <OutcomeSpace space={view.space} drawKey={outcome.job.seed} />}
           {view.constructions && outcome?.ok && <Constructions data={view.constructions} drawKey={outcome.job.seed} />}
-          {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} onFocusLine={setLineFocus} />}
+          {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} playing={playing} onFocusLine={setLineFocus} />}
           {view.machine && outcome?.ok && <TrialsMachine machine={view.machine} drawKey={outcome.job.seed} />}
           {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
+          {view.urn && outcome?.ok && <UrnDraw urn={view.urn} drawKey={outcome.job.seed} />}
+          {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}
           {view.series.length > 0 && (
@@ -423,7 +427,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               <Choice key={p.key} id={`p-${p.key}`} title={choice.title} options={choice.options} value={params[p.key]}
                 onChange={(v) => setParams({ ...params, [p.key]: v })} />
             ) : (
-              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={show(params[p.key])}
+              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={isAutoZero(p, params[p.key]) ? t('auto', 'авто') : show(params[p.key])}
                 min={p.min} max={p.max} step={p.step} onChange={(v) => setParams({ ...params, [p.key]: v })} />
             );
           })}
@@ -433,7 +437,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               onChange={(v) => setTexts((x) => ({ ...x, [p.key]: v }))} />
           ))}
           {!instrument && seedField}
-          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 20 000 · 1/3 · π/4.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 20 000 · 1/3 · π/4.')}</p>
+          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 1/3 · π/4. A value outside the slider range is kept at its limit, and the box says so.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 1/3 · π/4. Значение вне диапазона ползунка ограничивается его пределом, и поле сообщает об этом.')}</p>
         </div>
         {instrument && (
           <>
@@ -464,9 +468,6 @@ function useWide() {
     () => false,
   );
 }
-
-/** Stations on the Scientific Instrument layout (#289): results first, model controls next, tools and theory folded. */
-const INSTRUMENT = new Set(['distribution']);
 
 /** A labelled fold for what a first look does not need; it stays in the DOM, so the URL state and keys keep working. */
 function Disclosure({ title, children }: { title: string; children: ReactNode }) {
