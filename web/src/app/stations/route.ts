@@ -1,4 +1,4 @@
-import { findStation, type OrbitId, orbits } from './catalog';
+import { findStation, type OrbitId, orbits } from './catalog.ts';
 
 /**
  * The whole program state lives in the URL hash, so a copied link reopens the same view:
@@ -90,3 +90,5 @@ export function stationHash(id: string, seed?: number | null, params: Record<str
 }
 export const orbitHash = (orbit: OrbitId) => `#orbit/${orbit}`;
 export const lectureHash = ({ n, step, present }: LectureRef) => `#lecture/${n}/${step}${present ? '?present=1' : ''}`;
+/** True when the address `hash` still shows station `id`; false for another station or none. */
+export const isStationOpen = (hash: string, id: string) => parseRoute(hash).station === id;

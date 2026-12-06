@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from 'react';
+import { Fragment, memo, useMemo, type ReactNode } from 'react';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import './math.css';
@@ -20,17 +20,18 @@ function render(tex: string, display: boolean) {
 }
 
 /** One formula typeset as in a textbook. `display` centres it on its own line at a larger size. */
-export function Tex({ tex, display = false, className }: { tex: string; display?: boolean; className?: string }) {
+export const Tex = memo(function Tex({ tex, display = false, className }: { tex: string; display?: boolean; className?: string }) {
   const html = useMemo(() => render(tex, display), [tex, display]);
   const Tag = display ? 'div' : 'span';
   return <Tag className={`tex${display ? ' tex-display' : ''}${className ? ' ' + className : ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
-}
+});
 
-/** Plain text with inline formulas between `$…$` (write `\$` for a dollar sign). Text without `$` renders unchanged. */
-export function MathText({ text }: { text: ReactNode }): ReactNode {
+/** Plain text with inline formulas between `$…$` (write `\$` for a dollar sign). Text without `$` renders unchanged.
+ * Memoized: a chart legend re-renders on every glide step with the same labels. */
+export const MathText = memo(function MathText({ text }: { text: ReactNode }): ReactNode {
   if (typeof text !== 'string' || !text.includes('$')) return text;
   return splitMath(text).map((part, i) => (part.math ? <Tex key={i} tex={part.value} /> : <Fragment key={i}>{part.value}</Fragment>));
-}
+});
 
 /**
  * A text label inside an SVG chart. Labels with `$…$` are typeset in a foreignObject
