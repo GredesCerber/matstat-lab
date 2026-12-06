@@ -107,6 +107,11 @@
   overflow-y: hidden;
   scrollbar-width: none;
 }
+/* #398: a formula too wide even at the smallest fit scrolls, and the strip says so with a visible scroll bar. */
+.live-formula.live-formula--scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--signal) 60%, transparent) transparent;
+}
 .live-formula .katex-display {
   margin: 0.2em 0;
 }
@@ -464,6 +469,11 @@
 }
 .figure-label--end {
   transform: translateX(-100%);
+}
+/* a caption that wraps inside the panel's right third instead of running past its edge (#399) */
+.figure-label.figure-label--wrap {
+  max-width: 34%;
+  white-space: normal;
 }
 .figure-label.is-hot {
   color: var(--signal);
@@ -956,6 +966,34 @@ html[data-present] .story {
   .scientist-cards.is-leaving,
   .scientist-card-more {
     animation: none;
+  }
+}
+
+/* #412: on a phone the scientist cards stop floating over the figure. They sit in the flow under it, at full width,
+   so they cover neither the chart nor its table and their names are not cut. The figure keeps at least 240 px.
+   Placed after the card rules above, which it overrides. */
+@media (max-width: 760px) {
+  .story {
+    grid-template-rows: auto minmax(130px, 1fr) auto;
+  }
+  .story-stage {
+    min-height: min-content;
+  }
+  .story-figure {
+    flex: none;
+    min-height: 240px;
+  }
+  .scientist-cards {
+    position: static;
+    width: auto;
+    margin: 8px 12px 0;
+  }
+  .scientist-card {
+    min-width: 0;
+  }
+  .scientist-card-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 

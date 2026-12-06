@@ -1,4 +1,4 @@
-import { Component, useEffect, useRef, type ReactNode } from 'react';
+import { Component, useEffect, useRef, useState, type ReactNode } from 'react';
 
 /** A failing station must never take the scene down with it. */
 class StationBoundary extends Component<{ children: ReactNode }, { error: string | null }> {
@@ -10,7 +10,7 @@ class StationBoundary extends Component<{ children: ReactNode }, { error: string
     return this.state.error ? <p className="station-status" role="alert">{t('This station failed to render: ', 'Станцию не удалось отрисовать: ')}{this.state.error}</p> : this.props.children;
   }
 }
-import { X } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import { t } from '../i18n';
 
 /**
@@ -38,8 +38,35 @@ export function SceneDock({
   className?: string;
 }) {
   const panel = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // #414: the panel body scrolls, and with no scrollbar cue the content below the edge looks like the end of the panel.
+  const [more, setMore] = useState(false);
   useEffect(() => {
     panel.current?.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    const el = bodyRef.current;
+    if (!el) return;
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4));
+    };
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    // The station swaps its content in after mounting, and charts resize: watch both the box and its content.
+    const resize = new ResizeObserver(check);
+    resize.observe(el);
+    const content = new MutationObserver(check);
+    content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'open', 'hidden'] });
+    window.addEventListener('resize', check);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', check);
+      resize.disconnect();
+      content.disconnect();
+      window.removeEventListener('resize', check);
+    };
   }, []);
   useEffect(() => {
     const dock = panel.current;
@@ -92,7 +119,13 @@ export function SceneDock({
           <X size={17} aria-hidden="true" />
         </button>
       </header>
-      <div className="scene-dock-body"><StationBoundary>{children}</StationBoundary></div>
+      <div ref={bodyRef} className="scene-dock-body"><StationBoundary>{children}</StationBoundary></div>
+      {more && (
+        <div className="scene-dock-cue" data-testid="scene-dock-cue">
+          <span>{t('Scroll down for more', 'Прокрутите вниз')}</span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </div>
+      )}
     </section>
   );
 }

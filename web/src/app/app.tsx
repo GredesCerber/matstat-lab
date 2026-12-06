@@ -133,7 +133,7 @@ function StationApp() {
     return () => window.removeEventListener('storage', synchronize);
   }, []);
   useEffect(() => {
-    const title = station?.name ?? (lecture ? t(`Lecture ${lecture.lecture}`, `Лекция ${lecture.lecture}`) : route.drawer === 'notes' ? t('Lab notes', 'Заметки') : route.drawer === 'record' ? t('Sample record', 'Журнал выборки') : route.drawer === 'lectures' ? t('Lectures', 'Лекции') : orbits.find(o => o.id === orbit)!.name);
+    const title = station?.name ?? (lecture ? t(`Lecture ${lecture.lecture}`, `Лекция ${lecture.lecture}`) : route.drawer === 'notes' ? t('About the lab', 'О лаборатории') : route.drawer === 'record' ? t('Sample record', 'Журнал выборки') : route.drawer === 'lectures' ? t('Lectures', 'Лекции') : orbits.find(o => o.id === orbit)!.name);
     document.title = title + ' · STATUM LAB';
   }, [station, lecture, route.drawer, orbit, lang]);
 
@@ -172,7 +172,8 @@ function StationApp() {
   } else if (lecture && route.lecture) {
     overlay = (
       <SceneDock key="lecture" className={`scene-dock--lecture${lecture.story ? ' scene-dock--story' : ''}`} title={lectureText(lecture.lecture, lecture.title)} testId="lecture-dock"
-        eyebrow={<><i /> {t('LECTURE', 'ЛЕКЦИЯ')} {lecture.lecture}{lecture.status !== 'ready' ? t(' · DRAFT SCRIPT', ' · ЧЕРНОВИК СЦЕНАРИЯ') : ''}</>} onClose={close}>
+        eyebrow={<><i /> {t('LECTURE', 'ЛЕКЦИЯ')} {lecture.lecture}{lecture.status !== 'ready' ? t(' · DRAFT', ' · ЧЕРНОВИК') : ''}</>}
+        lead={lecture.status !== 'ready' ? t('Draft: this lecture is being revised, so its text may change.', 'Черновик: лекция дорабатывается, текст может измениться.') : undefined} onClose={close}>
         <Suspense fallback={null}><LecturePlayer lecture={lecture} step={route.lecture.step} present={route.present} /></Suspense>
       </SceneDock>
     );
@@ -184,7 +185,7 @@ function StationApp() {
     );
   } else if (route.drawer) {
     overlay = (
-      <SceneDock key={route.drawer} side="end" title={route.drawer === 'notes' ? t('Lab notes', 'Заметки') : t('Sample record', 'Журнал выборки')} onClose={close} testId={`drawer-${route.drawer}`}>
+      <SceneDock key={route.drawer} side="end" title={route.drawer === 'notes' ? t('About the lab', 'О лаборатории') : t('Sample record', 'Журнал выборки')} onClose={close} testId={`drawer-${route.drawer}`}>
         {route.drawer === 'notes' ? <LabNotesContent /> : <SampleRecord settings={settings} />}
       </SceneDock>
     );
