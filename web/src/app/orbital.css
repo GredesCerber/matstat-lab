@@ -407,14 +407,22 @@
   color: #aaa;
   font-size: 12px;
 }
-.orbit-console .session-source {
+.orbit-console .session-source,
+.orbit-console .orbit-console-note {
   cursor: help;
 }
-.orbit-console .session-source:focus-visible {
+.orbit-console .session-source:focus-visible,
+.orbit-console .orbit-console-note:focus-visible {
   outline: 1px solid var(--signal);
   outline-offset: 3px;
 }
 /* #348: one plain line on what the active sample is and which stations read it. */
+/* Below a wide laptop the sample note takes the decorative formula's place, so the bar keeps to one row. */
+@media (max-width: 1279px) {
+  .orbit-console .orbit-formula {
+    display: none;
+  }
+}
 .orbit-console-note {
   flex: 1 1 260px;
   min-width: 0;

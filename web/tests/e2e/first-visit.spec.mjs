@@ -134,3 +134,23 @@ test('opening an action in a new tab keeps the strip in this one', async ({ page
   await expect(strip(page)).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), flag)).toBeNull();
 });
+
+// The strip and the sample-bar note (#348) share the home with the station cards: on a small laptop and a tablet the
+// bar keeps to one row below the lowest card.
+for (const size of [{ viewport: { width: 1024, height: 768 } }, { viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true }]) {
+  test.describe(`sample bar at ${size.viewport.width}×${size.viewport.height}`, () => {
+    test.use(size);
+    for (const lang of ['ru', 'en']) {
+      test(`(${lang}) the sample bar stays below the station cards`, async ({ page }) => {
+        await page.addInitScript((value) => localStorage.setItem('statum-lab:lang', value), lang);
+        await page.goto('/#orbit/variables');
+        await expect(page.locator('.orbit-console-note')).toBeVisible();
+        const bar = await page.locator('.orbit-console').boundingBox();
+        for (const card of await page.locator('.orbit-node').all()) {
+          const box = await card.boundingBox();
+          expect(box.y + box.height, 'card above the sample bar').toBeLessThanOrEqual(bar.y);
+        }
+      });
+    }
+  });
+}

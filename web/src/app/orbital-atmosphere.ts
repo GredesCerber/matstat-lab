@@ -1,4 +1,4 @@
-type Scene = { x: number; y: number; radius: number; width: number; height: number; time: number };
+type Scene = { x: number; y: number; radius: number; width: number; height: number; time: number; dpr: number };
 type Point = { x: number; y: number; depth: number };
 
 const turn = Math.PI * 2;
@@ -73,20 +73,77 @@ function orbitPoint(s: Scene, node: (typeof craft)[number], angle: number): Poin
   };
 }
 
-/** #195: the width of an ASCII-art row depends only on the font; measured once per font, not every frame. */
-const widths = new Map<string, number>();
-function artWidthOf(ctx: CanvasRenderingContext2D, row: string, font: string) {
-  const key = font + '|' + row;
-  let w = widths.get(key);
-  if (w === undefined) {
-    w = ctx.measureText(row).width;
-    widths.set(key, w);
-  }
-  return w;
+/**
+ * A `ctx.font` set on a canvas that is in the page resolves against the document's style, so setting it every frame
+ * forces a style recalculation whenever anything else on the page changed (an open station repaints its chart many times
+ * a second). The satellites' art never changes: each is drawn once per font,
+ * size and pixel ratio into an off-page sprite, and a frame only copies that bitmap.
+ */
+/** `inner` is a width the drawing needs to place things beside the sprite (the art alone, without the box margin). */
+export type Sprite = { image: CanvasImageSource; width: number; height: number; inner: number };
+const sprites = new Map<string, Sprite>();
+/** More than the scene ever needs at once (two globes of different pixel ratios, a few sizes each): past it, start over. */
+const MAX_SPRITES = 48;
+function dropSprites() {
+  for (const s of sprites.values()) if ('close' in s.image) s.image.close();
+  sprites.clear();
+}
+// A sprite drawn before the web font arrived used the fallback face: draw it again once the fonts have loaded.
+if (typeof document !== 'undefined') document.fonts?.addEventListener?.('loadingdone', dropSprites);
+export function sprite(
+  key: string,
+  dpr: number,
+  measure: (ctx: CanvasRenderingContext2D) => { width: number; height: number; inner?: number },
+  draw: (ctx: CanvasRenderingContext2D) => void,
+): Sprite {
+  // Each canvas has its own pixel ratio (it is capped in pixels, so it changes with the canvas's size): the ratio is part of
+  // the key, so two globes on one page share the cache instead of evicting each other's bitmaps every frame.
+  const id = dpr + '|' + key;
+  const hit = sprites.get(id);
+  if (hit) return hit;
+  if (sprites.size >= MAX_SPRITES) dropSprites();
+  const canvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(1, 1) : document.createElement('canvas');
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D;
+  const { width, height, inner = width } = measure(ctx);
+  canvas.width = Math.max(1, Math.ceil(width * dpr));
+  canvas.height = Math.max(1, Math.ceil(height * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw(ctx);
+  // An ImageBitmap is immutable, so it is uploaded once instead of on every copy.
+  const image = canvas instanceof HTMLCanvasElement ? canvas : canvas.transferToImageBitmap();
+  const made = { image, width: canvas.width / dpr, height: canvas.height / dpr, inner };
+  sprites.set(id, made);
+  return made;
+}
+
+/** One satellite's art in its dark box (2 px margin left and right, 1 px above). No call sign is drawn. */
+function craftSprite(node: (typeof craft)[number], font: number, dpr: number) {
+  const spacing = font * 0.99;
+  const face = '500 ' + font + 'px "IBM Plex Mono", monospace';
+  const artHeight = node.art.length * spacing;
+  let artWidth = 0;
+  return sprite(
+    `craft|${node.art.join('|')}|${font}`,
+    dpr,
+    (ctx) => {
+      ctx.font = face;
+      artWidth = ctx.measureText(node.art[0]).width;
+      return { width: artWidth + 4, height: artHeight + 2, inner: artWidth };
+    },
+    (ctx) => {
+      ctx.font = face;
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#090909c7';
+      ctx.fillRect(0, 0, artWidth + 4, artHeight + 2);
+      ctx.fillStyle = '#e6e6e6';
+      node.art.forEach((row, i) => ctx.fillText(row, 2, 1 + i * spacing));
+    },
+  );
 }
 
 export function drawSatellites(ctx: CanvasRenderingContext2D, scene: Scene, front: boolean) {
-  const { radius, width, height, time } = scene;
+  const { radius, width, height, time, dpr } = scene;
+  const snap = (v: number) => Math.round(v * dpr) / dpr;
   ctx.save();
   for (const node of craft) {
     const phase = node.phase + time * node.rate;
@@ -113,17 +170,12 @@ export function drawSatellites(ctx: CanvasRenderingContext2D, scene: Scene, fron
     }
     ctx.globalAlpha = 1;
     const font = radius > 180 ? 9.5 : 6.8;
-    const spacing = font * 0.99;
-    ctx.font = '500 ' + font + 'px "IBM Plex Mono", monospace';
-    ctx.textBaseline = 'top';
-    const artWidth = artWidthOf(ctx, node.art[0], ctx.font);
-    const artHeight = node.art.length * spacing;
-    const x = Math.max(3, Math.min(width - artWidth - 4, spacecraft.x - artWidth / 2));
-    const y = Math.max(3, Math.min(height - artHeight - 14, spacecraft.y - artHeight / 2));
-    ctx.fillStyle = '#090909c7';
-    ctx.fillRect(x - 2, y - 1, artWidth + 4, artHeight + 2);
-    ctx.fillStyle = '#e6e6e6';
-    node.art.forEach((row, i) => ctx.fillText(row, x, y + i * spacing));
+    const art = craftSprite(node, font, dpr);
+    const artWidth = art.inner,
+      artHeight = node.art.length * font * 0.99;
+    const x = snap(Math.max(3, Math.min(width - artWidth - 4, spacecraft.x - artWidth / 2)));
+    const y = snap(Math.max(3, Math.min(height - artHeight - 14, spacecraft.y - artHeight / 2)));
+    ctx.drawImage(art.image, x - 2, y - 1, art.width, art.height);
     ctx.fillStyle = '#f6f6f6';
     const lamp = 0.55 + 0.45 * Math.sin(time * 2 + node.phase);
     ctx.globalAlpha = 0.36 + lamp * 0.64;

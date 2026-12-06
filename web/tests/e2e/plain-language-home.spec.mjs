@@ -69,6 +69,10 @@ test('the active-sample bar says what the sample is and which stations use it, a
   // The one visible station that reads the shared sample, and the sample record drawer.
   await expect(note).toContainText('Convergence');
   await expect(note).toContainText('Sample record');
+  // The longer story sits in the note's description, reachable by keyboard and screen readers, not only on hover.
+  await expect(note).toHaveAccessibleDescription(/Use Active Sample/);
+  await note.focus();
+  await expect(note).toBeFocused();
   // The bar keeps the numbers it names: n and the seed.
   const seed = page.locator('.orbit-console .session-source');
   await expect(seed).toContainText('2048');
