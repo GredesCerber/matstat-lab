@@ -32,6 +32,8 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
   const box = useRef<HTMLDivElement>(null);
   const [hint, setHint] = useState<Hint | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
+  // focus goes back to the value after an editor closes; a pending frame must not steal it from a newer editor
+  const refocus = useRef(0);
   const digits = useMemo(() => {
     const d: Record<string, number> = {};
     for (const [k, v] of Object.entries(vars)) if (v.digits != null) d[k] = v.digits;
@@ -85,6 +87,7 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
     const key = el.dataset.v!;
     if (el.dataset.role !== 'edit' || !params[key]) return;
     const p = place(el);
+    cancelAnimationFrame(refocus.current);
     setHint(null);
     setEditing({ key, x: p.left, y: p.bottom, w: Math.max(p.w, 48), text: text ?? String(values[key]) });
   };
@@ -145,7 +148,8 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
             const key = editing.key;
             setEditing(null);
             if (v != null) onChange(key, v);
-            requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-v="${key}"][data-role="edit"]`)?.focus());
+            cancelAnimationFrame(refocus.current);
+            refocus.current = requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-v="${key}"][data-role="edit"]`)?.focus());
           }}
         />
       )}
