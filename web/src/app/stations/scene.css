@@ -52,7 +52,7 @@ html:has(.orbital-lab) body {
   gap: clamp(10px, 1.7vw, 30px) !important;
 }
 .orbit-switch a b {
-  font: 500 10px var(--mono);
+  font: 500 12px var(--mono);
   color: var(--quiet);
   margin-right: 6px;
   letter-spacing: 0.06em;
@@ -84,7 +84,7 @@ html:has(.orbital-lab) body {
   padding: 0 6px;
   border: 1px solid #ffffff1f;
   border-radius: 999px;
-  font: 500 10px var(--mono);
+  font: 500 12px var(--mono);
   letter-spacing: 0.08em;
   color: var(--quiet);
 }
@@ -203,7 +203,7 @@ html:has(.orbital-lab) body {
 }
 .scene-dock-head .edition {
   margin: 0 0 4px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 .scene-dock-head h2 {
@@ -221,10 +221,13 @@ html:has(.orbital-lab) body {
   line-height: 1.45;
   text-wrap: pretty;
 }
+.scene-dock-lead .tex .katex {
+  font-size: 1.32em;
+}
 .dock-lecture {
   margin-left: 6px;
   color: var(--signal);
-  font: 10px var(--mono);
+  font: 12px var(--mono);
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -373,8 +376,11 @@ html:has(.orbital-lab) body {
   width: 100%;
   margin-top: 12px;
   border-collapse: collapse;
-  font: 12px var(--mono);
+  font: 14px var(--mono);
   font-variant-numeric: tabular-nums;
+}
+.readouts .tex .katex {
+  font-size: 1.17em;
 }
 .readouts :is(th, td) {
   padding: 6px 8px;
@@ -388,14 +394,14 @@ html:has(.orbital-lab) body {
 }
 .readouts thead th {
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .readouts tbody th small {
   display: block;
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 12px;
 }
 .station-notes p {
   color: #bdbdbd;
@@ -568,8 +574,11 @@ html:has(.orbital-lab) body {
   display: block;
   width: 100%;
   height: auto;
-  font: 10.5px var(--mono);
+  font: 11px var(--mono);
   font-variant-numeric: tabular-nums;
+}
+.chart .svg-math-box {
+  font-size: 14.2px;
 }
 .chart-grid line {
   stroke: #232323;
@@ -675,7 +684,10 @@ html:has(.orbital-lab) body {
   gap: 6px 16px;
   margin-top: 6px;
   color: #a8a8a8;
-  font: 10.5px var(--mono);
+  font: 14px var(--mono);
+}
+.chart figcaption .tex .katex {
+  font-size: 1.17em;
 }
 .chart-key i {
   display: inline-block;
@@ -793,7 +805,7 @@ html:has(.orbital-lab) body {
     font-size: clamp(13px, 1.1vw, 16px);
   }
   .orbital-lab .orbit-preview-meta > span {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #b4b4b4;
   }
   .orbital-lab .orbit-preview-value {
@@ -805,7 +817,7 @@ html:has(.orbital-lab) body {
     color: #e2e2e2;
   }
   .orbital-lab .orbit-preview-provenance {
-    font-size: 10px;
+    font-size: 12px;
     color: #b9b9b9;
   }
   .orbital-lab .orbit-console {
@@ -1044,13 +1056,13 @@ html:has(.orbital-lab) body {
   align-items: center;
   gap: 8px;
   color: var(--quiet);
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .autoplay-status kbd {
   margin-left: auto;
-  font: 10px var(--mono);
-  color: #707070;
+  font: 12px var(--mono);
+  color: var(--grey);
   border: 1px solid var(--faint);
   padding: 1px 5px;
 }
@@ -1096,8 +1108,8 @@ html:has(.orbital-lab) body {
 }
 .parameter-hint {
   margin: 4px 0 0;
-  color: #777;
-  font: 11px/1.5 var(--mono);
+  color: #969696;
+  font: 12px/1.5 var(--mono);
 }
 
 /* Named choices as chips. */
@@ -2611,7 +2623,7 @@ html:has(.orbital-lab) body {
 }
 .meet-kind {
   color: var(--quiet);
-  font: 10.5px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }

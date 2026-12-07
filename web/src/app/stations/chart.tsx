@@ -1,4 +1,4 @@
-import { useId, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MathText, SvgMathText, mathToPlain } from '../math';
 import type { Series } from './kernel-contract';
 import { lerp, lerpArray } from './surface-math.mjs';
@@ -87,20 +87,40 @@ export function Chart({
   xLabel?: string;
   yLabel?: string;
   height?: number;
-  /** The drawing width in SVG units; a chart in a half-width column uses less, so its labels keep their size. */
+  /** Maximum drawing width in SVG units; a chart uses the available width up to this limit so labels keep their size. */
   width?: number;
   domain?: { x?: [number, number]; y?: [number, number] };
   /** A series id to light; the others dim while it is set (#128). */
   focus?: string | null;
 }) {
   const clip = useId();
+  const figureRef = useRef<HTMLElement>(null);
+  const [drawingWidth, setDrawingWidth] = useState(width);
   const dx0 = domain?.x?.[0], dx1 = domain?.x?.[1], dy0 = domain?.y?.[0], dy1 = domain?.y?.[1];
   const target = useMemo<Frame>(
     () => ({ series, ext: extents(series, dx0 == null || dx1 == null ? undefined : [dx0, dx1], dy0 == null || dy1 == null ? undefined : [dy0, dy1]) }),
     [series, dx0, dx1, dy0, dy1],
   );
   const shown = useTween(target, mixFrame);
-  const W = width, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 42 : 28;
+  const hasData = Boolean(shown.ext);
+  useEffect(() => {
+    const figure = figureRef.current;
+    if (!hasData || !figure || typeof ResizeObserver === 'undefined') return;
+
+    const updateWidth = (availableWidth: number) => {
+      if (!(availableWidth > 0)) return;
+      const nextWidth = Math.min(width, Math.floor(availableWidth));
+      setDrawingWidth((currentWidth) => currentWidth === nextWidth ? currentWidth : nextWidth);
+    };
+    updateWidth(figure.getBoundingClientRect().width);
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) updateWidth(entry.contentRect.width);
+    });
+    observer.observe(figure);
+    return () => observer.disconnect();
+  }, [hasData, width]);
+  const W = drawingWidth, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 42 : 28;
   const finite = (v: number) => Number.isFinite(v);
   if (!shown.ext) return <p className="chart-empty">{t('No data to plot yet.', 'Данных для графика пока нет.')}</p>;
   const [x0, x1, y0, y1] = shown.ext;
@@ -122,7 +142,7 @@ export function Chart({
   const base = sy(Math.max(y0, Math.min(0, y1)));
   const label = series.map((s) => mathToPlain(s.label ?? s.id)).join(', ');
   return (
-    <figure className="chart">
+    <figure className="chart" ref={figureRef}>
       <svg viewBox={`0 0 ${W} ${H}`} data-focus={focus && series.some((s) => s.id === focus) ? focus : undefined} role="img" aria-label={`${label}${xLabel ? t(` against ${mathToPlain(xLabel)}`, ` по оси ${mathToPlain(xLabel)}`) : ''}`}>
         <defs>
           <clipPath id={clip}>
