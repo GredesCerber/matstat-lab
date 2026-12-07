@@ -1,10 +1,11 @@
+import { decodeDescriptor, encodeDescriptor, type Descriptor } from './stations/carried-descriptor.mjs';
 import '@fontsource-variable/space-grotesk';
 import { MathText } from './math';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import './style.css';
 import './i18n-tables';
-import { lazy, StrictMode, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, StrictMode, Suspense, useCallback, useEffect, useState, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MotionConfig } from 'motion/react';
 import { Observatory, SampleRecord } from './observatory';
@@ -76,6 +77,9 @@ const readOrbit = (): OrbitId => {
 /** The program: one scene. The URL hash decides which orbit is shown and what is open inside the scene. */
 function StationApp() {
   const lang = useLang();
+  const [carried, setCarried] = useState<Descriptor | null>(() => decodeDescriptor(new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('carried') ?? ''));
+  const carriedRef = useRef(carried);
+  carriedRef.current = carried;
   const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
   const [orbit, setOrbit] = useState<OrbitId>(() => {
     const station = route.station ? findStation(route.station) : null;
@@ -101,6 +105,10 @@ function StationApp() {
   }, [complete]);
   useEffect(() => {
     const navigate = () => {
+      const raw = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('carried');
+      const nextCarried = raw ? decodeDescriptor(raw) : carriedRef.current;
+      setCarried(nextCarried);
+      if (nextCarried && !raw) { const hash = window.location.hash; window.history.replaceState(window.history.state, '', hash + (hash.includes('?') ? '&' : '?') + 'carried=' + encodeURIComponent(encodeDescriptor(nextCarried))); }
       const next = parseRoute(window.location.hash);
       setRoute(next);
       const s = next.station ? findStation(next.station) : null;
@@ -137,6 +145,13 @@ function StationApp() {
     document.title = title + ' · STATUM LAB';
   }, [station, lecture, route.drawer, orbit, lang]);
 
+  useEffect(() => {
+    const hash = window.location.hash; const [path, query = ''] = hash.split('?'); const q = new URLSearchParams(query);
+    if (carried) q.set('carried', encodeDescriptor(carried)); else q.delete('carried');
+    const next = path + (q.toString() ? '?' + q.toString() : '');
+    if (hash !== next) window.history.replaceState(window.history.state, '', next);
+  }, [carried]);
+
   const backHash = back ? lectureHash(back) : null;
   const close = useCallback(() => {
     // A station opened from a lecture step closes back to that step. Read the live address, not the
@@ -145,6 +160,8 @@ function StationApp() {
     window.location.hash = live.back ? lectureHash({ ...live.back, present: live.present }) : orbitHash(orbit);
   }, [orbit]);
 
+  const chip = carried && <div className="carried-chip" data-testid="carried-chip"><span>{t('Carried sample', 'Перенесённая выборка')} · n = {carried.n} · {['N(1, 1)', 'U(1−√3, 1+√3)', 'Exp(1)', t('typed law', 'свой закон')][carried.law]} · {t('seed', 'зерно')} {carried.seed}</span> <button onClick={() => setCarried(null)} aria-label={t('Dismiss carried sample', 'Убрать перенесённую выборку')}>×</button></div>;
+
   let overlay = null;
   if (station) {
     const legacy = route.seed == null && !pinned(route) ? settings : legacySettings(settings, route.seed, route.params);
@@ -152,14 +169,16 @@ function StationApp() {
       {backHash && <a className="dock-back" href={backHash}>{t(`← Back to lecture ${back!.n}, step ${back!.step}`, `← Назад к лекции ${back!.n}, шаг ${back!.step}`)}</a>}</>;
     overlay = (
       <SceneDock key={station.id} title={station.name} eyebrow={<><i /> {t('STATION · ORBIT', 'СТАНЦИЯ · ОРБИТА')} {orbits.find(o => o.id === station.orbit)!.numeral}</>} lead={lead} onClose={close} testId="station-dock">
+        {chip}
         <Suspense fallback={null}>{station.kind === 'kernel' ? (
-          <KernelStation station={station} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps}
+          <KernelStation station={station} carried={carried} onCarry={setCarried} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps}
             onState={(seed, params, texts, snaps) => {
               // Replace, not push: autoplay draws must not flood the back button, and no hashchange re-mounts the station.
               // A result that lands after the address has moved on (the way back to the lecture was followed while the
               // lazily loaded station was still running) must not pull the address back to the station.
               if (!isStationOpen(window.location.hash, station.id)) return;
-              const hash = stationHash(station.id, seed, params, back, texts, snaps);
+              const baseHash = stationHash(station.id, seed, params, back, texts, snaps);
+              const hash = carriedRef.current ? baseHash + (baseHash.includes('?') ? '&' : '?') + 'carried=' + encodeURIComponent(encodeDescriptor(carriedRef.current)) : baseHash;
               if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
             }} />
         ) : (
@@ -190,8 +209,8 @@ function StationApp() {
       </SceneDock>
     );
   }
-  return <Observatory settings={settings} orbit={orbit} openStation={station?.id ?? null} openKey={station?.id ?? route.drawer} results={results}
-    lastVisited={lastVisited} onSample={completeDistribution} overlay={overlay} ownSample={station?.kind === 'kernel'} />;
+  return <><Observatory settings={settings} orbit={orbit} openStation={station?.id ?? null} openKey={station?.id ?? route.drawer} results={results}
+    lastVisited={lastVisited} onSample={completeDistribution} overlay={overlay} ownSample={station?.kind === 'kernel'} />{!station && chip}</>;
 }
 
 /** Mounts the whole lab (scene, stations, lectures) into `root`; web/src/main.tsx only calls this. */

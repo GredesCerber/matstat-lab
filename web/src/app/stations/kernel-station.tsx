@@ -1,3 +1,5 @@
+import { CarriedInference } from './carried-inference';
+import type { Descriptor } from './carried-sample.mjs';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
@@ -100,9 +102,11 @@ export function KernelStation({
   params,
   texts = NO_TEXTS,
   snaps = NO_SNAPS,
-  onState,
+  onState, carried, onCarry,
 }: {
   station: KernelStationInfo;
+  carried: Descriptor | null;
+  onCarry: (d: Descriptor) => void;
   seed: number;
   params: Record<string, number>;
   texts?: Record<string, string>;
@@ -113,7 +117,7 @@ export function KernelStation({
   if (load.state === 'missing') return <PendingStation station={station} />;
   if (load.state === 'loading') return <p className="station-status" role="status">{t(`Loading the ${station.name} kernel…`, `Загрузка ядра станции «${station.name}»…`)}</p>;
   if (load.state === 'error') return <p className="station-status" role="alert">{t('The kernel failed to load: ', 'Ядро не загрузилось: ')}{load.message}</p>;
-  return <ReadyStation station={station} kernel={load.kernel} seed={seed} params={params} texts={texts} snaps={snaps} onState={onState} />;
+  return <ReadyStation station={station} kernel={load.kernel} seed={seed} params={params} texts={texts} snaps={snaps} onState={onState} carried={carried} onCarry={onCarry} />;
 }
 
 /** Parameters as a stable string, to tell a new experiment from a new draw of the same one. */
@@ -128,7 +132,8 @@ const TRACE = 60, RIDGE = 18;
 
 type Draw = { draw: number; seed: number; result: KernelResult };
 
-function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, onState }: {
+function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, onState, carried, onCarry }: {
+  carried: Descriptor | null; onCarry: (d: Descriptor) => void;
   station: KernelStationInfo; kernel: Kernel; seed: number; params: Record<string, number>; texts: Record<string, string>; snaps: string[];
   onState: (seed: number, params: Record<string, number>, texts: Record<string, string>, snaps: string[]) => void;
 }) {
@@ -417,6 +422,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   );
   return (
     <div className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
+      {station.id === 'sample' && <button data-testid="carry-sample" disabled={!outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
+      {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
         <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
