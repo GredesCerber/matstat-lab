@@ -360,6 +360,13 @@ for (const screen of screens) {
     }
     if (screen.name === 'Distribution Explorer' || screen.name === 'CLT station') {
       await expect(page.locator('figure.chart svg .chart-axis text').first()).toBeVisible();
+      const cue = page.getByTestId('scene-dock-cue');
+      await expect(cue, `${screen.name} fixture should exercise the visible dock cue`).toBeVisible();
+      const geometry = await Promise.all([
+        page.locator('.scene-dock-body').evaluate((el) => el.getBoundingClientRect().bottom),
+        cue.evaluate((el) => el.getBoundingClientRect().top),
+      ]);
+      expect(geometry[0], `${screen.name} dock content must end above its bottom fade cue`).toBeLessThanOrEqual(geometry[1]);
     }
     await page.evaluate(() => document.fonts.ready);
 
