@@ -43,6 +43,11 @@ test('Chart observes width across empty/data transitions and resizes', async ({ 
   const wideWidth = await svg.evaluate((node) => node.viewBox.baseVal.width);
   expect(wideWidth).toBeGreaterThan(narrowWidth);
 
+  await page.locator('[data-chart-harness]').evaluate((container) => { container.style.width = '900px'; });
+  await page.waitForFunction(() =>
+    document.querySelector('[data-chart-harness] figure.chart > svg')?.viewBox.baseVal.width === 680);
+  expect(await svg.evaluate((node) => node.viewBox.baseVal.width)).toBe(680);
+
   await page.evaluate(() => window.__chartWidthHarness.render([]));
   await expect(page.locator('[data-chart-harness] .chart-empty')).toBeVisible();
   await page.locator('[data-chart-harness]').evaluate((container) => { container.style.width = '240px'; });
