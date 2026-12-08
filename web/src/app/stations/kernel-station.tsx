@@ -1,3 +1,4 @@
+import { ReadoutAnnouncement } from '../readout-announcement';
 import { CarriedInference } from './carried-inference';
 import type { Descriptor } from './carried-sample.mjs';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -362,6 +363,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
         progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
+      <ReadoutAnnouncement text={onView?.readouts[0] ? `${mathToPlain(onView.readouts[0].label)}: ${mathToPlain(show(onView.readouts[0].observed))}${onView.readouts[0].unit ? ` ${onView.readouts[0].unit}` : ''}` : ''} />
       {!instrument && snapshotStrip}
       {!view ? (
         <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
@@ -521,7 +523,7 @@ function Choice({ id, title, options, value, onChange }: {
       <span className="choice-title" id={`${id}-title`}><MathText text={title} /></span>
       <div className="choice-chips" role="radiogroup" aria-labelledby={`${id}-title`}>
         {options.map((o, i) => (
-          <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={i === Math.max(0, at) ? 0 : -1}
+          <button key={o.value} type="button" role="radio" aria-label={o.label.replace(/\$[^$]*\$/g, '').trim() ? undefined : mathToPlain(o.label)} aria-checked={o.value === value} tabIndex={i === Math.max(0, at) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => {
               const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;

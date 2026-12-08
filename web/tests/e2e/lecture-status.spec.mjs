@@ -17,9 +17,8 @@ test('(en) the station card of lecture 5 does not claim "Ready" while lecture 5 
   await page.goto('/#orbit/variables');
   const card = page.locator('[data-station-id="distribution"]');
   await expect(card).toBeVisible();
-  const label = await card.getAttribute('aria-label');
-  expect(label).not.toMatch(/Ready/);
-  expect(label).toContain('Demonstration available.');
+  await expect(card).toHaveAccessibleName(/Demonstration available/);
+  await expect(card).not.toHaveAccessibleName(/Ready/);
   // The visible station tag names the experiment, not the lecture: it never reads as a lecture status.
   await expect(card.locator('.orbit-preview-provenance')).toContainText('Demonstration');
   await expect(card.locator('.orbit-preview-provenance')).not.toContainText(/draft|Ready/i);
@@ -30,9 +29,8 @@ test('(ru) the station card does not say "Готова" for lecture 5', async ({
   await page.goto('/#orbit/variables');
   const card = page.locator('[data-station-id="distribution"]');
   await expect(card).toBeVisible();
-  const label = await card.getAttribute('aria-label');
-  expect(label).not.toContain('Готова');
-  expect(label).toContain('Демонстрация доступна.');
+  await expect(card).toHaveAccessibleName(/Демонстрация доступна/);
+  await expect(card).not.toHaveAccessibleName(/Готова/);
   await expect(card.locator('.orbit-preview-provenance')).not.toContainText('черновик');
 });
 
