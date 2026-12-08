@@ -89,7 +89,7 @@ export const stations: readonly Station[] = [
   { kind: 'kernel', id: 'testing', name: 'Hypothesis Testing', orbit: 'statistics', lectures: 'L11', kernel: 'lecture-hypothesis-tests', issue: 97,
     summary: 'Type $H_0\\colon a = a_0$ and the truth; watch repeated tests reject at rate $\\alpha$ or $1 - \\beta$, on a 3D power surface.' },
   { kind: 'kernel', id: 'homogeneity', name: 'Homogeneity', orbit: 'statistics', lectures: 'L11', kernel: 'lecture-estimation-intervals', issue: 46,
-    summary: 'Test whether two series of trials share one probability p (z-test, formula 139).' },
+    summary: 'Test whether two series of trials share one probability p (z-test for two proportions).' },
   // Not in the lectures; the owner gave its orbit IV slot to Homogeneity (docs/decisions.md, 2026-11-25). Still reachable by URL.
   { kind: 'legacy', id: 'randomness', name: 'Randomness', orbit: 'statistics', lectures: 'extra', module: 'randomness', hidden: true,
     summary: 'Count runs on either side of the model median in the original draw order.' },
@@ -124,7 +124,7 @@ const ru: Record<string, { name: string; summary: string }> = {
   estimation: { name: 'Оценивание', summary: 'Повторяйте выборки: $s^2$ с делителем $n$ смещена, с $n - 1$ — нет. Сравните их средний квадрат ошибки.' },
   confidence: { name: 'Доверительные интервалы', summary: 'Постройте нормальный, $t$- и $\\chi^2$-интервалы для среднего и дисперсии; измерьте, как часто они накрывают истинное значение.' },
   testing: { name: 'Проверка гипотез', summary: 'Задайте $H_0\\colon a = a_0$ и истину: повторные проверки отвергают $H_0$ с частотой $\\alpha$ или $1 - \\beta$; 3D-поверхность мощности.' },
-  homogeneity: { name: 'Однородность', summary: 'Проверьте, одна ли вероятность $p$ у двух серий испытаний ($z$-критерий, формула 139).' },
+  homogeneity: { name: 'Однородность', summary: 'Проверьте, одна ли вероятность $p$ у двух серий испытаний ($z$-критерий для двух долей).' },
   randomness: { name: 'Случайность', summary: 'Подсчитайте серии по обе стороны от медианы модели в исходном порядке значений.' },
   'contract-fixture': { name: 'Тестовое ядро', summary: 'Тестовое ядро для проверки контракта; открывается только по ссылке.' },
 };

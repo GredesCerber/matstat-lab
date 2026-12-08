@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { PALETTE } from './specs.mjs';
 import { dec, int, t, texDec } from '../../i18n-core';
 import { axisOf, describe, gapAt, LAWS, population, POPULATION, type Described } from './sample-model.mjs';
+import { seriesTickValues } from './sample-axes.mjs';
 import { clamp01, ease, Label, lerp, rgba, useCanvasLoop, useThrottledReport, type FigureProps, type Frame } from './kit';
 
 /**
@@ -66,7 +67,7 @@ export function SampleLife({ beat, params, seed, hot, onHot, playing, reduced, r
   const linked = beat === 'linked';
   const VX = (v: number) => FULL.x0 + ((v - axis[0]) / (axis[1] - axis[0])) * (FULL.x1 - FULL.x0);
   const SX = (r: number) => FULL.x0 + ((r + 0.5) / d.n) * (FULL.x1 - FULL.x0);
-  const SY = (v: number) => FULL.y1 - ((v - axis[0]) / (axis[1] - axis[0])) * (FULL.y1 - FULL.y0);
+  const SY = (v: number) => FULL.y1 - ((v - d.min) / seriesSpan(d)) * (FULL.y1 - FULL.y0);
   const R = (b: string): Rect => (linked ? QUAD[b] : FULL);
   const lawText = t(LAWS[law].id === 'normal' ? 'normal law' : LAWS[law].id === 'uniform' ? 'uniform law' : 'exponential law',
     LAWS[law].id === 'normal' ? 'нормальный закон' : LAWS[law].id === 'uniform' ? 'равномерный закон' : 'показательный закон');
@@ -110,7 +111,7 @@ export function SampleLife({ beat, params, seed, hot, onHot, playing, reduced, r
           {!linked && beat === 'sort' && (
             <>
               <Label x={FULL.x1} y={FULL.y1 + 0.04} align="end">{t('rank $r$', 'номер $r$')}</Label>
-              <Label x={SX(0) + 0.006} y={SY(d.min) + 0.02} hot={hot === 'xmin'} className="sample-order">{'$x_{(1)}$'}</Label>
+              <Label x={SX(0) + 0.006} y={SY(d.min) - 0.05} hot={hot === 'xmin'} className="sample-order">{'$x_{(1)}$'}</Label>
               <Label x={SX(d.n - 1) - 0.008} y={SY(d.max) - 0.075} align="end" hot={hot === 'xmax'} className="sample-order">{'$x_{(n)}$'}</Label>
               <Label x={FULL.x0 + 0.01} y={SY(d.median) - 0.05} hot={hot === 'med'} className="est-violet">{t('median', 'медиана')}</Label>
             </>
@@ -138,15 +139,35 @@ export function SampleLife({ beat, params, seed, hot, onHot, playing, reduced, r
           {`$D_n = ${texDec(d.dn.toFixed(3))},\\quad \\lambda_n(${texDec('0.05')}) = ${texDec(d.critical.toFixed(3))}$`}
         </Label>
       )}
+      {linked && <AxisCaptions />}
       {card && (
         <div className="sample-obs" data-testid="sample-obs">
-          <Label x={linked ? 0.5 : 0.5} y={linked ? 0.455 : 0.935} align="middle" className="figure-chip">{card}</Label>
+          <Label x={0.5} y={0.935} align="middle" className="figure-chip">{card}</Label>
         </div>
       )}
-      {linked && !card && <Label x={0.5} y={0.455} align="middle" className="sample-hint">{t('hover an observation: it lights up in all four portraits', 'наведите на наблюдение: оно загорится на всех четырёх портретах')}</Label>}
+      {linked && !card && <Label x={0.5} y={0.935} align="middle" className="sample-hint">{t('hover an observation: it lights up in all four portraits (sample, variation series, histogram, $F_n^*$)', 'наведите на наблюдение: оно загорится на всех четырёх портретах (выборка, вариационный ряд, гистограмма, $F_n^*$)')}</Label>}
     </div>
   );
 }
+
+/** #413: every panel of the linked view names its x-axis and its y-axis (or the unit of the axis). */
+function AxisCaptions() {
+  return (
+    <>
+      <Label className="sample-axis sample-axis--draw-x" x={QUAD.draw.x1} y={0.455} align="end">{t('$x$, value', '$x$, значение')}</Label>
+      <Label className="sample-axis sample-axis--draw-y" x={QUAD.draw.x0} y={0.12}>{t('$f(x)$, density', '$f(x)$, плотность')}</Label>
+      <Label className="sample-axis sample-axis--sort-x" x={QUAD.sort.x1} y={0.455} align="end">{t('order number $r$', 'номер $r$')}</Label>
+      <Label className="sample-axis sample-axis--sort-y" x={QUAD.sort.x0} y={0.12}>{t('$x_{(r)}$, value', '$x_{(r)}$, значение')}</Label>
+      <Label className="sample-axis sample-axis--hist-x" x={QUAD.hist.x1} y={0.915} align="end">{t('$x$, intervals', '$x$, интервалы')}</Label>
+      <Label className="sample-axis sample-axis--hist-y" x={QUAD.hist.x0} y={0.61}>{t('$H_r$, density', '$H_r$, плотность')}</Label>
+      <Label className="sample-axis sample-axis--ecdf-x" x={QUAD.ecdf.x1} y={0.915} align="end">{t('$x$, value', '$x$, значение')}</Label>
+      <Label className="sample-axis sample-axis--ecdf-y" x={QUAD.ecdf.x0} y={0.61}>{t('share: $F_n^*(x)$, $F(x)$', 'доля: $F_n^*(x)$, $F(x)$')}</Label>
+    </>
+  );
+}
+
+/** The variation series is drawn on its own sample range: its y-axis starts at the smallest observation (#413). */
+const seriesSpan = (d: Described) => d.max - d.min || 1;
 
 function obsCard(d: Described, i: number) {
   const r = d.rank[i], b = d.bin[i], e = d.table.edges;
@@ -178,9 +199,9 @@ const rugY = (g: Geo, i: number, linked: boolean) => {
   return linked ? g.py(g.r.y1) - 6 - (j + 0.5) * 10 : g.py(0.73) + j * g.py(0.07);
 };
 const seriesPos = (g: Geo, i: number): [number, number] => {
-  const { d, axis: [lo, hi] } = g.o;
+  const { d } = g.o;
   const x = g.px(g.r.x0) + ((d.rank[i] + 0.5) / d.n) * g.px(g.r.x1 - g.r.x0);
-  const y = g.py(g.r.y1) - ((d.x[i] - lo) / (hi - lo)) * g.py(g.r.y1 - g.r.y0);
+  const y = g.py(g.r.y1) - ((d.x[i] - d.min) / seriesSpan(d)) * g.py(g.r.y1 - g.r.y0);
   return [x, y];
 };
 const ecdfPos = (g: Geo, i: number): [number, number] => [g.vx(g.o.d.x[i]), g.py(g.r.y1) - g.o.d.fnAt[i] * g.py(g.r.y1 - g.r.y0)];
@@ -419,7 +440,7 @@ function drawCloud(ctx: Ctx, g: Geo, linked: boolean, alpha: number) {
 }
 
 function drawSeriesAxes(ctx: Ctx, g: Geo, alpha: number) {
-  const { d, axis: [lo, hi] } = g.o;
+  const { d } = g.o;
   ctx.globalAlpha = alpha;
   const x0 = g.px(g.r.x0), x1 = g.px(g.r.x1), y1 = g.py(g.r.y1), y0 = g.py(g.r.y0);
   axisLine(ctx, x0, x1, y1 + 0.5);
@@ -428,8 +449,10 @@ function drawSeriesAxes(ctx: Ctx, g: Geo, alpha: number) {
   ctx.moveTo(x0 - 6, y0);
   ctx.lineTo(x0 - 6, y1);
   ctx.stroke();
-  const Y = (v: number) => y1 - ((v - lo) / (hi - lo)) * (y1 - y0);
-  for (let v = Math.ceil(lo); v <= hi; v++) small(ctx, v < 0 ? `−${-v}` : String(v), x0 - 10, Y(v) + 3, 'rgba(200,200,196,0.7)', 'right');
+  const Y = (v: number) => y1 - ((v - d.min) / seriesSpan(d)) * (y1 - y0);
+  // #413: ticks only inside the sample's range, so no value appears that does not occur in the data
+  for (const v of seriesTickValues(d.min, d.max))
+    small(ctx, (v < 0 ? '−' : '') + Math.abs(v).toFixed(Number.isInteger(v) ? 0 : 2), x0 - 10, Y(v) + 3, 'rgba(200,200,196,0.7)', 'right');
   // stems from the axis to every ordered value
   ctx.strokeStyle = 'rgba(232,228,133,0.18)';
   ctx.lineWidth = 1;
@@ -448,10 +471,9 @@ function drawSeriesAxes(ctx: Ctx, g: Geo, alpha: number) {
   ctx.lineTo(x1, Y(d.median));
   ctx.stroke();
   ctx.setLineDash([]);
-  if (g.r === FULL) {
-    small(ctx, '1', x0, y1 + 14, 'rgba(200,200,196,0.7)', 'center');
-    small(ctx, String(d.n), x1, y1 + 14, 'rgba(200,200,196,0.7)', 'center');
-  }
+  // the order numbers under the ends of the series (#413: also in the linked view)
+  small(ctx, '1', x0, y1 + 14, 'rgba(200,200,196,0.7)', 'center');
+  small(ctx, String(d.n), x1, y1 + 14, 'rgba(200,200,196,0.7)', 'center');
   ctx.globalAlpha = 1;
 }
 

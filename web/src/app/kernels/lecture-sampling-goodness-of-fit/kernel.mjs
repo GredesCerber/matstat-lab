@@ -693,3 +693,9 @@ function runFit({ view = 0, law = 0, h0 = 0, n = 200, alpha = 0.05, cells = 10, 
 }
 
 export default { meta, run, stations };
+/** Replay the random sample shown in Sample, including its displayed rounding. */
+export function replayDraw({ law, n, seed, digits, view, custom }) {
+  if (law === TYPED) typedNow = typedEntry(custom);
+  const values = drawSample(law, n, seed);
+  return view === 2 ? values : values.map((v) => roundTo(v, digits));
+}

@@ -2,8 +2,12 @@ import { defineConfig, devices } from '@playwright/test';
 
 const port = Number(process.env.PORT ?? 4175);
 const mobileSpec = '**/mobile-layout.spec.mjs';
-// #411: orbit home grid at 360 and 390 px; the phone projects run it (the spec itself also covers a fine pointer).
+// #411: the orbit home grid must fit both phone widths.
 const orbitHomeSpec = '**/orbit-home-grid.spec.mjs';
+// #399: lecture chart labels; the spec opens its own 360 and 390 px contexts, so the two phone projects run it
+// (the desktop project already runs every spec except mobileSpec).
+const phoneLabelSpec = '**/lecture-chart-labels.spec.mjs';
+const phoneProjects = ['phone-360', 'phone-390'];
 const touchViewports = [
   ['phone-360', 360, 800],
   ['phone-390', 390, 844],
@@ -21,7 +25,7 @@ export default defineConfig({
     { name: 'desktop', testIgnore: [mobileSpec, orbitHomeSpec] },
     ...touchViewports.map(([name, width, height]) => ({
       name,
-      testMatch: ['phone-360', 'phone-390'].includes(name) ? [mobileSpec, orbitHomeSpec] : mobileSpec,
+      testMatch: phoneProjects.includes(name) ? [mobileSpec, phoneLabelSpec, orbitHomeSpec] : mobileSpec,
       use: { viewport: { width, height }, isMobile: true, hasTouch: true },
     })),
   ],

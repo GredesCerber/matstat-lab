@@ -167,9 +167,10 @@ function PaceControl({ playback }: { playback: Playback }) {
   const { speed, setSpeed } = playback;
   return (
     <>
-        <div className="autoplay-speed" role="radiogroup" aria-label={t('Pace', 'Темп')}>
+        <div className="autoplay-speed" role="radiogroup" aria-label={t('Speed', 'Скорость')}>
           {SPEEDS.map((s) => (
             <button key={s} type="button" role="radio" aria-checked={speed === s} onClick={() => setSpeed(s)}
+              aria-label={`${t('Speed', 'Скорость')} ${s === 0.25 ? '¼' : s === 0.5 ? '½' : s}×`}
               onKeyDown={(e) => {
                 const k = SPEEDS.indexOf(speed);
                 const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;

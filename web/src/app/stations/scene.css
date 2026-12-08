@@ -734,6 +734,35 @@ html:has(.orbital-lab) body {
 .chart-key--rule.tone-default i {
   border-top-style: dashed;
 }
+/* #424: the Estimation station's two variance estimators. Divisor n-1 is cyan, divisor n is coral (the palette hues
+   of the lecture figures); the fills are 70% opaque so the two overlapping histograms both show, and each legend
+   swatch uses the same colour as the series it names. The n mean is dashed, the true sigma^2 stays solid yellow. */
+.chart-series--hist.tone-divisor-n1 rect {
+  fill: rgb(127 214 232 / 0.7);
+  stroke: none;
+}
+.chart-series--hist.tone-divisor-n rect {
+  fill: rgb(255 138 107 / 0.7);
+  stroke: none;
+}
+.chart-series.tone-divisor-n {
+  stroke: #ff8a6b;
+}
+.chart-series--rule.tone-divisor-n line {
+  stroke-dasharray: 6 3;
+}
+.chart-key--hist.tone-divisor-n1 i {
+  background: rgb(127 214 232 / 0.7);
+}
+.chart-key--hist.tone-divisor-n i {
+  background: rgb(255 138 107 / 0.7);
+}
+.chart-key.tone-divisor-n i {
+  border-top-color: #ff8a6b;
+}
+.chart-key--rule.tone-divisor-n i {
+  border-top-style: dashed;
+}
 .chart-empty {
   color: var(--quiet);
   font: 12px var(--mono);
@@ -2726,3 +2755,8 @@ html:has(.orbital-lab) body {
     max-height: max(160px, calc(100dvh - 560px));
   }
 }
+
+.carried-chip, .carried-inference { padding: .75rem 1rem; margin: .5rem 0; border: 1px solid currentColor; border-radius: .5rem; background: var(--paper, #f6f3e9); }
+.carried-chip { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.orbital-lab + .carried-chip { position: fixed; z-index: 6; right: 1rem; bottom: 1rem; max-width: min(90vw, 30rem); }
+.station-grid > .carried-inference, .station-grid > [data-testid="carry-sample"] { grid-column: 1 / -1; }
