@@ -68,7 +68,7 @@ export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: 
   return (
     <header className="lab-bar">
       <div className="lab-brand">
-        <a href={orbit ? orbitHash(orbit) : '#'} aria-label={t('STATUM LAB, back to the scene', 'STATUM LAB, назад к сцене')}>
+        <a href={orbit ? orbitHash(orbit) : '#'} aria-label={t('STATUMLAB, back to the scene', 'STATUMLAB, назад к сцене')}>
           <LabMark />
           <strong translate="no">
             STATUM<span>LAB</span>
@@ -91,7 +91,7 @@ export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: 
           type="button"
           className="lab-tool lab-lang"
           lang={lang === 'en' ? 'ru' : 'en'}
-          aria-label={lang === 'en' ? 'Переключить на русский' : 'Switch to English'}
+          aria-label={lang === 'en' ? 'RU — Переключить на русский' : 'EN — Switch to English'}
           title={lang === 'en' ? 'Русский' : 'English'}
           onClick={() => setLang(lang === 'en' ? 'ru' : 'en')}
         >

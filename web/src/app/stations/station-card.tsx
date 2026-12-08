@@ -2,7 +2,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { KernelStation } from './catalog';
 import { kernelAvailable } from './kernel-sources';
 import { stationHash } from './route';
-import { MathText, mathToPlain } from '../math';
+import { MathText } from '../math';
 import { StationMiniature } from './miniature';
 import { t } from '../i18n';
 
@@ -16,7 +16,6 @@ export function StationCard({ station, active }: { station: KernelStation; activ
       className="orbit-preview station-card"
       data-active={active}
       data-ready={ready}
-      aria-label={t(`${station.name}. Lecture ${station.lectures}. ${ready ? 'Demonstration available.' : `Kernel in progress, issue ${station.issue}.`} ${mathToPlain(station.summary)}`, `${station.name}. ${station.lectures}. ${ready ? 'Демонстрация доступна.' : `Ядро в работе, задача ${station.issue}.`} ${mathToPlain(station.summary)}`)}
     >
       <span className="orbit-preview-head">
         <span className="orbit-preview-label">{station.name}</span>
@@ -28,6 +27,7 @@ export function StationCard({ station, active }: { station: KernelStation; activ
         <span>{ready ? t('Demonstration', 'Демонстрация') : t('In preparation', 'В подготовке')}</span>
         <span>{t(`Lecture ${station.lectures}`, station.lectures)}</span>
       </span>
+      <span className="sr-only">{ready ? t("Demonstration available.", "Демонстрация доступна.") : t(`Kernel in progress, issue ${station.issue}.`, `Ядро в работе, задача ${station.issue}.`)}</span>
     </a>
   );
 }
