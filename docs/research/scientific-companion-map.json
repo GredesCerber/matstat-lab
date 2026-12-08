@@ -429,7 +429,7 @@
       "lecture": 3,
       "title": "Repeated independent trials",
       "status": "ready",
-      "sha256": "1ca301a04d3650270e13feca15ececc83a3cf0d0a71f5547bcbcaec736b1f5a5",
+      "sha256": "e356056111aea8fc7944809880b140a8ea2542eba2eb3fa9eb4e04be1e1900f5",
       "steps": [
         {
           "step": 1,
@@ -797,7 +797,7 @@
       "lecture": 8,
       "title": "The central limit theorem",
       "status": "draft",
-      "sha256": "c011fc65ab7d707d111d80506a1109bf98846df5532db2526697d5a072367312",
+      "sha256": "d994bc15afdf71f484bce294964fc0754c0157dcad153e7ab0ccda2c9b5ac08d",
       "steps": [
         {
           "step": 1,
@@ -1053,7 +1053,7 @@
       "lecture": 11,
       "title": "Point estimates and confidence intervals",
       "status": "draft",
-      "sha256": "9006cbee2ca2fd5b24f22e70a06a7d63f16d71146b57ebd9ef1dcbabe97bcd6e",
+      "sha256": "7a101af5ef1e70a3247e3c0b08198ddd83d8d73d7b8ccbda8b9bf2673534ee73",
       "steps": [
         {
           "step": 1,
