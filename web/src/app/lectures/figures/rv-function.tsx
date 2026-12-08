@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { PALETTE } from './specs.mjs';
 import { dec, int, t, texDec } from '../../i18n-core';
-import { areaLeft, continuous, dice, diceF, diceJump, empirical, type CdfLaw, type Dice } from './rv-model.mjs';
+import { areaLeft, continuous, dice, diceF, diceJump, empirical, MAPPING_FLIGHT_SECONDS as FLIGHT, settledMappingCount, type CdfLaw, type Dice } from './rv-model.mjs';
 import { clamp01, Label, lerp, rgba, useCanvasLoop, useThrottledReport, type FigureProps, type Frame } from './kit';
 
 /**
@@ -13,7 +13,6 @@ import { clamp01, Label, lerp, rgba, useCanvasLoop, useThrottledReport, type Fig
  * Beat "area": a continuous law; the draws pile into a histogram under the density, the area left of x is shaded, and
  * below the same number is the height of F(x).
  */
-const FLIGHT = 0.55; // seconds a pick takes to fall into its bar
 type Sim = { key: string; clock: number; count: number; acc: number; times: number[] };
 type Live = { beat: string; hot: string | null; reduced: boolean; x: number; n: number; d: Dice; c: { law: CdfLaw; xs: Float64Array } };
 
@@ -31,13 +30,15 @@ export function RvFunction({ beat, params, seed, hot, playing, reduced, runKey, 
   const cont = beat === 'area';
 
   useThrottledReport(() => {
-    const k = sim.current!.count;
+    const s = sim.current!;
+    const k = beat === 'mapping' ? settledMappingCount(s.clock, s.count, s.times, reduced) : s.count;
     setCount(k);
     const e = empirical(cont ? c.xs : d.xs, x, k);
     return {
       n: k, x, map, source,
       Fn: e.F, F: cont ? c.law.cdf(x) : diceF(d, x), area: cont ? areaLeft(c.law, x) : null,
       jumpn: e.jump, jump: cont ? 0 : diceJump(d, x), xbar: e.mean, MX: cont ? c.law.mean : d.mean, values: d.support.length,
+      gap: e.mean == null ? null : Math.abs(e.mean - (cont ? c.law.mean : d.mean)),
     };
   }, onResults, 120, playing);
 
@@ -51,8 +52,9 @@ export function RvFunction({ beat, params, seed, hot, playing, reduced, runKey, 
       {beat === 'mapping' && (
         <>
           <Label x={0.05} y={0.04}>{t(`$X(\\omega) = ${names[map]}$ on the 36 outcomes of two dice`, `$X(\\omega) = ${namesRu[map]}$ на 36 исходах двух костей`)}</Label>
-          <Label x={0.05} y={0.9}>{t('$\\omega_1$ down, $\\omega_2$ across', '$\\omega_1$ — строки, $\\omega_2$ — столбцы')}</Label>
-          <Label x={0.55} y={0.4}>{t(`${int(count)} experiments: $n_k/n$ against $p_k$`, `${int(count)} опытов: $n_k/n$ против $p_k$`)}</Label>
+          <Label x={0.05} y={0.9}>{t('$\\omega_1$ down, $\\omega_2$ across; yellow dot: one experiment in flight', '$\\omega_1$ — строки, $\\omega_2$ — столбцы; жёлтая точка — один опыт в пути')}</Label>
+          <Label x={0.55} y={0.36}>{t(`${int(count)} experiments; bars = frequency $n_k/n$`, `Опытов: ${int(count)}; столбики — частота $n_k/n$`)}</Label>
+          <Label x={0.55} y={0.4}>{t('Yellow ticks = probability $p_k$', 'Жёлтые штрихи — вероятность $p_k$')}</Label>
         </>
       )}
       {beat === 'staircase' && (
@@ -107,10 +109,8 @@ function drawMapping(s: Sim, o: Live, { ctx, w, h }: Frame) {
   const BX = (v: number) => lerp(bx0, bx1, d.support.length === 1 ? 0.5 : (v - lo) / span);
   const bw = Math.max(3, Math.min(22, ((bx1 - bx0) / (span + 1)) * 0.7));
   const counts = new Map<number, number>();
-  let settled = 0;
-  for (let i = 0; i < s.count; i++) {
-    if (!o.reduced && s.clock - (s.times[i] ?? 0) < FLIGHT) continue;
-    settled++;
+  const settled = settledMappingCount(s.clock, s.count, s.times, o.reduced);
+  for (let i = 0; i < settled; i++) {
     counts.set(d.xs[i], (counts.get(d.xs[i]) ?? 0) + 1);
   }
   d.support.forEach((v, k) => {
