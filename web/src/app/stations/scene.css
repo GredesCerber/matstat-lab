@@ -2767,3 +2767,8 @@ html:has(.orbital-lab) body {
     max-height: max(160px, calc(100dvh - 560px));
   }
 }
+
+.carried-chip, .carried-inference { padding: .75rem 1rem; margin: .5rem 0; border: 1px solid currentColor; border-radius: .5rem; background: var(--paper, #f6f3e9); }
+.carried-chip { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.orbital-lab + .carried-chip { position: fixed; z-index: 6; right: 1rem; bottom: 1rem; max-width: min(90vw, 30rem); }
+.station-grid > .carried-inference, .station-grid > [data-testid="carry-sample"] { grid-column: 1 / -1; }
