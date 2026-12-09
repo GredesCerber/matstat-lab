@@ -235,19 +235,19 @@
         "P(A_s) = \\dfrac{C_k^s\\, C_{n-k}^{\\,r-s}}{C_n^r}, \\qquad s = 0, 1, \\ldots, r \\qquad (3)"
       ],
       "example": "Example. A team of 12 athletes has 5 masters of sport; 3 are chosen by lot. What is the probability that all three are masters?\nSolution. By the condition $n = 12$, $k = 5$, $r = 3$, $s = 3$.\n$P = \\dfrac{C_5^3\\, C_7^0}{C_{12}^3} = \\dfrac{10}{220} = \\dfrac{1}{22} \\approx 0.045$.\nAnswer: $1/22$.\n\nKnowing the urn we predict the sample (probability theory); knowing samples we judge the urn (statistics).",
-      "notes": "Outside $\\max(0, r-n+k) \\le s \\le \\min(r, k)$ the probability is 0, so the range $s = 0, \\ldots, r$ is fine. Station check (seed 8, 4000 draws, $n = 12$, $k = 5$, $r = 3$): exact $P(A_3) = 1/22 = 0.0455$, frequency 0.0435.",
+      "notes": "Outside $\\max(0, r-n+k) \\le s \\le \\min(r, k)$ the probability is 0, so the range $s = 0, \\ldots, r$ is fine. Station check (seed 8, 4000 draws, $n = 10$, $k = 4$, $r = 4$): exact $P(A_2) = 3/7 = 0.4286$, frequency 0.4348.",
       "experiment": {
         "station": "urn",
         "seed": 8,
         "params": {
           "view": 2,
-          "N": 12,
-          "K": 5,
-          "r": 3,
-          "s": 3,
+          "N": 10,
+          "K": 4,
+          "r": 4,
+          "s": 2,
           "R": 4000
         },
-        "label": "Draw 3 balls from an urn of 12, 5 of them red"
+        "label": "Draw 4 balls from an urn of 10"
       }
     },
     {
