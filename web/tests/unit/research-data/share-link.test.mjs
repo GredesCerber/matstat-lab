@@ -1,11 +1,22 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { validateScenario } from '../../../../contracts/scenario.mjs';
 import { decodeScenario, encodeScenario, MAX_FRAGMENT_LENGTH, SHARE_PREFIX } from '../../../src/functional/research-data/share-link.mjs';
 
-const dir = new URL('../../../../contracts/scenarios/', import.meta.url);
+// Verbatim copies of contracts/scenarios/*.json (web/ may not import outside web/).
+// The real schema and these examples are checked against each other by tests/acceptance/test_263.
+const dir = new URL('./fixtures/scenarios/', import.meta.url);
 const examples = readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
+const labs = new Set(examples.map((s) => s.lab));
+// Stand-in for the contract validator: same result shape ({ valid, errors: [{ path, field, message }] }).
+function validateScenario(s) {
+  const errors = [];
+  const bad = (field, message) => errors.push({ path: `/${field}`, field, message });
+  if (!labs.has(s.lab)) bad('lab', `unknown lab ${JSON.stringify(s.lab)}`);
+  if (!Number.isInteger(s.seed) || s.seed < 0 || s.seed > 0xffffffff) bad('seed', 'seed must be an integer 0..4294967295');
+  for (const [k, v] of Object.entries(s.params ?? {})) if (!Number.isFinite(v) || Math.abs(v) > 1e6) bad(k, `parameter ${k} is out of range`);
+  return { valid: errors.length === 0, errors };
+}
 const opts = { validate: validateScenario, presets: examples };
 const b64 = (obj) => SHARE_PREFIX + Buffer.from(JSON.stringify(obj)).toString('base64url');
 
