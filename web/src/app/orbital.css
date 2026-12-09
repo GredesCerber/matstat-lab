@@ -567,9 +567,6 @@
   .orbital-lab .lab-bar nav {
     gap: 10px;
   }
-  .orbital-lab .lab-bar nav a:first-child {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .orbital-field * {

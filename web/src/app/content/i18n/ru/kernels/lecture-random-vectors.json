@@ -70,11 +70,7 @@
   "$f_\\eta(y)$, change of variables": "$f_\\eta(y)$, замена переменной",
   "Expected bin height": "Ожидаемая высота столбца",
   "Experiment (0 bivariate normal · 1 uniform disc · 2 matching problem · 3 parabola $\\eta = \\xi^2$ · 4 ring)": "Опыт (0 двумерное нормальное · 1 равномерный круг · 2 задача о совпадениях · 3 парабола $\\eta = \\xi^2$ · 4 кольцо)",
-  "Correlation $\\rho$ (experiment 0)": "Коэффициент корреляции $\\rho$ (опыт 0)",
   "$\\sigma$ of $\\eta$ (experiment 0; $\\sigma$ of $\\xi$ is 1)": "$\\sigma$ величины $\\eta$ (опыт 0; $\\sigma$ величины $\\xi$ равно 1)",
-  "Points $n$ (experiments 0, 1, 3, 4)": "Число точек $n$ (опыты 0, 1, 3, 4)",
-  "Players $n$ (experiment 2)": "Число игроков $n$ (опыт 2)",
-  "Lottery draws (experiment 2)": "Число розыгрышей лотереи (опыт 2)",
   "Sample (first [[1]] of [[2]])": "Выборка (первые [[1]] из [[2]])",
   "Line (63), theory: $\\eta$ on $\\xi$": "Прямая (63), теория: $\\eta$ по $\\xi$",
   "Line (64), theory: $\\xi$ on $\\eta$": "Прямая (64), теория: $\\xi$ по $\\eta$",
@@ -118,8 +114,6 @@
   "$\\mathrm{Poisson}(1)$ limit": "Предельный закон Пуассона $\\mathrm{Poisson}(1)$",
   "L6 lottery: $\\mu = \\sum_k \\mu_k$, $M\\mu_k = 1/n$, so $M\\mu = 1$ for every $n$; with $\\operatorname{Cov}(\\mu_i, \\mu_j) = \\dfrac{1}{n^2(n-1)}$ the variance is also 1 ($n = [[1]]$, [[2]] seeded shuffles).": "Лотерея из лекции 6: $\\mu = \\sum_k \\mu_k$, $M\\mu_k = 1/n$, поэтому $M\\mu = 1$ при любом $n$; при $\\operatorname{Cov}(\\mu_i, \\mu_j) = \\dfrac{1}{n^2(n-1)}$ дисперсия тоже равна 1 ($n = [[1]]$, перемешиваний с фиксированным зерном: [[2]]).",
   "L6 then adds \"$M + D = 1 + 1 = 2$ prizes\". Mean plus variance mixes units; the usual allowance is $M + \\sigma = 1 + 1 = 2$, which gives the same number only because $D = \\sigma = 1$.": "Далее в лекции 6 написано «$M + D = 1 + 1 = 2$ выигрыша». Среднее плюс дисперсия смешивает единицы измерения; обычно складывают $M + \\sigma = 1 + 1 = 2$, и получается то же число только потому, что $D = \\sigma = 1$.",
-  "$\\sigma_X$ of $\\xi$ (experiment 0)": "$\\sigma_X$ величины $\\xi$ (эксперимент 0)",
-  "$\\sigma_Y$ of $\\eta$ (experiment 0)": "$\\sigma_Y$ величины $\\eta$ (эксперимент 0)",
   "Correlation: sample $r$ against $\\rho$": "Корреляция: выборочный $r$ против $\\rho$",
   "Regression line (63): $y = \\rho\\,\\dfrac{\\sigma_Y}{\\sigma_X}\\,x$": "Прямая регрессии (63): $y = \\rho\\,\\dfrac{\\sigma_Y}{\\sigma_X}\\,x$",
   "sample: $y = r\\,\\dfrac{s_Y}{s_X}\\,(x - \\bar{x}) + \\bar{y}$": "по выборке: $y = r\\,\\dfrac{s_Y}{s_X}\\,(x - \\bar{x}) + \\bar{y}$",
@@ -214,5 +208,11 @@
   "exponential, $\\lambda = 1$": "показательный, $\\lambda = 1$",
   "normal $N(0, 1)$": "нормальный $N(0, 1)$",
   "Move $x$: the area grows exactly as fast as the density is high, $F'(x) = f(x)$; where $f = 0$ the distribution function is flat.": "Двигайте $x$: площадь растёт тем быстрее, чем выше плотность, $F'(x) = f(x)$; где $f = 0$, функция распределения постоянна.",
-  "The empirical $F_n(x)$ of the $n$ experiments is a staircase with steps $\\tfrac{1}{n}$; it hugs $F(x)$ more closely as $n$ grows.": "Эмпирическая $F_n(x)$ по $n$ опытам — лестница со ступенями $\\tfrac{1}{n}$; с ростом $n$ она всё плотнее прилегает к $F(x)$."
+  "The empirical $F_n(x)$ of the $n$ experiments is a staircase with steps $\\tfrac{1}{n}$; it hugs $F(x)$ more closely as $n$ grows.": "Эмпирическая $F_n(x)$ по $n$ опытам — лестница со ступенями $\\tfrac{1}{n}$; с ростом $n$ она всё плотнее прилегает к $F(x)$.",
+  "Correlation $\\rho$ (bivariate normal)": "Коэффициент корреляции $\\rho$ (двумерное нормальное)",
+  "$\\sigma_X$ of $\\xi$ (bivariate normal)": "$\\sigma_X$ величины $\\xi$ (двумерное нормальное)",
+  "$\\sigma_Y$ of $\\eta$ (bivariate normal)": "$\\sigma_Y$ величины $\\eta$ (двумерное нормальное)",
+  "Points $n$ (every model except the matching problem)": "Число точек $n$ (все модели, кроме задачи о совпадениях)",
+  "Players $n$ (matching problem)": "Число игроков $n$ (задача о совпадениях)",
+  "Lottery draws (matching problem)": "Число розыгрышей лотереи (задача о совпадениях)"
 }

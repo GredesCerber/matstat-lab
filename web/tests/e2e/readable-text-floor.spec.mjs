@@ -25,7 +25,7 @@ async function collectVisibleText(page, addFixtures = false) {
       const fixture = document.createElement('div');
       fixture.dataset.readabilityFixture = '';
       fixture.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;font:13px Arial;color:#fff';
-      fixture.innerHTML = '<span>VISIBLE FILTER FIXTURE</span><div hidden>HIDDEN FILTER FIXTURE</div><div style="opacity:0">ZERO OPACITY FILTER FIXTURE</div><div style="position:relative;width:1px;height:1px;overflow:hidden"><span style="position:absolute;left:10px;top:0">CLIPPED FILTER FIXTURE</span></div><div class="orbital-beacons" aria-hidden="true"><i>+</i><i>*</i></div><span class="katex-html">VISIBLE MATH X PLUS Y</span><div class="katex" data-readability-math-ink style="position:fixed;left:200px;top:100px;width:140px;height:60px;box-sizing:border-box;padding:4px;background:#fff;color:#000;font:20px Arial"><span style="position:relative;display:inline-block;width:124px;height:48px"><span style="position:absolute;left:0;top:18px;color:#000">VISIBLE MATH INK</span><span style="position:absolute;left:0;top:8px;width:100px;border-top:2px solid #000"></span><span style="position:absolute;left:0;top:36px;width:80px;border-bottom:2px solid #000"></span></span></div><div data-readability-negative style="position:fixed;left:6px;top:20px;padding:2px;background:#444;color:#444;font:12px Arial"><span>LOW CONTRAST NEGATIVE FIXTURE</span></div><div style="position:fixed;left:360px;top:20px;width:140px;height:28px;background:#444;color:#fff;font:12px Arial"><span>OPAQUE COVER TARGET</span><div data-readability-occlusion style="position:absolute;inset:0;z-index:1;background:#080808;pointer-events:none"><span>OPAQUE CUE LABEL</span></div></div><div style="position:fixed;left:510px;top:20px;width:170px;height:28px;background:#444;color:#fff;font:12px Arial"><span>SEMITRANSPARENT COVER TARGET</span><div data-readability-occlusion style="position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.94);pointer-events:none"></div></div>';
+      fixture.innerHTML = '<span>VISIBLE FILTER FIXTURE</span><div hidden>HIDDEN FILTER FIXTURE</div><div style="opacity:0">ZERO OPACITY FILTER FIXTURE</div><div style="position:relative;width:1px;height:1px;overflow:hidden"><span style="position:absolute;left:10px;top:0">CLIPPED FILTER FIXTURE</span></div><div class="orbital-beacons" aria-hidden="true"><i>+</i><i>*</i></div><span class="katex-html">VISIBLE MATH X PLUS Y</span><div class="katex" data-readability-math-ink style="position:fixed;left:200px;top:100px;width:140px;height:60px;box-sizing:border-box;padding:4px;background:#fff;color:#000;font:20px Arial"><span style="position:relative;display:inline-block;width:124px;height:48px"><span style="position:absolute;left:0;top:18px;color:#000">VISIBLE MATH INK</span><span style="position:absolute;left:0;top:8px;width:100px;border-top:2px solid #000"></span><span style="position:absolute;left:0;top:36px;width:80px;border-bottom:2px solid #000"></span></span></div><div data-readability-negative style="position:fixed;left:6px;top:20px;padding:2px;background:#444;color:#444;font:12px Arial"><span>LOW CONTRAST NEGATIVE FIXTURE</span></div><div data-readability-negative style="position:fixed;left:6px;top:52px;padding:2px;background:#444"><select id="low-contrast-select-fixture" style="appearance:none;width:104px;padding:5px 18px 5px 4px;border:0;background:#444;color:#444;font:12px Arial"><option>LOW CONTRAST SELECT</option></select></div><div style="position:fixed;left:360px;top:20px;width:140px;height:28px;background:#444;color:#fff;font:12px Arial"><span>OPAQUE COVER TARGET</span><div data-readability-occlusion style="position:absolute;inset:0;z-index:1;background:#080808;pointer-events:none"><span>OPAQUE CUE LABEL</span></div></div><div style="position:fixed;left:510px;top:20px;width:170px;height:28px;background:#444;color:#fff;font:12px Arial"><span>SEMITRANSPARENT COVER TARGET</span><div data-readability-occlusion style="position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.94);pointer-events:none"></div></div>';
       document.body.append(fixture);
     }
     const view = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
@@ -200,9 +200,13 @@ async function collectVisibleText(page, addFixtures = false) {
         text: String(value).slice(0, 90), selector: descriptor, fontSize: px(style.fontSize),
         foreground: placeholderStyle?.color ?? style.color,
         opacity: visible.opacity * (Number.isFinite(placeholderOpacity) ? placeholderOpacity : 1),
-        opacityGroups: opacityGroups(control), control: true, body: false,
+        opacityGroups: opacityGroups(control), control: true, body: false, probe: control.closest('[data-readability-negative]') ? 'negative-contrast' : null,
         rects: visible.rects,
-        points: pointsFor(control, visible.rects).map((point) => ({ ...point, x: point.x + px(style.paddingLeft) + 3 })),
+        // A native select reserves its right padding for the drop-down arrow. Sampling at 85% of the box lands on the arrow glyph,
+        // not under the selected text (#506: 3.18 on Windows Chrome), so a select is sampled inside its content box only.
+        points: (control.tagName === 'SELECT'
+          ? pointsFor(control, visible.rects.map((rect) => ({ left: Math.max(rect.left, control.getBoundingClientRect().left + px(style.paddingLeft) + px(style.borderLeftWidth)), right: Math.min(rect.right, control.getBoundingClientRect().right - px(style.paddingRight) - px(style.borderRightWidth)), top: rect.top, bottom: rect.bottom })).filter((rect) => rect.right > rect.left))
+          : pointsFor(control, visible.rects).map((point) => ({ ...point, x: point.x + px(style.paddingLeft) + 3 }))),
         pseudo: false,
       });
     }
@@ -377,6 +381,7 @@ async function measureContrast(page, png, runs) {
       minimumBodyOrControlRatio: minimum((sample) => !sample.probe && (sample.body || sample.control)),
       negativeFixtureRatio: minimumOf(negativeSamples),
       negativeFixtureSamples: negativeSamples.length,
+      negativeSelectRatio: negativeSamples.filter((sample) => sample.selector.startsWith('select#low-contrast-select-fixture')).reduce((min, sample) => Math.min(min, sample.ratio), Infinity),
       occlusionFixtureSamples: occlusionSamples.length,
       occlusionFixtureUnmeasurable: unmeasurable.filter((item) => item.probe === 'occlusion'),
       unmeasurable,
@@ -477,6 +482,7 @@ for (const screen of screens) {
     expect(probeMathInkResidue, 'masked KaTeX glyphs and border rules must leave only the white backdrop').toBe(0);
     expect(probeContrast.negativeFixtureSamples, 'the low-contrast fixture should be sampled').toBeGreaterThan(0);
     expect(probeContrast.negativeFixtureRatio, 'the low-contrast fixture proves the checker rejects same-color text').toBeCloseTo(1, 5);
+    expect(probeContrast.negativeSelectRatio, 'a native select with same-color text is sampled under its text and rejected by the 4.5:1 threshold (#506)').toBeCloseTo(1, 5);
     expect(probeContrast.occlusionFixtureSamples, 'the semitransparent overlay fixture must produce text contrast samples').toBeGreaterThan(0);
     expect(probeContrast.occlusionFixtureUnmeasurable.some((item) => item.text.includes('SEMITRANSPARENT COVER TARGET')), 'a nearly opaque overlay must be reported as unmeasurable instead of passing from the flattened screenshot backdrop').toBe(true);
     expect.soft(contrast.unmeasurable, `visible text contrast unmeasurable: ${JSON.stringify(contrast.unmeasurable.slice(0, 12))}`).toEqual([]);

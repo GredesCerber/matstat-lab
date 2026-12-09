@@ -17,6 +17,8 @@ const POWER_R = 400;
 const GRID = Array.from({ length: 31 }, (_, i) => Math.round((-1.5 + i * 0.1) * 100) / 100);
 const SLOW = 3;
 const BINS = 64;
+/** below this many verdicts the running share is called a small sample (#409) */
+const SMALL_SAMPLE = 100;
 
 type Opts = { n: number; a: number; alpha: number; tail: number; truth: number; seed: number };
 type Sim = {
@@ -101,6 +103,11 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
           <span className="ci-gauge-label"><MathText text={t('rejected $H_0$', 'отвергли $H_0$')} /></span>
           <b data-testid="court-rate">{rate == null ? '—' : dec((rate * 100).toFixed(1)) + '%'}</b>
           <span className="ci-gauge-count">{int(shown.hits)} {t('of', 'из')} {int(shown.made)}</span>
+          <span className="court-running" data-testid="court-running">
+            {shown.made < SMALL_SAMPLE
+              ? t(`running share, N = ${int(shown.made)}: a small sample, it wobbles and settles as N grows`, `текущая доля, N = ${int(shown.made)}: малая выборка, она колеблется и устанавливается по мере роста N`)
+              : t(`running share, N = ${int(shown.made)}: it settles as N grows`, `текущая доля, N = ${int(shown.made)}: она устанавливается по мере роста N`)}
+          </span>
           <span className="court-target"><MathText text={truth && err.power != null ? t(`power $1 - \\beta = ${texDec(target.toFixed(3))}$`, `мощность $1 - \\beta = ${texDec(target.toFixed(3))}$`) : t(`$\\alpha = ${texDec(alpha.toFixed(3))}$: $H_0$ is true`, `$\\alpha = ${texDec(alpha.toFixed(3))}$: $H_0$ верна`)} /></span>
         </div>
       )}
