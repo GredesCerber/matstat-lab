@@ -171,7 +171,7 @@
         }
       },
       "live": [
-        "\\lv{rej}{\\hat{p}} = \\lres{rej} \\approx \\lv{power}{1 - \\beta} = \\lres{power}, \\qquad \\lv{count}{N} = \\lres{count}"
+        "\\begin{gathered}\\lv{count}{N} = \\lres{count}, \\qquad \\lv{rej}{\\hat{p}} = \\lres{rej} \\\\ \\lv{rej}{\\hat{p}} \\to \\lv{power}{1 - \\beta} = \\lres{power}, \\qquad N \\to \\infty\\end{gathered}"
       ],
       "whatIf": [
         {
