@@ -1,4 +1,5 @@
 import { create } from '../statistics/distributions.mjs';
+import { waitForResume } from './_wait-for-resume.mjs';
 
 export const LLN_LIMITS = Object.freeze({ minPaths: 1, maxPaths: 20, minK: 1, maxK: 10_000, gridPoints: 101 });
 const PATH_SEED_STRIDE = 0x9e3779b9;
@@ -35,6 +36,10 @@ function logGrid(maxK) {
  * is invariant when more paths or observations are requested.
  */
 export function runLLN({ paths, maxK, seed, law = uniform01Law }) {
+  return calculateLLN({ paths, maxK, seed, law }, Infinity).next().value;
+}
+
+function* calculateLLN({ paths, maxK, seed, law = uniform01Law }, chunkSize) {
   integerInRange(paths, LLN_LIMITS.minPaths, LLN_LIMITS.maxPaths, 'paths');
   integerInRange(maxK, LLN_LIMITS.minK, LLN_LIMITS.maxK, 'maxK');
   integerInRange(seed, 0, 0xffffffff, 'seed');
@@ -45,7 +50,10 @@ export function runLLN({ paths, maxK, seed, law = uniform01Law }) {
 
   const grid = logGrid(maxK);
   const targetIndices = new Map(grid.map((k, i) => [k, i]));
-  const series = Array.from({ length: paths }, (_, path) => {
+  const series = [];
+  const total = paths * maxK;
+  let checkpoint = chunkSize;
+  for (let path = 0; path < paths; path++) {
     const pathSeed = (seed + Math.imul(path, PATH_SEED_STRIDE)) >>> 0;
     const means = new Array(grid.length);
     let runningMean = 0;
@@ -59,9 +67,14 @@ export function runLLN({ paths, maxK, seed, law = uniform01Law }) {
       if (!Number.isFinite(runningMean)) throw new RangeError(`running mean overflow at path ${path}, k ${count}`);
       const gridIndex = targetIndices.get(index + 1);
       if (gridIndex !== undefined) means[gridIndex] = runningMean;
+      const processed = path * maxK + count;
+      if (processed === checkpoint && processed < total) {
+        yield { processed, total };
+        checkpoint += chunkSize;
+      }
     }
-    return { path, means };
-  });
+    series.push({ path, means });
+  }
 
   const sigma = Math.sqrt(law.variance);
   const lower = grid.map((k) => law.mean - (2 * sigma) / Math.sqrt(k));
@@ -86,4 +99,28 @@ export function runLLN({ paths, maxK, seed, law = uniform01Law }) {
     },
     finalAbsoluteErrors,
   };
+}
+
+/** Run the same LLN calculation in chunks, with optional pause and reset. */
+export async function simulateLLN(input, { chunkSize = 1024, signal, waitWhilePaused } = {}) {
+  integerInRange(chunkSize, 1, 65_536, 'chunkSize');
+  if (waitWhilePaused !== undefined && typeof waitWhilePaused !== 'function') {
+    throw new TypeError('waitWhilePaused must be a function');
+  }
+  const run = calculateLLN(input, chunkSize);
+  const checkReset = () => {
+    if (signal?.aborted) throw new DOMException('LLN simulation aborted', 'AbortError');
+  };
+  try {
+    checkReset();
+    for (let step = run.next(); ; step = run.next()) {
+      if (step.done) return step.value;
+      await new Promise(resolve => setTimeout(resolve, 0));
+      checkReset();
+      if (waitWhilePaused) await waitForResume(waitWhilePaused(step.value), signal);
+      checkReset();
+    }
+  } finally {
+    run.return();
+  }
 }

@@ -1,4 +1,5 @@
 import { create } from '../statistics/distributions.mjs';
+import { waitForResume } from './_wait-for-resume.mjs';
 
 /** A bounded, deterministic CLT simulation over indexed samples from a finite-variance law. */
 export const CLT_VERSION = 'clt-public-sampler-v1';
@@ -54,6 +55,7 @@ function validateInput(input, options) {
   }
   if (options.onProgress !== undefined && typeof options.onProgress !== 'function') fail('INVALID_INPUT', 'onProgress must be a function');
   if (options.shouldCancel !== undefined && typeof options.shouldCancel !== 'function') fail('INVALID_INPUT', 'shouldCancel must be a function');
+  if (options.waitWhilePaused !== undefined && typeof options.waitWhilePaused !== 'function') fail('INVALID_INPUT', 'waitWhilePaused must be a function');
   if (options.signal !== undefined && (typeof options.signal?.aborted !== 'boolean' || typeof options.signal?.addEventListener !== 'function')) {
     fail('INVALID_INPUT', 'signal must be an AbortSignal');
   }
@@ -116,6 +118,10 @@ export async function simulateClt(input, options = {}) {
     // Yield a real macrotask even after the final chunk so timer-driven cancellation is observable.
     await new Promise((resolve) => setTimeout(resolve, 0));
     if (cancelled()) throw abortError(processed, completedMeans, means, total);
+    if (processed < total && options.waitWhilePaused) {
+      await waitForResume(options.waitWhilePaused(progress()), options.signal);
+      if (cancelled()) throw abortError(processed, completedMeans, means, total);
+    }
   }
 
   const constantMeans = means.every((value) => value === means[0]);
