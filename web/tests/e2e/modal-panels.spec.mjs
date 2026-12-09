@@ -47,9 +47,13 @@ for (const [kind, hash] of [['station', '#station/clt'], ['lecture', '#lecture/1
     await expect(dock).toBeVisible();
     for (const key of ['Tab', 'Shift+Tab']) {
       for (let i = 0; i < 60; i++) {
+        const prev = await page.evaluate(() => { const e = document.activeElement; return `${e?.tagName}.${e?.className}|${(e?.textContent || '').slice(0, 30)}|${e?.getAttribute('aria-label')}`; });
         await page.keyboard.press(key);
-        const inside = await page.evaluate(() => Boolean(document.activeElement?.closest('.scene-dock')));
-        expect(inside, `${key} #${i + 1}`).toBe(true);
+        const where = await page.evaluate(() => {
+          const el = document.activeElement;
+          return el?.closest('.scene-dock') ? null : `${el?.tagName}.${el?.className} #${el?.id}`;
+        });
+        expect(where, `${key} #${i + 1}: focus left the panel (was on ${prev})`).toBeNull();
       }
     }
   });
