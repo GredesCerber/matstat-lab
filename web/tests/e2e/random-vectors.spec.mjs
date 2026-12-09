@@ -45,13 +45,13 @@ test('Scatter takes typed rho and both sigmas, shows r beside rho and the regres
   await expect(line).toContainText('y=0.3x');
   await expect(readouts.getByRole('row', { name: /sample r against ρ/ })).toContainText('0.6');
 
-  const rho = dock.getByLabel(/Correlation ρ \(experiment 0\), typed value/);
+  const rho = dock.getByLabel(/Correlation ρ \(bivariate normal\), typed value/);
   await rho.fill('1');
   await rho.press('Enter');
   await expect(page).toHaveURL(/rho=1(&|$)/);
   await expect(dock.locator('svg.surface-svg')).toHaveAttribute('aria-label', /all probability on the line/);
   await expect(dock.locator('.station-notes')).toContainText('no density in the plane');
-  const sx = dock.getByLabel(/of ξ \(experiment 0\), typed value/);
+  const sx = dock.getByLabel(/of ξ \(bivariate normal\), typed value/);
   await sx.fill('1,5');
   await sx.press('Enter');
   await expect(page).toHaveURL(/sigma1=1\.5/);

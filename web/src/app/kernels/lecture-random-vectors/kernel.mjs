@@ -689,12 +689,12 @@ function runTransform(params, seed) {
 
 const scatterParams = [
   { key: 'mode', label: 'Experiment (0 bivariate normal · 1 uniform disc · 2 matching problem · 3 parabola $\\eta = \\xi^2$ · 4 ring)', min: 0, max: 4, step: 1, default: 0 },
-  { key: 'rho', label: 'Correlation $\\rho$ (experiment 0)', min: -1, max: 1, step: 0.05, default: 0.6 },
-  { key: 'sigma1', label: '$\\sigma_X$ of $\\xi$ (experiment 0)', min: 0.5, max: 2, step: 0.1, default: 1 },
-  { key: 'sigma2', label: '$\\sigma_Y$ of $\\eta$ (experiment 0)', min: 0.5, max: 2, step: 0.1, default: 1 },
-  { key: 'n', label: 'Points $n$ (experiments 0, 1, 3, 4)', min: 200, max: 20000, step: 100, default: 2000 },
-  { key: 'players', label: 'Players $n$ (experiment 2)', min: 2, max: 40, step: 1, default: 6 },
-  { key: 'reps', label: 'Lottery draws (experiment 2)', min: 200, max: 10000, step: 100, default: 4000 },
+  { key: 'rho', label: 'Correlation $\\rho$ (bivariate normal)', min: -1, max: 1, step: 0.05, default: 0.6, when: { mode: [0] } },
+  { key: 'sigma1', label: '$\\sigma_X$ of $\\xi$ (bivariate normal)', min: 0.5, max: 2, step: 0.1, default: 1, when: { mode: [0] } },
+  { key: 'sigma2', label: '$\\sigma_Y$ of $\\eta$ (bivariate normal)', min: 0.5, max: 2, step: 0.1, default: 1, when: { mode: [0] } },
+  { key: 'n', label: 'Points $n$ (every model except the matching problem)', min: 200, max: 20000, step: 100, default: 2000, when: { mode: [0, 1, 3, 4] } },
+  { key: 'players', label: 'Players $n$ (matching problem)', min: 2, max: 40, step: 1, default: 6, when: { mode: [2] } },
+  { key: 'reps', label: 'Lottery draws (matching problem)', min: 200, max: 10000, step: 100, default: 4000, when: { mode: [2] } },
 ];
 const SHOWN_POINTS = 1500;
 const Z99 = 2.5758293035489;
