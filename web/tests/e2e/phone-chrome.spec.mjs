@@ -22,6 +22,14 @@ for (const [pointer, pointerUse] of POINTERS) {
           const shown = await link.evaluate((a) => [...a.querySelectorAll('span')].filter((s) => s.getClientRects().length > 0)
             .map((s) => (s.dataset.short ? getComputedStyle(s, '::after').content.replace(/^"|"$/g, '') : s.textContent)).join('').trim());
           expect(shown.length, `an orbit link shows more than its numeral: "${shown}"`).toBeGreaterThan(1);
+          // The name must be painted: text with a zero font size or no width is not shown to anyone.
+          const painted = await link.evaluate((el) => {
+            const shown = [...el.querySelectorAll('span')].find((s) => s.getClientRects().length > 0 && getComputedStyle(s).display !== 'none');
+            const box = shown.getBoundingClientRect();
+            return { size: Number.parseFloat(getComputedStyle(shown).fontSize), width: box.width };
+          });
+          expect(painted.size, 'orbit name font size').toBeGreaterThanOrEqual(11);
+          expect(painted.width, 'orbit name width').toBeGreaterThan(10);
           const box = await link.boundingBox();
           expect(box.x).toBeGreaterThanOrEqual(0);
           expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
