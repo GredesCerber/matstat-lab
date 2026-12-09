@@ -1,26 +1,6 @@
 {
-  "bayes": {
-    "reason": "The widely reproduced nineteenth-century likeness depicts an unidentified clergyman. The attribution to Bayes is disputed.",
-    "source": "https://commons.wikimedia.org/wiki/File:Thomas_Bayes.gif"
-  },
-  "gnedenko": {
-    "reason": "The journal publishes a confirmed likeness, but the source does not provide clear reuse terms for the photograph.",
-    "source": "https://www.mathnet.ru/eng/rm9082"
-  },
   "kerrich": {
     "reason": "No positively identified photograph with verified reuse rights was located. The Statistical Association's historical material is a lead.",
     "source": "https://aeaa.journals.ac.za/sasj/article/view/8875"
-  },
-  "khinchin": {
-    "reason": "The published likeness has no verified individual image reuse terms.",
-    "source": "https://www.mathnet.ru/eng/mp743"
-  },
-  "lindeberg": {
-    "reason": "The historical portrait is listed by the University of York, but its reuse terms and original photographer remain unverified.",
-    "source": "https://www.york.ac.uk/depts/maths/histstat/people/"
-  },
-  "smirnov": {
-    "reason": "The Commons record credits a modern uploader as creator without establishing authorship of the historical photograph.",
-    "source": "https://commons.wikimedia.org/wiki/File:Nikolai_Smirnov.jpg"
   }
 }

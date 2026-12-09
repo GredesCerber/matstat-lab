@@ -189,7 +189,18 @@
         2
       ],
       "contribution": "Inverse probability: posterior from prior and likelihood.",
-      "more": "His essay, published after his death in 1763, showed how to turn the probability of an event given a hypothesis into the probability of the hypothesis given the event."
+      "more": "His essay, published after his death in 1763, showed how to turn the probability of an event given a hypothesis into the probability of the hypothesis given the event.",
+      "portrait": {
+        "file": "bayes.webp",
+        "kind": "portrait",
+        "author": "Unknown artist",
+        "date": "n.d.",
+        "license": "Rights not verified",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Bayes/pictdisplay/",
+        "sourceLabel": "MacTutor (University of St Andrews)",
+        "changes": "Cropped to 4:5, converted to grayscale WebP.",
+        "note": "identity-disputed"
+      }
     },
     {
       "slug": "buffon",
@@ -318,7 +329,17 @@
         7
       ],
       "contribution": "Law of large numbers without finite variance.",
-      "more": "In 1929 he showed that for independent identically distributed terms the law of large numbers needs only a finite mean, not a finite variance. With Kolmogorov he built the Moscow school of probability."
+      "more": "In 1929 he showed that for independent identically distributed terms the law of large numbers needs only a finite mean, not a finite variance. With Kolmogorov he built the Moscow school of probability.",
+      "portrait": {
+        "file": "khinchin.webp",
+        "kind": "photograph",
+        "author": "Unknown photographer",
+        "date": "n.d.",
+        "license": "Rights not verified",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Khinchin/pictdisplay/",
+        "sourceLabel": "MacTutor (University of St Andrews)",
+        "changes": "Cropped to 4:5, converted to grayscale WebP."
+      }
     },
     {
       "slug": "kolmogorov",
@@ -352,7 +373,17 @@
         8
       ],
       "contribution": "Central limit theorem for i.i.d. sums (with Lévy).",
-      "more": "In 1922 he proved the central limit theorem under a condition on the tails of the terms that now bears his name. For identically distributed terms the condition always holds, so the theorem needs nothing beyond $\\sigma^2 < \\infty$."
+      "more": "In 1922 he proved the central limit theorem under a condition on the tails of the terms that now bears his name. For identically distributed terms the condition always holds, so the theorem needs nothing beyond $\\sigma^2 < \\infty$.",
+      "portrait": {
+        "file": "lindeberg.webp",
+        "kind": "photograph",
+        "author": "Unknown photographer",
+        "date": "n.d.",
+        "license": "Rights not verified",
+        "source": "https://www.york.ac.uk/depts/maths/histstat/people/",
+        "sourceLabel": "History of Statistics, University of York",
+        "changes": "Cropped to 4:5, converted to grayscale WebP."
+      }
     },
     {
       "slug": "levy",
@@ -543,7 +574,17 @@
         1
       ],
       "contribution": "Limit theorems for sums of random variables; author of the classic Russian course of probability theory.",
-      "more": "Kolmogorov's student. With him he wrote \"Limit Distributions for Sums of Independent Random Variables\" (1949), and his textbook \"A Course in Probability Theory\" taught generations of students."
+      "more": "Kolmogorov's student. With him he wrote \"Limit Distributions for Sums of Independent Random Variables\" (1949), and his textbook \"A Course in Probability Theory\" taught generations of students.",
+      "portrait": {
+        "file": "gnedenko.webp",
+        "kind": "photograph",
+        "author": "Unknown photographer",
+        "date": "n.d.",
+        "license": "Rights not verified",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Gnedenko/pictdisplay/",
+        "sourceLabel": "MacTutor (University of St Andrews)",
+        "changes": "Cropped to 4:5, converted to grayscale WebP."
+      }
     },
     {
       "slug": "galton",
@@ -589,7 +630,17 @@
         11
       ],
       "contribution": "The Smirnov test for the homogeneity of two samples; tables of mathematical statistics.",
-      "more": "He found the distribution of the largest gap between an empirical and a theoretical distribution function and built the test of whether two samples come from one population."
+      "more": "He found the distribution of the largest gap between an empirical and a theoretical distribution function and built the test of whether two samples come from one population.",
+      "portrait": {
+        "file": "smirnov.webp",
+        "kind": "photograph",
+        "author": "Unknown photographer",
+        "date": "n.d.",
+        "license": "Rights not verified",
+        "source": "https://mathshistory.st-andrews.ac.uk/Biographies/Smirnov/pictdisplay/",
+        "sourceLabel": "MacTutor (University of St Andrews)",
+        "changes": "Cropped to 4:5, converted to grayscale WebP."
+      }
     },
     {
       "slug": "neyman",

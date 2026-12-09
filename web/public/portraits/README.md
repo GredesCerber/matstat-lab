@@ -9,12 +9,14 @@ The new archive files use 480 × 600 grayscale WebP. Keep the subject's face in
 the crop and record any edits. See `archive-gaps.json` for slots that still need
 source or rights verification.
 
-## ASCII fallback
+## ASCII is retired
 
-One plain-text file per scientist: `<slug>.txt`, slugs from `web/src/app/content/lectures/scientists.json`.
-An empty file shows a labelled placeholder (name, years, one-line contribution).
+The lectures no longer create, fetch or show ASCII portraits. A person without a verified, reusable
+likeness gets a named placeholder (initials, name, years, contribution), never a generated face.
+Old `<slug>.txt` files stay only as frozen history; the site does not request them.
 
-Slot size: **40 columns × 20 lines** at full size, UTF-8, monospace characters only (a tab counts as 4 spaces).
-Larger art is not clipped or wrapped: the whole picture is scaled down to fit the slot, so keep it near 40 × 20
-for the crispest result. Paste the art into the file; nothing else to change. On the scene it types itself in
-with a short sweep (shown at once for visitors who prefer reduced motion).
+The slot keeps its historical box of 40 columns × 20 lines, so cards and layout do not change.
+Each portrait is a button that opens an enlarged viewer (name, medium, source, licence; zoom 2x with
+native scrolling). The image appears with one brief signal reveal (about 0.26 s, off for reduced motion).
+To add a portrait: put a 480 x 600 grayscale WebP here and add its `portrait` record (author, date, source,
+licence, edits) to `scientists.json`; then remove the slug from `archive-gaps.json`.
