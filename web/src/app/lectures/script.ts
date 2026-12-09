@@ -36,6 +36,8 @@ export type Step = {
   notes?: string;
   /** Story lectures: what the live figure shows while this step is read. */
   figure?: FigureRef;
+  /** Step lectures (#407): one live figure beside the step, with the same ids and beats as `figure`. */
+  illustration?: FigureRef;
   /** Live formula lines: TeX with \\lv{key}{…}, \\lval{key}, \\lres{key} bound to the figure (#109). */
   live?: string[];
   layers?: Layers;
@@ -119,6 +121,22 @@ export function validateLecture(value: unknown, known: Known = {}): string[] {
         figure = known.figures[f.id] ?? null;
         if (!figure) errors.push(`${at}: unknown figure "${f.id}"`);
         else if (!figure.beats.includes(f.beat)) errors.push(`${at}: figure "${f.id}" has no beat "${f.beat}"`);
+      }
+    }
+    if (s.illustration != null) {
+      const f = s.illustration;
+      if (!f || typeof f !== 'object' || !isText(f.id) || !isText(f.beat)) errors.push(`${at}: illustration needs an id and a beat`);
+      else if (known.figures) {
+        const fig = known.figures[f.id] ?? null;
+        if (!fig) errors.push(`${at}: unknown figure "${f.id}"`);
+        else {
+          if (!fig.beats.includes(f.beat)) errors.push(`${at}: figure "${f.id}" has no beat "${f.beat}"`);
+          for (const [k, v] of Object.entries(f.params ?? {})) {
+            const p = fig.params[k];
+            if (!p) errors.push(`${at}: illustration "${k}" is not a parameter of the figure`);
+            else if (typeof v !== 'number' || v < p.min || v > p.max) errors.push(`${at}: illustration "${k}" must be a number from ${p.min} to ${p.max}`);
+          }
+        }
       }
     }
     const paramsOk = (where: string, params: unknown) => {

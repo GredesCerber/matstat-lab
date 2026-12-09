@@ -105,16 +105,19 @@ const lectureFiles = readdirSync(`${root}lectures`).filter((f) => /^L\d\d\.json$
 function lectureTexts(script) {
   const texts = [script.title];
   const formulas = [];
+  const identifiers = [];
   for (const s of script.steps) {
     texts.push(s.title, s.idea);
     if (s.example) texts.push(s.example);
     if (s.notes) texts.push(s.notes);
     if (s.experiment?.label) texts.push(s.experiment.label);
+    // acceptance #343 (AC4) treats every string of the script as text, so a step figure's beat id needs an identity entry
+    if (s.illustration?.beat) identifiers.push(s.illustration.beat);
     // story lectures (#110): layered explanations, "what if" chips, live formula lines with words
     texts.push(...Object.values(s.layers ?? {}), ...(s.whatIf ?? []).map((w) => w.label));
     for (const line of [...(s.formula ?? []), ...(s.live ?? [])]) if (/\\text\{[^}]*[A-Za-z]{2,}/.test(line)) formulas.push(line);
   }
-  return { texts, formulas };
+  return { texts, formulas, identifiers };
 }
 
 test('every lecture script has a complete Russian translation with valid formulas', () => {
@@ -123,7 +126,7 @@ test('every lecture script has a complete Russian translation with valid formula
     const file = `${root}i18n/ru/lectures/${f}`;
     if (!existsSync(file)) { bad.push(`${f}: no i18n/ru/lectures/${f}`); continue; }
     const own = read(file);
-    const { texts, formulas } = lectureTexts(read(`${root}lectures/${f}`));
+    const { texts, formulas, identifiers } = lectureTexts(read(`${root}lectures/${f}`));
     for (const text of texts) {
       if (!(text in own)) { bad.push(`${f}: no translation for "${text}"`); continue; }
       bad.push(...problems(own[text], `${f}`));
@@ -132,7 +135,7 @@ test('every lecture script has a complete Russian translation with valid formula
       if (!(line in own)) { bad.push(`${f}: no translation for formula "${line}"`); continue; }
       bad.push(...problems(`$${stripLiveTex(own[line])}$`, `${f} formula`));
     }
-    const known = new Set([...texts, ...formulas]);
+    const known = new Set([...texts, ...formulas, ...identifiers]);
     for (const key of Object.keys(own)) if (!key.startsWith('//') && !known.has(key)) bad.push(`${f}: unused entry "${key}"`);
   }
   assert.deepEqual(bad, []);

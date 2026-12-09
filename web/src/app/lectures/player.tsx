@@ -8,6 +8,8 @@ import { lectureFormula, lectureText, plural, t } from '../i18n';
 import './lectures.css';
 import { StoryPlayer } from './story';
 import { Portrait } from './portrait';
+import { useStationReducedMotion } from '../motion-preference';
+import { figureParams, findFigure } from './figures';
 export { Portrait };
 
 import { findLecture, lectures } from './catalog';
@@ -111,7 +113,7 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
           ))}
         </div>
       </nav>
-      <article className="lecture-step" aria-labelledby="lecture-step-title" aria-live="polite">
+      <article className={current.illustration && findFigure(current.illustration.id) ? 'lecture-step' : 'lecture-step is-solo'} aria-labelledby="lecture-step-title" aria-live="polite">
         <StepView key={index} lecture={lecture} step={current} index={index} present={present} />
       </article>
       <footer className="lecture-controls">
@@ -139,6 +141,12 @@ function StepView({ lecture, step, index, present }: { lecture: Lecture; step: S
   const e = step.experiment;
   const station = e ? findStation(e.station) : null;
   const tx = (s: string | undefined) => lectureText(lecture.lecture, s);
+  // #407: the right column holds the step's live figure. Without one, the portraits sit under the text, never alone beside it.
+  const figure = step.illustration ? findFigure(step.illustration.id) : null;
+  const reduced = useStationReducedMotion();
+  const [hot, setHot] = useState<string | null>(null);
+  const portraits = step.scientists?.map((slug) => <Portrait key={slug} slug={slug} />) ?? [];
+  const Figure = figure?.Component;
   return (
     <>
       <div className="lecture-text">
@@ -155,6 +163,9 @@ function StepView({ lecture, step, index, present }: { lecture: Lecture; step: S
             <p><MathText text={tx(step.example)} /></p>
           </section>
         )}
+        {!figure && portraits.length > 0 && (
+          <aside className="lecture-portraits lecture-portraits--inline" aria-label={t('Scientists', 'Учёные')}>{portraits}</aside>
+        )}
         {e && station && (
           <a className="lecture-experiment" href={stationHash(e.station, e.seed ?? null, e.params ?? {}, { n: lecture.lecture, step: index, present })}>
             <FlaskConical size={16} aria-hidden="true" /> <b className="lecture-experiment-label">{e.label ? <MathText text={tx(e.label)} /> : t('Open experiment', 'Открыть эксперимент')}</b>
@@ -163,11 +174,15 @@ function StepView({ lecture, step, index, present }: { lecture: Lecture; step: S
         )}
         {present && step.notes && <p className="lecture-notes"><b>{t('Teacher notes.', 'Заметки преподавателя.')}</b> <MathText text={tx(step.notes)} /></p>}
       </div>
-      {step.scientists?.length ? (
-        <aside className="lecture-portraits" aria-label={t('Scientists', 'Учёные')}>
-          {step.scientists.map((slug) => <Portrait key={slug} slug={slug} />)}
+      {figure && step.illustration && Figure && (
+        <aside className="lecture-side" aria-label={t('Figure', 'Рисунок')}>
+          <div className="lecture-figure" data-testid="lecture-figure">
+            <Figure key={step.illustration.id} beat={step.illustration.beat} params={figureParams(step.illustration.id, step.illustration.params ?? {})} seed={figure.spec.seed}
+              hot={hot} onHot={setHot} playing reduced={reduced} runKey={0} onResults={() => {}} />
+          </div>
+          {portraits.length > 0 && <div className="lecture-portraits" role="group" aria-label={t('Scientists', 'Учёные')}>{portraits}</div>}
         </aside>
-      ) : null}
+      )}
     </>
   );
 }

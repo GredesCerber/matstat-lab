@@ -119,6 +119,7 @@
     },
     {
       "title": "Local de Moivre–Laplace theorem",
+      "illustration": { "id": "clt-factory", "beat": "normal", "params": { "src": 2, "p": 0.2, "n": 100 } },
       "idea": "**Theorem.** If the probability $p$ of the event $A$ in each trial is constant and different from 0 and 1, then for large $n$ the probability that $A$ occurs exactly $k$ times is approximately given by the formula below, where $\\varphi(x)$ is the Gauss function. Its values are in a table (appendix 1); $\\varphi$ is even, so $\\varphi(-x) = \\varphi(x)$, and $\\varphi(x) \\approx 0$ for $x > 4$.",
       "formula": [
         "P_n(k) \\approx \\dfrac{1}{\\sqrt{npq}}\\, \\varphi(x), \\qquad x = \\dfrac{k - np}{\\sqrt{npq}}, \\qquad \\varphi(x) = \\dfrac{1}{\\sqrt{2\\pi}}\\, e^{-x^2/2}"
