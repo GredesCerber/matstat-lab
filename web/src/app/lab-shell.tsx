@@ -100,7 +100,7 @@ export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: 
       <nav aria-label={t('Lecture orbits', 'Орбиты лекций')} className="orbit-switch">
         {orbits.map((o) => (
           <a key={o.id} href={orbitHash(o.id)} aria-label={`${o.numeral} ${o.name}`} aria-current={orbit === o.id ? 'true' : undefined} title={`${o.name} · ${o.lectures}`}>
-            <b>{o.numeral}</b> <span className="orbit-full">{o.name}</span><span className="orbit-short" aria-hidden="true">{o.short}</span>
+            <b>{o.numeral}</b> <span className="orbit-full">{o.name}</span><span className="orbit-short" aria-hidden="true" data-short={o.short} />
           </a>
         ))}
       </nav>

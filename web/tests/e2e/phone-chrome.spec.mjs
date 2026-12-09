@@ -19,7 +19,8 @@ for (const [pointer, pointerUse] of POINTERS) {
         await expect(links).toHaveCount(4);
         for (const link of await links.all()) {
           await expect(link).toBeVisible();
-          const shown = await link.evaluate((a) => [...a.querySelectorAll('span')].filter((s) => s.getClientRects().length > 0).map((s) => s.textContent).join('').trim());
+          const shown = await link.evaluate((a) => [...a.querySelectorAll('span')].filter((s) => s.getClientRects().length > 0)
+            .map((s) => (s.dataset.short ? getComputedStyle(s, '::after').content.replace(/^"|"$/g, '') : s.textContent)).join('').trim());
           expect(shown.length, `an orbit link shows more than its numeral: "${shown}"`).toBeGreaterThan(1);
           const box = await link.boundingBox();
           expect(box.x).toBeGreaterThanOrEqual(0);
@@ -44,6 +45,7 @@ for (const [pointer, pointerUse] of POINTERS) {
           right: Math.max(...items.map((n) => n.getBoundingClientRect().right)),
         };
       });
+      expect((await bar.boundingBox()).width, 'the header spans the whole screen').toBeGreaterThanOrEqual(389);
       expect(info.height).toBeLessThanOrEqual(64);
       expect(info.tall).toEqual([]);
       expect(info.rows, 'the header items share one row').toBe(1);

@@ -8,7 +8,10 @@ const RU_LABEL = 'О лаборатории';
 async function openAbout(page) {
   await page.goto('/');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.getByRole('link', { name: EN_LABEL }).click();
+  // #336: on a narrow screen the link sits in the header's overflow menu.
+  const link = page.getByRole('link', { name: EN_LABEL });
+  if (!(await link.isVisible())) await page.locator('.lab-bar .lab-more').click();
+  await link.click();
   const drawer = page.locator('[data-testid="drawer-notes"]');
   await expect(page.getByRole('heading', { name: EN_LABEL, exact: true })).toBeVisible();
   return drawer;

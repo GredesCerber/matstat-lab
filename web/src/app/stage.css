@@ -445,9 +445,6 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   }
 }
 @media (pointer: coarse) and (max-width: 760px) {
-  .orbital-lab .orbital-field > :is(.orbital-engine, .orbital-nodes) {
-    flex: none;
-  }
   html:not([data-present]) .orbital-lab > .scene-dock {
     position: fixed;
     inset: 0 0 auto;
@@ -488,11 +485,18 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   display: contents;
 }
 @media (max-width: 760px) {
+  /* The globe and the station rail keep their own height on every narrow screen; the field scrolls (was touch only). */
+  .orbital-lab .orbital-field > :is(.orbital-engine, .orbital-nodes) {
+    flex: none;
+  }
   .orbital-lab .lab-bar {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     gap: 8px;
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
     height: var(--hud-bar, 56px);
     padding-inline: 12px;
   }
@@ -532,6 +536,9 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
     display: inline;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .orbital-lab .orbit-switch .orbit-short::after {
+    content: attr(data-short);
   }
   .orbital-lab .lab-session {
     position: relative;
