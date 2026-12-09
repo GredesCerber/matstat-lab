@@ -1,13 +1,26 @@
 import { expect, test } from '@playwright/test';
 
 // #97: Hypothesis Testing is a kernel station with typed H0/H1, alpha and n, a live power curve and a 3D power surface.
+// The station opens in default motion mode and plays by itself: it grows the sample over nine frames, then draws again and again.
+// Each frame waits three times the kernel run, so under parallel load a heavy run (R=1000) stretches the growth past any fixed window.
+// The autoplay tests use the smallest replicate count (R=200): the autoplay path is the same, only each kernel run is lighter.
+const autoplayUrl = '/#station/testing?seed=11&a0=2&mu=2.5&sigma=1.5&n=16&R=200';
+
+/** The draw number the autoplay status reports ("Live · draw 7 · seed 17"), or 0 while the sample is still growing. */
+const drawOf = async (dock) => {
+  // allTextContents answers at once, also while the station is still mounting, so the poll keeps its own window.
+  const [text = ''] = await dock.locator('.autoplay-status').allTextContents();
+  return Number(/draw (\d+)/.exec(text)?.[1] ?? 0);
+};
+
 test('the testing station tests repeated samples live and shows both laws, the critical region and the rule', async ({ page }) => {
-  await page.goto('/#station/testing?seed=11&a0=2&mu=2.5&sigma=1.5&n=16');
+  await page.goto(autoplayUrl);
   const dock = page.getByTestId('station-dock');
   await expect(dock.getByRole('heading', { name: 'Hypothesis Testing' })).toBeVisible();
   // No Run button: it plays by itself and keeps drawing new experiments.
   await expect(dock.getByRole('button', { name: /^Run/ })).toHaveCount(0);
-  await expect(dock.locator('.autoplay-status')).toContainText(/Live · draw [2-9]/, { timeout: 20000 });
+  // Any draw above 1 proves autoplay advanced on its own, whatever draw the load let it reach.
+  await expect.poll(() => drawOf(dock), { timeout: 20000 }).toBeGreaterThan(1);
   const readouts = dock.getByRole('table', { name: 'Readouts' });
   await expect(readouts.getByRole('row', { name: /Type I error/ })).toBeVisible();
   await expect(readouts.getByRole('row', { name: /Power/ }).first()).toBeVisible();
@@ -24,6 +37,28 @@ test('the testing station tests repeated samples live and shows both laws, the c
   await expect(dock.getByText(/Power surface/).first()).toBeVisible();
   // The share of rejections is followed across draws.
   await expect(dock.getByRole('region', { name: /across draws/ })).toContainText(/over \d+ draws/, { timeout: 20000 });
+});
+
+test('pausing the autoplay freezes the draw counter until it resumes', async ({ page }) => {
+  await page.goto(autoplayUrl);
+  const dock = page.getByTestId('station-dock');
+  await expect.poll(() => drawOf(dock), { timeout: 20000 }).toBeGreaterThan(1);
+  await dock.getByRole('button', { name: 'Stop the experiment' }).click();
+  await expect(dock.getByRole('button', { name: 'Play the experiment' })).toBeVisible();
+  // A draw already in flight may still land; once the counter reads the same twice it must hold still.
+  let frozen = await drawOf(dock);
+  await expect.poll(async () => {
+    const now = await drawOf(dock);
+    const same = now === frozen;
+    frozen = now;
+    return same;
+  }, { intervals: [400], timeout: 5000 }).toBe(true);
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(400);
+    expect(await drawOf(dock)).toBe(frozen);
+  }
+  await dock.getByRole('button', { name: 'Play the experiment' }).click();
+  await expect.poll(() => drawOf(dock), { timeout: 20000 }).toBeGreaterThan(frozen);
 });
 
 test('typing n redraws the power curve, and the same seed gives the same surface', async ({ page }) => {

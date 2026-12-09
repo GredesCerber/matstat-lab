@@ -142,6 +142,16 @@ export function grownSize(param, target, k) {
   return fitToRange(Math.max(param.min, target * GROWTH[k]), param.min, Math.max(param.min, target), param.step);
 }
 
+/**
+ * The growth frame to show from frame k on: frames that show the same size as the next one add nothing to the picture
+ * but each costs a full kernel run and a wait, so they are skipped (a target already at its minimum grows in one frame).
+ */
+export function growFrom(param, target, k) {
+  let i = Math.max(0, k);
+  while (i < GROWTH.length - 1 && grownSize(param, target, i + 1) === grownSize(param, target, i)) i++;
+  return i;
+}
+
 /** Speeds offered in the play bar, as multipliers of the base pace; any value in SPEED_RANGE can be typed. */
 export const SPEEDS = [0.25, 0.5, 1, 2, 4, 8];
 export const SPEED_RANGE = [0.25, 8];
