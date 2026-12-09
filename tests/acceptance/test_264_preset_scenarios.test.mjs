@@ -3,7 +3,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
 import { validateScenario } from '../../contracts/scenario.mjs';
 
 const root = new URL('../../', import.meta.url);
@@ -16,7 +15,7 @@ const GROUPS = { distribution: ['distribution'], convergence: ['lln', 'clt'], es
 const kernels = new Map();
 async function loadKernel(id) {
   if (!kernels.has(id)) {
-    const mod = await import(pathToFileURL(new URL(`web/src/app/kernels/${id}/kernel.mjs`, root).pathname.replace(/^\/([A-Za-z]:)/, '$1')).href);
+    const mod = await import(new URL(`web/src/app/kernels/${id}/kernel.mjs`, root).href);
     kernels.set(id, mod.default ?? mod);
   }
   return kernels.get(id);
