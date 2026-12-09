@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import katex from 'katex';
 import { splitMath } from '../../src/app/math-text.mjs';
 import { fitPortrait, PORTRAIT, PORTRAIT_LIMIT, portraitScale, revealFrames, revealPortrait, validateLecture, validateRoster } from '../../src/app/lectures/script.ts';
@@ -59,6 +59,35 @@ test('the validator reports broken scripts', () => {
   assert.ok(exp({ station: 'urn', params: { n: 'five' } }).length, 'text parameter');
   assert.ok(exp({ station: 'urn', params: { lecture: 1 } }).length, 'reserved parameter');
   assert.ok(validateLecture({ ...ok, steps: [{ title: 'S', idea: 'I', scientists: ['nobody'] }] }, { scientists: slugs }).length);
+});
+
+// #87: every station a step links to exists, and every preset parameter is one the station declares.
+const kernelStations = [...readFileSync(root + 'src/app/stations/catalog.ts', 'utf8').matchAll(/kind: '(kernel|legacy)', id: '([a-z-]+)'[^]*?(?:kernel: '([a-z-]+)'|module: '([a-z-]+)')/g)];
+const LEGACY_PARAMS = ['n', 'scale', 'dist'];
+const stationParams = {};
+for (const [, kind, id, kernel] of kernelStations) {
+  if (kind === 'legacy') { stationParams[id] = LEGACY_PARAMS; continue; }
+  const mod = await import(pathToFileURL(root + `src/app/kernels/${kernel}/kernel.mjs`).href);
+  const declared = mod.stations?.[id]?.params ?? mod.meta?.params ?? [];
+  stationParams[id] = declared.map((p) => p.key);
+  // Legacy aliases kept by the scripts (acceptance #296): the distribution station still takes `dist` and `scale`.
+  if (id === 'distribution') stationParams[id].push('dist', 'scale');
+}
+
+test('every lecture step links to a station that exists and passes only parameters it declares', () => {
+  assert.ok(Object.keys(stationParams).length >= 15, 'station parameters were read from the catalog and kernels');
+  for (const f of files) {
+    const script = read('src/app/content/lectures/' + f);
+    const errors = validateLecture(script, { stations, scientists: slugs, stationParams });
+    assert.deepEqual(errors, [], `${f}: ${errors.join('; ')}`);
+  }
+});
+
+test('a step with an unknown station parameter is reported with its lecture and step', () => {
+  const ok = { lecture: 3, title: 'T', steps: [{ title: 'S', idea: 'I', experiment: { station: 'urn', seed: 1, params: { nope: 2 } } }] };
+  const errors = validateLecture(ok, { stations, stationParams });
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /step 1: .*"nope".*urn/);
 });
 
 test('the roster lists every scientist the lectures name, with name, years, lectures and contribution', () => {

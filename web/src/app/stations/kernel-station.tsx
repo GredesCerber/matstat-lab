@@ -1,9 +1,12 @@
+import { ReadoutAnnouncement } from '../readout-announcement';
+import { CarriedInference } from './carried-inference';
+import type { Descriptor } from './carried-sample.mjs';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
-import { choicesOf, grownSize, GROWTH, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
+import { choicesOf, grownSize, growFrom, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
 import type { KernelStation as KernelStationInfo } from './catalog';
@@ -19,6 +22,7 @@ import { Board } from './board';
 import { EventSquare } from './event-square';
 import { BayesTree } from './bayes-tree';
 import { UrnDraw } from './urn-draw';
+import { Tetrahedron } from './tetrahedron';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
@@ -60,6 +64,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     square: r.square,
     tree: r.tree,
     urn: r.urn,
+    tetrahedron: r.tetrahedron,
     phasor: r.phasor,
     machine: r.machine,
     meet: r.meet && {
@@ -100,9 +105,11 @@ export function KernelStation({
   params,
   texts = NO_TEXTS,
   snaps = NO_SNAPS,
-  onState,
+  onState, carried, onCarry,
 }: {
   station: KernelStationInfo;
+  carried: Descriptor | null;
+  onCarry: (d: Descriptor) => void;
   seed: number;
   params: Record<string, number>;
   texts?: Record<string, string>;
@@ -113,7 +120,7 @@ export function KernelStation({
   if (load.state === 'missing') return <PendingStation station={station} />;
   if (load.state === 'loading') return <p className="station-status" role="status">{t(`Loading the ${station.name} kernel…`, `Загрузка ядра станции «${station.name}»…`)}</p>;
   if (load.state === 'error') return <p className="station-status" role="alert">{t('The kernel failed to load: ', 'Ядро не загрузилось: ')}{load.message}</p>;
-  return <ReadyStation station={station} kernel={load.kernel} seed={seed} params={params} texts={texts} snaps={snaps} onState={onState} />;
+  return <ReadyStation station={station} kernel={load.kernel} seed={seed} params={params} texts={texts} snaps={snaps} onState={onState} carried={carried} onCarry={onCarry} />;
 }
 
 /** Parameters as a stable string, to tell a new experiment from a new draw of the same one. */
@@ -128,7 +135,8 @@ const TRACE = 60, RIDGE = 18;
 
 type Draw = { draw: number; seed: number; result: KernelResult };
 
-function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, onState }: {
+function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, onState, carried, onCarry }: {
+  carried: Descriptor | null; onCarry: (d: Descriptor) => void;
   station: KernelStationInfo; kernel: Kernel; seed: number; params: Record<string, number>; texts: Record<string, string>; snaps: string[];
   onState: (seed: number, params: Record<string, number>, texts: Record<string, string>, snaps: string[]) => void;
 }) {
@@ -176,7 +184,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const playback = usePlayback();
   const { playing, setPlaying, speed } = playback;
   // Growth: a fresh experiment starts small and grows to the chosen size, frame by frame.
-  const [grow, setGrow] = useState(() => (playing && size ? 0 : GROWTH.length));
+  const [grow, setGrow] = useState(() => (playing && size ? growFrom(size, params[size.key], 0) : GROWTH.length));
   const growing = Boolean(size) && grow < GROWTH.length;
   const [draws, setDraws] = useState(0);
   /** The time machine (#113): draw d of this experiment is seed origin + d − 1; `reach` is the furthest draw seen. */
@@ -197,7 +205,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -212,12 +220,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   }, [seed, params, texts, snaps, playing]);
 
   const advance = useCallback(() => {
-    if (growing) setGrow((k) => k + 1);
+    if (growing && size) setGrow((k) => growFrom(size, params[size.key], k + 1));
     else {
       setSeed((s) => (s + 1) >>> 0);
       setDraws((d) => d + 1);
     }
-  }, [growing]);
+  }, [growing, size, params]);
   const step = useCallback(() => {
     setPlaying(false);
     setGrow(GROWTH.length);
@@ -227,9 +235,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const restart = useCallback(() => {
     setSeed((s) => (s + 1) >>> 0);
     setDraws(0);
-    setGrow(size ? 0 : GROWTH.length);
+    setGrow(size ? growFrom(size, params[size.key], 0) : GROWTH.length);
     setPlaying(true);
-  }, [size, setPlaying]);
+  }, [size, params, setPlaying]);
   /** Jump to draw d of this experiment: the same seed a fresh run would use there, already grown. */
   const goTo = useCallback((d: number) => {
     const target = Math.max(1, Math.floor(d));
@@ -343,7 +351,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       onRestore={restoreSnap} onRemove={(slot) => setSnaps((list) => list.filter((x) => x.slot !== slot))} />
   );
     const formula = onView?.formula && onView.formula.length > 0 && (
-    <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group">
+    <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group" tabIndex={0}>
       {onView.formula.map((line, i) => <div key={i} className="live-formula-line" data-on={lineFocus === i || undefined}><Tex tex={line} display /></div>)}
     </div>
   );
@@ -357,6 +365,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
         progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
+      <ReadoutAnnouncement text={onView?.readouts[0] ? `${mathToPlain(onView.readouts[0].label)}: ${mathToPlain(show(onView.readouts[0].observed))}${onView.readouts[0].unit ? ` ${onView.readouts[0].unit}` : ''}` : ''} />
       {!instrument && snapshotStrip}
       {!view ? (
         <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
@@ -370,11 +379,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.outcomes && outcome?.ok && <OutcomeFlight outcomes={view.outcomes} drawKey={outcome.job.seed} />}
           {view.space && outcome?.ok && <OutcomeSpace space={view.space} drawKey={outcome.job.seed} />}
           {view.constructions && outcome?.ok && <Constructions data={view.constructions} drawKey={outcome.job.seed} />}
-          {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} onFocusLine={setLineFocus} />}
+          {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} playing={playing} onFocusLine={setLineFocus} />}
           {view.machine && outcome?.ok && <TrialsMachine machine={view.machine} drawKey={outcome.job.seed} />}
           {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
           {view.urn && outcome?.ok && <UrnDraw urn={view.urn} drawKey={outcome.job.seed} />}
+          {view.tetrahedron && outcome?.ok && <Tetrahedron result={view.tetrahedron} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}
@@ -417,6 +427,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   );
   return (
     <div className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
+      {station.id === 'sample' && <button data-testid="carry-sample" disabled={!outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
+      {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
         <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
@@ -427,7 +439,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               <Choice key={p.key} id={`p-${p.key}`} title={choice.title} options={choice.options} value={params[p.key]}
                 onChange={(v) => setParams({ ...params, [p.key]: v })} />
             ) : (
-              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={show(params[p.key])}
+              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={isAutoZero(p, params[p.key]) ? t('auto', 'авто') : show(params[p.key])}
                 min={p.min} max={p.max} step={p.step} onChange={(v) => setParams({ ...params, [p.key]: v })} />
             );
           })}
@@ -437,7 +449,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               onChange={(v) => setTexts((x) => ({ ...x, [p.key]: v }))} />
           ))}
           {!instrument && seedField}
-          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 20 000 · 1/3 · π/4.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 20 000 · 1/3 · π/4.')}</p>
+          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 1/3 · π/4. A value outside the slider range is kept at its limit, and the box says so.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 1/3 · π/4. Значение вне диапазона ползунка ограничивается его пределом, и поле сообщает об этом.')}</p>
         </div>
         {instrument && (
           <>
@@ -514,7 +526,7 @@ function Choice({ id, title, options, value, onChange }: {
       <span className="choice-title" id={`${id}-title`}><MathText text={title} /></span>
       <div className="choice-chips" role="radiogroup" aria-labelledby={`${id}-title`}>
         {options.map((o, i) => (
-          <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={i === Math.max(0, at) ? 0 : -1}
+          <button key={o.value} type="button" role="radio" aria-label={o.label.replace(/\$[^$]*\$/g, '').trim() ? undefined : mathToPlain(o.label)} aria-checked={o.value === value} tabIndex={i === Math.max(0, at) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => {
               const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;

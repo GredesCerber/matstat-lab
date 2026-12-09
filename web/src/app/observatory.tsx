@@ -63,7 +63,7 @@ export function Observatory({
   results: LastResults;
   lastVisited?: string;
   overlay?: ReactNode;
-  /** An open station runs its own seeded sample (#289): the scene's active-sample bar would name a different run. */
+  /** An open station states its own sample (#289, #334): the scene's active-sample bar would name another run. */
   ownSample?: boolean;
 }) {
   const reduced = useStationReducedMotion();
@@ -246,13 +246,18 @@ export function SampleRecord({ settings }: { settings: RunSettings }) {
   const playing = !paused && !reduced;
   return (
     <div className="record orbital-record">
-      <p className="session-source">
+      <p className="session-source" title={seedHelp()}>
         {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
       </p>
       <p className="record-intro">
+        <span className="record-purpose">{t(
+          'This panel shows the current sample and saves nothing; press “Resample” on the scene to get another sample.',
+          'Здесь показана текущая выборка, и ничего не сохраняется; нажмите «Новая выборка» на сцене, чтобы получить другую выборку.',
+        )}</span>{' '}
+        <span className="record-seed">{seedHelp()}</span>{' '}
         {t(
-          `The scene's shared sample: ${int(settings.count)} values, model “${sources[settings.distribution].label.split(' (')[0]}”, seed ${settings.seed}. Resample on the scene draws a new one, and all three figures follow it.`,
-          `Общая выборка сцены: ${int(settings.count)} значений, модель «${sources[settings.distribution].label.split(' (')[0]}», зерно ${settings.seed}. «Новая выборка» на сцене создаёт другую, и все три рисунка меняются вместе с ней.`,
+          `The scene's shared sample: ${int(settings.count)} values, model “${sources[settings.distribution].label.split(' (')[0]}”, seed ${settings.seed}. All three figures use it.`,
+          `Общая выборка сцены: ${int(settings.count)} значений, модель «${sources[settings.distribution].label.split(' (')[0]}», зерно ${settings.seed}. Она используется на всех трёх рисунках.`,
         )}
       </p>
       <div className="record-figure">

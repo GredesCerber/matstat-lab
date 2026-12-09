@@ -2,10 +2,14 @@ import type { KernelParam, Surface } from './kernel-contract';
 
 export function parseNumberInput(text: string): number | null;
 export function fitToRange(value: number, min: number, max: number, step: number): number;
+export function fitTyped(value: number, min: number, max: number, step: number): number;
+export function outsideRange(value: number, min: number, max: number): { min: number; max: number } | null;
+export function isAutoZero(param: KernelParam | undefined, value: number): boolean;
 export function choicesOf(param: KernelParam): { title: string; options: { value: number; label: string }[] } | null;
 export function sizeParamOf(params: readonly KernelParam[]): KernelParam | null;
 export const GROWTH: readonly number[];
 export function grownSize(param: KernelParam, target: number, k: number): number;
+export function growFrom(param: KernelParam, target: number, k: number): number;
 export const SPEEDS: readonly number[];
 export const SPEED_RANGE: readonly [number, number];
 export function clampSpeed(v: number): number;

@@ -52,7 +52,7 @@ html:has(.orbital-lab) body {
   gap: clamp(10px, 1.7vw, 30px) !important;
 }
 .orbit-switch a b {
-  font: 500 10px var(--mono);
+  font: 500 12px var(--mono);
   color: var(--quiet);
   margin-right: 6px;
   letter-spacing: 0.06em;
@@ -84,7 +84,7 @@ html:has(.orbital-lab) body {
   padding: 0 6px;
   border: 1px solid #ffffff1f;
   border-radius: 999px;
-  font: 500 10px var(--mono);
+  font: 500 12px var(--mono);
   letter-spacing: 0.08em;
   color: var(--quiet);
 }
@@ -171,7 +171,8 @@ html:has(.orbital-lab) body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: rgb(8 8 8 / 0.94);
+  /* #334: opaque, so nothing of the scene shows through and text keeps its contrast. */
+  background: rgb(8 8 8);
   border: 1px solid #454545;
   border-top-color: #6a6a6a;
   box-shadow: 0 24px 80px rgb(0 0 0 / 0.55);
@@ -203,7 +204,7 @@ html:has(.orbital-lab) body {
 }
 .scene-dock-head .edition {
   margin: 0 0 4px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.12em;
 }
 .scene-dock-head h2 {
@@ -221,10 +222,13 @@ html:has(.orbital-lab) body {
   line-height: 1.45;
   text-wrap: pretty;
 }
+.scene-dock-lead .tex .katex {
+  font-size: 1.32em;
+}
 .dock-lecture {
   margin-left: 6px;
   color: var(--signal);
-  font: 10px var(--mono);
+  font: 12px var(--mono);
   letter-spacing: 0.06em;
   white-space: nowrap;
 }
@@ -250,6 +254,26 @@ html:has(.orbital-lab) body {
   overflow: auto;
   overscroll-behavior: contain;
   padding: 14px 18px 18px;
+}
+/* #414: a panel whose content runs past its bottom edge says so: a fade and a label over the last 44 px. */
+.scene-dock-cue {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+  color: #d8d8d8;
+  font: 11px / 1 var(--mono);
+  letter-spacing: 0.04em;
+  /* Opaque band: a fade would leave covered text half-visible, below the contrast floor. */
+  background: rgb(8 8 8);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
+  pointer-events: none;
 }
 
 /* Embedded prototype instruments inside the dock. */
@@ -355,8 +379,11 @@ html:has(.orbital-lab) body {
   width: 100%;
   margin-top: 12px;
   border-collapse: collapse;
-  font: 12px var(--mono);
+  font: 14px var(--mono);
   font-variant-numeric: tabular-nums;
+}
+.readouts .tex .katex {
+  font-size: 1.17em;
 }
 .readouts :is(th, td) {
   padding: 6px 8px;
@@ -370,14 +397,14 @@ html:has(.orbital-lab) body {
 }
 .readouts thead th {
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .readouts tbody th small {
   display: block;
   color: var(--quiet);
-  font-size: 10px;
+  font-size: 12px;
 }
 .station-notes p {
   color: #bdbdbd;
@@ -550,8 +577,11 @@ html:has(.orbital-lab) body {
   display: block;
   width: 100%;
   height: auto;
-  font: 10.5px var(--mono);
+  font: 11px var(--mono);
   font-variant-numeric: tabular-nums;
+}
+.chart .svg-math-box {
+  font-size: 14.2px;
 }
 .chart-grid line {
   stroke: #232323;
@@ -657,7 +687,10 @@ html:has(.orbital-lab) body {
   gap: 6px 16px;
   margin-top: 6px;
   color: #a8a8a8;
-  font: 10.5px var(--mono);
+  font: 14px var(--mono);
+}
+.chart figcaption .tex .katex {
+  font-size: 1.17em;
 }
 .chart-key i {
   display: inline-block;
@@ -716,6 +749,35 @@ html:has(.orbital-lab) body {
 .chart-key--rule.tone-default i {
   border-top-style: dashed;
 }
+/* #424: the Estimation station's two variance estimators. Divisor n-1 is cyan, divisor n is coral (the palette hues
+   of the lecture figures); the fills are 70% opaque so the two overlapping histograms both show, and each legend
+   swatch uses the same colour as the series it names. The n mean is dashed, the true sigma^2 stays solid yellow. */
+.chart-series--hist.tone-divisor-n1 rect {
+  fill: rgb(127 214 232 / 0.7);
+  stroke: none;
+}
+.chart-series--hist.tone-divisor-n rect {
+  fill: rgb(255 138 107 / 0.7);
+  stroke: none;
+}
+.chart-series.tone-divisor-n {
+  stroke: #ff8a6b;
+}
+.chart-series--rule.tone-divisor-n line {
+  stroke-dasharray: 6 3;
+}
+.chart-key--hist.tone-divisor-n1 i {
+  background: rgb(127 214 232 / 0.7);
+}
+.chart-key--hist.tone-divisor-n i {
+  background: rgb(255 138 107 / 0.7);
+}
+.chart-key.tone-divisor-n i {
+  border-top-color: #ff8a6b;
+}
+.chart-key--rule.tone-divisor-n i {
+  border-top-style: dashed;
+}
 .chart-empty {
   color: var(--quiet);
   font: 12px var(--mono);
@@ -746,7 +808,7 @@ html:has(.orbital-lab) body {
     font-size: clamp(13px, 1.1vw, 16px);
   }
   .orbital-lab .orbit-preview-meta > span {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #b4b4b4;
   }
   .orbital-lab .orbit-preview-value {
@@ -758,7 +820,7 @@ html:has(.orbital-lab) body {
     color: #e2e2e2;
   }
   .orbital-lab .orbit-preview-provenance {
-    font-size: 10px;
+    font-size: 12px;
     color: #b9b9b9;
   }
   .orbital-lab .orbit-console {
@@ -997,13 +1059,13 @@ html:has(.orbital-lab) body {
   align-items: center;
   gap: 8px;
   color: var(--quiet);
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .autoplay-status kbd {
   margin-left: auto;
-  font: 10px var(--mono);
-  color: #707070;
+  font: 12px var(--mono);
+  color: var(--grey);
   border: 1px solid var(--faint);
   padding: 1px 5px;
 }
@@ -1049,8 +1111,8 @@ html:has(.orbital-lab) body {
 }
 .parameter-hint {
   margin: 4px 0 0;
-  color: #777;
-  font: 11px/1.5 var(--mono);
+  color: #969696;
+  font: 12px/1.5 var(--mono);
 }
 
 /* Named choices as chips. */
@@ -2564,7 +2626,7 @@ html:has(.orbital-lab) body {
 }
 .meet-kind {
   color: var(--quiet);
-  font: 10.5px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -2628,6 +2690,42 @@ html:has(.orbital-lab) body {
   stroke-width: 2.4;
 }
 
+/* #333: the outcome icon beside a board's count; wraps with the caption, never overlays the controls. */
+.outcome-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: var(--ink);
+}
+.outcome-icon svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  max-height: none;
+}
+.outcome-icon .oi-shape {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+.outcome-icon .oi-mark {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.outcome-icon[data-outcome='hit'] { color: var(--signal); }
+.outcome-icon[data-outcome='miss'] { color: #c9a0a0; }
+.outcome-icon[data-motion='on'] svg {
+  transform-origin: center;
+  animation: oi-pop 420ms ease-out 1;
+}
+@keyframes oi-pop {
+  from { transform: scale(0.4); opacity: 0.2; }
+  to { transform: scale(1); opacity: 1; }
+}
 /* #89: sequential evidence and the user's urn. */
 .bt-observe { margin-top: 6px; }
 .bt-observe-head { margin: 0 0 6px; color: #a8a8a8; font: 11px var(--mono); }
@@ -2666,3 +2764,35 @@ html:has(.orbital-lab) body {
 .urn-dots i[data-focus] { opacity: 1; box-shadow: 0 0 0 1px var(--ink); }
 .urn-x { flex: none; }
 .urn-draw[data-reduced] .urn-drawn, .urn-draw[data-reduced] .urn-ball { animation: none; transition: none; }
+/* #414: at 1440x900 the chart takes what the panel has left, so its x-axis title and the rows under it stay on the first screen. */
+@media (min-width: 1100px) and (max-height: 960px) {
+  .orbital-lab .scene-dock .chart svg {
+    max-height: max(160px, calc(100dvh - 560px));
+  }
+}
+
+.carried-chip, .carried-inference { padding: .75rem 1rem; margin: .5rem 0; border: 1px solid currentColor; border-radius: .5rem; background: var(--paper, #f6f3e9); }
+.carried-chip { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
+.orbital-lab + .carried-chip { position: fixed; z-index: 6; right: 1rem; bottom: 1rem; max-width: min(90vw, 30rem); }
+.station-grid > .carried-inference, .station-grid > [data-testid="carry-sample"] { grid-column: 1 / -1; }
+.tetra { margin: 16px 0; padding: 14px; border: 1px solid var(--rule); }
+.tetra-head { font-size: 13px; }
+.tetra-body { display: flex; gap: 16px; align-items: center; }
+.tetra-object { flex: 0 0 150px; }
+.tetra-object svg { display: block; width: 100%; overflow: visible; }
+.tetra-object[data-playing="true"] .tetra-roll { animation: tetra-throw 420ms ease-out both; transform-origin: 75px 70px; }
+.tetra-result { fill: #fff; stroke: #111; stroke-width: 3px; paint-order: stroke; font: 700 19px var(--sans); }
+.tetra-details { min-width: 0; font-size: 12px; line-height: 1.5; }
+.tetra-details p { margin: 8px 0; }
+.tetra-outcome { font-weight: 700; }
+.tetra-faces { display: flex; flex-wrap: wrap; gap: 6px; }
+.tetra-face { min-width: 36px; text-align: center; padding: 3px 6px; border: 1px solid #777; color: #111; font-weight: 700; }
+.tetra-face--a { background: #e37c77; }
+.tetra-face--b { background: #83b99a; }
+.tetra-face--c { background: #8ea7e0; }
+.tetra-face--abc { background: linear-gradient(120deg,#e37c77 0 33%,#83b99a 33% 66%,#8ea7e0 66%); }
+.tetra-face[data-active="true"] { outline: 2px solid #eee782; outline-offset: 2px; }
+.tetra-event { display: inline-block; padding: 0 4px; opacity: .4; }
+.tetra-event[data-on="true"] { color: #eee782; opacity: 1; font-weight: 700; }
+@keyframes tetra-throw { 0% { transform: translateY(-22px) rotate(-30deg); } 65% { transform: translateY(3px) rotate(8deg); } 100% { transform: none; } }
+@media (max-width: 600px) { .tetra-body { align-items: flex-start; } .tetra-object { flex-basis: 95px; } }
