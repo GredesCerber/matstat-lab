@@ -379,14 +379,14 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   }
 }
 @media (pointer: coarse) {
-  .orbital-lab .lab-session > :is(a, button),
+  .orbital-lab .lab-session :is(a, button),
   .orbital-lab .orbit-switch a,
   .orbital-lab .scene-dock button,
   .orbital-lab .scene-dock .button {
     min-width: 44px;
     min-height: 44px;
   }
-  .orbital-lab .lab-session > :is(a, button),
+  .orbital-lab .lab-session :is(a, button),
   .orbital-lab .orbit-switch a {
     justify-content: center;
   }
@@ -417,15 +417,6 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   }
 }
 @media (pointer: coarse) and (max-width: 1024px) {
-  .orbital-lab .orbit-switch {
-    gap: 0 !important;
-  }
-  .orbital-lab .orbit-switch a {
-    font-size: 0 !important;
-  }
-  .orbital-lab .orbit-switch a b {
-    font-size: 11px;
-  }
   .orbital-lab .station-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -454,36 +445,6 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   }
 }
 @media (pointer: coarse) and (max-width: 760px) {
-  .orbital-lab .lab-bar {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 0 6px;
-    height: auto;
-  }
-  .orbital-lab .lab-bar .orbit-switch {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(44px, 1fr));
-    grid-column: 1 / -1;
-    grid-row: 2;
-    height: 44px;
-  }
-  .orbital-lab .lab-bar .orbit-switch a:first-child {
-    display: inline-flex;
-  }
-  .orbital-lab .lab-session {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(44px, 1fr));
-    gap: 2px;
-    margin-left: 0;
-  }
-  .orbital-lab .lab-session .lab-tool {
-    gap: 0;
-    text-align: center;
-    font-size: 11px;
-  }
-  .orbital-lab .lab-session .lab-tool svg {
-    display: none;
-  }
   .orbital-lab .orbital-field > :is(.orbital-engine, .orbital-nodes) {
     flex: none;
   }
@@ -512,4 +473,105 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
   outline: none;
   text-decoration: underline 1px var(--signal);
   text-underline-offset: 6px;
+}
+
+/*
+ * #336: header chrome by width only (a phone and a desktop window at 390 px get the same header).
+ * Wide: the secondary links sit inline in the bar. Up to 760 px: one line, orbits by short name, the secondary
+ * links (lectures, sample record, about, language) in an overflow menu opened by the "More" button.
+ */
+.lab-more,
+.orbit-short {
+  display: none;
+}
+.lab-menu {
+  display: contents;
+}
+@media (max-width: 760px) {
+  .orbital-lab .lab-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    height: var(--hud-bar, 56px);
+    padding-inline: 12px;
+  }
+  .orbital-lab .lab-brand {
+    flex: none;
+  }
+  .orbital-lab .lab-brand strong {
+    display: none;
+  }
+  .orbital-lab .lab-bar .orbit-switch {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: space-between;
+    gap: 2px;
+    height: 100%;
+    margin: 0;
+  }
+  .orbital-lab .lab-bar .orbit-switch a {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding-inline: 2px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .orbital-lab .lab-bar .orbit-switch a b {
+    display: none;
+  }
+  .orbital-lab .orbit-switch .orbit-full {
+    display: none;
+  }
+  .orbital-lab .orbit-switch .orbit-short {
+    display: inline;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .orbital-lab .lab-session {
+    position: relative;
+    flex: none;
+    margin-left: 0;
+  }
+  .orbital-lab .lab-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    color: var(--ink);
+  }
+  .orbital-lab .lab-menu {
+    display: none;
+  }
+  .orbital-lab .lab-session[data-open] .lab-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 200px;
+    background: rgb(8 8 8);
+    border: 1px solid #454545;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.6);
+  }
+  .orbital-lab .lab-menu .lab-tool {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 14px;
+    font-size: 13px;
+    text-align: left;
+    color: var(--ink);
+  }
 }
