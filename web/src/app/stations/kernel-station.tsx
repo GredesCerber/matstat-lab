@@ -22,6 +22,7 @@ import { Board } from './board';
 import { EventSquare } from './event-square';
 import { BayesTree } from './bayes-tree';
 import { UrnDraw } from './urn-draw';
+import { Tetrahedron } from './tetrahedron';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
@@ -63,6 +64,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     square: r.square,
     tree: r.tree,
     urn: r.urn,
+    tetrahedron: r.tetrahedron,
     phasor: r.phasor,
     machine: r.machine,
     meet: r.meet && {
@@ -203,7 +205,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -382,6 +384,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
           {view.urn && outcome?.ok && <UrnDraw urn={view.urn} drawKey={outcome.job.seed} />}
+          {view.tetrahedron && outcome?.ok && <Tetrahedron result={view.tetrahedron} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}

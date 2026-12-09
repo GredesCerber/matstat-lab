@@ -152,14 +152,17 @@ export function independenceCheck(outcomes) {
 function runBernstein(p, seed) {
   const key = p.model === 2 ? 'productOnly' : 'bernstein', outcomes = MODELS[key], chk = independenceCheck(outcomes), N = chk.N;
   const labels = ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC'], hits = Object.fromEntries(labels.map((l) => [l, 0]));
+  let lastOutcome;
   for (let i = 0; i < p.n; i++) {
     const o = outcomes[Math.floor(u01(seed, 2, i) * N)];
+    lastOutcome = o;
     for (const l of labels) if ([...l].every((e) => o.includes(e))) hits[l]++;
   }
   const exact = (l) => chk.counts[l] / N;
   const product = (l) => [...l].reduce((m, e) => m * exact(e), 1);
   const x = labels.map((_, i) => i + 1);
   return {
+    ...(key === 'bernstein' && lastOutcome ? { tetrahedron: { face: lastOutcome.join(''), trial: p.n, total: p.n } } : {}),
     axes: { x: 'event: 1 A, 2 B, 3 C, 4 AB, 5 AC, 6 BC, 7 ABC', y: 'probability' },
     readouts: [
       ...labels.map((l) => ({ key: 'p' + l, label: `$P(${l})$`, observed: hits[l] / p.n, theory: exact(l), band: band(exact(l), p.n), count: hits[l] })),

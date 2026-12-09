@@ -161,6 +161,7 @@ export type KernelResult = {
   square?: EventSquare;
   tree?: BayesTree;
   urn?: Urn;
+  tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
   phasor?: Phasor;
   machine?: TrialsMachine;
 };
