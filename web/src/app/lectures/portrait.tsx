@@ -61,7 +61,7 @@ export function Portrait({ slug }: { slug: string }) {
 export function PortraitAttribution({ person }: { person: Scientist }) {
   const portrait = person.portrait;
   if (!portrait) return null;
-  return <span className="portrait-attribution" translate="no">{portrait.author}, {portrait.date} · <a href={portrait.source} target="_blank" rel="noreferrer">Wikimedia Commons</a> · {portrait.license}</span>;
+  return <span className="portrait-attribution" translate="no">{portrait.author}, {portrait.date} · <a href={portrait.source} target="_blank" rel="noreferrer">Wikimedia Commons</a> · {portrait.licenseUrl ? <a href={portrait.licenseUrl} target="_blank" rel="noreferrer">{portrait.license}</a> : portrait.license}{portrait.changes && <> · {portrait.changes}</>}</span>;
 }
 /**
  * The art types itself in with a short diagonal sweep (about 0.8 s), then stays. Art larger than the slot is
