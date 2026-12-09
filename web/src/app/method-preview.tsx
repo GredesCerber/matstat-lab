@@ -90,14 +90,14 @@ export function MethodPreview({
             status={growing ? t(`Adding observations · ${size} of ${target}`, `Добавление наблюдений · ${size} из ${target}`) : t(`${size} of ${settings.count} observations`, `Наблюдений: ${size} из ${settings.count}`)} progress={growing ? size / target : null} />
           <Slider id="prefix-size" label={t('Observations', 'Наблюдения')} value={size} display={String(size)} min={8} max={settings.count} step={1}
             onChange={(v) => analyze(v)} />
-          <p className="session-source">
-            {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
+          <p className="session-source" data-testid="station-sample-line">
+            {t('Sample in use', 'Используется выборка')}: {sources[settings.distribution].label} · n = {settings.count} · {t('seed', 'зерно')} {settings.seed}
           </p>
           <div className="method-result-actions">
             {!recorded && <Button onClick={() => analyze(size)}>{t('Save Result', 'Сохранить результат')}</Button>}
-            {hasNewSample && (
-              <Button onClick={() => analyze(activeSettings.count, activeSettings)}>{t('Use Active Sample', 'Взять активную выборку')}</Button>
-            )}
+            <Button data-testid="station-sample-switch" disabled={!hasNewSample} onClick={() => analyze(activeSettings.count, activeSettings)}>
+              {t('Use Active Sample', 'Взять активную выборку')}
+            </Button>
           </div>
         </section>
         <section className="method-value">

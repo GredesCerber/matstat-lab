@@ -63,7 +63,7 @@ export function Observatory({
   results: LastResults;
   lastVisited?: string;
   overlay?: ReactNode;
-  /** An open station runs its own seeded sample (#289): the scene's active-sample bar would name a different run. */
+  /** An open station states its own sample (#289, #334): the scene's active-sample bar would name another run. */
   ownSample?: boolean;
 }) {
   const reduced = useStationReducedMotion();

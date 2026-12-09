@@ -204,7 +204,8 @@ html:not([data-present]) .orbital-lab > .scene-dock {
   inset: calc(var(--hud-bar) + 6px) var(--hud-gutter) calc(var(--hud-console) + 6px);
   background:
     radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.035), transparent 60%),
-    linear-gradient(180deg, rgb(18 18 18 / 0.9), rgb(8 8 8 / 0.93));
+    linear-gradient(180deg, rgb(18 18 18), rgb(8 8 8));
+  background-color: rgb(8 8 8); /* #334: opaque, the scene never shows through */
   border-color: #3f3f3f;
   border-top-color: #707070;
   box-shadow:
@@ -367,6 +368,14 @@ html:not([data-present]) .orbital-lab > .scene-dock--end {
 @media (max-width: 420px) {
   .orbital-lab {
     --hud-bar: 56px;
+  }
+  /* #334: on a phone an open station, lecture or drawer covers the whole viewport, with or without a touch screen. */
+  html:not([data-present]) .orbital-lab > .scene-dock {
+    position: fixed;
+    inset: 0 0 auto;
+    width: 100%;
+    height: var(--dock-visible-height, 100dvh);
+    border: 0;
   }
 }
 @media (pointer: coarse) {
