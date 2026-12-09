@@ -192,15 +192,15 @@
             "seed": 8,
             "params": {
               "view": 2,
-              "N": 10,
-              "K": 4,
-              "r": 4,
-              "s": 2,
+              "N": 12,
+              "K": 5,
+              "r": 3,
+              "s": 3,
               "R": 4000
             },
-            "label": "Draw 4 balls from an urn of 10"
+            "label": "Draw 3 balls from an urn of 12, 5 of them red"
           },
-          "stationHref": "#station/urn?seed=8&view=2&N=10&K=4&r=4&s=2&R=4000"
+          "stationHref": "#station/urn?seed=8&view=2&N=12&K=5&r=3&s=3&R=4000"
         },
         {
           "step": 13,
@@ -5117,7 +5117,7 @@
         "upper": 4.48413771175033,
         "critical": 4.302652729749463
       },
-      "tolerance": 1e-8,
+      "tolerance": 1e-08,
       "method": "Independently invert the df=2 Student CDF: F(t)=1/2+t/(2*sqrt(t squared+2)); sample mean=2, corrected variance=1. Exact coverage needs normal sampling.",
       "kernelChecks": [
         {
