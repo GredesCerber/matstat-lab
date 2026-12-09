@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "confidence-variance-skewed",
+  "title": "Does a 95% interval cover 95% of the time?",
+  "question": "Build a 95% interval for the variance from 10 observations of a skewed law. In how many of 1000 repeated samples does it contain the true variance?",
+  "lab": "confidence",
+  "model": "lecture-estimation-intervals",
+  "params": { "gamma": 0.95, "target": 1, "law": 1, "view": 0 },
+  "n": 10,
+  "R": 1000,
+  "seed": 12345,
+  "prediction": {
+    "question": "What share of the 1000 intervals will contain the true variance?",
+    "answers": ["About 95%", "Clearly below 95%", "Clearly above 95%"]
+  },
+  "after": "The coverage falls below 95% because the interval assumes a normal law and the exponential law is skewed. The nominal level holds only when the assumptions behind the interval hold."
+}

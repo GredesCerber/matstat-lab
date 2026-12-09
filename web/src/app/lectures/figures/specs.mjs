@@ -267,6 +267,7 @@ export const FIGURES = Object.freeze({
       xbar: { color: PALETTE.violet, hint: 'Mean of the experiments so far.', digits: 3 },
       MX: { color: PALETTE.ink, hint: 'The expectation of $X$.', digits: 3 },
       values: { color: PALETTE.ink, hint: 'How many different values $X$ takes.', digits: 0 },
+      gap: { color: PALETTE.coral, hint: 'The absolute difference between the sample mean and $MX$.', digits: 3 },
     },
     station: ({ map, a, b, source, x, n }, beat) => ({
       station: 'cdf', params: { source: beat === 'area' ? Math.round(source) : 0, map: Math.round(map), a: Math.round(a), b: Math.round(b), x, n: Math.round(n) },
@@ -539,6 +540,7 @@ export const RU = Object.freeze({
       xbar: 'Среднее уже проведённых опытов.',
       MX: 'Математическое ожидание $X$.',
       values: 'Сколько различных значений принимает $X$.',
+      gap: 'Модуль разности между средним выборки и $MX$.',
     },
   },
   'sample-life': {

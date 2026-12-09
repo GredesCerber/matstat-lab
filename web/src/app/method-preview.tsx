@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
-import { MathText, Tex } from './math';
+import { MathText, Tex, mathToPlain } from './math';
 import { AutoplayBar, useAutoplayKeys, usePlayback, useTicker, type Playback } from './stations/autoplay';
+import { ReadoutAnnouncement } from './readout-announcement';
 import { FigureCaption } from './lab-shell';
 import type { LastResult } from './last-results';
 import { moduleReadout } from './method-readouts';
@@ -99,7 +100,8 @@ export function MethodPreview({
             )}
           </div>
         </section>
-        <section className="method-value" aria-live="polite">
+        <section className="method-value">
+          <ReadoutAnnouncement text={`${mathToPlain(data.label)}: ${dec(data.value)}`} />
           <FigureCaption number="C">{data.label}</FigureCaption>
           <strong>{dec(data.value)}</strong>
           <code><Tex tex={texDec(data.formula)} /></code>

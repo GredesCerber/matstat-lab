@@ -1,3 +1,4 @@
+import { ReadoutAnnouncement } from '../readout-announcement';
 import { CarriedInference } from './carried-inference';
 import type { Descriptor } from './carried-sample.mjs';
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
@@ -5,7 +6,7 @@ import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'luci
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
-import { choicesOf, grownSize, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
+import { choicesOf, grownSize, growFrom, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
 import type { KernelStation as KernelStationInfo } from './catalog';
@@ -21,6 +22,7 @@ import { Board } from './board';
 import { EventSquare } from './event-square';
 import { BayesTree } from './bayes-tree';
 import { UrnDraw } from './urn-draw';
+import { Tetrahedron } from './tetrahedron';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { MeetStrip } from './meet-strip';
@@ -62,6 +64,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     square: r.square,
     tree: r.tree,
     urn: r.urn,
+    tetrahedron: r.tetrahedron,
     phasor: r.phasor,
     machine: r.machine,
     meet: r.meet && {
@@ -181,7 +184,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const playback = usePlayback();
   const { playing, setPlaying, speed } = playback;
   // Growth: a fresh experiment starts small and grows to the chosen size, frame by frame.
-  const [grow, setGrow] = useState(() => (playing && size ? 0 : GROWTH.length));
+  const [grow, setGrow] = useState(() => (playing && size ? growFrom(size, params[size.key], 0) : GROWTH.length));
   const growing = Boolean(size) && grow < GROWTH.length;
   const [draws, setDraws] = useState(0);
   /** The time machine (#113): draw d of this experiment is seed origin + d − 1; `reach` is the furthest draw seen. */
@@ -202,7 +205,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -217,12 +220,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   }, [seed, params, texts, snaps, playing]);
 
   const advance = useCallback(() => {
-    if (growing) setGrow((k) => k + 1);
+    if (growing && size) setGrow((k) => growFrom(size, params[size.key], k + 1));
     else {
       setSeed((s) => (s + 1) >>> 0);
       setDraws((d) => d + 1);
     }
-  }, [growing]);
+  }, [growing, size, params]);
   const step = useCallback(() => {
     setPlaying(false);
     setGrow(GROWTH.length);
@@ -232,9 +235,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const restart = useCallback(() => {
     setSeed((s) => (s + 1) >>> 0);
     setDraws(0);
-    setGrow(size ? 0 : GROWTH.length);
+    setGrow(size ? growFrom(size, params[size.key], 0) : GROWTH.length);
     setPlaying(true);
-  }, [size, setPlaying]);
+  }, [size, params, setPlaying]);
   /** Jump to draw d of this experiment: the same seed a fresh run would use there, already grown. */
   const goTo = useCallback((d: number) => {
     const target = Math.max(1, Math.floor(d));
@@ -362,6 +365,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
         progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
+      <ReadoutAnnouncement text={onView?.readouts[0] ? `${mathToPlain(onView.readouts[0].label)}: ${mathToPlain(show(onView.readouts[0].observed))}${onView.readouts[0].unit ? ` ${onView.readouts[0].unit}` : ''}` : ''} />
       {!instrument && snapshotStrip}
       {!view ? (
         <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
@@ -380,6 +384,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
           {view.urn && outcome?.ok && <UrnDraw urn={view.urn} drawKey={outcome.job.seed} />}
+          {view.tetrahedron && outcome?.ok && <Tetrahedron result={view.tetrahedron} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}
@@ -521,7 +526,7 @@ function Choice({ id, title, options, value, onChange }: {
       <span className="choice-title" id={`${id}-title`}><MathText text={title} /></span>
       <div className="choice-chips" role="radiogroup" aria-labelledby={`${id}-title`}>
         {options.map((o, i) => (
-          <button key={o.value} type="button" role="radio" aria-checked={o.value === value} tabIndex={i === Math.max(0, at) ? 0 : -1}
+          <button key={o.value} type="button" role="radio" aria-label={o.label.replace(/\$[^$]*\$/g, '').trim() ? undefined : mathToPlain(o.label)} aria-checked={o.value === value} tabIndex={i === Math.max(0, at) ? 0 : -1}
             onClick={() => onChange(o.value)}
             onKeyDown={(e) => {
               const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;

@@ -66,6 +66,8 @@ const SEED_MAX = 4294967295;
 type KnownFigure = { beats: string[]; params: Record<string, { min: number; max: number }>; vars: Record<string, unknown> };
 type Known = {
   stations?: string[];
+  /** Parameter keys each station declares (kernel `stations[id].params`, else `meta.params`). Checks preset params. */
+  stationParams?: Record<string, string[]>;
   scientists?: string[];
   /** Figure specs (src/lectures/figures/specs.mjs) to check story steps against. */
   figures?: Record<string, KnownFigure>;
@@ -186,6 +188,8 @@ export function validateLecture(value: unknown, known: Known = {}): string[] {
           if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(k)) errors.push(`${at}: parameter name "${k}" is not allowed`);
           if (k === 'seed' || k === 'lecture' || k === 'step' || k === 'present') errors.push(`${at}: "${k}" is reserved; use experiment.seed`);
           if (typeof v !== 'number' || !Number.isFinite(v)) errors.push(`${at}: parameter "${k}" must be a finite number`);
+          const declared = known.stationParams?.[e.station];
+          if (declared && !declared.includes(k) && k !== 'seed') errors.push(`${at}: parameter "${k}" is not a parameter of station "${e.station}"`);
         }
     }
     if (e.label != null && !isText(e.label)) errors.push(`${at}: experiment.label must be text`);

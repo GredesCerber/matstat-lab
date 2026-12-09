@@ -114,7 +114,7 @@ export function Phasor({ phasor, onParam }: { phasor: Data; onParam: (key: strin
         <span className="ph-exact">{product ? <>φ<sub>X</sub>φ<sub>Y</sub></> : 'φ'}(t) = {num(ex[0])} {ex[1] < 0 ? '−' : '+'} {num(Math.abs(ex[1]))}i</span>
         <span className="ph-n">{tr(`${tips.length} of ${xs.length} vectors drawn; the mean uses all`, `показано ${tips.length} из ${xs.length} векторов; среднее — по всем`)}</span>
       </div>
-      <svg viewBox={`0 0 ${SX + SW + 8} ${PLANE}`} role="img"
+      <svg viewBox={`0 0 ${SX + SW + 8} ${PLANE}`} role="group"
         aria-label={tr(`At t = ${fmt(tNow)} the mean of the unit vectors is ${fmt(mean[0])}, ${fmt(mean[1])}; the exact value is ${fmt(ex[0])}, ${fmt(ex[1])}`,
           `При t = ${fmt(tNow)} среднее единичных векторов ${fmt(mean[0])}; ${fmt(mean[1])}; точное значение ${fmt(ex[0])}; ${fmt(ex[1])}`)}>
         <line className="ph-axis" x1={C - R - 14} y1={C} x2={C + R + 14} y2={C} />

@@ -2772,3 +2772,24 @@ html:has(.orbital-lab) body {
 .carried-chip { display: flex; gap: .75rem; align-items: center; justify-content: space-between; }
 .orbital-lab + .carried-chip { position: fixed; z-index: 6; right: 1rem; bottom: 1rem; max-width: min(90vw, 30rem); }
 .station-grid > .carried-inference, .station-grid > [data-testid="carry-sample"] { grid-column: 1 / -1; }
+.tetra { margin: 16px 0; padding: 14px; border: 1px solid var(--rule); }
+.tetra-head { font-size: 13px; }
+.tetra-body { display: flex; gap: 16px; align-items: center; }
+.tetra-object { flex: 0 0 150px; }
+.tetra-object svg { display: block; width: 100%; overflow: visible; }
+.tetra-object[data-playing="true"] .tetra-roll { animation: tetra-throw 420ms ease-out both; transform-origin: 75px 70px; }
+.tetra-result { fill: #fff; stroke: #111; stroke-width: 3px; paint-order: stroke; font: 700 19px var(--sans); }
+.tetra-details { min-width: 0; font-size: 12px; line-height: 1.5; }
+.tetra-details p { margin: 8px 0; }
+.tetra-outcome { font-weight: 700; }
+.tetra-faces { display: flex; flex-wrap: wrap; gap: 6px; }
+.tetra-face { min-width: 36px; text-align: center; padding: 3px 6px; border: 1px solid #777; color: #111; font-weight: 700; }
+.tetra-face--a { background: #e37c77; }
+.tetra-face--b { background: #83b99a; }
+.tetra-face--c { background: #8ea7e0; }
+.tetra-face--abc { background: linear-gradient(120deg,#e37c77 0 33%,#83b99a 33% 66%,#8ea7e0 66%); }
+.tetra-face[data-active="true"] { outline: 2px solid #eee782; outline-offset: 2px; }
+.tetra-event { display: inline-block; padding: 0 4px; opacity: .4; }
+.tetra-event[data-on="true"] { color: #eee782; opacity: 1; font-weight: 700; }
+@keyframes tetra-throw { 0% { transform: translateY(-22px) rotate(-30deg); } 65% { transform: translateY(3px) rotate(8deg); } 100% { transform: none; } }
+@media (max-width: 600px) { .tetra-body { align-items: flex-start; } .tetra-object { flex-basis: 95px; } }

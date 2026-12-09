@@ -9,6 +9,7 @@ export function choicesOf(param: KernelParam): { title: string; options: { value
 export function sizeParamOf(params: readonly KernelParam[]): KernelParam | null;
 export const GROWTH: readonly number[];
 export function grownSize(param: KernelParam, target: number, k: number): number;
+export function growFrom(param: KernelParam, target: number, k: number): number;
 export const SPEEDS: readonly number[];
 export const SPEED_RANGE: readonly [number, number];
 export function clampSpeed(v: number): number;
