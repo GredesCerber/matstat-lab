@@ -27,6 +27,8 @@ export type CltOptions = {
   signal?: AbortSignal;
   onProgress?: (progress: CltProgress) => void;
   shouldCancel?: () => boolean;
+  /** Return a promise to hold the current checkpoint until it settles. Use the signal to reset a paused run. */
+  waitWhilePaused?: (progress: CltProgress) => void | PromiseLike<void>;
 };
 /** Rate-parameterized Exponential law backed by the public distributions sampler. */
 export function exponentialLaw(rate?: number): Law & { family: 'exponential'; rate: number };

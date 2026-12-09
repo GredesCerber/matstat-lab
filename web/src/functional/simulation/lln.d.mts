@@ -37,9 +37,16 @@ export declare const LLN_LIMITS: Readonly<{
   gridPoints: 101;
 }>;
 export declare const uniform01Law: Readonly<LLNLaw>;
-export declare function runLLN(input: {
+export interface LLNInput {
   paths: number;
   maxK: number;
   seed: number;
   law?: LLNLaw;
-}): LLNResult;
+}
+export declare function runLLN(input: LLNInput): LLNResult;
+export declare function simulateLLN(input: LLNInput, options?: {
+  chunkSize?: number;
+  signal?: AbortSignal;
+  /** Return a promise to hold the current checkpoint until it settles. Use the signal to reset a paused run. */
+  waitWhilePaused?: (progress: { processed: number; total: number }) => void | PromiseLike<void>;
+}): Promise<LLNResult>;
