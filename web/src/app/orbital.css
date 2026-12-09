@@ -19,7 +19,7 @@
   border-bottom: 1px solid var(--orbit-rule);
 }
 .orbit-heading .edition {
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.12em;
 }
 .orbit-heading h1 {
@@ -149,7 +149,7 @@
   padding: 7px 9px;
   gap: 7px;
   white-space: nowrap;
-  font: 9px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: 0.13em;
 }
 .orbital-legend i,
@@ -334,7 +334,7 @@
 }
 .orbit-preview-provenance {
   color: #ababab;
-  font: 9px var(--mono);
+  font: 11px var(--mono);
 }
 .orbit-preview-mark {
   opacity: 0.9;
@@ -365,7 +365,7 @@
   min-height: 51px;
   padding: 5px 0;
   color: #aaa;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
   letter-spacing: 0.04em;
 }
 .orbit-source {
@@ -407,6 +407,14 @@
   color: #aaa;
   font-size: 12px;
 }
+.orbit-console .session-source {
+  font-size: 12px;
+}
+.orbit-console .orbit-model label,
+.orbit-console .orbit-model select,
+.orbit-console .resample {
+  font-size: 12px;
+}
 .orbit-console .session-source,
 .orbit-console .orbit-console-note {
   cursor: help;
@@ -429,7 +437,7 @@
   max-width: 560px;
   margin: 0;
   color: #c4c4c4;
-  font: 11px/1.4 var(--sans);
+  font: 12px/1.4 var(--sans);
   letter-spacing: 0;
 }
 .orbital-record {
@@ -534,7 +542,7 @@
     font-size: 11px;
   }
   .orbit-preview-provenance {
-    font-size: 8px;
+    font-size: 11px;
   }
   .orbit-console {
     flex-wrap: wrap;
@@ -571,13 +579,14 @@
 
 .orbit-preview-meta > span {
   color: #a5a5a5;
-  font: 10px var(--mono);
+  font: 11px var(--mono);
 }
 .orbit-preview-provenance {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 4px 8px;
+  font-size: 12px;
 }
 .orbit-preview-visited {
   color: var(--signal);
