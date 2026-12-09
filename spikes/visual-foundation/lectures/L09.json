@@ -9,7 +9,6 @@
     "chebyshev"
   ],
   "status": "draft",
-  "story": true,
   "steps": [
     {
       "title": "Characteristic function",
@@ -31,15 +30,6 @@
           "lambda": 1
         },
         "label": "Spin the unit vectors of the characteristic function"
-      },
-      "figure": {
-        "id": "charfn-arrows",
-        "beat": "arrows",
-        "params": {
-          "p": 0.3,
-          "n": 60,
-          "t": 3.14
-        }
       }
     },
     {
@@ -136,15 +126,6 @@
           "R": 4000
         },
         "label": "Watch binomial laws turn into the bell"
-      },
-      "figure": {
-        "id": "clt-factory",
-        "beat": "normal",
-        "params": {
-          "src": 2,
-          "p": 0.3,
-          "n": 12
-        }
       }
     },
     {
