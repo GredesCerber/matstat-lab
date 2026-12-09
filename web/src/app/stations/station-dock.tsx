@@ -53,7 +53,7 @@ export function SceneDock({
     const made: HTMLElement[] = [];
     for (let node: HTMLElement = dock; node.parentElement && node !== document.body; node = node.parentElement) {
       for (const sibling of Array.from(node.parentElement.children)) {
-        if (sibling === node || !(sibling instanceof HTMLElement) || sibling.inert || sibling.tagName === 'SCRIPT') continue;
+        if (sibling === node || !(sibling instanceof HTMLElement) || sibling.inert || sibling.tagName === 'SCRIPT' || sibling.matches('.lab-bar')) continue; // the top bar keeps the language switch usable
         sibling.inert = true;
         made.push(sibling);
       }
@@ -157,7 +157,7 @@ export function SceneDock({
           <X size={17} aria-hidden="true" />
         </button>
       </header>
-      <div ref={bodyRef} className="scene-dock-body" tabIndex={scrolls ? 0 : undefined} role={scrolls ? 'region' : undefined} aria-label={scrolls ? title : undefined}><StationBoundary>{children}</StationBoundary></div>
+      <div ref={bodyRef} className="scene-dock-body" tabIndex={scrolls ? 0 : undefined} role={scrolls ? 'region' : undefined} aria-label={scrolls ? t('Panel content', 'Содержимое панели') : undefined}><StationBoundary>{children}</StationBoundary></div>
       {more && (
         <div className="scene-dock-cue" data-testid="scene-dock-cue">
           <span>{t('Scroll down for more', 'Прокрутите вниз')}</span>

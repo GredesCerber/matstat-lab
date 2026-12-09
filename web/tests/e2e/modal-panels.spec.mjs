@@ -24,7 +24,7 @@ test('a station opened from a home card is a modal dialog named by its title, wi
   const title = (await dock.locator('h2#dock-title').innerText()).trim();
   await expect(page.getByRole('dialog', { name: title, exact: true })).toBeVisible();
   const open = await page.evaluate(() => [...document.querySelectorAll('body *')]
-    .filter((el) => el.matches('a[href], button, input, select, textarea') && !el.closest('.scene-dock'))
+    .filter((el) => el.matches('a[href], button, input, select, textarea') && !el.closest('.scene-dock, .lab-bar'))
     .filter((el) => !el.closest('[inert]')).length);
   expect(open).toBe(0);
 });
