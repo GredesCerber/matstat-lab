@@ -25,14 +25,45 @@ async function collectVisibleText(page, addFixtures = false) {
       const fixture = document.createElement('div');
       fixture.dataset.readabilityFixture = '';
       fixture.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483647;pointer-events:none;font:13px Arial;color:#fff';
-      fixture.innerHTML = '<span>VISIBLE FILTER FIXTURE</span><div hidden>HIDDEN FILTER FIXTURE</div><div style="opacity:0">ZERO OPACITY FILTER FIXTURE</div><div style="position:relative;width:1px;height:1px;overflow:hidden"><span style="position:absolute;left:10px;top:0">CLIPPED FILTER FIXTURE</span></div><div class="orbital-beacons" aria-hidden="true"><i>+</i><i>*</i></div><span class="katex-html">VISIBLE MATH X PLUS Y</span><div class="katex" data-readability-math-ink style="position:fixed;left:200px;top:100px;width:140px;height:60px;box-sizing:border-box;padding:4px;background:#fff;color:#000;font:20px Arial"><span style="position:relative;display:inline-block;width:124px;height:48px"><span style="position:absolute;left:0;top:18px;color:#000">VISIBLE MATH INK</span><span style="position:absolute;left:0;top:8px;width:100px;border-top:2px solid #000"></span><span style="position:absolute;left:0;top:36px;width:80px;border-bottom:2px solid #000"></span></span></div><div data-readability-negative style="position:fixed;left:6px;top:20px;padding:2px;background:#444;color:#444;font:12px Arial"><span>LOW CONTRAST NEGATIVE FIXTURE</span></div>';
+      fixture.innerHTML = '<span>VISIBLE FILTER FIXTURE</span><div hidden>HIDDEN FILTER FIXTURE</div><div style="opacity:0">ZERO OPACITY FILTER FIXTURE</div><div style="position:relative;width:1px;height:1px;overflow:hidden"><span style="position:absolute;left:10px;top:0">CLIPPED FILTER FIXTURE</span></div><div class="orbital-beacons" aria-hidden="true"><i>+</i><i>*</i></div><span class="katex-html">VISIBLE MATH X PLUS Y</span><div class="katex" data-readability-math-ink style="position:fixed;left:200px;top:100px;width:140px;height:60px;box-sizing:border-box;padding:4px;background:#fff;color:#000;font:20px Arial"><span style="position:relative;display:inline-block;width:124px;height:48px"><span style="position:absolute;left:0;top:18px;color:#000">VISIBLE MATH INK</span><span style="position:absolute;left:0;top:8px;width:100px;border-top:2px solid #000"></span><span style="position:absolute;left:0;top:36px;width:80px;border-bottom:2px solid #000"></span></span></div><div data-readability-negative style="position:fixed;left:6px;top:20px;padding:2px;background:#444;color:#444;font:12px Arial"><span>LOW CONTRAST NEGATIVE FIXTURE</span></div><div style="position:fixed;left:360px;top:20px;width:140px;height:28px;background:#444;color:#fff;font:12px Arial"><span>OPAQUE COVER TARGET</span><div data-readability-occlusion style="position:absolute;inset:0;z-index:1;background:#080808;pointer-events:none"><span>OPAQUE CUE LABEL</span></div></div><div style="position:fixed;left:510px;top:20px;width:170px;height:28px;background:#444;color:#fff;font:12px Arial"><span>SEMITRANSPARENT COVER TARGET</span><div data-readability-occlusion style="position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.94);pointer-events:none"></div></div>';
       document.body.append(fixture);
     }
     const view = { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+    const occlusionAt = (element, point) => {
+      const ancestors = new Set();
+      for (let node = element.parentElement; node; node = node.parentElement) ancestors.add(node);
+      for (const overlay of document.querySelectorAll('.scene-dock-cue, [data-readability-occlusion]')) {
+        if (overlay.contains(element) || !ancestors.has(overlay.parentElement)) continue;
+        const style = getComputedStyle(overlay);
+        if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) continue;
+        if (style.position === 'static' || Number.parseInt(style.zIndex, 10) <= 0) continue;
+        const box = overlay.getBoundingClientRect();
+        if (point.x < box.left || point.x >= box.right || point.y < box.top || point.y >= box.bottom) continue;
+        const color = style.backgroundColor.match(/rgba?\(([^)]+)\)/i);
+        const values = color?.[1].split(/[\s,/]+/).filter(Boolean) ?? [];
+        const alphaToken = values[3];
+        let alpha = alphaToken === undefined ? 1 : alphaToken.endsWith('%') ? Number.parseFloat(alphaToken) / 100 : Number(alphaToken);
+        for (let node = overlay; node && node !== document.documentElement; node = node.parentElement) alpha *= Number(getComputedStyle(node).opacity);
+        if (style.backgroundImage !== 'none' || !Number.isFinite(alpha)) return 'uncertain';
+        if (alpha >= 1) return 'opaque';
+        if (alpha > 0) return 'uncertain';
+      }
+      return 'none';
+    };
     const pointIsPainted = (element, point) => {
+      if (occlusionAt(element, point) === 'opaque') return false;
+      const ownOverlay = element.closest('.scene-dock-cue, [data-readability-occlusion]');
+      if (ownOverlay?.contains(element)) {
+        const box = ownOverlay.getBoundingClientRect();
+        if (point.x >= box.left && point.x < box.right && point.y >= box.top && point.y < box.bottom) return true;
+      }
       const top = document.elementFromPoint(point.x, point.y);
       return Boolean(top && (top === element || top.contains(element) || element.contains(top)));
     };
+    const pointsFor = (element, rects) => rects.flatMap((rect) => [0.15, 0.5, 0.85].map((fraction) => ({
+      x: rect.left + (rect.right - rect.left) * fraction,
+      y: rect.top + (rect.bottom - rect.top) / 2,
+    })).filter((point) => pointIsPainted(element, point)).map((point) => ({ ...point, uncertain: occlusionAt(element, point) === 'uncertain' })));
     const visibleRects = (element, rects) => {
       let opacity = 1;
       for (let node = element; node; node = node.parentElement) {
@@ -87,10 +118,6 @@ async function collectVisibleText(page, addFixtures = false) {
       }
       return groups;
     };
-    const asPoints = (rects) => rects.flatMap((rect) => [0.15, 0.5, 0.85].map((fraction) => ({
-      x: rect.left + (rect.right - rect.left) * fraction,
-      y: rect.top + (rect.bottom - rect.top) / 2,
-    })));
     const isControlText = (element) => Boolean(element.closest('a,button,label,select,textarea,[role="button"],[role="tab"],summary'));
     const isBodyText = (element) => Boolean(element.closest('p,blockquote,li,dd,dt,article,.lecture-idea,.station-notes,.first-visit'));
     const runs = [];
@@ -113,7 +140,7 @@ async function collectVisibleText(page, addFixtures = false) {
       const style = getComputedStyle(element);
       const inSvg = element.namespaceURI === 'http://www.w3.org/2000/svg';
       const foreground = inSvg && style.fill !== 'none' ? style.fill : style.color;
-      const probe = element.closest('[data-readability-negative]') ? 'negative-contrast' : element.closest('[data-readability-fixture]') ? 'visibility' : null;
+      const probe = element.closest('[data-readability-negative]') ? 'negative-contrast' : element.closest('[data-readability-occlusion]') || element.parentElement?.querySelector(':scope > [data-readability-occlusion]') ? 'occlusion' : element.closest('[data-readability-fixture]') ? 'visibility' : null;
       const descriptor = describe(element);
       const maskId = `text-${runs.length}`;
       element.dataset.readabilityMask = maskId;
@@ -121,7 +148,7 @@ async function collectVisibleText(page, addFixtures = false) {
       runs.push({
         text: text.slice(0, 90), selector: descriptor, fontSize: px(style.fontSize),
         foreground, opacity: visibility.opacity, opacityGroups: opacityGroups(element), control: isControlText(element), body: isBodyText(element),
-        rects: visibility.rects, points: asPoints(visibility.rects).filter((point) => pointIsPainted(element, point)),
+        rects: visibility.rects, points: pointsFor(element, visibility.rects),
         pseudo: false, probe,
       });
     }
@@ -149,7 +176,7 @@ async function collectVisibleText(page, addFixtures = false) {
         runs.push({
           text: text.slice(0, 90), selector: `${describe(element)}${pseudo}`, fontSize: px(style.fontSize),
           foreground, opacity, opacityGroups: opacityGroups(element), control: isControlText(element), body: isBodyText(element),
-          rects: visible.rects, points: asPoints(visible.rects).filter((point) => pointIsPainted(element, point)), pseudo: true,
+          rects: visible.rects, points: pointsFor(element, visible.rects), pseudo: true,
           probe: element.closest('[data-readability-negative]') ? 'negative-contrast' : element.closest('[data-readability-fixture]') ? 'visibility' : null,
         });
       }
@@ -175,7 +202,7 @@ async function collectVisibleText(page, addFixtures = false) {
         opacity: visible.opacity * (Number.isFinite(placeholderOpacity) ? placeholderOpacity : 1),
         opacityGroups: opacityGroups(control), control: true, body: false,
         rects: visible.rects,
-        points: visible.rects.map((rect) => ({ x: rect.left + px(style.paddingLeft) + 3, y: rect.top + (rect.bottom - rect.top) / 2 })),
+        points: pointsFor(control, visible.rects).map((point) => ({ ...point, x: point.x + px(style.paddingLeft) + 3 })),
         pseudo: false,
       });
     }
@@ -196,6 +223,9 @@ async function collectVisibleText(page, addFixtures = false) {
       decorativeBeaconsIgnored: !runs.some((run) => ['+', '*'].includes(run.text)),
       visibleMathFound: runs.some((run) => run.text.includes('VISIBLE MATH X PLUS Y')),
       mathInkFixtureFound: runs.some((run) => run.text.includes('VISIBLE MATH INK')),
+      opaqueCoveredTextExcluded: !runs.some((run) => run.text.includes('OPAQUE COVER TARGET')),
+      opaqueCueLabelFound: runs.some((run) => run.text.includes('OPAQUE CUE LABEL')),
+      semitransparentTextFound: runs.some((run) => run.text.includes('SEMITRANSPARENT COVER TARGET')),
     };
     return { runs, ticks, parentCount: parentsToMask.size, visibilityFixture };
   }, addFixtures);
@@ -316,6 +346,10 @@ async function measureContrast(page, png, runs) {
         continue;
       }
       for (const point of item.points) {
+        if (point.uncertain) {
+          unmeasurable.push({ selector: item.selector, text: item.text, reason: 'text is under a known partially transparent overlay', probe: item.probe });
+          continue;
+        }
         const x = Math.floor(point.x * scaleX), y = Math.floor(point.y * scaleY);
         if (x < 0 || y < 0 || x >= width || y >= height) {
           unmeasurable.push({ selector: item.selector, text: item.text, reason: 'contrast sample outside screenshot' });
@@ -335,6 +369,7 @@ async function measureContrast(page, png, runs) {
     const weakest = (predicate) => samples.filter(predicate).sort((a, b) => a.ratio - b.ratio).slice(0, 12);
     const appSamples = samples.filter((sample) => !sample.probe);
     const negativeSamples = samples.filter((sample) => sample.probe === 'negative-contrast');
+    const occlusionSamples = samples.filter((sample) => sample.probe === 'occlusion');
     const minimumOf = (source) => source.reduce((min, sample) => Math.min(min, sample.ratio), Infinity);
     return {
       sampleCount: appSamples.length,
@@ -342,6 +377,8 @@ async function measureContrast(page, png, runs) {
       minimumBodyOrControlRatio: minimum((sample) => !sample.probe && (sample.body || sample.control)),
       negativeFixtureRatio: minimumOf(negativeSamples),
       negativeFixtureSamples: negativeSamples.length,
+      occlusionFixtureSamples: occlusionSamples.length,
+      occlusionFixtureUnmeasurable: unmeasurable.filter((item) => item.probe === 'occlusion'),
       unmeasurable,
       weakest: appSamples.sort((a, b) => a.ratio - b.ratio).slice(0, 12),
     };
@@ -362,11 +399,7 @@ for (const screen of screens) {
       await expect(page.locator('figure.chart svg .chart-axis text').first()).toBeVisible();
       const cue = page.getByTestId('scene-dock-cue');
       await expect(cue, `${screen.name} fixture should exercise the visible dock cue`).toBeVisible();
-      const geometry = await Promise.all([
-        page.locator('.scene-dock-body').evaluate((el) => el.getBoundingClientRect().bottom),
-        cue.evaluate((el) => el.getBoundingClientRect().top),
-      ]);
-      expect(geometry[0], `${screen.name} dock content must end above its bottom fade cue`).toBeLessThanOrEqual(geometry[1]);
+      await expect(cue, `${screen.name} dock cue should obscure covered text with an opaque panel band`).toHaveCSS('background-image', 'none');
     }
     await page.evaluate(() => document.fonts.ready);
 
@@ -393,7 +426,7 @@ for (const screen of screens) {
     }
     const diagnostics = {
       screen: screen.name,
-      contrastMethod: 'Computed foreground with pseudo/placeholder alpha and ancestor opacity composited over screenshot pixels with text masked; opacity groups with their own background are reported unmeasurable because the flattened panel cannot isolate group composition.',
+      contrastMethod: 'Computed foreground with pseudo/placeholder alpha and ancestor opacity composited over screenshot pixels with text masked; covered points under a known solid opaque cue are excluded, while translucent overlays and gradients are reported unmeasurable.',
       visibleTextRuns: appRuns.length,
       minComputedFontPx: appRuns.length ? Math.min(...appRuns.map((run) => run.fontSize)) : null,
       fontFailures: tooSmall,
@@ -438,9 +471,14 @@ for (const screen of screens) {
     expect(probeMeasurement.visibilityFixture.decorativeBeaconsIgnored, 'only the explicitly decorative star beacons should be omitted').toBe(true);
     expect(probeMeasurement.visibilityFixture.visibleMathFound, 'visible KaTeX HTML remains in scope').toBe(true);
     expect(probeMeasurement.visibilityFixture.mathInkFixtureFound, 'the overline/fraction ink fixture is visible to the scanner').toBe(true);
+    expect(probeMeasurement.visibilityFixture.opaqueCoveredTextExcluded, 'fully opaque overlay should hide covered text from the visible text scanner').toBe(true);
+    expect(probeMeasurement.visibilityFixture.opaqueCueLabelFound, 'the opaque overlay label remains visible to the scanner').toBe(true);
+    expect(probeMeasurement.visibilityFixture.semitransparentTextFound, 'text beneath a semitransparent overlay stays in scanner scope').toBe(true);
     expect(probeMathInkResidue, 'masked KaTeX glyphs and border rules must leave only the white backdrop').toBe(0);
     expect(probeContrast.negativeFixtureSamples, 'the low-contrast fixture should be sampled').toBeGreaterThan(0);
     expect(probeContrast.negativeFixtureRatio, 'the low-contrast fixture proves the checker rejects same-color text').toBeCloseTo(1, 5);
+    expect(probeContrast.occlusionFixtureSamples, 'the semitransparent overlay fixture must produce text contrast samples').toBeGreaterThan(0);
+    expect(probeContrast.occlusionFixtureUnmeasurable.some((item) => item.text.includes('SEMITRANSPARENT COVER TARGET')), 'a nearly opaque overlay must be reported as unmeasurable instead of passing from the flattened screenshot backdrop').toBe(true);
     expect.soft(contrast.unmeasurable, `visible text contrast unmeasurable: ${JSON.stringify(contrast.unmeasurable.slice(0, 12))}`).toEqual([]);
     if (needsTicks) expect.soft(measurement.ticks.length, 'station chart tick selector must find chart labels').toBeGreaterThan(0);
     expect.soft(tooSmall.length, `visible application text under 11px: ${JSON.stringify(tooSmall.slice(0, 14).map(({ selector, text, fontSize }) => ({ selector, text, fontSize })))}`).toBe(0);
