@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "distribution-binomial-moments",
+  "title": "Binomial sample against its moments",
+  "question": "Draw 5000 values from the binomial law with m = 10 and p = 0.3. Do the sample mean and variance match np = 3 and npq = 2.1?",
+  "lab": "distribution",
+  "model": "lecture-distribution-explorer",
+  "params": {
+    "law": 3,
+    "m": 10,
+    "p": 0.3,
+    "bins": 0
+  },
+  "n": 5000,
+  "R": null,
+  "seed": 21,
+  "prediction": {
+    "question": "Which pair describes the sample mean and variance best?",
+    "answers": [
+      "About 3 and about 2.1",
+      "About 3 and about 3",
+      "About 0.3 and about 0.21"
+    ]
+  },
+  "after": "The sample mean is 2.98 and the variance 2.08, close to the theory values 3 and 2.1. The variance is smaller than the mean because q = 0.7 < 1, unlike a Poisson law where the two are equal."
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "distribution-large-sample-settles",
+  "title": "A large sample settles",
+  "question": "Keep the exponential law and the seed, but draw 2000 values instead of 20. Do the sample mean and variance now agree with 1?",
+  "lab": "distribution",
+  "model": "lecture-distribution-explorer",
+  "params": {
+    "law": 2,
+    "lambda": 1,
+    "bins": 0
+  },
+  "n": 2000,
+  "R": null,
+  "seed": 4,
+  "prediction": {
+    "question": "What happens to the mean and variance with 100 times more values?",
+    "answers": [
+      "They stay as far from 1 as before",
+      "They move close to 1",
+      "They become exactly 1"
+    ]
+  },
+  "after": "With seed 4 the mean is 1.004 and the variance 1.029, and the Kolmogorov distance 0.011 is below the 99.9% band 0.044. The same seed that misled at n = 20 now agrees with the law, though no sample is ever exactly equal to it."
+}

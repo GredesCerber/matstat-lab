@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "confidence-variance-skewed-chi2",
+  "title": "Chi-square interval on skewed data",
+  "question": "Build a 95% chi-square interval for the variance from 20 values of a skewed exponential law. How often does it contain the true variance?",
+  "lab": "confidence",
+  "model": "lecture-estimation-intervals",
+  "params": {
+    "gamma": 0.95,
+    "target": 1,
+    "law": 1,
+    "view": 0
+  },
+  "n": 20,
+  "R": 2000,
+  "seed": 12345,
+  "prediction": {
+    "question": "What share of 2000 intervals covers the true variance?",
+    "answers": [
+      "About 95%",
+      "About 75%",
+      "About 99%"
+    ]
+  },
+  "after": "The chi-square interval covers 74.6% of samples, the normal-approximation one 68.8%. The chi-square interval is exact only for normal data; for a skewed law the nominal 95% is a promise the method cannot keep, whereas the same method on normal data covers 95.1%."
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "estimation-median-less-efficient",
+  "title": "The median wastes data on normal samples",
+  "question": "For normal data, compare the variance of the sample mean with that of the sample median at n = 30. Which estimator of the centre is more precise?",
+  "lab": "estimation",
+  "model": "lecture-estimation-intervals",
+  "params": {
+    "sigma": 1,
+    "law": 0,
+    "view": 2
+  },
+  "n": 30,
+  "R": 3000,
+  "seed": 5,
+  "prediction": {
+    "question": "What is the ratio of the mean variance to the median variance?",
+    "answers": [
+      "About 1",
+      "About 0.64",
+      "About 1.5"
+    ]
+  },
+  "after": "The variance of the mean is 0.035 and of the median 0.052, an efficiency of 0.67 (large-sample theory 2/pi = 0.64). For a normal law the mean uses the data better; this need not hold for other laws."
+}

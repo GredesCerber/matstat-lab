@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "clt-exponential-one-term",
+  "title": "One exponential term is not normal",
+  "question": "Standardise a single exponential term (n = 1) over 5000 replicates. How often is it within one standard deviation of its mean, compared with 0.6827 for a normal law?",
+  "lab": "clt",
+  "model": "lecture-limit-theorems",
+  "params": {
+    "law": 1,
+    "view": 0,
+    "source": 1,
+    "p": 0.3,
+    "nmax": 30
+  },
+  "n": 1,
+  "R": 5000,
+  "seed": 3,
+  "prediction": {
+    "question": "Will the share within one standard deviation be near 0.68?",
+    "answers": [
+      "Yes, near 0.68",
+      "No, clearly above 0.68",
+      "No, clearly below 0.68"
+    ]
+  },
+  "after": "The share is 0.862, the Kolmogorov distance 0.159 against a noise floor of about 0.028. One term keeps the skew of the exponential law, so the normal approximation is poor at n = 1."
+}

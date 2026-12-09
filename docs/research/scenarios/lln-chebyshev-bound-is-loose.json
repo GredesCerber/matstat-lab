@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "lln-chebyshev-bound-is-loose",
+  "title": "Chebyshev bound is true but loose",
+  "question": "For exponential terms, how often does a value fall more than 3 standard deviations from its mean, and what does Chebyshev guarantee?",
+  "lab": "lln",
+  "model": "lecture-limit-theorems",
+  "params": {
+    "law": 2,
+    "N": 2000,
+    "k": 3,
+    "view": 1,
+    "M": 200,
+    "eps": 0.2
+  },
+  "n": null,
+  "R": null,
+  "seed": 3,
+  "prediction": {
+    "question": "How does the exact tail share compare with the Chebyshev bound 1/9 = 0.111?",
+    "answers": [
+      "It is about equal to the bound",
+      "It is far below the bound",
+      "It is above the bound"
+    ]
+  },
+  "after": "The exact share is about 0.019 (theory e^-4 = 0.0183), far below the bound 0.111. Chebyshev is always true but holds for every law with finite variance, so for one concrete law it is usually loose."
+}

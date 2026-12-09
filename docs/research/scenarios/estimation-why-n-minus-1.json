@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "estimation-why-n-minus-1",
+  "title": "Why n - 1",
+  "question": "For normal data with sigma = 2 and n = 5, divide the sum of squares by n or by n - 1. Which estimator of the variance is unbiased?",
+  "lab": "estimation",
+  "model": "lecture-estimation-intervals",
+  "params": {
+    "sigma": 2,
+    "law": 0,
+    "view": 0
+  },
+  "n": 5,
+  "R": 2000,
+  "seed": 11,
+  "prediction": {
+    "question": "Which divisor gives an estimator whose mean over many samples equals sigma squared?",
+    "answers": [
+      "Divide by n",
+      "Divide by n - 1",
+      "Both are unbiased"
+    ]
+  },
+  "after": "The divisor n has bias -0.90 (theory -sigma^2/n = -0.8), the divisor n - 1 only -0.12 (theory 0). The n - 1 estimator is unbiased but has the larger variance, so its mean squared error 7.68 is above 5.71 for n."
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "confidence-z-catches-up-n50",
+  "title": "z with estimated sigma at n = 50",
+  "question": "Repeat the interval for the mean with 50 normal values. Does the z interval with estimated sigma now cover close to 95%?",
+  "lab": "confidence",
+  "model": "lecture-estimation-intervals",
+  "params": {
+    "gamma": 0.95,
+    "target": 0,
+    "law": 0,
+    "view": 0
+  },
+  "n": 50,
+  "R": 1000,
+  "seed": 9,
+  "prediction": {
+    "question": "With n = 50, the z interval with estimated sigma will cover",
+    "answers": [
+      "Still about 87%",
+      "About 94 to 95%",
+      "Always 100%"
+    ]
+  },
+  "after": "The z interval covers 94.1% and the t interval 95.2%, and the widths are 0.552 and 0.566. The gap between the two quantiles shrinks as n grows, so z with s is acceptable here; at n = 5 it was not."
+}
