@@ -19,4 +19,7 @@ test('L12 step 4: no ≈ in the formula strip, and the readout names the running
   await expect(page.getByTestId('court-running')).toContainText('running share');
   await expect(page.getByTestId('court-running')).toContainText('small sample');
   await expect(page.locator('.court-gauge .ci-gauge-count')).toContainText('of');
+  // Pinned state: the first reported sample is N = 2, both verdicts guilty: "2 of 2" and 100.0%.
+  await expect(page.locator('.court-gauge .ci-gauge-count')).toContainText('2 of 2');
+  await expect(page.locator('.court-gauge')).toContainText('100.0%');
 });
