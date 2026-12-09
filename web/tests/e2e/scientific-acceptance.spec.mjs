@@ -162,6 +162,7 @@ test('AC2 keyboard only: focus is visible, controls are named, disclosures expos
 
   // Disclosure state: native <details> state must be exposed; aria-expanded is used if present.
   const summaries = station(page).locator('details > summary');
+  await expect(summaries.first(), 'the explorer content has loaded').toBeAttached();
   const count = await summaries.count();
   expect(count, 'explorer has disclosures').toBeGreaterThan(0);
   for (let i = 0; i < count; i++) {
