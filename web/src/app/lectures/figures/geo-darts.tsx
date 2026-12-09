@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PALETTE } from './specs.mjs';
 import { dec, int, t, texDec } from '../../i18n-core';
 import { additive, BOARD, chords, crossings, darts, inA, inB, longShare, needles, piPath, quarter } from './geo-model.mjs';
@@ -39,6 +39,17 @@ export function GeoDarts({ beat, params, seed, hot, playing, reduced, runKey, on
   const live = useRef<Live>({ beat, hot, reduced, opts, data });
   live.current = { beat, hot, reduced, opts, data };
   const [count, setCount] = useState(0);
+  // Below NARROW_PX the bars stand shorter and their labels stack under them (#399); the canvas uses the same width.
+  const root = useRef<HTMLDivElement>(null);
+  const [narrow, setNarrow] = useState(false);
+  useLayoutEffect(() => {
+    const el = root.current!;
+    const check = () => setNarrow(el.clientWidth < NARROW_PX);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useThrottledReport(() => {
     const c = sim.current!.count;
@@ -59,17 +70,26 @@ export function GeoDarts({ beat, params, seed, hot, playing, reduced, runKey, on
   const ad = additive(d1, a, b, count);
   const disjoint = a + b <= 1;
   return (
-    <div className="figure figure--geo" data-beat={beat}>
+    <div className="figure figure--geo" data-beat={beat} ref={root}>
       <canvas ref={canvas} className="figure-canvas" role="img" aria-label={t('Darts thrown at random onto a board.', 'Дротики, брошенные наудачу на доску.')} />
       {beat === 'additive' && (
         <>
           <Label x={0.05} y={0.04}>{t(`${int(count)} darts in the square $\\Omega$`, `${int(count)} дротиков в квадрате $\\Omega$`)}</Label>
-          <Label x={0.66} y={0.4} hot={hot === 'pAB'} className={disjoint ? '' : 'est-signal'} >
+          <Label x={0.66} y={narrow ? 0.2 : 0.4} hot={hot === 'pAB'} label="overlap" className={`figure-label--wrap${disjoint ? '' : ' est-signal'}`} >
             {disjoint ? t('$A$ and $B$ are disjoint: the bars agree', '$A$ и $B$ несовместны: столбцы равны')
               : t(`overlap $AB$: ${dec(ad.count ? (ad.mAB / ad.count).toFixed(3) : '0')}`, `перекрытие $AB$: ${dec(ad.count ? (ad.mAB / ad.count).toFixed(3) : '0')}`)}
           </Label>
-          <Label x={BARS.x0 + BARS.w / 2} y={0.94} align="middle">{'$P(A) + P(B)$'}</Label>
-          <Label x={BARS.x0 + BARS.gap + BARS.w * 1.5} y={0.94} align="middle" hot={hot === 'pU'}>{'$P(A \\cup B)$'}</Label>
+          {narrow ? (
+            <>
+              <Label x={BARS.x0} y={0.78} label="sum">{'$P(A) + P(B)$'}</Label>
+              <Label x={BARS.x0} y={0.92} hot={hot === 'pU'} label="union">{'$P(A \\cup B)$'}</Label>
+            </>
+          ) : (
+            <>
+              <Label x={BARS.x0 + BARS.w / 2} y={0.94} align="middle" label="sum">{'$P(A) + P(B)$'}</Label>
+              <Label x={BARS.x0 + BARS.gap + BARS.w * 1.5} y={0.94} align="middle" hot={hot === 'pU'} label="union">{'$P(A \\cup B)$'}</Label>
+            </>
+          )}
         </>
       )}
       {beat === 'square' && (
@@ -100,6 +120,9 @@ export function GeoDarts({ beat, params, seed, hot, playing, reduced, runKey, on
 // ---------------------------------------------------------------- layout (fractions of the figure)
 const SQ = { x0: 0.06, y0: 0.13, side: 0.5 }; // the square: side in units of the figure width, clipped by its height
 const BARS = { x0: 0.68, w: 0.09, gap: 0.12, top: 0.5, base: 0.86 };
+// a phone: the bars stand higher up, leaving a strip under the axis for the two labels stacked one above the other
+const BARS_PHONE = { ...BARS, top: 0.42, base: 0.7 };
+const NARROW_PX = 480;
 const CX = [0.2, 0.5, 0.8];
 
 function arrive(s: Sim, o: Live, dt: number, total: number, rate = 2.2) {
@@ -127,6 +150,7 @@ function square(w: number, h: number) {
 
 function drawAdditive(s: Sim, o: Live, { ctx, w, h }: Frame) {
   const { a, b } = o.opts, { xs, ys } = o.data.d1, hot = o.hot;
+  const B = w < NARROW_PX ? BARS_PHONE : BARS;
   const S = square(w, h), X = (v: number) => S.x + v * S.side, Y = (v: number) => S.y + (1 - v) * S.side;
   ctx.fillStyle = rgba(PALETTE.coral, hot === 'pA' ? 0.22 : 0.1);
   ctx.fillRect(X(0), Y(1), a * S.side, S.side);
@@ -147,8 +171,8 @@ function drawAdditive(s: Sim, o: Live, { ctx, w, h }: Frame) {
   }
   // the bars: P(A) + P(B) stacked against P(A ∪ B)
   const ad = additive(o.data.d1, a, b, s.count), c = Math.max(1, s.count);
-  const top = h * BARS.top, base = h * BARS.base, unit = (base - top) / 1.0, bw = w * BARS.w;
-  const x1 = w * BARS.x0, x2 = w * (BARS.x0 + BARS.gap + BARS.w);
+  const top = h * B.top, base = h * B.base, unit = (base - top) / 1.0, bw = w * B.w;
+  const x1 = w * B.x0, x2 = w * (B.x0 + B.gap + B.w);
   const pa = ad.mA / c, pb = ad.mB / c, pu = ad.mU / c;
   ctx.fillStyle = rgba(PALETTE.coral, 0.8);
   ctx.fillRect(x1, base - pa * unit, bw, pa * unit);

@@ -29,6 +29,7 @@ function loadPortrait(slug: string) {
 export function Portrait({ slug }: { slug: string }) {
   const person = findScientist(slug);
   const [art, setArt] = useState<string | null | undefined>(undefined);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     loadPortrait(slug).then((a) => live && setArt(a));
@@ -38,8 +39,10 @@ export function Portrait({ slug }: { slug: string }) {
   }, [slug]);
   const name = person ? scientistText(slug, 'name', person.name) : slug;
   return (
-    <figure className="portrait" data-slug={slug} data-state={art ? 'art' : 'placeholder'} style={{ ['--cols' as string]: PORTRAIT.columns, ['--lines' as string]: PORTRAIT.lines }}>
-      {art ? (
+    <figure className="portrait" data-slug={slug} data-state={person?.portrait && failedImage !== slug ? 'image' : art ? 'art' : 'placeholder'} style={{ ['--cols' as string]: PORTRAIT.columns, ['--lines' as string]: PORTRAIT.lines }}>
+      {person?.portrait && failedImage !== slug ? (
+        <div className="portrait-art portrait-image-slot"><img className="portrait-image" src={`${import.meta.env.BASE_URL}portraits/${person.portrait.file}`} alt={t(`Portrait of ${name}`, `Портрет: ${name}`)} onError={() => setFailedImage(slug)} /></div>
+      ) : art ? (
         <PortraitArt art={art} name={name} />
       ) : (
         <div className="portrait-art portrait-placeholder" aria-hidden="true">
@@ -50,9 +53,15 @@ export function Portrait({ slug }: { slug: string }) {
       <figcaption>
         <b>{name}</b> {person && <span className="portrait-years">{person.years}</span>}
         {person && <span className="portrait-line"><MathText text={scientistText(slug, 'contribution', person.contribution)} /></span>}
+        {person?.portrait && failedImage !== slug && <PortraitAttribution person={person} />}
       </figcaption>
     </figure>
   );
+}
+export function PortraitAttribution({ person }: { person: Scientist }) {
+  const portrait = person.portrait;
+  if (!portrait) return null;
+  return <span className="portrait-attribution" translate="no">{portrait.author}, {portrait.date} · <a href={portrait.source} target="_blank" rel="noreferrer">Wikimedia Commons</a> · {portrait.licenseUrl ? <a href={portrait.licenseUrl} target="_blank" rel="noreferrer">{portrait.license}</a> : portrait.license}{portrait.changes && <> · {portrait.changes}</>}</span>;
 }
 /**
  * The art types itself in with a short diagonal sweep (about 0.8 s), then stays. Art larger than the slot is

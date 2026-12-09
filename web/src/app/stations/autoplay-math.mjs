@@ -100,6 +100,29 @@ export function choicesOf(param) {
   return { title: m[1].trim(), options };
 }
 
+/**
+ * The value a typed number takes in a parameter box (#381). The exact value is kept (1/3 stays 1/3, not the nearest
+ * step); only integer parameters (step ≥ 1) are rounded to their grid. Out-of-range values are clamped to [min, max].
+ */
+export function fitTyped(value, min, max, step) {
+  const lo = Math.min(min, max), hi = Math.max(min, max);
+  if (step >= 1) return fitToRange(value, min, max, step);
+  return Number(Math.min(hi, Math.max(lo, value)).toPrecision(12));
+}
+
+/** The allowed range when a typed value lies outside it (#381), else null. */
+export function outsideRange(value, min, max) {
+  const lo = Math.min(min, max), hi = Math.max(min, max);
+  return value < lo || value > hi ? { min: lo, max: hi } : null;
+}
+
+/**
+ * A count parameter whose label says that 0 means automatic — "Intervals $k$ ($0 = 5 \lg n$)" — shows 0 as "auto" (#381).
+ */
+export function isAutoZero(param, value) {
+  return value === 0 && param != null && /\(\s*\$?0\s*=/.test(param.label ?? '');
+}
+
 /** The parameter that sets how much is simulated: replicates first, then trials, sample size, Monte Carlo runs. */
 export function sizeParamOf(params) {
   const order = ['R', 'N', 'n', 'reps'];
@@ -117,6 +140,16 @@ export const GROWTH = [0.02, 0.05, 0.1, 0.18, 0.3, 0.45, 0.65, 0.85, 1];
 export function grownSize(param, target, k) {
   if (k >= GROWTH.length) return target;
   return fitToRange(Math.max(param.min, target * GROWTH[k]), param.min, Math.max(param.min, target), param.step);
+}
+
+/**
+ * The growth frame to show from frame k on: frames that show the same size as the next one add nothing to the picture
+ * but each costs a full kernel run and a wait, so they are skipped (a target already at its minimum grows in one frame).
+ */
+export function growFrom(param, target, k) {
+  let i = Math.max(0, k);
+  while (i < GROWTH.length - 1 && grownSize(param, target, i + 1) === grownSize(param, target, i)) i++;
+  return i;
 }
 
 /** Speeds offered in the play bar, as multipliers of the base pace; any value in SPEED_RANGE can be typed. */

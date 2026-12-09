@@ -6,6 +6,13 @@ import { CDF_LAWS, diceMapping, trapezoid } from '../../kernels/lecture-random-v
 
 const uni = (seed, stream, i) => (fixtureUint32(seed, stream, i) + 0.5) / 2 ** 32;
 
+export const MAPPING_FLIGHT_SECONDS = 0.55;
+export function settledMappingCount(clock, count, times, reduced) {
+  if (reduced) return count;
+  while (count > 0 && clock - (times[count - 1] ?? 0) < MAPPING_FLIGHT_SECONDS) count--;
+  return count;
+}
+
 /** X on the 36 outcomes, its values and their probabilities, and n experiments: the outcome each one picks. */
 export function dice(map, a, b, seed, n) {
   const values = diceMapping(map, a, b);

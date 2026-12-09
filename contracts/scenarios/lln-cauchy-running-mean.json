@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "lln-cauchy-running-mean",
+  "title": "A law without a mean",
+  "question": "Average more and more Cauchy values. Does the running mean settle down like it does for a normal law?",
+  "lab": "lln",
+  "model": "lecture-limit-theorems",
+  "params": { "law": 4, "N": 2000, "view": 0 },
+  "n": null,
+  "R": null,
+  "seed": 7,
+  "prediction": {
+    "question": "What will the running mean do as the number of terms grows?",
+    "answers": ["Converge to 0", "Keep jumping, with no limit", "Converge to a positive number"]
+  },
+  "after": "The Cauchy law has no mean, so the law of large numbers does not apply: the running mean keeps making large jumps however many terms you add. The assumption of a finite mean is what the theorem needs."
+}
