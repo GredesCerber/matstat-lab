@@ -64,10 +64,17 @@ export function SceneDock({
   useEffect(() => {
     const dock = panel.current;
     if (!dock) return;
+    // What Tab can reach: visible, enabled, not inert, and not inside a closed <details> (only its <summary> is reachable).
+    const focusables = () =>
+      Array.from(dock.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]'))
+        .filter((el) => {
+          if (el.tabIndex < 0 || el.hasAttribute('disabled') || el.closest('[inert], [hidden]') || el.getClientRects().length === 0) return false;
+          const closed = el.closest('details:not([open])');
+          return !closed || el.closest('summary')?.parentElement === closed;
+        });
     const onTab = (e: KeyboardEvent) => {
       if (e.key !== 'Tab') return;
-      const items = Array.from(dock.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex]'))
-        .filter((el) => el.tabIndex >= 0 && !el.hasAttribute('disabled') && !el.closest('[inert], [hidden]') && el.getClientRects().length > 0);
+      const items = focusables();
       if (!items.length) { e.preventDefault(); return; }
       const first = items[0];
       const last = items[items.length - 1];
@@ -75,9 +82,36 @@ export function SceneDock({
       if (!(active instanceof HTMLElement) || !dock.contains(active)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
       else if (e.shiftKey && (active === first || active.id === 'dock-title')) { e.preventDefault(); last.focus(); }
       else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+      // A live station re-renders under the keyboard: when the control that had focus was replaced or disabled in the
+      // meantime, the browser moves focus to the page or its chrome. Check again once the key has been handled.
+      const shift = e.shiftKey;
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (!dock.isConnected || dock.contains(document.activeElement)) return;
+        const again = focusables();
+        (shift ? again[again.length - 1] : again[0])?.focus({ preventScroll: true });
+      }));
     };
+    // The control that had focus can be replaced or disabled by the live station; focus then falls to <body>.
+    // Put it back at once (a mutation callback runs before the next keystroke or paint), not on the next frame.
+    let hadFocus = false;
+    const onIn = () => { hadFocus = true; };
+    const onOut = (e: FocusEvent) => { if (e.relatedTarget instanceof Node && !dock.contains(e.relatedTarget)) hadFocus = false; };
+    const keep = new MutationObserver(() => {
+      const active = document.activeElement;
+      if (!hadFocus || (active && active !== document.body)) return;
+      const target = dock.querySelector<HTMLElement>('a[href]:not([inert]), button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"], #dock-title');
+      target?.focus({ preventScroll: true });
+    });
+    keep.observe(dock, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+    dock.addEventListener('focusin', onIn);
+    dock.addEventListener('focusout', onOut);
     document.addEventListener('keydown', onTab);
-    return () => document.removeEventListener('keydown', onTab);
+    return () => {
+      keep.disconnect();
+      dock.removeEventListener('focusin', onIn);
+      dock.removeEventListener('focusout', onOut);
+      document.removeEventListener('keydown', onTab);
+    };
   }, []);
   useEffect(() => {
     const el = bodyRef.current;
