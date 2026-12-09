@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "distribution-normal-sample",
+  "title": "How closely does a sample follow its law?",
+  "question": "Draw 200 values from the standard normal law. How well will the histogram match the density curve?",
+  "lab": "distribution",
+  "model": "lecture-distribution-explorer",
+  "params": { "law": 0, "a": 0, "sigma": 1 },
+  "n": 200,
+  "R": null,
+  "seed": 2024,
+  "prediction": {
+    "question": "Will the sample mean be exactly 0?",
+    "answers": ["Yes, the law is centred at 0", "No, but it will be close to 0", "No, it can be far from 0"]
+  },
+  "after": "The sample mean is close to 0 but almost never exactly 0: it fluctuates around MX with a standard error of sigma divided by the square root of n. Try a larger n and watch the gap shrink."
+}

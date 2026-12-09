@@ -276,12 +276,12 @@ function histogram(xs, lo, hi, bins) {
 const lawParam = { key: 'law', label: 'Law (0 Bernoulli · 1 Binomial · 2 Poisson · 3 Uniform · 4 Exponential · 5 Normal · 6 Gamma · 7 Beta)', min: 0, max: 7, step: 1, default: 5 };
 const momentsParams = [
   lawParam,
-  { key: 'p', label: 'Success probability $p$ (laws 0–1)', min: 0.05, max: 0.95, step: 0.05, default: 0.3 },
-  { key: 'm', label: 'Trials $m$ (law 1)', min: 1, max: 30, step: 1, default: 10 },
-  { key: 'lambda', label: 'Rate $\\lambda$ (laws 2, 4)', min: 0.2, max: 8, step: 0.1, default: 2 },
-  { key: 'sigma', label: 'Standard deviation $\\sigma$ (laws 3, 5)', min: 0.5, max: 3, step: 0.1, default: 1 },
-  { key: 'a', label: 'Shape: $k$ (law 6), $\\alpha$ (law 7)', min: 0.5, max: 10, step: 0.1, default: 2 },
-  { key: 'b', label: 'Scale $\\theta$ (law 6), shape $\\beta$ (law 7)', min: 0.5, max: 10, step: 0.1, default: 2 },
+  { key: 'p', label: 'Success probability $p$ (Bernoulli and binomial laws)', min: 0.05, max: 0.95, step: 0.05, default: 0.3 },
+  { key: 'm', label: 'Trials $m$ (binomial law)', min: 1, max: 30, step: 1, default: 10 },
+  { key: 'lambda', label: 'Rate $\\lambda$ (Poisson and exponential laws)', min: 0.2, max: 8, step: 0.1, default: 2 },
+  { key: 'sigma', label: 'Standard deviation $\\sigma$ (uniform and normal laws)', min: 0.5, max: 3, step: 0.1, default: 1 },
+  { key: 'a', label: 'Shape: $k$ (gamma law), $\\alpha$ (beta law)', min: 0.5, max: 10, step: 0.1, default: 2 },
+  { key: 'b', label: 'Scale $\\theta$ (gamma law), shape $\\beta$ (beta law)', min: 0.5, max: 10, step: 0.1, default: 2 },
   { key: 'n', label: 'Sample size $n$', min: 100, max: 20000, step: 100, default: 5000 },
 ];
 
@@ -588,18 +588,18 @@ function runBalance(params, seed) {
 
 const transformParams = [
   { key: 'phi', label: 'Function (0 $\\alpha x + b$ · 1 $e^{x}$ · 2 $e^{-\\beta x}$ · 3 $x^2,\\ x \\ge 0$)', min: 0, max: 3, step: 1, default: 2 },
-  { key: 'alpha', label: 'Slope $\\alpha$ (function 0)', min: -3, max: 3, step: 0.5, default: 2 },
-  { key: 'b', label: 'Shift $b$ (function 0)', min: -2, max: 2, step: 0.5, default: 1 },
-  { key: 'beta', label: 'Exponent $\\beta$ (function 2)', min: 0.25, max: 4, step: 0.25, default: 1 },
-  { key: 'lambda', label: 'Rate $\\lambda$ of $\\xi \\sim \\mathrm{Exp}(\\lambda)$ (functions 2, 3)', min: 0.2, max: 4, step: 0.1, default: 2 },
-  { key: 'sigma', label: '$\\sigma$ of $\\xi \\sim N(0, \\sigma)$ (functions 0, 1)', min: 0.2, max: 1.5, step: 0.1, default: 0.5 },
+  { key: 'alpha', label: 'Slope $\\alpha$ ($\\alpha x + b$)', min: -3, max: 3, step: 0.5, default: 2 },
+  { key: 'b', label: 'Shift $b$ ($\\alpha x + b$)', min: -2, max: 2, step: 0.5, default: 1 },
+  { key: 'beta', label: 'Exponent $\\beta$ ($e^{-\\beta x}$)', min: 0.25, max: 4, step: 0.25, default: 1 },
+  { key: 'lambda', label: 'Rate $\\lambda$ of $\\xi \\sim \\mathrm{Exp}(\\lambda)$ ($e^{-\\beta x}$, $x^2$)', min: 0.2, max: 4, step: 0.1, default: 2 },
+  { key: 'sigma', label: '$\\sigma$ of $\\xi \\sim N(0, \\sigma)$ ($\\alpha x + b$, $e^{x}$)', min: 0.2, max: 1.5, step: 0.1, default: 0.5 },
   { key: 'n', label: 'Sample size $n$', min: 100, max: 20000, step: 100, default: 5000 },
 ];
 
 /** η = φ(ξ) for strictly monotone φ: density by formula (44), f_η(y) = f_ξ(φ⁻¹(y)) · |dφ⁻¹/dy|. */
 export function makeTransform({ phi, alpha, b, beta, lambda, sigma }) {
   if (phi === 0) {
-    if (alpha === 0) throw new Error('$\\alpha = 0$ makes $\\eta$ constant: formula (44) needs a strictly monotone $\\varphi$.');
+    if (alpha === 0) throw new Error('$\\alpha = 0$ makes $\\eta$ constant: the change-of-variables formula needs a strictly monotone $\\varphi$.');
     const s = Math.abs(alpha) * sigma;
     return {
       name: `$\\eta = ${alpha}\\xi ${b < 0 ? '-' : '+'} ${Math.abs(b)}$, $\\xi \\sim N(0, ${sigma})$`, source: 'normal',
@@ -636,7 +636,7 @@ function runTransform(params, seed) {
       axes: { x: 'value $y$ of $\\eta$', y: 'probability' },
       readouts: [{ key: 'mean', label: '$M\\eta$', observed: params.b, theory: params.b, convention: '$\\eta = b$ with probability 1' }],
       series: [{ id: 'atom', kind: 'pmf', tone: 'signal', label: '$P(\\eta = b) = 1$', x: [params.b], y: [1] }],
-      notes: ['$\\alpha = 0$ makes $\\eta = b$ a constant: $\\varphi$ is not strictly monotone, so formula (44) does not apply and $\\eta$ has no density. Move $\\alpha$ away from 0.'],
+      notes: ['$\\alpha = 0$ makes $\\eta = b$ a constant: $\\varphi$ is not strictly monotone, so the change-of-variables formula does not apply and $\\eta$ has no density. Move $\\alpha$ away from 0.'],
     };
   }
   const t = makeTransform(params);
@@ -669,17 +669,17 @@ function runTransform(params, seed) {
     readouts.push({ key: 'F05', label: '$F(0.5) = 0.5^{\\lambda/\\beta}$ (L6 example)', observed: r6(ys.filter((y) => y < y0).length / n), theory: r6(y0 ** g), convention: 'share of $\\eta < 0.5$' });
   }
   const notes = [
-    `${t.name}. The curve is formula (44): $f_\\eta(y) = f_\\xi\\bigl(\\varphi^{-1}(y)\\bigr) \\cdot \\left|\\dfrac{d\\varphi^{-1}(y)}{dy}\\right|$, valid for strictly monotone $\\varphi$.`,
+    `${t.name}. The curve is the change-of-variables formula: $f_\\eta(y) = f_\\xi\\bigl(\\varphi^{-1}(y)\\bigr) \\cdot \\left|\\dfrac{d\\varphi^{-1}(y)}{dy}\\right|$, valid for strictly monotone $\\varphi$.`,
     'The dots are the expected bin heights $\\dfrac{F(b) - F(a)}{\\text{width}}$, so the comparison stays exact where the density is unbounded.',
   ];
   if (params.phi === 2) notes.push(`L6 example: $\\eta = e^{-\\beta\\xi}$, $\\xi \\sim \\mathrm{Exp}(\\lambda)$ gives $F(y) = y^{\\lambda/\\beta}$ on $[0, 1]$; here $\\lambda/\\beta = ${r6(params.lambda / params.beta)}$.`);
   if (t.unboundedAtZero) notes.push(`$f_\\eta(y) \\to \\infty$ as $y \\to 0$; the drawn curve is cut at ${r6(cap)}.`);
-  if (params.phi === 3) notes.push('$x^2$ is not monotone on $\\mathbb{R}$; it is monotone on the support $x \\ge 0$ of $\\mathrm{Exp}(\\lambda)$, so (44) applies with one branch.');
+  if (params.phi === 3) notes.push('$x^2$ is not monotone on $\\mathbb{R}$; it is monotone on the support $x \\ge 0$ of $\\mathrm{Exp}(\\lambda)$, so the change-of-variables formula applies with one branch.');
   return {
     axes: { x: 'value $y$ of $\\eta$', y: 'density' }, readouts, notes,
     series: [
       { id: 'hist', kind: 'hist', label: 'Histogram of $\\eta = \\varphi(\\xi)$', x: h.x, y: h.y },
-      { id: 'pdf', kind: 'pdf', tone: 'signal', label: '$f_\\eta(y)$, formula (44)', x: xg, y: fy },
+      { id: 'pdf', kind: 'pdf', tone: 'signal', label: '$f_\\eta(y)$, change of variables', x: xg, y: fy },
       { id: 'expected', kind: 'points', tone: 'signal', label: 'Expected bin height', x: h.x.map((a) => a + h.w / 2), y: expected },
     ],
   };

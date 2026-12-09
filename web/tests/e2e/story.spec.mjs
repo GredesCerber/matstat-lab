@@ -200,6 +200,10 @@ test('scientist cards sit in the figure while their step is read, open in place 
   await expect(lindeberg).toContainText('In 1922 he proved');
   await page.keyboard.press('ArrowDown');
   await expect(page.getByTestId('step-counter')).toHaveText('Step 7 / 9');
+  await expect(cards.locator('.scientist-card[data-slug="galton"]')).toBeVisible();
+  await expect(lindeberg).toHaveCount(0);
+  await page.keyboard.press('End');
+  await expect(page.getByTestId('step-counter')).toHaveText('Step 9 / 9');
   await expect(cards).toHaveCount(0);
   expect(await fits(page)).toBe(true);
 });

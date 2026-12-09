@@ -152,14 +152,17 @@ export function independenceCheck(outcomes) {
 function runBernstein(p, seed) {
   const key = p.model === 2 ? 'productOnly' : 'bernstein', outcomes = MODELS[key], chk = independenceCheck(outcomes), N = chk.N;
   const labels = ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC'], hits = Object.fromEntries(labels.map((l) => [l, 0]));
+  let lastOutcome;
   for (let i = 0; i < p.n; i++) {
     const o = outcomes[Math.floor(u01(seed, 2, i) * N)];
+    lastOutcome = o;
     for (const l of labels) if ([...l].every((e) => o.includes(e))) hits[l]++;
   }
   const exact = (l) => chk.counts[l] / N;
   const product = (l) => [...l].reduce((m, e) => m * exact(e), 1);
   const x = labels.map((_, i) => i + 1);
   return {
+    ...(key === 'bernstein' && lastOutcome ? { tetrahedron: { face: lastOutcome.join(''), trial: p.n, total: p.n } } : {}),
     axes: { x: 'event: 1 A, 2 B, 3 C, 4 AB, 5 AC, 6 BC, 7 ABC', y: 'probability' },
     readouts: [
       ...labels.map((l) => ({ key: 'p' + l, label: `$P(${l})$`, observed: hits[l] / p.n, theory: exact(l), band: band(exact(l), p.n), count: hits[l] })),
@@ -368,11 +371,11 @@ function runGuessing(p, seed) {
 
 // ---------- Contract ----------
 const P = (key, label, min, max, step, def) => ({ key, label, min, max, step, default: def });
-const common = [P('view', 'View: 1 events, 2 independence, 3 Bayes, 4 guessing student', 1, 4, 1, 1), P('n', 'Simulated outcomes $n$', 100, 20000, 100, 4000)];
+const common = [P('view', 'View (1 events · 2 independence · 3 Bayes formula · 4 guessing student)', 1, 4, 1, 1), P('n', 'Simulated outcomes $n$', 100, 20000, 100, 4000)];
 const groups = {
   events: [P('a', 'Events: width of $A$', 0, 1, 0.01, 0.5), P('s', 'Events: left edge of $B$', 0, 1, 0.01, 0.3), P('b', 'Events: width of $B$', 0, 1, 0.01, 0.5),
     P('h', 'Events: height of $B$', 0, 1, 0.01, 0.6), P('c', 'Events: height of $C$', 0, 1, 0.01, 0.4)],
-  independence: [P('model', 'Independence: 1 Bernstein, 2 product-only', 1, 2, 1, 1)],
+  independence: [P('model', 'Independence (1 Bernstein · 2 product-only)', 1, 2, 1, 1)],
   bayes: [P('q1', 'Bayes: prior $P(B_1)$', 0, 1, 0.01, 0.5), P('q2', 'Bayes: prior $P(B_2)$', 0, 1, 0.01, 0.3), P('q3', 'Bayes: prior $P(B_3)$', 0, 1, 0.01, 0.2),
     P('l1', 'Bayes: $P(A \\mid B_1)$', 0, 1, 0.01, 0.02), P('l2', 'Bayes: $P(A \\mid B_2)$', 0, 1, 0.01, 0.05), P('l3', 'Bayes: $P(A \\mid B_3)$', 0, 1, 0.01, 0.1),
     P('truth', 'Bayes: observations come from (1 $B_1$ · 2 $B_2$ · 3 $B_3$)', 1, 3, 1, 1), P('obs', 'Bayes: observations $m$', 0, MAX_OBS, 1, 8)],

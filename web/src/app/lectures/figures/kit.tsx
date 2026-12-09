@@ -145,13 +145,16 @@ export function useThrottledReport(get: () => Record<string, number | null>, rep
 }
 
 /** A typeset label pinned over the canvas at fractional coordinates. */
-export function Label({ x, y, children, align = 'start', hot, dim, className, style }: {
+export function Label({ x, y, children, align = 'start', hot, dim, className, style, label }: {
   x: number; y: number; children: ReactNode; align?: 'start' | 'middle' | 'end'; hot?: boolean; dim?: boolean; className?: string; style?: CSSProperties;
+  /** Names the label for the e2e specs (`data-label`); no effect on the look. */
+  label?: string;
 }) {
   return (
     <div
       className={`figure-label figure-label--${align}${hot ? ' is-hot' : ''}${dim ? ' is-dim' : ''}${className ? ' ' + className : ''}`}
       style={{ left: `${x * 100}%`, top: `${y * 100}%`, ...style }}
+      data-label={label}
     >
       {typeof children === 'string' ? <MathText text={children} /> : children}
     </div>
