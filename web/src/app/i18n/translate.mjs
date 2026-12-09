@@ -100,7 +100,9 @@ export function decimalComma(text) {
   return segments(text)
     .map(({ math, value }) => {
       if (!/\d\.\d/.test(value)) return value;
-      if (math) return value.replace(/(\d)\.(?=\d)/g, '$1{,}').replace(/(?<![{\\]),(?!\})/g, ';');
+      if (math) return value.split(/(\\htmlData\{[^{}]*\})/g).map((part) =>
+        part.startsWith('\\htmlData{') ? part : part.replace(/(\d)\.(?=\d)/g, '$1{,}').replace(/(?<![{\\]),(?!\})/g, ';'),
+      ).join('');
       return value.replace(/(\d)\.(?=\d)/g, '$1,').replace(/(\d), (?=[−-]?\d)/g, '$1; ');
     })
     .join('');

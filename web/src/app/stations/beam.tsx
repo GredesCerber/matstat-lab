@@ -99,7 +99,7 @@ export function Beam({ beam, onParam }: { beam: BeamData; onParam: (key: string,
       <p className="beam-head">
         <b>{t('Centre of mass', 'Центр масс')}</b> · {t('drag a weight or use the arrow keys; the fulcrum finds the balance', 'перетащите груз или нажмите стрелки; опора сама найдёт равновесие')}
       </p>
-      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} data-reduced={reduced || undefined}
+      <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="group" aria-label={summary} data-reduced={reduced || undefined}
         onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
         <g className="beam-axis">
           {ticks.map((v) => (

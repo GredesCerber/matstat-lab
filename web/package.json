@@ -8,8 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "node --test \"tests/unit/*.test.mjs\" \"src/app/kernels/*/*.test.mjs\"",
-    "e2e": "playwright test --project=desktop --project=phone-360 --project=phone-390 --project=tablet-portrait --project=tablet-landscape",
-    "e2e:timing": "playwright test --project=timing --workers=1"
+    "e2e": "playwright test --project=desktop --project=phone-360 --project=phone-390 --project=tablet-portrait --project=tablet-landscape"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
@@ -25,6 +24,7 @@
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.58.2",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",

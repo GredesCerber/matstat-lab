@@ -213,6 +213,7 @@
     },
     {
       "title": "Three sources, one limit",
+      "scientists": ["galton"],
       "idea": "Run three factories side by side: a uniform term, an exponential term and a coin. Single terms look nothing alike, yet the normalized sums meet at the same bell. The skewed ones arrive later. History: A. de Moivre (1667–1754, England) saw the bell in coin tosses in 1733, P. S. Laplace (1749–1827, France) extended it to sums of observation errors, and F. Galton (1822–1911, England) built a board of pins on which falling balls show it.",
       "figure": {
         "id": "clt-factory",
@@ -282,7 +283,7 @@
     },
     {
       "title": "Lecture summary. Problems",
-      "idea": "The sum of many independent variables, none of which dominates, is approximately normal: $Y \\approx N\\bigl(\\sum a_k, \\sqrt{\\sum \\sigma_k^2}\\bigr)$, whatever the laws of the terms. For identical terms $P(y_1 < Y < y_2) \\approx \\Phi\\left(\\frac{y_2 - na}{\\sigma\\sqrt{n}}\\right) - \\Phi\\left(\\frac{y_1 - na}{\\sigma\\sqrt{n}}\\right)$. The skewer the term, the larger $n$ is needed. Next: characteristic functions, the tool that proves the theorem, and the de Moivre–Laplace theorem as its special case.",
+      "idea": "The sum of many independent variables, none of which dominates, is approximately normal: $Y \\approx N\\bigl(\\sum a_k, \\sqrt{\\sum \\sigma_k^2}\\bigr)$, whatever the laws of the terms. For identical terms $P(y_1 < Y < y_2) \\approx \\Phi\\left(\\frac{y_2 - na}{\\sigma\\sqrt{n}}\\right) - \\Phi\\left(\\frac{y_1 - na}{\\sigma\\sqrt{n}}\\right)$. The more skewed the term, the larger $n$ is needed. Next: characteristic functions, the tool that proves the theorem, and the de Moivre–Laplace theorem as its special case.",
       "figure": {
         "id": "clt-factory",
         "beat": "race",

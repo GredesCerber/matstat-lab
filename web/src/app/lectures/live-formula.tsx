@@ -3,6 +3,7 @@ import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { MathText, mathToPlain } from '../math';
 import { expandLiveTex, LIVE_KATEX, snapValue } from './live-tex.mjs';
+import { fitScale } from './live-fit.mjs';
 import type { ParamSpec, VarSpec } from './figures/specs.mjs';
 import { STORY_TEXT as T } from './story-text';
 import { texDec } from '../i18n-core';
@@ -30,8 +31,11 @@ type Editing = { key: string; x: number; y: number; w: number; text: string };
  */
 export function LiveFormula({ tex, values, results, params, vars, hot, onHot, onChange, display = true }: LiveFormulaProps) {
   const box = useRef<HTMLDivElement>(null);
+  const texBox = useRef<HTMLDivElement>(null);
   const [hint, setHint] = useState<Hint | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
+  // focus goes back to the value after an editor closes; a pending frame must not steal it from a newer editor
+  const refocus = useRef(0);
   const digits = useMemo(() => {
     const d: Record<string, number> = {};
     for (const [k, v] of Object.entries(vars)) if (v.digits != null) d[k] = v.digits;
@@ -65,6 +69,38 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
     });
   }, [html, hot, vars, params, values]);
 
+  // #398: a strip wider than its box shrinks its font to fit (down to a floor). What still does not fit scrolls, and
+  // the scroll bar shows it, so no end of the formula is clipped silently. Re-fitted when the box changes size.
+  const fit = () => {
+    const root = box.current, tex = texBox.current;
+    if (!root || !tex) return;
+    tex.style.fontSize = '';
+    root.classList.remove('live-formula--scroll');
+    const cs = getComputedStyle(root);
+    const left = root.getBoundingClientRect().left + parseFloat(cs.paddingLeft);
+    const available = root.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    let right = left;
+    for (const el of tex.querySelectorAll<HTMLElement>('*')) right = Math.max(right, el.getBoundingClientRect().right);
+    const needed = right - left;
+    const scale = fitScale(needed, available);
+    if (scale < 1) tex.style.fontSize = `${(scale * 100).toFixed(1)}%`;
+    if (needed * scale > available + 0.5) root.classList.add('live-formula--scroll');
+  };
+  useLayoutEffect(fit, [html]);
+  useLayoutEffect(() => {
+    const root = box.current;
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(fit);
+    observer.observe(root);
+    // KaTeX glyphs change the measure once their web font has loaded, after the first layout.
+    let alive = true;
+    void document.fonts?.ready.then(() => alive && fit());
+    return () => {
+      alive = false;
+      observer.disconnect();
+    };
+  }, []);
+
   const target = (e: { target: EventTarget | null }) => (e.target instanceof Element ? (e.target.closest('[data-v]') as HTMLElement | null) : null);
   const place = (el: HTMLElement) => {
     const r = el.getBoundingClientRect(), base = box.current!.getBoundingClientRect();
@@ -85,6 +121,7 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
     const key = el.dataset.v!;
     if (el.dataset.role !== 'edit' || !params[key]) return;
     const p = place(el);
+    cancelAnimationFrame(refocus.current);
     setHint(null);
     setEditing({ key, x: p.left, y: p.bottom, w: Math.max(p.w, 48), text: text ?? String(values[key]) });
   };
@@ -128,7 +165,7 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
         e.stopPropagation();
       }}
     >
-      <div className="live-formula-tex" dangerouslySetInnerHTML={{ __html: html }} />
+      <div className="live-formula-tex" ref={texBox} dangerouslySetInnerHTML={{ __html: html }} />
       {hint && (hintVar || hintParam) && !editing && (
         <div className="live-hint" role="tooltip" style={{ left: hint.x, top: hint.y, ['--live-color' as string]: hintVar?.color } as CSSProperties}>
           {hintParam && <b><MathText text={hintParam.label} /></b>}
@@ -145,7 +182,8 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
             const key = editing.key;
             setEditing(null);
             if (v != null) onChange(key, v);
-            requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-v="${key}"][data-role="edit"]`)?.focus());
+            cancelAnimationFrame(refocus.current);
+            refocus.current = requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-v="${key}"][data-role="edit"]`)?.focus());
           }}
         />
       )}

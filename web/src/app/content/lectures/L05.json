@@ -18,7 +18,8 @@
       },
       "live": [
         "P(X = x_k) = \\dfrac{\\#\\{\\omega : X(\\omega) = x_k\\}}{36}, \\qquad \\lv{values}{k} = \\lres{values}",
-        "\\lv{xbar}{\\bar x} = \\lres{xbar} \\approx \\lv{MX}{MX} = \\lres{MX}, \\qquad n = \\lval{n}"
+        "\\lv{xbar}{\\bar x} = \\lres{xbar}, \\qquad \\lv{MX}{MX} = \\lres{MX}, \\qquad n = \\lres{n}",
+        "\\lv{gap}{|\\bar x - MX|} = \\lres{gap}"
       ],
       "whatIf": [
         {
