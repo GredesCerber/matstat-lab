@@ -1067,9 +1067,10 @@ html[data-present] .scientist-card-more {
 .court-gauge {
   top: 57%;
   bottom: auto;
-  grid-template-rows: auto auto auto auto;
+  grid-template-rows: auto auto auto auto auto;
 }
-.court-target {
+.court-target,
+.court-running {
   color: var(--grey);
   font-size: 11.5px;
   white-space: nowrap;
