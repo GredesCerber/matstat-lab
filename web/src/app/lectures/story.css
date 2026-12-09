@@ -220,6 +220,11 @@
   cursor: pointer;
   transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
 }
+.story-whatif-hint {
+  flex-basis: 100%;
+  color: var(--grey);
+  font: 12px var(--sans);
+}
 .story-whatif button:hover,
 .story-whatif button:focus-visible {
   border-style: solid;

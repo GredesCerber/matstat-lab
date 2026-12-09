@@ -313,6 +313,7 @@ function StorySection({ step: s, index, active, present, lecture, figureId, para
               <MathText text={tx(w.label)} />
             </button>
           ))}
+          {lecture.lecture === 5 && index === 1 ? <small className="story-whatif-hint">{T.mappingHint}</small> : null}
         </div>
       ) : null}
       {layers.length ? (
