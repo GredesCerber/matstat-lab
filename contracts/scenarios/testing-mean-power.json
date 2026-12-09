@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "testing-mean-power",
+  "title": "How often does a t-test notice a shift?",
+  "question": "The true mean is 0.5 above the hypothesised value, with 12 observations and alpha 0.05. In 1000 repeated experiments, how often is H0 rejected?",
+  "lab": "testing",
+  "model": "lecture-hypothesis-tests",
+  "params": { "sigmaKnown": 0, "a0": 0, "mu": 0.5, "sigma": 1, "alpha": 0.05, "tail": 1, "view": 1, "truth": 1 },
+  "n": 12,
+  "R": 1000,
+  "seed": 99,
+  "prediction": {
+    "question": "What will the rejection rate (the power) be?",
+    "answers": ["Close to 5%", "About 50%", "Close to 100%"]
+  },
+  "after": "The power is moderate, far below 100%: with only 12 observations a half-sigma shift is often missed, which is a type II error. Raise n or the shift to see the power grow."
+}
