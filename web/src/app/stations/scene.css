@@ -171,7 +171,8 @@ html:has(.orbital-lab) body {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: rgb(8 8 8 / 0.94);
+  /* #334: opaque, so nothing of the scene shows through and text keeps its contrast. */
+  background: rgb(8 8 8);
   border: 1px solid #454545;
   border-top-color: #6a6a6a;
   box-shadow: 0 24px 80px rgb(0 0 0 / 0.55);
