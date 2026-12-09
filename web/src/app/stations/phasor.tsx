@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { t as tr, useLang } from '../i18n';
+import { dec, t as tr, useLang } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
 import type { Phasor as Data } from './kernel-contract';
 
@@ -12,6 +12,8 @@ import type { Phasor as Data } from './kernel-contract';
 const R = 118, C = 146, PLANE = 300;
 const SW = 380, SH = 112, SX = 318, GAP = 40, PERIOD = 14000;
 const fmt = (v: number) => (Math.abs(v) < 5e-4 ? '0' : v.toFixed(3));
+/** A readout number in the current language: a decimal comma in Russian (#423). */
+const num = (v: number) => dec(fmt(v));
 const tick = (v: number) => (Math.abs(Math.abs(v) - 2 * Math.PI) < 1e-9 ? `${v < 0 ? '−' : ''}2π` : `${v < 0 ? '−' : ''}${Number(Math.abs(v).toFixed(2))}`);
 
 function lerpExact(ts: number[], exact: [number, number][], t: number): [number, number] {
@@ -106,13 +108,13 @@ export function Phasor({ phasor, onParam }: { phasor: Data; onParam: (key: strin
   return (
     <section ref={section} className="phasor" aria-label={tr('Characteristic function on the complex plane', 'Характеристическая функция на комплексной плоскости')} data-sweep={sweeping || undefined}>
       <div className="ph-head">
-        <span className="ph-t" data-t={tNow.toFixed(3)}>t = {fmt(tNow)}</span>
-        <span className="ph-emp">{tr('sample', 'выборочная')} φ{product && <sub>X+Y</sub>}(t) = {fmt(mean[0])} {mean[1] < 0 ? '−' : '+'} {fmt(Math.abs(mean[1]))}i</span>
-        {factors.map((f) => <span key={f.key} className="ph-factor" data-part={f.key}>φ<sub>{f.key}</sub>(t) = {fmt(f.z[0])} {f.z[1] < 0 ? '−' : '+'} {fmt(Math.abs(f.z[1]))}i</span>)}
-        <span className="ph-exact">{product ? <>φ<sub>X</sub>φ<sub>Y</sub></> : 'φ'}(t) = {fmt(ex[0])} {ex[1] < 0 ? '−' : '+'} {fmt(Math.abs(ex[1]))}i</span>
+        <span className="ph-t" data-t={tNow.toFixed(3)}>t = {num(tNow)}</span>
+        <span className="ph-emp">{tr('sample', 'выборочная')} φ{product && <sub>X+Y</sub>}(t) = {num(mean[0])} {mean[1] < 0 ? '−' : '+'} {num(Math.abs(mean[1]))}i</span>
+        {factors.map((f) => <span key={f.key} className="ph-factor" data-part={f.key}>φ<sub>{f.key}</sub>(t) = {num(f.z[0])} {f.z[1] < 0 ? '−' : '+'} {num(Math.abs(f.z[1]))}i</span>)}
+        <span className="ph-exact">{product ? <>φ<sub>X</sub>φ<sub>Y</sub></> : 'φ'}(t) = {num(ex[0])} {ex[1] < 0 ? '−' : '+'} {num(Math.abs(ex[1]))}i</span>
         <span className="ph-n">{tr(`${tips.length} of ${xs.length} vectors drawn; the mean uses all`, `показано ${tips.length} из ${xs.length} векторов; среднее — по всем`)}</span>
       </div>
-      <svg viewBox={`0 0 ${SX + SW + 8} ${PLANE}`} role="img"
+      <svg viewBox={`0 0 ${SX + SW + 8} ${PLANE}`} role="group"
         aria-label={tr(`At t = ${fmt(tNow)} the mean of the unit vectors is ${fmt(mean[0])}, ${fmt(mean[1])}; the exact value is ${fmt(ex[0])}, ${fmt(ex[1])}`,
           `При t = ${fmt(tNow)} среднее единичных векторов ${fmt(mean[0])}; ${fmt(mean[1])}; точное значение ${fmt(ex[0])}; ${fmt(ex[1])}`)}>
         <line className="ph-axis" x1={C - R - 14} y1={C} x2={C + R + 14} y2={C} />

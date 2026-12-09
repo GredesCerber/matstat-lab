@@ -191,7 +191,7 @@
         "P(40 \\le k \\le 60) = 0.8652 \\quad (\\text{exact}), \\qquad 2\\Phi(1.49) \\approx 0.8638"
       ],
       "example": "Solution. $x = \\dfrac{60.5 - 50}{7.04} \\approx 1.49$ (with the continuity correction); $\\Phi(1.49) = 0.4319$.\n$P \\approx 2 \\cdot 0.4319 = 0.8638$.\nAnswer: about 0.86. Without the correction $x = 10/7.04 \\approx 1.42$ and $2\\Phi(1.42) \\approx 0.8444$.",
-      "notes": "Station check (seed 4060, 2000 series): exact 0.8652, frequency 0.8710, integral formula 0.8448, with the correction 0.8644.",
+      "notes": "Station check (seed 4060, 2000 series): exact 0.8652, frequency 0.8710, integral formula 0.8448, with the correction 0.8644. The textbook uses rounded z-scores and obtains 0.8444 and 0.8638; the station uses full-precision z-scores for the normal approximations.",
       "experiment": {
         "station": "bernoulli",
         "seed": 4060,

@@ -6,10 +6,11 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 
 const root = new URL('../../', import.meta.url);
-const sourceRoot = 'spikes/visual-foundation/';
+const sourceRoot = 'spikes/visual-foundation/'; // station catalogue and kernels stay in the frozen spike
+const lectureRoot = 'web/src/app/content/lectures/'; // lecture scripts live only in web/ (#451)
 const read = path => readFileSync(new URL(path, root), 'utf8');
 const fixture = () => JSON.parse(read('docs/research/scientific-companion-map.json'));
-const scripts = Array.from({ length: 12 }, (_, i) => JSON.parse(read(`${sourceRoot}lectures/L${String(i + 1).padStart(2, '0')}.json`)));
+const scripts = Array.from({ length: 12 }, (_, i) => JSON.parse(read(`${lectureRoot}L${String(i + 1).padStart(2, '0')}.json`)));
 const catalogue = read(`${sourceRoot}src/stations/catalog.ts`).split('export const stations: readonly Station[] = [')[1]?.split('\n];')[0];
 assert.ok(catalogue, 'station catalogue boundary must be recognized');
 const stations = [...catalogue.matchAll(/\{ kind: '(\w+)', id: '([^']+)'[^\n]*?(?:kernel: '([^']+)'|module: '([^']+)')/g)]
@@ -31,7 +32,7 @@ function checkCoverage(data) {
   for (const l of data.lectures) {
     const original = scripts[l.lecture - 1];
     assert.equal(l.title, original.title);
-    assert.equal(l.sha256, hash(read(`${sourceRoot}lectures/L${String(l.lecture).padStart(2, '0')}.json`)));
+    assert.equal(l.sha256, hash(read(`${lectureRoot}L${String(l.lecture).padStart(2, '0')}.json`)));
     assert.equal(l.steps.length, original.steps.length);
     for (const [index, step] of l.steps.entries()) {
       assert.equal(step.step, index + 1);

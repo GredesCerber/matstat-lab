@@ -1,4 +1,6 @@
 export type Dice = { values: number[]; support: number[]; pmf: number[]; picks: Int8Array; xs: Float64Array; mean: number };
+export const MAPPING_FLIGHT_SECONDS: number;
+export function settledMappingCount(clock: number, count: number, times: number[], reduced: boolean): number;
 export function dice(map: number, a: number, b: number, seed: number, n: number): Dice;
 export function diceF(d: { support: number[]; pmf: number[] }, x: number): number;
 export function diceJump(d: { support: number[]; pmf: number[] }, x: number): number;

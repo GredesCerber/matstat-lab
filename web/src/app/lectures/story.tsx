@@ -197,7 +197,7 @@ export function StoryPlayer({ lecture, step, present }: { lecture: Lecture; step
       <div className="story-stage" aria-label={T.figureLabel}>
         <header className="story-stage-head">
           <div className="story-stage-title">
-            <span className="story-stage-eyebrow">{spec?.title}</span>
+            <span className="story-stage-eyebrow">{spec ? spec.eyebrows?.[ref.beat] ?? spec.title : null}</span>
             <b data-testid="story-beat"><MathText text={spec?.beatTitles[ref.beat] ?? ref.beat} /></b>
           </div>
           <div className="story-tools">
@@ -313,6 +313,7 @@ function StorySection({ step: s, index, active, present, lecture, figureId, para
               <MathText text={tx(w.label)} />
             </button>
           ))}
+          {lecture.lecture === 5 && index === 1 ? <small className="story-whatif-hint">{T.mappingHint}</small> : null}
         </div>
       ) : null}
       {layers.length ? (

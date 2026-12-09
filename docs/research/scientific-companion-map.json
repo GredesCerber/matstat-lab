@@ -4,7 +4,7 @@
     "sourceCommit": "4e1ca14a3aa20155bd303cd3185af12ec308c3bc",
     "cataloguePath": "spikes/visual-foundation/src/stations/catalog.ts",
     "catalogueSha256": "2d3fc5ee0ae765feb2d9b744cab89a6f4b51c840643f82bd017b2452deb7495b",
-    "lectureRoot": "spikes/visual-foundation/lectures",
+    "lectureRoot": "web/src/app/content/lectures",
     "referenceGuide": "https://github.com/GredesCerber/matstat-lab/blob/79d48dbee1bd152bb014e9ccbf785b827a36dd12/design/scientific-instrument/REFERENCES.md",
     "checkedWith": "Node.js v24.15.0; no generated Monte Carlo results in this content map",
     "hashEncoding": "UTF-8 text normalized to LF"
@@ -429,7 +429,7 @@
       "lecture": 3,
       "title": "Repeated independent trials",
       "status": "ready",
-      "sha256": "d778414f7e9c5736d12294b553a2be2ad8d04c0cf960b58c0140d6de795c41c0",
+      "sha256": "8c1dde036c0aaa238fe91eba1d9766d76530e71a72d9daab5a76081e8a02d3b9",
       "steps": [
         {
           "step": 1,
@@ -667,7 +667,7 @@
       "lecture": 5,
       "title": "Random variables and their laws of distribution",
       "status": "draft",
-      "sha256": "b99bfdd78a8c95585221de4af01f11272272c3de109d378df96673a9c8141589",
+      "sha256": "150c80abc6ea8e5566c692c0b18fca5fab0df5c0d6091af7c23052446ac04d85",
       "steps": [
         {
           "step": 1,
@@ -797,7 +797,7 @@
       "lecture": 8,
       "title": "The central limit theorem",
       "status": "draft",
-      "sha256": "c011fc65ab7d707d111d80506a1109bf98846df5532db2526697d5a072367312",
+      "sha256": "573a94b2b82cc31ff624e9229928638e51e16ff3c65cedcb7cf2b5410b764a7f",
       "steps": [
         {
           "step": 1,
@@ -1053,7 +1053,7 @@
       "lecture": 11,
       "title": "Point estimates and confidence intervals",
       "status": "draft",
-      "sha256": "9006cbee2ca2fd5b24f22e70a06a7d63f16d71146b57ebd9ef1dcbabe97bcd6e",
+      "sha256": "7a101af5ef1e70a3247e3c0b08198ddd83d8d73d7b8ccbda8b9bf2673534ee73",
       "steps": [
         {
           "step": 1,

@@ -1,0 +1,707 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://statum-lab.example/contracts/scenario.schema.json",
+  "title": "STATUM LAB preset scenario",
+  "description": "A preset scenario is data: a question, a lab, a kernel model, parameters, n, R, a seed, an optional prediction and an optional after-run text. Names follow contracts/kernel.md and the kernels under web/src/app/kernels.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["lab", "seed", "model", "params", "n", "R", "question"],
+  "properties": {
+    "version": { "description": "Scenario format version; absent means 1.", "const": 1 },
+    "id": {
+      "description": "Stable slug of the preset.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "maxLength": 60
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "question": { "description": "The question the scenario asks the student.", "type": "string", "minLength": 1, "maxLength": 300 },
+    "lab": {
+      "description": "Station id (web/src/app/stations/catalog.ts) of a visible kernel station.",
+      "enum": [
+        "urn",
+        "events",
+        "frequency",
+        "darts",
+        "bayes",
+        "bernoulli",
+        "distribution",
+        "cdf",
+        "moments",
+        "balance",
+        "transform",
+        "scatter",
+        "convolution",
+        "lln",
+        "clt",
+        "charfn",
+        "sample",
+        "fit",
+        "estimation",
+        "confidence",
+        "testing",
+        "homogeneity"
+      ]
+    },
+    "model": {
+      "description": "Kernel id (KernelMeta.id) that serves the lab.",
+      "enum": [
+        "lecture-combinatorics",
+        "lecture-outcome-space",
+        "lecture-geometric-probability",
+        "lecture-conditional-bayes",
+        "lecture-bernoulli-approximations",
+        "lecture-distribution-explorer",
+        "lecture-random-vectors",
+        "lecture-limit-theorems",
+        "lecture-sampling-goodness-of-fit",
+        "lecture-estimation-intervals",
+        "lecture-hypothesis-tests"
+      ]
+    },
+    "params": { "description": "Numeric KernelParam values by key for the lab,  never n or R.", "type": "object" },
+    "n": { "description": "Kernel param n of the lab; null when the lab declares no n.", "type": ["integer", "null"] },
+    "R": { "description": "Kernel param R of the lab; null when the lab declares no R.", "type": ["integer", "null"] },
+    "seed": { "description": "uint32 seed passed to run().", "type": "integer", "minimum": 0, "maximum": 4294967295 },
+    "prediction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "answers"],
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "answers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 6,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        }
+      }
+    },
+    "after": { "description": "Text shown after the run.", "type": "string", "minLength": 1, "maxLength": 600 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "urn" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-combinatorics" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "view": { "type": "integer", "minimum": 1, "maximum": 4 },
+              "scheme": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "k": { "type": "integer", "minimum": 0, "maximum": 8 },
+              "N": { "type": "integer", "minimum": 2, "maximum": 60 },
+              "K": { "type": "integer", "minimum": 0, "maximum": 60 },
+              "r": { "type": "integer", "minimum": 1, "maximum": 60 },
+              "s": { "type": "integer", "minimum": 0, "maximum": 60 },
+              "balls": { "type": "integer", "minimum": 1, "maximum": 12 },
+              "boxes": { "type": "integer", "minimum": 1, "maximum": 12 },
+              "c1": { "type": "integer", "minimum": 0, "maximum": 30 },
+              "c2": { "type": "integer", "minimum": 0, "maximum": 30 },
+              "c3": { "type": "integer", "minimum": 0, "maximum": 30 },
+              "c4": { "type": "integer", "minimum": 0, "maximum": 30 },
+              "c5": { "type": "integer", "minimum": 0, "maximum": 30 },
+              "c6": { "type": "integer", "minimum": 0, "maximum": 30 },
+              "replace": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "draws": { "type": "integer", "minimum": 1, "maximum": 30 },
+              "focus": { "type": "integer", "minimum": 1, "maximum": 6 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "R": { "type": "integer", "minimum": 100, "maximum": 20000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "events" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-outcome-space" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "experiment": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "relA": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "a": { "type": "integer", "minimum": 0, "maximum": 14 },
+              "relB": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "b": { "type": "integer", "minimum": 0, "maximum": 6 },
+              "op": { "type": "integer", "minimum": 0, "maximum": 5 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 36, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "frequency" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-geometric-probability" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "p": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+              "N": { "type": "integer", "minimum": 100, "maximum": 20000 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "null" },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "darts" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-geometric-probability" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "view": { "type": "integer", "minimum": 0, "maximum": 4 },
+              "dim": { "type": "integer", "minimum": 1, "maximum": 3 },
+              "N": { "type": "integer", "minimum": 100, "maximum": 20000 },
+              "l": { "type": "number", "minimum": 0.1, "maximum": 2 },
+              "d": { "type": "number", "minimum": 0.2, "maximum": 2 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "null" },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "bayes" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-conditional-bayes" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "view": { "type": "integer", "minimum": 1, "maximum": 4 },
+              "a": { "type": "number", "minimum": 0, "maximum": 1 },
+              "s": { "type": "number", "minimum": 0, "maximum": 1 },
+              "b": { "type": "number", "minimum": 0, "maximum": 1 },
+              "h": { "type": "number", "minimum": 0, "maximum": 1 },
+              "c": { "type": "number", "minimum": 0, "maximum": 1 },
+              "model": { "type": "integer", "minimum": 1, "maximum": 2 },
+              "q1": { "type": "number", "minimum": 0, "maximum": 1 },
+              "q2": { "type": "number", "minimum": 0, "maximum": 1 },
+              "q3": { "type": "number", "minimum": 0, "maximum": 1 },
+              "l1": { "type": "number", "minimum": 0, "maximum": 1 },
+              "l2": { "type": "number", "minimum": 0, "maximum": 1 },
+              "l3": { "type": "number", "minimum": 0, "maximum": 1 },
+              "truth": { "type": "integer", "minimum": 1, "maximum": 3 },
+              "obs": { "type": "integer", "minimum": 0, "maximum": 20 },
+              "skill": { "type": "number", "minimum": 0, "maximum": 1 },
+              "m": { "type": "integer", "minimum": 2, "maximum": 10 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 100, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "bernoulli" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-bernoulli-approximations" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "view": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "p": { "type": "number", "minimum": 0.001, "maximum": 0.999 },
+              "pf": { "type": "number", "minimum": 0.01, "maximum": 0.99 },
+              "N": { "type": "integer", "minimum": 1, "maximum": 50 },
+              "approx": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "k": { "type": "integer", "minimum": 0, "maximum": 10000 },
+              "lo": { "type": "integer", "minimum": 0, "maximum": 10000 },
+              "hi": { "type": "integer", "minimum": 0, "maximum": 10000 },
+              "eps": { "type": "number", "minimum": 0.001, "maximum": 0.2 },
+              "gamma": { "type": "number", "minimum": 0.5, "maximum": 0.999 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 1, "maximum": 10000 },
+          "R": { "type": "integer", "minimum": 50, "maximum": 20000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "distribution" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-distribution-explorer" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "law": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "a": { "type": "number", "minimum": -10, "maximum": 10 },
+              "sigma": { "type": "number", "minimum": 0.1, "maximum": 10 },
+              "lo": { "type": "number", "minimum": -10, "maximum": 10 },
+              "hi": { "type": "number", "minimum": -10, "maximum": 10 },
+              "lambda": { "type": "number", "minimum": 0.1, "maximum": 20 },
+              "m": { "type": "integer", "minimum": 1, "maximum": 100 },
+              "p": { "type": "number", "minimum": 0.01, "maximum": 0.99 },
+              "bins": { "type": "integer", "minimum": 0, "maximum": 60 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 10, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "cdf" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-random-vectors" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "source": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "map": { "type": "integer", "minimum": 0, "maximum": 4 },
+              "a": { "type": "integer", "minimum": -3, "maximum": 3 },
+              "b": { "type": "integer", "minimum": -3, "maximum": 3 },
+              "x": { "type": "number", "minimum": -20, "maximum": 20 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 10, "maximum": 5000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "moments" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-random-vectors" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "law": { "type": "integer", "minimum": 0, "maximum": 7 },
+              "p": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+              "m": { "type": "integer", "minimum": 1, "maximum": 30 },
+              "lambda": { "type": "number", "minimum": 0.2, "maximum": 8 },
+              "sigma": { "type": "number", "minimum": 0.5, "maximum": 3 },
+              "a": { "type": "number", "minimum": 0.5, "maximum": 10 },
+              "b": { "type": "number", "minimum": 0.5, "maximum": 10 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 100, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "balance" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-random-vectors" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "x1": { "type": "number", "minimum": -5, "maximum": 5 },
+              "p1": { "type": "number", "minimum": 0, "maximum": 1 },
+              "x2": { "type": "number", "minimum": -5, "maximum": 5 },
+              "p2": { "type": "number", "minimum": 0, "maximum": 1 },
+              "x3": { "type": "number", "minimum": -5, "maximum": 5 },
+              "p3": { "type": "number", "minimum": 0, "maximum": 1 },
+              "x4": { "type": "number", "minimum": -5, "maximum": 5 },
+              "p4": { "type": "number", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 20, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "transform" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-random-vectors" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "phi": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "alpha": { "type": "number", "minimum": -3, "maximum": 3 },
+              "b": { "type": "number", "minimum": -2, "maximum": 2 },
+              "beta": { "type": "number", "minimum": 0.25, "maximum": 4 },
+              "lambda": { "type": "number", "minimum": 0.2, "maximum": 4 },
+              "sigma": { "type": "number", "minimum": 0.2, "maximum": 1.5 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 100, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "scatter" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-random-vectors" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "mode": { "type": "integer", "minimum": 0, "maximum": 4 },
+              "rho": { "type": "number", "minimum": -1, "maximum": 1 },
+              "sigma1": { "type": "number", "minimum": 0.5, "maximum": 2 },
+              "sigma2": { "type": "number", "minimum": 0.5, "maximum": 2 },
+              "players": { "type": "integer", "minimum": 2, "maximum": 40 },
+              "reps": { "type": "integer", "minimum": 200, "maximum": 10000 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 200, "maximum": 20000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "convolution" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-limit-theorems" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "m": { "type": "integer", "minimum": 1, "maximum": 6 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "null" },
+          "R": { "type": "integer", "minimum": 1000, "maximum": 20000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "lln" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-limit-theorems" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "law": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "N": { "type": "integer", "minimum": 100, "maximum": 10000 },
+              "k": { "type": "number", "minimum": 0.5, "maximum": 4 },
+              "view": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "M": { "type": "integer", "minimum": 1, "maximum": 500 },
+              "eps": { "type": "number", "minimum": 0.01, "maximum": 2 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "null" },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "clt" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-limit-theorems" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "law": { "type": "integer", "minimum": 0, "maximum": 4 },
+              "view": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "source": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "p": { "type": "number", "minimum": 0.01, "maximum": 0.99 },
+              "nmax": { "type": "integer", "minimum": 2, "maximum": 40 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 1, "maximum": 100 },
+          "R": { "type": "integer", "minimum": 1000, "maximum": 10000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "charfn" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-limit-theorems" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "view": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "law": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "motion": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "t": { "type": "number", "minimum": -20, "maximum": 20 },
+              "p": { "type": "number", "minimum": 0.01, "maximum": 0.99 },
+              "m": { "type": "integer", "minimum": 1, "maximum": 30 },
+              "lambda": { "type": "number", "minimum": 0.1, "maximum": 10 },
+              "a": { "type": "number", "minimum": -3, "maximum": 3 },
+              "s": { "type": "number", "minimum": 0.1, "maximum": 3 },
+              "law2": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "p2": { "type": "number", "minimum": 0.01, "maximum": 0.99 },
+              "m2": { "type": "integer", "minimum": 1, "maximum": 30 },
+              "lambda2": { "type": "number", "minimum": 0.1, "maximum": 10 },
+              "a2": { "type": "number", "minimum": -3, "maximum": 3 },
+              "s2": { "type": "number", "minimum": 0.1, "maximum": 3 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 10, "maximum": 5000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "sample" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-sampling-goodness-of-fit" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "law": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "bins": { "type": "integer", "minimum": 0, "maximum": 40 },
+              "digits": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "view": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "lo": { "type": "number", "minimum": -3, "maximum": 7 },
+              "hi": { "type": "number", "minimum": -3, "maximum": 7 },
+              "reps": { "type": "integer", "minimum": 20, "maximum": 400 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 10, "maximum": 1000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "fit" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-sampling-goodness-of-fit" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "view": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "law": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "h0": { "type": "integer", "minimum": 0, "maximum": 3 },
+              "alpha": { "type": "number", "minimum": 0.01, "maximum": 0.2 },
+              "cells": { "type": "integer", "minimum": 3, "maximum": 30 },
+              "estimate": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "merge": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "reps": { "type": "integer", "minimum": 0, "maximum": 1000 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 10, "maximum": 1000 },
+          "R": { "type": "null" }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "estimation" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-estimation-intervals" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "sigma": { "type": "number", "minimum": 0.5, "maximum": 3 },
+              "law": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "view": { "type": "integer", "minimum": 0, "maximum": 2 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 2, "maximum": 50 },
+          "R": { "type": "integer", "minimum": 500, "maximum": 5000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "confidence" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-estimation-intervals" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "gamma": { "type": "number", "minimum": 0.8, "maximum": 0.99 },
+              "target": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "law": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "view": { "type": "integer", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 2, "maximum": 100 },
+          "R": { "type": "integer", "minimum": 200, "maximum": 4000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "testing" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-hypothesis-tests" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "sigmaKnown": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "a0": { "type": "number", "minimum": -10, "maximum": 10 },
+              "mu": { "type": "number", "minimum": -10, "maximum": 10 },
+              "sigma": { "type": "number", "minimum": 0.1, "maximum": 5 },
+              "alpha": { "type": "number", "minimum": 0.001, "maximum": 0.2 },
+              "tail": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "view": { "type": "integer", "minimum": 0, "maximum": 2 },
+              "truth": { "type": "integer", "minimum": 0, "maximum": 1 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "integer", "minimum": 2, "maximum": 200 },
+          "R": { "type": "integer", "minimum": 200, "maximum": 4000 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "lab": { "const": "homogeneity" }
+        },
+        "required": ["lab"]
+      },
+      "then": {
+        "properties": {
+          "model": { "const": "lecture-estimation-intervals" },
+          "params": {
+            "type": "object",
+            "properties": {
+              "n1": { "type": "integer", "minimum": 50, "maximum": 2000 },
+              "p1": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+              "n2": { "type": "integer", "minimum": 50, "maximum": 2000 },
+              "p2": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+              "alpha": { "type": "number", "minimum": 0.01, "maximum": 0.1 }
+            },
+            "additionalProperties": false
+          },
+          "n": { "type": "null" },
+          "R": { "type": "integer", "minimum": 200, "maximum": 2000 }
+        }
+      }
+    }
+  ]
+}

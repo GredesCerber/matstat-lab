@@ -235,6 +235,8 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
   const readouts = [
     { key: 'bias-n', label: 'Bias of $s^2$ with divisor $n$ (124)', observed: sn.bias, theory: th['var-n'].bias, convention: band(sn) },
     { key: 'bias-n1', label: 'Bias of $s^2$ with divisor $n - 1$ (126)', observed: sn1.bias, theory: 0, convention: band(sn1) },
+    { key: 'var-n', label: 'Variance of $s^2$, divisor $n$', observed: sn.variance, theory: th['var-n'].variance },
+    { key: 'var-n1', label: 'Variance of $s^2$, divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance },
     { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: `± ${fmt(4 * sn.mseSE)} (4 SE)` },
     { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: `± ${fmt(4 * sn1.mseSE)} (4 SE)` },
     { key: 'var-mean', label: '$D\\bar{x}$, variance of the mean (123)', observed: sm.variance, theory: s2 / n },
@@ -259,10 +261,10 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
     };
     const xs = Array.from({ length: bins }, (_, i) => i * w);
     series = [
-      { id: 'hist-n1', kind: 'hist', tone: 'default', label: '$s^2$ with $n - 1$', x: xs, y: hist(e.vn1) },
-      { id: 'hist-n', kind: 'hist', tone: 'muted', label: '$s^2$ with $n$', x: xs, y: hist(e.vn) },
+      { id: 'hist-n1', kind: 'hist', tone: 'divisor-n1', label: '$s^2$ with $n - 1$', x: xs, y: hist(e.vn1) },
+      { id: 'hist-n', kind: 'hist', tone: 'divisor-n', label: '$s^2$ with $n$', x: xs, y: hist(e.vn) },
       { id: 'truth', kind: 'rule', tone: 'signal', label: 'true $\\sigma^2$', x: [s2], y: [0] },
-      { id: 'mean-n', kind: 'rule', tone: 'accent', label: 'average of $s^2$ with $n$', x: [sn.mean], y: [0] },
+      { id: 'mean-n', kind: 'rule', tone: 'divisor-n', label: 'average of $s^2$ with $n$', x: [sn.mean], y: [0] },
     ];
     axes = { x: 'estimate of $\\sigma^2$', y: 'density' };
   } else {
@@ -296,6 +298,13 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
 }
 
 // ---------------------------------------------------------------- Confidence station
+/** What each interval method takes for granted; shown next to its coverage. */
+export const ASSUMPTIONS = Object.freeze({
+  'approx-mean': 'Needs $\\bar{x}$ to be nearly normal (CLT, $n > 20$) and replaces $\\sigma$ by $s$ without correcting the quantile, so it is too narrow at small $n$.',
+  't-mean': 'Needs independent normal data with unknown $\\sigma$; exact for every $n \\ge 2$ then, only approximate for a skewed law.',
+  'approx-variance': 'Needs $s^2$ to be nearly normal with $\\sigma_{s^2} = \\sqrt{2/(n-1)}\\,s^2$, true for normal data at large $n$; it ignores the skew of $s^2$.',
+  'chi2-variance': 'Needs independent normal data; exact for every $n \\ge 2$ then, and it loses coverage for a skewed law (kurtosis $\\neq 0$).',
+});
 export const COVERAGE_GRID = Object.freeze([3, 5, 8, 12, 20, 30, 50, 80, 100]);
 function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
   const target = t === 1 ? 'variance' : 'mean', sigma = 1, truth = target === 'variance' ? 1 : MU;
@@ -305,8 +314,9 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
   const readouts = [
     ...here.map((c) => ({
       key: `coverage-${c.id}`, label: `Coverage at $n = ${n}$: ${c.label}`, observed: c.coverage, theory: gamma,
-      convention: `${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
+      convention: `nominal $\\gamma = ${gamma}$; ${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
     })),
+    ...here.map((c) => ({ key: `assumptions-${c.id}`, label: `Assumptions: ${c.label}`, observed: ASSUMPTIONS[c.id], theory: null })),
     ...here.map((c) => ({ key: `width-${c.id}`, label: `Mean width: ${c.label}`, observed: c.meanWidth, theory: null })),
     { key: 'l11-s2', label: 'L11 example: $s^2$ of the 22 values', observed: ex.s2, theory: null, convention: `lecture prints ${L11_PRINTED.s2}` },
     { key: 'l11-t', label: `L11 example: $t$ interval for $M$ ($\\gamma = ${gamma}$)`, observed: `$${fmt(ex.tMean.lower)} < M < ${fmt(ex.tMean.upper)}$`, theory: null,
@@ -380,13 +390,13 @@ function runHomogeneity({ n1, p1, n2, p2, alpha, R }, seed) {
   const flag = rejected < lo ? ' — below the band' : rejected > hi ? ' — above the band' : '';
   const ex = homogeneityTest(480, 1000, 490, 1000, alpha), one = proportionTest(480, 1000, 0.5, alpha);
   const readouts = [
-    { key: 'z-first', label: 'Your experiment: $z$ (139)', observed: first.ok ? first.z : '—', theory: null, convention: `$m_1 = ${first.m1}$ of ${n1}, $m_2 = ${first.m2}$ of ${n2}` },
+    { key: 'z-first', label: 'Your experiment: $z$', observed: first.ok ? first.z : '—', theory: null, convention: `$m_1 = ${first.m1}$ of ${n1}, $m_2 = ${first.m2}$ of ${n2}` },
     { key: 'p-first', label: 'Your experiment: two-sided $p$-value $2\\Phi(-|z|)$', observed: first.ok ? first.pValue : '—', theory: null, convention: '$\\Phi$ is the normal CDF from $-\\infty$' },
     { key: 'decision-first', label: `Decision at $\\alpha = ${alpha}$`, observed: first.ok ? (first.reject ? 'reject $H_0\\colon p_1 = p_2$' : 'do not reject $H_0$') : '$z$ undefined', theory: null, convention: `critical $|z| = ${fmt(crit, 3)}$` },
     { key: 'rejection-rate', label: same ? 'Rejection rate under $H_0$ (type I error)' : 'Rejection rate under $H_1$ (power)', observed: valid ? rejected / valid : null, theory: expected,
       convention: `${rejected}/${valid} rejections; 99.9% band ${fmt(lo / (valid || 1), 3)}–${fmt(hi / (valid || 1), 3)}${flag}${same ? '' : '; theory is the normal approximation'}${rough ? `; the smallest expected count is ${fmt(smallest, 1)} (below 10), so z is only roughly normal` : ''}` },
     { key: 'l11-z', label: 'L11 example: $z$ for 480/1000 and 490/1000', observed: ex.z, theory: null, convention: `$p = ${fmt(ex.pValue, 3)}$; lecture prints $-0.447$` },
-    { key: 'l11-z140', label: 'L11 example: $z$ (140) for $H_0\\colon p = 0.5$, series 1', observed: one.z, theory: null,
+    { key: 'l11-z140', label: 'L11 example: $z$ for $H_0\\colon p = 0.5$, series 1', observed: one.z, theory: null,
       convention: 'lecture writes the numerator as 0.480 − 0.490 but its value −1.26 matches 0.480 − 0.5' },
   ];
   const lim = 4, bins = 32, w = 2 * lim / bins, c = new Array(bins).fill(0);
@@ -399,7 +409,7 @@ function runHomogeneity({ n1, p1, n2, p2, alpha, R }, seed) {
   ];
   if (first.ok) series.push({ id: 'first', kind: 'rule', tone: 'muted', label: 'your $z$', x: [first.z], y: [0] });
   const notes = [
-    'Formula 139 pools both series: $\\tilde{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}$. Under $H_0\\colon p_1 = p_2$ the statistic is approximately $N(0, 1)$.',
+    'The pooled estimate combines both series: $\\tilde{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}$. Under $H_0\\colon p_1 = p_2$ the statistic is approximately $N(0, 1)$.',
     'Set $p_1 = p_2$ to see the type I error stay near $\\alpha$; move them apart to see the power grow with $n_1$ and $n_2$.',
     rough ? `Here $np$ or $n(1 - p)$ is as small as ${fmt(smallest, 1)}: $z$ is discrete and skewed, so its rejection rate can leave the band around $\\alpha$. That is the limit of the normal approximation, not a simulation error.` : 'Every series expects at least 10 successes and 10 failures, so the normal approximation of $z$ is reasonable.',
     degenerate ? `${degenerate} replicate(s) had $\\tilde{p} = 0$ or $1$, where $z$ is undefined; they are left out.` : 'No replicate was degenerate ($\\tilde{p} = 0$ or $1$).',

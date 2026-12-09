@@ -27,6 +27,7 @@ export function LectureList({ present }: { present?: boolean }) {
             <span className="lecture-list-meta">
               {l.steps.length} {t(l.steps.length === 1 ? 'step' : 'steps', plural(l.steps.length, 'шаг', 'шага', 'шагов'))}
               {l.status !== 'ready' && <i> · {t('draft', 'черновик')}</i>}
+              {l.status !== 'ready' && <span className="lecture-list-draft-note">{t('Being revised; the text may change.', 'Лекция дорабатывается, текст может измениться.')}</span>}
             </span>
           </a>
         </li>
