@@ -53,7 +53,15 @@
         7
       ],
       "contribution": "Bernoulli scheme and the first law of large numbers.",
-      "more": "His book Ars Conjectandi, published in 1713 after his death, proved that the relative frequency of an event converges to its probability. He called it his golden theorem; it took him about twenty years."
+      "more": "His book Ars Conjectandi, published in 1713 after his death, proved that the relative frequency of an event converges to its probability. He called it his golden theorem; it took him about twenty years.",
+      "portrait": {
+        "file": "bernoulli-jacob.webp",
+        "kind": "painting",
+        "author": "Niklaus Bernoulli",
+        "date": "1687",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Jakob_Bernoulli.jpg"
+      }
     },
     {
       "slug": "de-moivre",
@@ -185,7 +193,15 @@
         9
       ],
       "contribution": "Central limit theorem under the Lyapunov condition.",
-      "more": "In 1901 he proved the central limit theorem for independent terms with different laws, using characteristic functions. His condition asks the third absolute moments to grow slower than the variance, so that no single term dominates the sum."
+      "more": "In 1901 he proved the central limit theorem for independent terms with different laws, using characteristic functions. His condition asks the third absolute moments to grow slower than the variance, so that no single term dominates the sum.",
+      "portrait": {
+        "file": "lyapunov.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from Osipov and Bagalej, Kharkiv University (1908)",
+        "date": "before 1908",
+        "license": "Public domain",
+        "source": "https://commons.wikimedia.org/wiki/File:Aleksandr_Lyapunov.jpg"
+      }
     },
     {
       "slug": "khinchin",
@@ -284,7 +300,15 @@
         12
       ],
       "contribution": "The F distribution for comparing variances (with Snedecor).",
-      "more": "He built much of modern statistics: maximum likelihood, the analysis of variance and the design of experiments. The F law for the ratio of two sample variances is named after him; Snedecor tabulated it."
+      "more": "He built much of modern statistics: maximum likelihood, the analysis of variance and the design of experiments. The F law for the ratio of two sample variances is named after him; Snedecor tabulated it.",
+      "portrait": {
+        "file": "fisher.webp",
+        "kind": "photograph",
+        "author": "unknown photographer, from the University of Adelaide (1913)",
+        "date": "1913",
+        "license": "Public domain (US/EU)",
+        "source": "https://commons.wikimedia.org/wiki/File:Youngronaldfisher2.JPG"
+      }
     },
     {
       "slug": "snedecor",

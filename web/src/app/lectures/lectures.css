@@ -254,6 +254,24 @@
   display: grid;
   place-items: center;
 }
+.portrait-image-slot {
+  position: relative;
+}
+.portrait-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(100%);
+}
+.portrait-attribution {
+  display: block;
+  flex-basis: 100%;
+  color: #a5a5a5;
+  font: 10px/1.4 var(--sans);
+}
+.portrait-attribution a { color: inherit; }
 /* Larger art keeps every line whole: the text shrinks to the slot instead of wrapping or clipping. */
 .portrait-text {
   font-size: calc(var(--cell) * var(--fit, 1));

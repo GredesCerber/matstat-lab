@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { MathText } from '../math';
 import { scientistText } from '../i18n';
-import { findScientist, Portrait } from './portrait';
+import { findScientist, Portrait, PortraitAttribution } from './portrait';
 import { STORY_TEXT as T } from './story-text';
 
 /**
@@ -45,6 +45,7 @@ function ScientistCard({ slug }: { slug: string }) {
         </p>
         <p className="scientist-card-line"><MathText text={scientistText(slug, 'contribution', person.contribution)} /></p>
         {open && more && <p className="scientist-card-more"><MathText text={more} /></p>}
+        {open && person.portrait && <PortraitAttribution person={person} />}
         {more && (
           <button type="button" className="scientist-card-toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
             {open ? T.less : T.more} <ChevronDown size={12} aria-hidden="true" />

@@ -53,7 +53,7 @@ export type Lecture = {
   story?: boolean;
   steps: Step[];
 };
-export type Scientist = { slug: string; name: string; years: string; lectures: number[]; contribution: string; more?: string };
+export type Scientist = { slug: string; name: string; years: string; lectures: number[]; contribution: string; more?: string; portrait?: { file: string; kind: string; author: string; date: string; license: string; source: string } };
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
 const SLUG = /^[a-z][a-z0-9-]*$/;
