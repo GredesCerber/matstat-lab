@@ -153,7 +153,8 @@ test('a portrait file renders in the fixed slot; an empty or missing file shows 
   await expect(bayes.getByRole('img', { name: 'ASCII portrait of Thomas Bayes' })).toHaveText(art.trimEnd());
   await expect(bayes).toContainText('1701–1761');
 
-  // The shipped slot files are empty: every one shows the placeholder with name, years and contribution.
+  // With the archival image unavailable and an empty ASCII file, show the named placeholder.
+  await page.route('**/portraits/de-moivre.webp', (r) => r.fulfill({ status: 404 }));
   await page.goto('/#lecture/3/6');
   const moivre = page.locator('.portrait[data-slug="de-moivre"]');
   await expect(moivre).toHaveAttribute('data-state', 'placeholder');
@@ -169,6 +170,7 @@ test('a portrait file renders in the fixed slot; an empty or missing file shows 
   // A missing file (404, or the dev server's HTML fallback page) is a placeholder too.
   await page.unroute('**/portraits/bayes.txt');
   await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 404, body: 'Not found' }));
+  await page.route('**/portraits/laplace.webp', (r) => r.fulfill({ status: 404 }));
   await page.route('**/portraits/laplace.txt', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
   await page.goto('/?fresh=1#lecture/2/6'); // a full load: the portrait cache lives in the page
   await expect(page.locator('.portrait[data-slug="bayes"]')).toHaveAttribute('data-state', 'placeholder');

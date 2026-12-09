@@ -47,3 +47,23 @@ test('a failed archival image and an unlisted scientist keep the existing fallba
     await expect(card.locator('figcaption')).toContainText(name);
   }
 });
+
+test('extended archive shows Galton in context and credits the licensed Neyman photograph', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  await page.goto('/#lecture/8/7');
+  const galton = page.locator('.portrait[data-slug="galton"] img.portrait-image');
+  await expect(galton).toBeVisible();
+  await expect.poll(() => galton.evaluate((image) => image.naturalWidth)).toBe(480);
+
+  await page.goto('/#lecture/12/3');
+  const neyman = page.locator('.scientist-card[data-slug="neyman"]');
+  await expect(neyman.locator('img.portrait-image')).toBeVisible();
+  await neyman.locator('.scientist-card-toggle').click();
+  const credit = neyman.locator('.portrait-attribution:visible');
+  await expect(credit).toContainText('Konrad Jacobs');
+  await expect(credit).toContainText('converted to grayscale');
+  await expect(credit.getByRole('link', { name: 'CC BY-SA 2.0 DE' }))
+    .toHaveAttribute('href', 'https://creativecommons.org/licenses/by-sa/2.0/de/');
+});
