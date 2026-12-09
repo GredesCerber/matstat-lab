@@ -6,7 +6,7 @@ import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'luci
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
-import { choicesOf, grownSize, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
+import { choicesOf, grownSize, growFrom, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
 import type { KernelStation as KernelStationInfo } from './catalog';
@@ -184,7 +184,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const playback = usePlayback();
   const { playing, setPlaying, speed } = playback;
   // Growth: a fresh experiment starts small and grows to the chosen size, frame by frame.
-  const [grow, setGrow] = useState(() => (playing && size ? 0 : GROWTH.length));
+  const [grow, setGrow] = useState(() => (playing && size ? growFrom(size, params[size.key], 0) : GROWTH.length));
   const growing = Boolean(size) && grow < GROWTH.length;
   const [draws, setDraws] = useState(0);
   /** The time machine (#113): draw d of this experiment is seed origin + d − 1; `reach` is the furthest draw seen. */
@@ -220,12 +220,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   }, [seed, params, texts, snaps, playing]);
 
   const advance = useCallback(() => {
-    if (growing) setGrow((k) => k + 1);
+    if (growing && size) setGrow((k) => growFrom(size, params[size.key], k + 1));
     else {
       setSeed((s) => (s + 1) >>> 0);
       setDraws((d) => d + 1);
     }
-  }, [growing]);
+  }, [growing, size, params]);
   const step = useCallback(() => {
     setPlaying(false);
     setGrow(GROWTH.length);
@@ -235,9 +235,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const restart = useCallback(() => {
     setSeed((s) => (s + 1) >>> 0);
     setDraws(0);
-    setGrow(size ? 0 : GROWTH.length);
+    setGrow(size ? growFrom(size, params[size.key], 0) : GROWTH.length);
     setPlaying(true);
-  }, [size, setPlaying]);
+  }, [size, params, setPlaying]);
   /** Jump to draw d of this experiment: the same seed a fresh run would use there, already grown. */
   const goTo = useCallback((d: number) => {
     const target = Math.max(1, Math.floor(d));
