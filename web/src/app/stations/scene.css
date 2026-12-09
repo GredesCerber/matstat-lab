@@ -269,7 +269,9 @@ html:has(.orbital-lab) body {
   color: #d8d8d8;
   font: 11px / 1 var(--mono);
   letter-spacing: 0.04em;
-  background: linear-gradient(to bottom, rgb(8 8 8 / 0), rgb(8 8 8 / 0.94) 60%);
+  /* Opaque band: a fade would leave covered text half-visible, below the contrast floor. */
+  background: rgb(8 8 8);
+  border-top: 1px solid rgb(255 255 255 / 0.12);
   pointer-events: none;
 }
 
