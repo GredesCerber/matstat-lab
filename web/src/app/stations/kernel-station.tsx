@@ -351,7 +351,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       onRestore={restoreSnap} onRemove={(slot) => setSnaps((list) => list.filter((x) => x.slot !== slot))} />
   );
     const formula = onView?.formula && onView.formula.length > 0 && (
-    <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group">
+    <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group" tabIndex={0}>
       {onView.formula.map((line, i) => <div key={i} className="live-formula-line" data-on={lineFocus === i || undefined}><Tex tex={line} display /></div>)}
     </div>
   );
