@@ -543,12 +543,6 @@ html:has(.orbital-lab) body {
   .station-grid {
     grid-template-columns: 1fr;
   }
-  .orbit-switch a {
-    font-size: 0 !important;
-  }
-  .orbit-switch a b {
-    font-size: 11px;
-  }
   .scene-dock {
     inset: 4px 0;
   }

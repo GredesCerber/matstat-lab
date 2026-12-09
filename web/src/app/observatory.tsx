@@ -89,7 +89,9 @@ export function Observatory({
       previous === 'notes' || previous === 'record'
         ? document.querySelector<HTMLElement>(`.lab-session a[href="#${previous}"]`)
         : document.querySelector<HTMLElement>(`.orbit-node[data-orbit-id="${previous}"] a`);
-    target?.focus({ preventScroll: true });
+    // #336: on a narrow screen the tool links sit in a closed overflow menu; focus goes to its button then.
+    const visible = target && target.getClientRects().length > 0;
+    (visible ? target : document.querySelector<HTMLElement>('.lab-session .lab-more') ?? target)?.focus({ preventScroll: true });
   }, [openKey]);
   const orbitStations = stationsOf(orbit);
   const current = orbits.find((o) => o.id === orbit)!;
