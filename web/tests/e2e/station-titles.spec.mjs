@@ -26,7 +26,10 @@ test('Russian: the LLN and CLT station titles spell out their names', async ({ p
 test('Lecture 9 step 5 callout shows the CLT station title, the same as the station', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#lecture/9/5');
-  const callout = page.locator('a.lecture-experiment');
+  // Lecture 9 is a story lecture (#397): its experiment link is the section's story-link, which names the station.
+  const callout = page.locator('.story-step[data-step="5"] a.story-link');
+  await callout.scrollIntoViewIfNeeded();
   await expect(callout).toBeVisible();
-  await expect(callout.locator('.lecture-experiment-meta')).toHaveText('Central limit theorem (CLT) · seed 125');
+  await expect(callout.locator('span')).toHaveText('Central limit theorem (CLT)');
+  await expect(callout).toHaveAttribute('href', /seed=125/);
 });
