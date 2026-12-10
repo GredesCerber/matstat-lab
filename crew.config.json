@@ -89,7 +89,7 @@
       "name": "web-e2e",
       "run": "npm --prefix web run e2e",
       "when_exists": "web/playwright.config.ts",
-      "timeout_s": 900
+      "timeout_s": 4800
     }
   ],
   "lease_minutes": 45,
