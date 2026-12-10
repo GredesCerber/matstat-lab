@@ -1,5 +1,4 @@
-import { RunJournal } from './stations/run-journal';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Tex } from './math';
 import { ChevronDown, RotateCw } from 'lucide-react';
 import { FigureCaption, LabHeader } from './lab-shell';
@@ -21,6 +20,8 @@ import './observatory.css';
 import './orbital.css';
 import './stations/scene.css';
 import './stage.css';
+
+const RunJournal = lazy(() => import('./stations/run-journal').then(module => ({ default: module.RunJournal })));
 
 function useVisibleField(field: React.RefObject<HTMLDivElement | null>) {
   const [visible, setVisible] = useState(true);
@@ -249,7 +250,7 @@ export function SampleRecord({ settings }: { settings: RunSettings }) {
   const playing = !paused && !reduced;
   return (
     <div className="record orbital-record">
-      <RunJournal station="distribution" current={null} />
+      <Suspense fallback={null}><RunJournal station="distribution" current={null} /></Suspense>
       <p className="session-source" title={seedHelp()}>
         {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
       </p>
