@@ -2790,3 +2790,27 @@ html:has(.orbital-lab) body {
 .tetra-event[data-on="true"] { color: #eee782; opacity: 1; font-weight: 700; }
 @keyframes tetra-throw { 0% { transform: translateY(-22px) rotate(-30deg); } 65% { transform: translateY(3px) rotate(8deg); } 100% { transform: none; } }
 @media (max-width: 600px) { .tetra-body { align-items: flex-start; } .tetra-object { flex-basis: 95px; } }
+
+.scene-dock .orbital-record > .run-journal {
+  grid-column: 1 / -1;
+}
+.run-journal-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.run-journal-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.run-journal svg {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+}
+.run-journal-table {
+  max-width: 100%;
+  overflow-x: auto;
+}

@@ -1,3 +1,4 @@
+import { RunJournal } from './stations/run-journal';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Tex } from './math';
 import { ChevronDown, RotateCw } from 'lucide-react';
@@ -248,13 +249,14 @@ export function SampleRecord({ settings }: { settings: RunSettings }) {
   const playing = !paused && !reduced;
   return (
     <div className="record orbital-record">
+      <RunJournal station="distribution" current={null} />
       <p className="session-source" title={seedHelp()}>
         {sources[settings.distribution].label} · {t('seed', 'зерно')} {settings.seed}
       </p>
       <p className="record-intro">
         <span className="record-purpose">{t(
-          'This panel shows the current sample and saves nothing; press “Resample” on the scene to get another sample.',
-          'Здесь показана текущая выборка, и ничего не сохраняется; нажмите «Новая выборка» на сцене, чтобы получить другую выборку.',
+          'The figures below show the current sample, and pressing “Resample” on the scene updates that sample.',
+          'На рисунках ниже показана текущая выборка, которую можно обновить кнопкой «Новая выборка» на сцене.',
         )}</span>{' '}
         <span className="record-seed">{seedHelp()}</span>{' '}
         {t(
