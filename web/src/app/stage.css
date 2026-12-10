@@ -62,9 +62,16 @@
     height: var(--globe-box);
     margin: auto;
   }
+  /* The plate is 2.8 radii square and overflows the globe's box, so the halo is never cut (see globe.tsx). */
   .orbital-lab .orbital-disc .plate-canvas {
     cursor: grab;
     touch-action: pan-y;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--globe-r, 170px) * 2.8);
+    height: calc(var(--globe-r, 170px) * 2.8);
+    transform: translate(-50%, -50%);
   }
   .orbital-lab .orbital-disc .plate-canvas:active {
     cursor: grabbing;

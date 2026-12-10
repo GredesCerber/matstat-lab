@@ -125,10 +125,15 @@ function gradients(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   return made;
 }
 /**
- * The plate canvas is a square of 2.8 globe radii (CSS `.orbital-disc .plate-canvas`, set from the same radius in
- * orbit-links.tsx): the glow reaches 1.38 r and the satellites 1.2 r, so both end inside the canvas, never at its edge.
+ * On a wide screen the plate is a square of 2.8 globe radii (CSS in stage.css), so the glow (1.38 r) and the satellites
+ * (1.2 r) end inside it. The radius is the `--globe-r` that orbit-links.tsx measures for the station links; a phone
+ * keeps the plate at its box, where the same variable applies. Without the field (tests), the square rule gives it.
  */
 export const PLATE_PER_RADIUS = 2.8;
+function fieldRadius(canvas: HTMLCanvasElement): number {
+  const field = canvas.closest<HTMLElement>('.orbital-field');
+  return parseFloat(field?.style.getPropertyValue('--globe-r') ?? '');
+}
 function paint(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -137,11 +142,12 @@ function paint(
   surface: Surface,
   yaw: number,
   dpr: number,
+  radius: number,
 ) {
   ctx.clearRect(0, 0, w, h);
   const cx = w * 0.5,
     cy = h * 0.5;
-  const r = Math.min(w, h) / PLATE_PER_RADIUS;
+  const r = radius > 0 ? radius : Math.min(w, h) / PLATE_PER_RADIUS;
   const camera = (-18 + seconds * 1.6) * rad + yaw;
   const c = Math.cos(camera),
     s = Math.sin(camera);
@@ -301,8 +307,9 @@ export const earthPlate: RendererFactory = (canvas) => {
   if (!ctx) return null;
   return {
     draw(f) {
+      // Read per frame: the canvas joins the page after the factory runs, and a resize moves the radius.
       ctx.setTransform(f.dpr, 0, 0, f.dpr, 0, 0);
-      paint(ctx, f.width, f.height, f.time, f.mesh ? 'mesh' : 'points', f.yaw, f.dpr);
+      paint(ctx, f.width, f.height, f.time, f.mesh ? 'mesh' : 'points', f.yaw, f.dpr, fieldRadius(canvas));
     },
   };
 };

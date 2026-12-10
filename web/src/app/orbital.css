@@ -81,12 +81,6 @@
 }
 .orbital-disc .plate-canvas {
   pointer-events: auto;
-  inset: auto;
-  top: 50%;
-  left: 50%;
-  width: calc(var(--globe-r, 170px) * 2.8);
-  height: calc(var(--globe-r, 170px) * 2.8);
-  transform: translate(-50%, -50%);
 }
 .orbital-reticle {
   position: absolute;
