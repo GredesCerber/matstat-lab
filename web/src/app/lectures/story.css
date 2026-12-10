@@ -976,6 +976,14 @@ html[data-present] .scientist-card-more {
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
+  /* presenter mode positions the cards with its own rule; the strip keeps its place under the figure */
+  html[data-present] .scientist-cards:has(> :nth-child(3)) {
+    top: auto;
+    right: auto;
+    bottom: auto;
+    width: auto;
+    overflow-x: auto;
+  }
 }
 @keyframes card-in {
   from {
