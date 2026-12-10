@@ -1,5 +1,4 @@
 import type { RendererFactory } from '../../../src/app/plate-canvas';
-import { globeRadius } from '../../../src/app/orbit-links';
 import { drawSatellites, drawStars } from './orbital-atmosphere';
 import landRows from '../../../src/app/land-runs.json';
 
@@ -85,7 +84,7 @@ function paint(
   ctx.clearRect(0, 0, w, h);
   const cx = w * 0.5,
     cy = h * 0.5;
-  const r = globeRadius(w, h);
+  const r = Math.min(w, h) / 2.8;
   const camera = (-18 + seconds * 1.6) * rad + yaw;
   const c = Math.cos(camera),
     s = Math.sin(camera);

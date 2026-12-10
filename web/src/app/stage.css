@@ -56,15 +56,22 @@
   }
   /* #289: the globe is the lab's compact identity, not its navigation; the station cards lead. */
   .orbital-lab .orbital-disc {
-    --globe-box: min(30vw, 52svh, 400px);
+    --globe-box: calc(var(--globe-r, 170px) * 2);
     inset: 0;
     width: var(--globe-box);
     height: var(--globe-box);
     margin: auto;
   }
+  /* The plate is 2.8 radii square and overflows the globe's box, so the halo is never cut (see globe.tsx). */
   .orbital-lab .orbital-disc .plate-canvas {
     cursor: grab;
     touch-action: pan-y;
+    inset: auto;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--globe-r, 170px) * 2.8);
+    height: calc(var(--globe-r, 170px) * 2.8);
+    transform: translate(-50%, -50%);
   }
   .orbital-lab .orbital-disc .plate-canvas:active {
     cursor: grabbing;
@@ -97,8 +104,7 @@
   .orbital-lab .orbital-legend {
     top: calc(50% + var(--globe-r, 340px) - 14px);
     bottom: auto;
-    background: rgb(10 10 10 / 0.8);
-    backdrop-filter: blur(6px);
+    background: rgb(10 10 10 / 0.9);
   }
 
   /* HUD over the scene. */
@@ -165,9 +171,9 @@
   .orbital-lab .orbit-links {
     z-index: 4;
   }
+  /* No backdrop-filter: a blur under an animated preview re-blurred the scene on every frame (the main cost of the lag). */
   .orbital-lab .orbit-preview {
-    background: rgb(12 12 12 / 0.78);
-    backdrop-filter: blur(8px);
+    background: rgb(12 12 12 / 0.9);
     transition:
       background var(--orbit-fade),
       border-color var(--orbit-fade),

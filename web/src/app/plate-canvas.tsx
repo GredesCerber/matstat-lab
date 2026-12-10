@@ -66,7 +66,7 @@ export function PlateCanvas({
       last = 0,
       visible = true,
       slowFrames = 0;
-    let interval = small ? 45 : 32;
+    let interval = small ? 33 : 16;
     let pointer: { id: number; start: number; startY: number; yaw: number; x: number; t: number; active: boolean } | null = null;
     // A released drag keeps a little spin that eases out, so a nudge feels physical.
     let spin = 0;
