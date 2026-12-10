@@ -11,8 +11,8 @@ type Layout = { width: number; height: number; links: Link[] };
  * a small globe box and keeps the old fit.
  */
 export const stageMinWidth = 761;
-export function globeRadius(width: number, height: number) {
-  if (width < stageMinWidth) return Math.min(width * 0.426, height * 0.443);
+export function globeRadius(width: number, height: number, wide = width >= stageMinWidth) {
+  if (!wide) return Math.min(width * 0.426, height * 0.443);
   const rail = Math.min(280, Math.max(205, width * 0.194));
   const gutter = Math.min(56, Math.max(18, width * 0.024));
   const free = width - 2 * (rail + gutter) - width * 0.1;
@@ -43,7 +43,7 @@ export function OrbitLinks({
       // The same media query decides the layout here and in the CSS, so a scrollbar cannot split them.
       const wide = window.matchMedia(`(min-width: ${stageMinWidth}px)`).matches;
       const fit = wide ? frame : globe;
-      const radius = globeRadius(fit.width, fit.height);
+      const radius = globeRadius(fit.width, fit.height, wide);
       host.style.setProperty('--globe-r', `${radius.toFixed(1)}px`);
       const narrow = !wide;
       const links = nodes.map((node): Link => {
