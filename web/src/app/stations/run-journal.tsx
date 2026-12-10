@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { createJournal } from '../../functional/research-data/journal.mjs';
-import { t } from '../i18n';
+import { kernelText, t } from '../i18n';
 import { MathText } from '../math';
 import { stations } from './catalog';
 import { compareRuns, newestFirst, type Comparison, type SavedRun } from './journal-compare.mjs';
@@ -127,6 +127,10 @@ const format = (value: unknown) => typeof value === 'number'
   ? Number(value.toPrecision(5)).toString()
   : String(value ?? '—');
 
+const theoryText = (value: unknown) => typeof value === 'string'
+  ? kernelText('lecture-distribution-explorer', value)
+  : format(value);
+
 function RunComparison({ data, a, b }: { data: Comparison; a: SavedRun; b: SavedRun }) {
   const ceiling = Math.max(...data.a.heights, ...data.b.heights, 1e-12);
   const left = 60, right = 560, top = 20, bottom = 190;
@@ -160,7 +164,7 @@ function RunComparison({ data, a, b }: { data: Comparison; a: SavedRun; b: Saved
           <tbody>{data.rows.map(row => (
             <tr key={row.key}>
               <th scope="row">{metrics[row.key]}</th>
-              <td><MathText text={row.theory !== null ? format(row.theory) : format(row.theoryA) + ' / ' + format(row.theoryB)} /></td>
+              <td><MathText text={row.theory !== null ? theoryText(row.theory) : theoryText(row.theoryA) + ' / ' + theoryText(row.theoryB)} /></td>
               <td>{format(row.a)}</td><td>{format(row.b)}</td><td>{format(row.difference)}</td>
             </tr>
           ))}</tbody>

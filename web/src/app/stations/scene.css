@@ -2805,6 +2805,10 @@ html:has(.orbital-lab) body {
   gap: 6px 10px;
   overflow-wrap: anywhere;
 }
+.run-journal [data-testid='run-comparison'] {
+  width: 100%;
+  min-width: 0;
+}
 .run-journal svg {
   display: block;
   width: 100%;

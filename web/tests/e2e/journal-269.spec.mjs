@@ -70,3 +70,28 @@ test('#269 explains why runs from different stations cannot be compared', async 
   await expect(journal.getByRole('button', { name: 'Compare selected runs' })).toBeDisabled();
   await expect(journal.getByRole('status')).toContainText('Runs from different stations cannot be compared');
 });
+
+test('#269 keeps the Russian comparison in the phone viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    localStorage.setItem('statum-lab:lang', 'ru');
+    const runs = [41, 87].map((seed, index) => ({
+      id: String(seed), schema: 2, station: 'distribution', seed, kernelVersion: 'distribution-v1',
+      savedAt: `2026-01-0${index + 1}T00:00:00Z`, params: { n: 64, law: 0 }, summary: {}, note: '',
+    }));
+    localStorage.setItem('statum-lab:journal', JSON.stringify({ schema: 2, runs }));
+  });
+  await page.goto('/#record');
+  const drawer = page.getByTestId('drawer-record');
+  await drawer.getByText('Сохранённые прогоны', { exact: true }).click();
+  const journal = drawer.getByTestId('run-journal');
+  await journal.getByRole('checkbox').nth(0).check();
+  await journal.getByRole('checkbox').nth(1).check();
+  await journal.getByRole('button', { name: 'Сравнить выбранные прогоны' }).click();
+  const chart = journal.getByRole('img', { name: 'Сравнение гистограмм A и B' });
+  await expect(chart).toBeVisible();
+  await expect(journal.getByTestId('run-comparison')).toContainText(/в 99,9% выборок/);
+  const box = await chart.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(391);
+});
