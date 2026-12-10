@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "estimation-four-times-more-data",
+  "title": "Four times more data",
+  "question": "Keep sigma = 2 and the seed, and quadruple the sample size from 5 to 20. By what factor does the variance of the sample mean change?",
+  "lab": "estimation",
+  "model": "lecture-estimation-intervals",
+  "params": {
+    "sigma": 2,
+    "law": 0,
+    "view": 0
+  },
+  "n": 20,
+  "R": 2000,
+  "seed": 11,
+  "prediction": {
+    "question": "With four times more data, the variance of the sample mean becomes",
+    "answers": [
+      "Half as large",
+      "A quarter as large",
+      "Unchanged"
+    ]
+  },
+  "after": "The variance of the sample mean falls from 0.778 at n = 5 to 0.205 at n = 20, a factor of 3.8 (theory 4). The standard deviation therefore halves: four times more data buys twice the precision."
+}

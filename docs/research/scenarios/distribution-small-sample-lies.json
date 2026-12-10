@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "distribution-small-sample-lies",
+  "title": "A small sample lies",
+  "question": "Draw 20 values from the exponential law with lambda 1, whose mean and variance are both 1. How far can the sample mean and variance be from the law?",
+  "lab": "distribution",
+  "model": "lecture-distribution-explorer",
+  "params": {
+    "law": 2,
+    "lambda": 1,
+    "bins": 0
+  },
+  "n": 20,
+  "R": null,
+  "seed": 4,
+  "prediction": {
+    "question": "How close will the sample mean and variance be to 1?",
+    "answers": [
+      "Both within 0.05 of 1",
+      "Both within about 0.2 of 1",
+      "Off by more than 0.3 at least once"
+    ]
+  },
+  "after": "With seed 4 the sample mean is 1.46 and the variance 2.16, far from 1 although the code is correct. Twenty values from a skewed law are too few; the Kolmogorov distance 0.27 also sits well above what 2000 values give."
+}

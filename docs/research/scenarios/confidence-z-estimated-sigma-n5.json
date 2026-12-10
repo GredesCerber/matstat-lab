@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "confidence-z-estimated-sigma-n5",
+  "title": "z with estimated sigma at n = 5",
+  "question": "Build a nominal 95% interval for the mean from 5 normal values, using the normal quantile with s in place of sigma. How often does it contain the true mean?",
+  "lab": "confidence",
+  "model": "lecture-estimation-intervals",
+  "params": {
+    "gamma": 0.95,
+    "target": 0,
+    "law": 0,
+    "view": 0
+  },
+  "n": 5,
+  "R": 1000,
+  "seed": 9,
+  "prediction": {
+    "question": "What share of 1000 such intervals covers the mean?",
+    "answers": [
+      "About 95%",
+      "About 87%",
+      "About 70%"
+    ]
+  },
+  "after": "The z interval with estimated sigma covers 86.6% of 1000 samples, the t interval 94.5%. At n = 5 the quantile 1.96 ignores the extra uncertainty of s, so the z interval is too narrow (width 1.63 against 2.31)."
+}

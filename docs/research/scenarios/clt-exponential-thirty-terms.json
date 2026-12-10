@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "clt-exponential-thirty-terms",
+  "title": "Thirty exponential terms look normal",
+  "question": "Now standardise the sum of 30 exponential terms. How close does the share within one standard deviation come to 0.6827?",
+  "lab": "clt",
+  "model": "lecture-limit-theorems",
+  "params": {
+    "law": 1,
+    "view": 0,
+    "source": 1,
+    "p": 0.3,
+    "nmax": 30
+  },
+  "n": 30,
+  "R": 5000,
+  "seed": 3,
+  "prediction": {
+    "question": "After summing 30 terms, where will the share within one standard deviation be?",
+    "answers": [
+      "Still about 0.86",
+      "Close to 0.68",
+      "Below 0.5"
+    ]
+  },
+  "after": "The share is 0.685 and the Kolmogorov distance 0.030, near the noise floor 0.028. Summing 30 terms removes most of the skew, as the central limit theorem predicts; a small distance remains because n is finite."
+}

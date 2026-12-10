@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "about": "Offline expected outcomes of the preset scenarios in docs/research/scenarios (issue #264). One entry per scenario id; see docs/research/scenarios.md.",
+  "runtime": "Node.js >=22",
+  "tool": "STATUM LAB kernel run()",
+  "toolVersion": "git 928d0fe (main at authoring time)",
+  "scenarios": {
+    "distribution-small-sample-lies": {
+      "tool": "STATUM LAB kernel lecture-distribution-explorer run()",
+      "checks": [
+        { "readout": "mean", "field": "observed", "range": [1.35, 1.6], "why": "20 exponential values: the sample mean is off by more than 0.3 from MX = 1 (computed 1.4596)." },
+        { "readout": "var", "field": "observed", "range": [1.9, 2.4], "why": "The sample variance s^2 is about twice DX = 1 (computed 2.1636)." },
+        { "readout": "ks", "field": "observed", "range": [0.2, 0.33], "why": "Kolmogorov distance far above the 2000-value case (computed 0.2670)." }
+      ]
+    },
+    "distribution-large-sample-settles": {
+      "tool": "STATUM LAB kernel lecture-distribution-explorer run()",
+      "checks": [
+        { "readout": "mean", "field": "observed", "range": [0.97, 1.04], "why": "2000 values: the mean is within 0.04 of MX = 1 (computed 1.0043)." },
+        { "readout": "var", "field": "observed", "range": [0.97, 1.1], "why": "The variance is within 0.1 of DX = 1 (computed 1.0285)." },
+        { "readout": "ks", "field": "observed", "range": [0, 0.0436], "why": "Below the 99.9% band 1.949/sqrt(2000) = 0.0436 (computed 0.0115)." }
+      ]
+    },
+    "distribution-binomial-moments": {
+      "tool": "STATUM LAB kernel lecture-distribution-explorer run()",
+      "checks": [
+        { "readout": "mean", "field": "observed", "range": [2.9, 3.1], "why": "Sample mean near np = 3 (computed 2.9842)." },
+        { "readout": "mean", "field": "theory", "value": 3, "tolerance": 1e-6, "why": "Closed form np = 10 * 0.3." },
+        { "readout": "var", "field": "observed", "range": [1.95, 2.25], "why": "Sample variance near npq = 2.1 (computed 2.0848)." },
+        { "readout": "var", "field": "theory", "value": 2.1, "tolerance": 1e-6, "why": "Closed form npq = 10 * 0.3 * 0.7." }
+      ]
+    },
+    "lln-chebyshev-bound-is-loose": {
+      "tool": "STATUM LAB kernel lecture-limit-theorems run()",
+      "checks": [
+        { "readout": "exact", "field": "observed", "range": [0.005, 0.04], "why": "Observed share beyond 3 standard deviations of an exponential term (computed 0.01865; theory 0.0183)." },
+        { "readout": "exact", "field": "theory", "value": 0.01831563888873418, "tolerance": 1e-6, "why": "Closed form e^-4 for the exponential law and k = 3." },
+        { "readout": "chebyshev", "field": "theory", "value": 0.1111111111111111, "tolerance": 1e-6, "why": "Closed form 1/k^2 = 1/9." },
+        { "readout": "exact", "field": "observed", "lessThan": { "readout": "chebyshev", "field": "theory" }, "why": "The exact tail is below the Chebyshev bound." }
+      ]
+    },
+    "clt-exponential-one-term": {
+      "tool": "STATUM LAB kernel lecture-limit-theorems run()",
+      "checks": [
+        { "readout": "within1", "field": "observed", "range": [0.83, 0.9], "why": "One exponential term: P(|X - 1| < 1) = 1 - e^-1 + ... = 0.8647 (computed 0.8622)." },
+        { "readout": "within1", "field": "theory", "value": 0.6826894921370859, "tolerance": 1e-6, "why": "Normal reference 2 Phi(1) - 1." },
+        { "readout": "ks", "field": "observed", "range": [0.12, 0.2], "why": "Far above the noise floor 0.0276 (computed 0.1587)." }
+      ]
+    },
+    "clt-exponential-thirty-terms": {
+      "tool": "STATUM LAB kernel lecture-limit-theorems run()",
+      "checks": [
+        { "readout": "within1", "field": "observed", "range": [0.65, 0.72], "why": "Within about 0.03 of 0.6827 (computed 0.6852)." },
+        { "readout": "ks", "field": "observed", "range": [0.015, 0.045], "why": "Close to the noise floor 0.0276 (computed 0.0295)." }
+      ]
+    },
+    "estimation-why-n-minus-1": {
+      "tool": "STATUM LAB kernel lecture-estimation-intervals run()",
+      "checks": [
+        { "readout": "bias-n", "field": "observed", "range": [-1.1, -0.65], "why": "Divisor n underestimates sigma^2 = 4 by about sigma^2/n = 0.8 (computed -0.8970)." },
+        { "readout": "bias-n", "field": "theory", "value": -0.8, "tolerance": 1e-6, "why": "Closed form -sigma^2/n = -4/5." },
+        { "readout": "bias-n1", "field": "observed", "range": [-0.3, 0.3], "why": "Divisor n - 1 is unbiased (computed -0.1213)." },
+        { "readout": "bias-n1", "field": "theory", "value": 0, "tolerance": 1e-6, "why": "Unbiasedness of s^2." },
+        { "readout": "mse-n", "field": "observed", "lessThan": { "readout": "mse-n1", "field": "observed" }, "why": "For normal data at n = 5 the biased divisor n has the smaller mean squared error (5.71 against 7.68)." }
+      ]
+    },
+    "estimation-four-times-more-data": {
+      "tool": "STATUM LAB kernel lecture-estimation-intervals run()",
+      "checks": [
+        { "readout": "var-mean", "field": "observed", "range": [0.17, 0.24], "why": "Variance of the sample mean near sigma^2/n = 0.2 (computed 0.2050)." },
+        { "readout": "var-mean", "field": "theory", "value": 0.2, "tolerance": 1e-6, "why": "Closed form sigma^2/n = 4/20." },
+        { "readout": "var-mean", "field": "observed", "relativeTo": { "n": 5 }, "ratioRange": [3.3, 4.7], "why": "Same seed at n = 5 gives a variance of the mean about 4 times larger (computed 3.80), so the standard deviation halves." }
+      ]
+    },
+    "estimation-median-less-efficient": {
+      "tool": "STATUM LAB kernel lecture-estimation-intervals run()",
+      "checks": [
+        { "readout": "var-mean", "field": "observed", "lessThan": { "readout": "var-median", "field": "observed" }, "why": "Mean is more precise than the median for normal data." },
+        { "readout": "efficiency", "field": "observed", "range": [0.55, 0.78], "why": "Variance of the mean over variance of the median, near 2/pi = 0.637 (computed 0.6688)." },
+        { "readout": "efficiency", "field": "theory", "value": 0.6366197723675814, "tolerance": 1e-6, "why": "Closed form 2/pi." }
+      ]
+    },
+    "confidence-z-estimated-sigma-n5": {
+      "tool": "STATUM LAB kernel lecture-estimation-intervals run()",
+      "checks": [
+        { "readout": "coverage-approx-mean", "field": "observed", "range": [0.83, 0.9], "why": "z interval with estimated sigma at n = 5 covers clearly below 0.95 (computed 0.866)." },
+        { "readout": "coverage-t-mean", "field": "observed", "range": [0.92, 0.97], "why": "The t interval is exact for normal data, so near 0.95 (computed 0.945)." },
+        { "readout": "width-approx-mean", "field": "observed", "lessThan": { "readout": "width-t-mean", "field": "observed" }, "why": "The z interval is too narrow (1.63 against 2.31)." }
+      ]
+    },
+    "confidence-z-catches-up-n50": {
+      "tool": "STATUM LAB kernel lecture-estimation-intervals run()",
+      "checks": [
+        { "readout": "coverage-approx-mean", "field": "observed", "range": [0.91, 0.97], "why": "At n = 50 the z interval with s is near 0.95 (computed 0.941)." },
+        { "readout": "coverage-t-mean", "field": "observed", "range": [0.92, 0.98], "why": "The t interval stays near 0.95 (computed 0.952)." },
+        { "readout": "width-approx-mean", "field": "observed", "lessThan": { "readout": "width-t-mean", "field": "observed" }, "why": "z is still slightly narrower (0.552 against 0.566)." }
+      ]
+    },
+    "confidence-variance-skewed-chi2": {
+      "tool": "STATUM LAB kernel lecture-estimation-intervals run()",
+      "checks": [
+        { "readout": "coverage-chi2-variance", "field": "observed", "range": [0.68, 0.8], "why": "Skewed data break the normality assumption; coverage is far below 0.95 (computed 0.7455)." },
+        { "readout": "coverage-approx-variance", "field": "observed", "range": [0.6, 0.76], "why": "The normal-approximation interval is worse (computed 0.688)." },
+        { "readout": "coverage-chi2-variance", "field": "theory", "value": 0.95, "tolerance": 1e-6, "why": "Nominal level gamma." }
+      ]
+    }
+  }
+}
