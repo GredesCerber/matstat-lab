@@ -948,6 +948,13 @@ html[data-present] .scientist-card-more {
 .scientist-cards.is-leaving {
   animation: card-out 260ms var(--ease) both;
 }
+/* A short screen: three or more cards sit in two columns, so six cards fit beside the figure without scrolling. */
+@media (max-height: 820px) {
+  .scientist-cards:has(> :nth-child(3)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(600px, 74%);
+  }
+}
 @keyframes card-in {
   from {
     opacity: 0;
