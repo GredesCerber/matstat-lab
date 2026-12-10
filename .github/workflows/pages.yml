@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APP_DIR: spikes/visual-foundation
+  APP_DIR: web
 
 jobs:
   build:
