@@ -40,10 +40,12 @@ export function OrbitLinks({
       const cx = globe.left - frame.left + globe.width / 2,
         cy = globe.top - frame.top + globe.height / 2;
       // The wide fit reads the viewport (the field), not the disc: the disc's size is derived from this radius.
-      const fit = host.clientWidth >= stageMinWidth ? frame : globe;
+      // The same media query decides the layout here and in the CSS, so a scrollbar cannot split them.
+      const wide = window.matchMedia(`(min-width: ${stageMinWidth}px)`).matches;
+      const fit = wide ? frame : globe;
       const radius = globeRadius(fit.width, fit.height);
       host.style.setProperty('--globe-r', `${radius.toFixed(1)}px`);
-      const narrow = window.matchMedia('(max-width: 760px)').matches;
+      const narrow = !wide;
       const links = nodes.map((node): Link => {
         const box = node.getBoundingClientRect();
         const side = box.left + box.width / 2 < globe.left + globe.width / 2 ? -1 : 1;
