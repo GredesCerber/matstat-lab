@@ -5,9 +5,10 @@ type Point = { x: number; y: number };
 type Link = { id: ModuleId; from: Point; end: Point; path: string };
 type Layout = { width: number; height: number; links: Link[] };
 /**
- * One radius for the canvas and the measured links. On a wide screen the globe canvas fills the whole
- * viewport, so the radius leaves room for the two station rails (the CSS --orbit-rail clamp and gutter).
- * A narrow screen stacks the cards under a small globe box and keeps the old fit.
+ * One radius for the globe, its canvas and the measured links. On a wide screen the radius is fitted to the
+ * viewport: a third of its height (the globe is the scene's centre, not a thumbnail) and never wider than the space
+ * left between the two station rails (the CSS --orbit-rail clamp and gutter). A narrow screen stacks the cards under
+ * a small globe box and keeps the old fit.
  */
 export const stageMinWidth = 761;
 export function globeRadius(width: number, height: number) {
@@ -15,7 +16,7 @@ export function globeRadius(width: number, height: number) {
   const rail = Math.min(280, Math.max(205, width * 0.194));
   const gutter = Math.min(56, Math.max(18, width * 0.024));
   const free = width - 2 * (rail + gutter) - width * 0.1;
-  return Math.max(120, Math.min(height * 0.405, free / 2));
+  return Math.max(120, Math.min(height * 0.33, free / 2));
 }
 
 export function OrbitLinks({
@@ -38,7 +39,9 @@ export function OrbitLinks({
         globe = core.getBoundingClientRect();
       const cx = globe.left - frame.left + globe.width / 2,
         cy = globe.top - frame.top + globe.height / 2;
-      const radius = globeRadius(globe.width, globe.height);
+      // The wide fit reads the viewport (the field), not the disc: the disc's size is derived from this radius.
+      const fit = host.clientWidth >= stageMinWidth ? frame : globe;
+      const radius = globeRadius(fit.width, fit.height);
       host.style.setProperty('--globe-r', `${radius.toFixed(1)}px`);
       const narrow = window.matchMedia('(max-width: 760px)').matches;
       const links = nodes.map((node): Link => {

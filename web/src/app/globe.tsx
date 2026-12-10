@@ -1,5 +1,4 @@
 import type { RendererFactory } from './plate-canvas';
-import { globeRadius } from './orbit-links';
 import { drawSatellites, drawStars } from './orbital-atmosphere';
 import landRows from './land-runs.json';
 
@@ -125,6 +124,11 @@ function gradients(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: num
   caches.set(ctx, made);
   return made;
 }
+/**
+ * The plate canvas is a square of 2.8 globe radii (CSS `.orbital-disc .plate-canvas`, set from the same radius in
+ * orbit-links.tsx): the glow reaches 1.38 r and the satellites 1.2 r, so both end inside the canvas, never at its edge.
+ */
+export const PLATE_PER_RADIUS = 2.8;
 function paint(
   ctx: CanvasRenderingContext2D,
   w: number,
@@ -137,7 +141,7 @@ function paint(
   ctx.clearRect(0, 0, w, h);
   const cx = w * 0.5,
     cy = h * 0.5;
-  const r = globeRadius(w, h);
+  const r = Math.min(w, h) / PLATE_PER_RADIUS;
   const camera = (-18 + seconds * 1.6) * rad + yaw;
   const c = Math.cos(camera),
     s = Math.sin(camera);

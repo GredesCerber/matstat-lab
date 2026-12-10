@@ -26,10 +26,14 @@ test('the globe always turns on a full-screen stage with no pause or mode button
   // The scene fills the viewport; the station cards and the HUD float over it.
   const stage = await page.locator('.orbital-field').boundingBox();
   expect(stage).toEqual({ x: 0, y: 0, width: 1600, height: 900 });
-  // The canvas host (the intro animation only scales the pixels inside it): since #289 a compact square in the
-  // middle of the scene, the lab's identity rather than its navigation.
-  const canvas = await page.locator('.orbital-disc .plate-canvas').boundingBox();
-  expect(canvas).toEqual({ x: 600, y: 250, width: 400, height: 400 });
+  // The globe is the scene's centre and fills about two thirds of the height (a third of the viewport height is its
+  // radius). Its box is the diameter; the plate canvas around it is 2.8 radii square, so the glow is never cut.
+  const disc = await page.locator('.orbital-disc').boundingBox();
+  expect(Math.abs(disc.width - 0.66 * 900)).toBeLessThan(2);
+  expect(Math.abs(disc.x + disc.width / 2 - 800)).toBeLessThan(2);
+  expect(Math.abs(disc.y + disc.height / 2 - 450)).toBeLessThan(2);
+  const plate = await page.locator('.orbital-disc .plate-canvas').boundingBox();
+  expect(Math.abs(plate.width - disc.width * 1.4)).toBeLessThan(2);
   // A drag nudges the Earth and it keeps turning on its own afterwards.
   await page.mouse.move(800, 450);
   await page.mouse.down();
