@@ -458,8 +458,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               {seedField}
               <AutoplayTools playback={playback} timeline={timeline} />
               {snapshotStrip}
-              <RunJournal station={station.id} current={outcome?.ok && outcome.job.tag !== 'grow' && shown ? { seed: outcome.job.seed, params: { ...outcome.job.params, ...outcome.job.texts }, summary: Object.fromEntries(shown.readouts.map(r => [r.key, r.observed])) } : null} />
             </Disclosure>
+            <RunJournal station={station.id} current={outcome?.ok && outcome.job.tag !== 'grow' && shown ? { seed: outcome.job.seed, params: { ...outcome.job.params, ...outcome.job.texts }, summary: Object.fromEntries(shown.readouts.map(r => [r.key, r.observed])) } : null} />
             {notes && <Disclosure title={t('Why this happens', 'Почему так происходит')}>{notes}</Disclosure>}
           </>
         )}

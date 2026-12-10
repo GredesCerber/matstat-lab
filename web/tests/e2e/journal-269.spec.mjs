@@ -15,8 +15,6 @@ test('#269 saves two Explorer runs, compares their densities and keeps journal e
     await page.goto(`/?seed=${seed}#station/distribution?seed=${seed}&n=64&law=0`);
     const dock = page.getByTestId('station-dock');
     await expect(dock.getByRole('table', { name: 'Readouts' })).toBeVisible();
-    await dock.locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools/ }).first()
-      .evaluate(details => { details.open = true; });
     const journal = await openJournal(dock);
     await journal.getByRole('textbox', { name: 'Note for this run' }).fill(note);
     await journal.getByRole('button', { name: 'Save run' }).click();
