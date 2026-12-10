@@ -113,7 +113,7 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
           ))}
         </div>
       </nav>
-      <article className={current.illustration && findFigure(current.illustration.id) ? 'lecture-step' : 'lecture-step is-solo'} aria-labelledby="lecture-step-title" aria-live="polite">
+      <article className={stepClass(current)} aria-labelledby="lecture-step-title" aria-live="polite">
         <StepView key={index} lecture={lecture} step={current} index={index} present={present} />
       </article>
       <footer className="lecture-controls">
@@ -137,6 +137,13 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
   );
 }
 
+/** #407 / audit: a step with a figure is two columns; without one, its scientists sit beside the text, never under it. */
+const stepClass = (step: Step) => {
+  const figured = !!step.illustration && !!findFigure(step.illustration.id);
+  if (figured) return 'lecture-step';
+  return step.scientists?.length ? 'lecture-step is-solo has-side' : 'lecture-step is-solo';
+};
+
 function StepView({ lecture, step, index, present }: { lecture: Lecture; step: Step; index: number; present: boolean }) {
   const e = step.experiment;
   const station = e ? findStation(e.station) : null;
@@ -147,6 +154,8 @@ function StepView({ lecture, step, index, present }: { lecture: Lecture; step: S
   const [hot, setHot] = useState<string | null>(null);
   const portraits = step.scientists?.map((slug) => <Portrait key={slug} slug={slug} />) ?? [];
   const Figure = figure?.Component;
+  // Scientists fill a grid: beside the text when there is no figure, under the text when there is one.
+  const grid = portraits.length > 0 ? <aside className="lecture-portraits lecture-portraits--grid" aria-label={t('Scientists', 'Учёные')}>{portraits}</aside> : null;
   return (
     <>
       <div className="lecture-text">
@@ -163,24 +172,22 @@ function StepView({ lecture, step, index, present }: { lecture: Lecture; step: S
             <p><MathText text={tx(step.example)} /></p>
           </section>
         )}
-        {!figure && portraits.length > 0 && (
-          <aside className="lecture-portraits lecture-portraits--inline" aria-label={t('Scientists', 'Учёные')}>{portraits}</aside>
-        )}
         {e && station && (
           <a className="lecture-experiment" href={stationHash(e.station, e.seed ?? null, e.params ?? {}, { n: lecture.lecture, step: index, present })}>
             <FlaskConical size={16} aria-hidden="true" /> <b className="lecture-experiment-label">{e.label ? <MathText text={tx(e.label)} /> : t('Open experiment', 'Открыть эксперимент')}</b>
             <span className="lecture-experiment-meta">{station.name}{e.seed != null ? ` · ${t('seed', 'зерно')} ${e.seed}` : ''}</span>
           </a>
         )}
+        {figure && grid}
         {present && step.notes && <p className="lecture-notes"><b>{t('Teacher notes.', 'Заметки преподавателя.')}</b> <MathText text={tx(step.notes)} /></p>}
       </div>
+      {!figure && grid}
       {figure && step.illustration && Figure && (
         <aside className="lecture-side" aria-label={t('Figure', 'Рисунок')}>
           <div className="lecture-figure" data-testid="lecture-figure">
             <Figure key={step.illustration.id} beat={step.illustration.beat} params={figureParams(step.illustration.id, step.illustration.params ?? {})} seed={figure.spec.seed}
               hot={hot} onHot={setHot} playing reduced={reduced} runKey={0} onResults={() => {}} />
           </div>
-          {portraits.length > 0 && <div className="lecture-portraits" role="group" aria-label={t('Scientists', 'Учёные')}>{portraits}</div>}
         </aside>
       )}
     </>

@@ -234,9 +234,6 @@
 }
 
 /* #407: a step's right column holds its live figure (and the portraits under it); a step without one is full width. */
-.lecture-step.is-solo .lecture-text {
-  max-width: none;
-}
 .lecture-side {
   flex: 0 0 min(46%, 620px);
   min-width: 0;
@@ -249,19 +246,51 @@
   flex: 1;
   min-height: 320px;
 }
-.lecture-portraits--inline {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin: 0 0 14px;
+/* Scientists in a fluid grid: as many columns as the width allows, every card at the same size. */
+.lecture-portraits--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 22px 18px;
+  align-items: start;
+  margin: 18px 0 0;
+  min-width: 0;
 }
-
-/* Portrait slot: a fixed box sized for 40 × 20 characters of the owner's art. */
-.lecture-portraits {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  flex: none;
+.lecture-portraits--grid .portrait {
+  width: 100%;
+}
+/* Solo step with scientists: text on the left, the portrait grid fills the right half, from the top. */
+.lecture-step.has-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 36px;
+  align-items: start;
+}
+.lecture-step.has-side > .lecture-portraits--grid {
+  margin: 0;
+  padding-top: 2px;
+}
+/* A solo step with no scientists or figure: wide screens set the text in two columns, like a page of a textbook. */
+@media (min-width: 1200px) {
+  .lecture-step.is-solo:not(.has-side) .lecture-text {
+    columns: 2;
+    column-gap: 64px;
+  }
+  .lecture-step.is-solo:not(.has-side) .lecture-text h3 {
+    column-span: all;
+  }
+  .lecture-step.is-solo:not(.has-side) .lecture-formula,
+  .lecture-step.is-solo:not(.has-side) .lecture-example {
+    break-inside: avoid;
+  }
+}
+.lecture-step.is-solo {
+  font-size: clamp(15px, 1.7vh, 22px);
+}
+.lecture-step.is-solo.has-side {
+  font-size: clamp(15px, 1.55vh, 20px);
+}
+.lecture-step.is-solo .lecture-text {
+  max-width: none;
 }
 .portrait {
   --cell: 7px;
@@ -439,6 +468,33 @@ html[data-present] .portrait figcaption {
   .lecture-keys {
     display: none;
   }
+}
+
+/* A portrait in a grid takes the card's width; the image keeps its 4:5 frame, the ASCII art keeps its character box. */
+/* Each photo is at most a fifth of the screen tall, so a grid of six still fits on a 1920 × 1080 screen. */
+.lecture-portraits--grid .portrait[data-state='image'] .portrait-art {
+  box-sizing: border-box;
+  height: auto;
+  width: min(100%, calc(clamp(120px, 22vh, 220px) * 0.8));
+  aspect-ratio: 4 / 5;
+  justify-self: center;
+}
+.lecture-portraits--grid .portrait[data-state='image'] {
+  justify-self: stretch;
+}
+/* Under a text column (a figure step) the photos are smaller, so the text, the formula and the portraits fit one screen. */
+.lecture-text > .lecture-portraits--grid .portrait[data-state='image'] .portrait-art {
+  width: min(100%, calc(clamp(80px, 11vh, 120px) * 0.8));
+}
+.lecture-step.has-side > .lecture-portraits--grid .portrait[data-state='image'] .portrait-art {
+  width: min(100%, calc(clamp(110px, 19vh, 190px) * 0.8));
+}
+.lecture-portraits--grid .portrait figcaption {
+  font-size: 11px;
+}
+.lecture-portraits--grid .portrait-attribution {
+  font-size: 10px;
+  line-height: 1.35;
 }
 
 .dock-back {

@@ -25,7 +25,15 @@ for (const n of [2, 3]) {
       } else {
         const text = await article.locator('.lecture-text').boundingBox();
         const box = await article.boundingBox();
-        expect(text.width, `lecture ${n} step ${step}: text column uses the full width`).toBeGreaterThan(box.width * 0.9);
+        const grid = article.locator('.lecture-portraits--grid');
+        if (await grid.count()) {
+          // Scientists sit beside the text in a grid, never alone in the right column and never under a figure-less text.
+          const gridBox = await grid.boundingBox();
+          expect(gridBox.x, `lecture ${n} step ${step}: scientists sit beside the text`).toBeGreaterThanOrEqual(text.x + text.width - 1);
+          expect(gridBox.y + gridBox.height, `lecture ${n} step ${step}: scientists fit the screen`).toBeLessThanOrEqual(900);
+        } else {
+          expect(text.width, `lecture ${n} step ${step}: text column uses the full width`).toBeGreaterThan(box.width * 0.9);
+        }
       }
     }
   });
