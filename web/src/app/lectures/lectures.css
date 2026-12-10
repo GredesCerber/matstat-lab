@@ -284,10 +284,10 @@
   }
 }
 .lecture-step.is-solo {
-  font-size: clamp(15px, 1.7vh, 22px);
+  font-size: max(var(--lecture-size), clamp(15px, 1.7vh, 22px));
 }
 .lecture-step.is-solo.has-side {
-  font-size: clamp(15px, 1.55vh, 20px);
+  font-size: max(var(--lecture-size), clamp(15px, 1.55vh, 20px));
 }
 .lecture-step.is-solo .lecture-text {
   max-width: none;
@@ -411,6 +411,11 @@ html[data-present] .portrait figcaption {
   }
   .lecture-step {
     flex-direction: column;
+  }
+  /* A solo step with scientists stacks on a phone: text first, then the grid. */
+  .lecture-step.has-side {
+    display: flex;
+    gap: 24px;
   }
   .lecture-side {
     flex: none;
