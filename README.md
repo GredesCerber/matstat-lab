@@ -26,6 +26,8 @@ Open http://127.0.0.1:4175/. The orbital scene opens the experiment stations; th
 
 Timing-sensitive specs run last, on one worker: under load from parallel workers they miss their time limits. These are every test that slows the page CPU (`Emulation.setCPUThrottlingRate`) and the tests listed in `otherTimingSensitiveTests`. Only the `timing-sensitive` project in `web/playwright.config.ts` runs them, as the teardown of an empty `e2e-start` project that every other project depends on, so it starts after all other projects have finished, even when some of their tests failed. A new test that throttles the CPU needs its title added to `cpuThrottledTests` there; `web/tests/unit/e2e-cpu-throttled-project.test.mjs` fails until it is.
 
+**E2E port.** Port 4175 is for your own dev server. The browser tests of the app in `web/` (`npm --prefix web run e2e`) start their own dev server on a port of their worktree, from 4400 to 4999, so parallel agent sessions on one machine never share a server. A crew task worktree `<repo>.worktrees/<issue>` uses 4400 + issue mod 600 (task 522 → 4922). Any other checkout uses a port from a hash of its path. The same folder always gets the same port. To pick the port yourself, set `PORT=4275` (PowerShell: `$env:PORT=4275`). If something already listens on the port, the run stops with "http://127.0.0.1:<port> is already used" instead of testing someone else's server: stop that server or set another `PORT`.
+
 How to use the lab (controls, autoplay, saved results) is in the [prototype README](spikes/visual-foundation/README.md).
 
 ## Where things are

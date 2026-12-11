@@ -1,6 +1,13 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
+import { resolveE2ePort } from './tests/e2e/support/e2e-port.mjs';
 
-const port = Number(process.env.PORT ?? 4175);
+// #522: each worktree gets its own stable port (see tests/e2e/support/e2e-port.mjs and README.md); PORT overrides it.
+// Chosen here, not in a wrapper script, so every way of starting Playwright (npm run e2e, the #337 acceptance test)
+// uses the same port. Exported as PORT so the worker processes, and the specs that open their own contexts from
+// process.env.PORT, follow it.
+const port = resolveE2ePort({ webDir: fileURLToPath(new URL('.', import.meta.url)) });
+process.env.PORT = String(port);
 const mobileSpec = '**/mobile-layout.spec.mjs';
 // #399: lecture chart labels; the spec opens its own 360 and 390 px contexts, so the two phone projects run it
 // (the desktop project already runs every spec except mobileSpec).
@@ -63,6 +70,8 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: true,
+    // Never reuse a server already on the port: it may be another worktree's code. Playwright then stops with
+    // "http://127.0.0.1:<port> is already used"; stop that server or set another PORT.
+    reuseExistingServer: false,
   },
 });
