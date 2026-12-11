@@ -84,7 +84,10 @@ export function useKernelRunner(kernelId: string, station: string, kernel: Kerne
 
   useEffect(() => {
     // A null job holds the run back (a prediction is pending): nothing is sent until a job arrives.
-    if (!job) return;
+    if (!job) {
+      pending.current = null;
+      return;
+    }
     if (inFlight.current) pending.current = job;
     else send.current(job);
   }, [job]);
