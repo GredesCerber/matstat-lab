@@ -1,18 +1,31 @@
-import { Fragment, memo, useMemo, type ReactNode } from 'react';
-import katex from 'katex';
-import 'katex/dist/katex.min.css';
+import { Fragment, memo, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import './math.css';
 import { mathToPlain, splitEmphasis, splitMath, texToPlain } from './math-text.mjs';
 
 export { mathToPlain, splitEmphasis, splitMath, texToPlain };
 
 const cache = new Map<string, string>();
-/** KaTeX HTML (with MathML for screen readers). Bad input renders as red source instead of throwing. */
+let renderer: ((tex: string, display: boolean) => string) | null = null;
+const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+const isReady = () => renderer != null;
+// KaTeX is a lazy chunk: fetched at startup, in parallel with the scene, but not part of the entry. Until it arrives a
+// formula shows its plain-text form; every mounted formula re-renders typeset once it has.
+void import('./katex-render').then((m) => {
+  renderer = m.renderTex;
+  listeners.forEach((l) => l());
+}).catch(() => { /* offline: formulas stay as plain text */ });
+
+/** KaTeX HTML (with MathML for screen readers), or null while KaTeX is still loading. */
 function render(tex: string, display: boolean) {
+  if (!renderer) return null;
   const key = (display ? 'D' : 'I') + tex;
   let html = cache.get(key);
   if (html == null) {
-    html = katex.renderToString(tex, { displayMode: display, throwOnError: false, output: 'htmlAndMathml', strict: 'ignore', trust: false });
+    html = renderer(tex, display);
     if (cache.size > 2000) cache.clear();
     cache.set(key, html);
   }
@@ -21,9 +34,12 @@ function render(tex: string, display: boolean) {
 
 /** One formula typeset as in a textbook. `display` centres it on its own line at a larger size. */
 export const Tex = memo(function Tex({ tex, display = false, className }: { tex: string; display?: boolean; className?: string }) {
-  const html = useMemo(() => render(tex, display), [tex, display]);
+  const ready = useSyncExternalStore(subscribe, isReady, isReady);
+  const html = useMemo(() => (ready ? render(tex, display) : null), [ready, tex, display]);
   const Tag = display ? 'div' : 'span';
-  return <Tag className={`tex${display ? ' tex-display' : ''}${className ? ' ' + className : ''}`} dangerouslySetInnerHTML={{ __html: html }} />;
+  const cls = `tex${display ? ' tex-display' : ''}${className ? ' ' + className : ''}`;
+  if (html == null) return <Tag className={cls}>{texToPlain(tex)}</Tag>;
+  return <Tag className={cls} dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
 /** Plain text with inline formulas between `$…$` (write `\$` for a dollar sign), and `**bold**` / `*italic*` emphasis (#379).

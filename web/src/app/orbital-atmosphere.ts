@@ -141,6 +141,25 @@ function craftSprite(node: (typeof craft)[number], font: number, dpr: number) {
   );
 }
 
+/** An orbit's half ellipse depends on the plate (centre and radius), not on the time: built once per plate, then only stroked. */
+type OrbitPath = { x: number; y: number; radius: number; path: Path2D };
+const orbitPaths = new Map<string, OrbitPath>();
+const FRONT_DASH = [17, 4, 2, 4], BACK_DASH = [2, 5], NO_DASH: number[] = [];
+function orbitPath(scene: Scene, node: (typeof craft)[number], front: boolean): Path2D | null {
+  if (typeof Path2D === 'undefined') return null;
+  const key = node.art[0] + (front ? 'f' : 'b');
+  const hit = orbitPaths.get(key);
+  if (hit && hit.x === scene.x && hit.y === scene.y && hit.radius === scene.radius) return hit.path;
+  const path = new Path2D();
+  for (let i = 0; i <= 48; i++) {
+    const p = orbitPoint(scene, node, (front ? 0 : Math.PI) + (i / 48) * Math.PI);
+    if (i === 0) path.moveTo(p.x, p.y);
+    else path.lineTo(p.x, p.y);
+  }
+  orbitPaths.set(key, { x: scene.x, y: scene.y, radius: scene.radius, path });
+  return path;
+}
+
 export function drawSatellites(ctx: CanvasRenderingContext2D, scene: Scene, front: boolean) {
   const { radius, width, height, time, dpr } = scene;
   const snap = (v: number) => Math.round(v * dpr) / dpr;
@@ -148,17 +167,21 @@ export function drawSatellites(ctx: CanvasRenderingContext2D, scene: Scene, fron
   for (const node of craft) {
     const phase = node.phase + time * node.rate;
     const spacecraft = orbitPoint(scene, node, phase);
-    ctx.beginPath();
-    for (let i = 0; i <= 48; i++) {
-      const p = orbitPoint(scene, node, (front ? 0 : Math.PI) + (i / 48) * Math.PI);
-      if (i === 0) ctx.moveTo(p.x, p.y);
-      else ctx.lineTo(p.x, p.y);
+    const orbit = orbitPath(scene, node, front);
+    if (!orbit) {
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++) {
+        const p = orbitPoint(scene, node, (front ? 0 : Math.PI) + (i / 48) * Math.PI);
+        if (i === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
     }
     ctx.strokeStyle = front ? '#bfbfbf63' : '#a0a0a04c';
     ctx.lineWidth = 0.62;
-    ctx.setLineDash(front ? [17, 4, 2, 4] : [2, 5]);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.setLineDash(front ? FRONT_DASH : BACK_DASH);
+    if (orbit) ctx.stroke(orbit);
+    else ctx.stroke();
+    ctx.setLineDash(NO_DASH);
 
     if (spacecraft.depth >= 0 !== front) continue;
     ctx.fillStyle = '#ededed';

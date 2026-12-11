@@ -1,7 +1,7 @@
 import { ReadoutAnnouncement } from '../readout-announcement';
 import { CarriedInference } from './carried-inference';
 import type { Descriptor } from './carried-sample.mjs';
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
@@ -74,8 +74,73 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     linked: r.linked && { ...r.linked, series: r.linked.series.map((s) => (s.label ? { ...s, label: k(s.label) } : s)), axes: r.linked.axes && { x: k(r.linked.axes.x), y: k(r.linked.axes.y) } },
   };
 }
+/** Text with `$…$` formulas or emphasis is typeset; plain text is the string itself (what MathText would return, without an element). */
+const mathy = (s: string | undefined) => (s !== undefined && /[$*]/.test(s) ? <MathText text={s} /> : s);
 /** A readout cell: numbers formatted, text with `$…$` formulas typeset. */
-const cell = (v: number | string | null | undefined) => <MathText text={show(v)} />;
+const cell = (v: number | string | null | undefined) => mathy(show(v));
+
+type Readout = KernelResult['readouts'][number];
+const sameReadout = (a: Readout, b: Readout) =>
+  a.key === b.key && a.label === b.label && a.convention === b.convention && a.unit === b.unit && a.observed === b.observed && a.theory === b.theory;
+const sameList = (a: readonly unknown[], b: readonly unknown[]) => a === b || (a.length === b.length && a.every((x, i) => x === b[i]));
+
+/** One readout row: a draw changes the numbers of a row, rarely its label, so a row with the same content is not rebuilt. */
+const ReadoutRow = memo(function ReadoutRow({ r, trackKey, onTrack }: { r: Readout; trackKey: string | null; onTrack: (key: string) => void }) {
+  useLang(); // numbers and the track label are formatted in the current language: re-render on a switch
+  return (
+    <tr data-tracked={r.key === trackKey || undefined}>
+      <th scope="row">{mathy(r.label)}{r.convention && <small>{mathy(r.convention)}</small>}</th>
+      <td>{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
+      <td>{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
+      <td className="readout-track">
+        {numeric(r.observed) && (
+          <button type="button" aria-pressed={r.key === trackKey} aria-label={t(`Follow ${mathToPlain(r.label)} across draws`, `Следить за величиной ${mathToPlain(r.label)} по прогонам`)}
+            title={t('Follow this quantity across draws', 'Следить за этой величиной по прогонам')} onClick={() => onTrack(r.key)}><Activity size={13} aria-hidden /></button>
+        )}
+      </td>
+    </tr>
+  );
+}, (a, b) => a.trackKey === b.trackKey && a.onTrack === b.onTrack && sameReadout(a.r, b.r));
+
+/** The notes under a view: the same few paragraphs on every draw. */
+const NotesBlock = memo(function NotesBlock({ notes }: { notes: string[] }) {
+  useLang(); // the heading is translated: re-render on a switch
+  return (
+    <div className="station-notes">
+      <PanelHeading icon={<CircleHelp size={16} aria-hidden />} title={t('Reading the view', 'Как читать результат')} />
+      {notes.map((n, i) => <p key={i}><MathText text={n} /></p>)}
+    </div>
+  );
+}, (a, b) => sameList(a.notes, b.notes));
+
+/** The model controls: they change with the parameters, not with each draw. */
+const ParameterControls = memo(function ParameterControls({ labelled, params, setParams, declaredTexts, texts, setTexts, kernel, station, instrument, seedField }: {
+  labelled: KernelParam[]; params: Record<string, number>; setParams: (p: Record<string, number>) => void;
+  declaredTexts: NonNullable<NonNullable<Kernel['stations']>[string]['texts']>; texts: Record<string, string>;
+  setTexts: (f: (x: Record<string, string>) => Record<string, string>) => void; kernel: Kernel; station: KernelStationInfo; instrument: boolean; seedField: ReactNode;
+}) {
+  return (
+    <div className="parameter-body">
+      {labelled.filter((p) => applies(p.when, params)).map((p) => {
+        const choice = choicesOf(p);
+        return choice ? (
+          <Choice key={p.key} id={`p-${p.key}`} title={choice.title} options={choice.options} value={params[p.key]}
+            onChange={(v) => setParams({ ...params, [p.key]: v })} />
+        ) : (
+          <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={isAutoZero(p, params[p.key]) ? t('auto', 'авто') : show(params[p.key])}
+            min={p.min} max={p.max} step={p.step} onChange={(v) => setParams({ ...params, [p.key]: v })} />
+        );
+      })}
+      {declaredTexts.filter((p) => applies(p.when, params)).map((p) => (
+        <TextField key={p.key} id={`p-${p.key}`} label={kernelText(station.kernel, p.label)} value={texts[p.key]} presets={p.presets} hint={p.hint && kernelText(station.kernel, p.hint)}
+          check={(v) => kernel.checkText?.(station.id, p.key, v) ?? null} translate={(s) => kernelText(station.kernel, s)}
+          onChange={(v) => setTexts((x) => ({ ...x, [p.key]: v }))} />
+      ))}
+      {!instrument && seedField}
+      <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 1/3 · π/4. A value outside the slider range is kept at its limit, and the box says so.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 1/3 · π/4. Значение вне диапазона ползунка ограничивается его пределом, и поле сообщает об этом.')}</p>
+    </div>
+  );
+});
 
 type Load = { state: 'loading' } | { state: 'missing' } | { state: 'error'; message: string } | { state: 'ready'; kernel: Kernel };
 
@@ -355,12 +420,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {onView.formula.map((line, i) => <div key={i} className="live-formula-line" data-on={lineFocus === i || undefined}><Tex tex={line} display /></div>)}
     </div>
   );
-  const notes = onView && onView.notes.length > 0 && (
-    <div className="station-notes">
-      <PanelHeading icon={<CircleHelp size={16} aria-hidden />} title={t('Reading the view', 'Как читать результат')} />
-      {onView.notes.map((n, i) => <p key={i}><MathText text={n} /></p>)}
-    </div>
-  );
+  const notes = onView && onView.notes.length > 0 && <NotesBlock notes={onView.notes} />;
   const outputs = (
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
@@ -403,19 +463,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           <table className="readouts" aria-label={t('Readouts', 'Показания')}>
             <thead><tr><th scope="col">{t('Quantity', 'Величина')}</th><th scope="col">{t('Observed', 'Опыт')}</th><th scope="col">{t('Theory', 'Теория')}</th><th scope="col"><span className="sr-only">{t('Track', 'Следить')}</span></th></tr></thead>
             <tbody>
-              {view.readouts.map((r, i) => (
-                <tr key={r.key + i} data-tracked={r.key === trackKey || undefined}>
-                  <th scope="row"><MathText text={r.label} />{r.convention && <small><MathText text={r.convention} /></small>}</th>
-                  <td>{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
-                  <td>{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
-                  <td className="readout-track">
-                    {numeric(r.observed) && (
-                      <button type="button" aria-pressed={r.key === trackKey} aria-label={t(`Follow ${mathToPlain(r.label)} across draws`, `Следить за величиной ${mathToPlain(r.label)} по прогонам`)}
-                        title={t('Follow this quantity across draws', 'Следить за этой величиной по прогонам')} onClick={() => setTracked(r.key)}><Activity size={13} aria-hidden /></button>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {view.readouts.map((r, i) => <ReadoutRow key={r.key + i} r={r} trackKey={trackKey} onTrack={setTracked} />)}
             </tbody>
           </table>
           {instrument && formula}
@@ -432,25 +480,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {instrument && outputs}
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
         <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
-        <div className="parameter-body">
-          {labelled.filter((p) => applies(p.when, params)).map((p) => {
-            const choice = choicesOf(p);
-            return choice ? (
-              <Choice key={p.key} id={`p-${p.key}`} title={choice.title} options={choice.options} value={params[p.key]}
-                onChange={(v) => setParams({ ...params, [p.key]: v })} />
-            ) : (
-              <Slider key={p.key} id={`p-${p.key}`} label={p.label} value={params[p.key]} display={isAutoZero(p, params[p.key]) ? t('auto', 'авто') : show(params[p.key])}
-                min={p.min} max={p.max} step={p.step} onChange={(v) => setParams({ ...params, [p.key]: v })} />
-            );
-          })}
-          {declaredTexts.filter((p) => applies(p.when, params)).map((p) => (
-            <TextField key={p.key} id={`p-${p.key}`} label={kernelText(station.kernel, p.label)} value={texts[p.key]} presets={p.presets} hint={p.hint && kernelText(station.kernel, p.hint)}
-              check={(v) => kernel.checkText?.(station.id, p.key, v) ?? null} translate={(s) => kernelText(station.kernel, s)}
-              onChange={(v) => setTexts((x) => ({ ...x, [p.key]: v }))} />
-          ))}
-          {!instrument && seedField}
-          <p className="parameter-hint">{t('Every change runs at once. Type exact values in the boxes: 0,5 · 1/3 · π/4. A value outside the slider range is kept at its limit, and the box says so.', 'Любое изменение применяется сразу. Точные значения вводятся в полях: 0,5 · 1/3 · π/4. Значение вне диапазона ползунка ограничивается его пределом, и поле сообщает об этом.')}</p>
-        </div>
+        <ParameterControls labelled={labelled} params={params} setParams={setParams} declaredTexts={declaredTexts} texts={texts} setTexts={setTexts} kernel={kernel} station={station} instrument={instrument} seedField={instrument ? null : seedField} />
         {instrument && (
           <>
             <Disclosure title={t('Reproducibility & tools', 'Воспроизводимость и инструменты')}>
@@ -472,14 +502,16 @@ const WIDE = '(min-width: 1100px)';
 /** #497 (#513, option a): below WIDE the linked chart stacks under the density; a shorter drawing lets the readouts
  *  header reach the first screen on a 390x844 phone now that the scroll cue sits below the panel body. */
 const LINKED_STACKED_HEIGHT = 160;
+let wideList: MediaQueryList | null = null;
+const wideMedia = () => (wideList ??= window.matchMedia(WIDE));
 function useWide() {
   return useSyncExternalStore(
     (onChange) => {
-      const media = window.matchMedia(WIDE);
+      const media = wideMedia();
       media.addEventListener('change', onChange);
       return () => media.removeEventListener('change', onChange);
     },
-    () => window.matchMedia(WIDE).matches,
+    () => wideMedia().matches,
     () => false,
   );
 }
@@ -494,7 +526,7 @@ function Disclosure({ title, children }: { title: string; children: ReactNode })
   );
 }
 
-const fmtInt = (v: number) => Math.round(v).toLocaleString('en-US').replace(/,/g, ' ');
+const fmtInt = (v: number) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /** The seed field applies a valid seed as soon as it is typed; it follows the draws while playing. */
 function SeedField({ seed, onSeed }: { seed: number; onSeed: (seed: number) => void }) {

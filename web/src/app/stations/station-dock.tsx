@@ -116,24 +116,32 @@ export function SceneDock({
   useEffect(() => {
     const el = bodyRef.current;
     if (!el) return;
-    let frame = 0;
+    let frame = 0, later = 0;
+    // Measured after the frame has been laid out: reading scrollHeight inside the frame callback forces that layout early.
+    const measure = () => {
+      setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+      setScrolls(el.scrollHeight > el.clientHeight + 1);
+    };
     const check = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
-        setScrolls(el.scrollHeight > el.clientHeight + 1);
-      });
+      clearTimeout(later);
+      frame = requestAnimationFrame(() => { later = window.setTimeout(measure, 0); });
     };
     check();
     el.addEventListener('scroll', check, { passive: true });
     // The station swaps its content in after mounting, and charts resize: watch both the box and its content.
     const resize = new ResizeObserver(check);
     resize.observe(el);
-    const content = new MutationObserver(check);
+    // A chart's marks change on every glide step but never the height of the panel (the svg keeps its box): only changes
+    // outside an <svg> can move the content, so those alone re-measure (each measure forces a layout).
+    const content = new MutationObserver((records) => {
+      if (records.some((r) => !(r.target instanceof Element ? r.target : r.target.parentElement)?.closest('svg'))) check();
+    });
     content.observe(el, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'open', 'hidden'] });
     window.addEventListener('resize', check);
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(later);
       el.removeEventListener('scroll', check);
       resize.disconnect();
       content.disconnect();
