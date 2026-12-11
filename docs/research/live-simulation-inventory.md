@@ -49,6 +49,25 @@ The [production catalog] contains **23 visible stations**. Start Vite from the r
 | [`testing`](http://127.0.0.1:4175/#station/testing) | **Covered.** [DecisionZones] pairs seeded statistics and rejections with the critical region. [The testing kernel] supplies z/t selection, null/alternative truth, left/right/two-sided settings, achieved rates, and a power surface from the same experiment settings. | Keep the named zones and rejection reason readable when switching between critical-region, power and type-I controls. Verify that the shown statistics come from the relevant truth condition. |
 | [`homogeneity`](http://127.0.0.1:4175/#station/homogeneity) | **Gap.** [The inference kernel] shows the first two-proportion test's statistic, p-value and decision plus a histogram and repeated-run rejection rate. | Expose the first trial's two existing success totals and sample sizes. Show their proportions, pooled proportion and standardized difference, then mark the statistic relative to its cutoff. Label the decision as a single trial and the rejection rate as a batch statistic. |
 
+## Lecture figures
+
+The interactive lectures use ten live figures (`web/src/app/lectures/figures/specs.mjs`). Each one already shows the mechanism behind its outcome, so none needs a new model for #516. Each figure expands into the station named in the last column, which is where the outcome is inspected further.
+
+| Figure | Mechanism shown | Outcome in the model | Station it expands into |
+| --- | --- | --- | --- |
+| `clt-factory` | Sums of draws stacking into a normal shape | Each draw adds to one sum; the histogram collects the standardised sums | [`clt`](http://127.0.0.1:4175/#station/clt) |
+| `ci-wall` | Repeated intervals around a fixed truth | Each interval either covers μ or misses it | [`confidence`](http://127.0.0.1:4175/#station/confidence) |
+| `estimate-cloud` | Repeated samples giving a cloud of estimates | Each sample yields one estimate, placed as a point | [`estimation`](http://127.0.0.1:4175/#station/estimation) |
+| `lln-corridor` | Running means entering and leaving a corridor | Each path is one sequence of running means; the readout is the share outside the corridor | [`lln`](http://127.0.0.1:4175/#station/lln) |
+| `centre-mass` | Weights on a beam balancing at their mean | Each weight is a mass at its point; the fulcrum sits at the mean | [`balance`](http://127.0.0.1:4175/#station/balance), [`moments`](http://127.0.0.1:4175/#station/moments), [`convolution`](http://127.0.0.1:4175/#station/convolution) |
+| `geo-darts` | Darts landing on a board, hit or miss | Each dart is a point; hit or miss sets its colour and the ratio gives the estimate | [`darts`](http://127.0.0.1:4175/#station/darts) |
+| `rv-function` | A random variable as a function from outcomes to values | Each outcome is carried to its value X(ω) | [`cdf`](http://127.0.0.1:4175/#station/cdf) |
+| `sample-life` | A living population being sampled | Each member is either in the sample or not | [`sample`](http://127.0.0.1:4175/#station/sample) |
+| `test-court` | A hypothesis judged on a statistic | Each trial gives one statistic that is either inside or outside the critical region | [`testing`](http://127.0.0.1:4175/#station/testing) |
+| `charfn-arrows` | Unit vectors e^{itX} averaged to φ(t) | Each value turns into one arrow; their mean is the empirical estimate of φ(t) | [`charfn`](http://127.0.0.1:4175/#station/charfn) |
+
+The figures add no random draws of their own. They read the same seeded runs as their stations, so a replay of a station shows the same outcomes here.
+
 ## Suggested follow-up groups
 
 | Group | Scope | Independently testable outcome |
