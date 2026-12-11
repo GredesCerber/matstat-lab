@@ -1,0 +1,78 @@
+[
+  {
+    "version": 1,
+    "id": "distribution-binomial-moments",
+    "title": "Binomial sample against its moments",
+    "question": "Draw 5000 values from the binomial law with m = 10 and p = 0.3. Do the sample mean and variance match np = 3 and npq = 2.1?",
+    "lab": "distribution",
+    "model": "lecture-distribution-explorer",
+    "params": {
+      "law": 3,
+      "m": 10,
+      "p": 0.3,
+      "bins": 0
+    },
+    "n": 5000,
+    "R": null,
+    "seed": 21,
+    "prediction": {
+      "question": "Which pair describes the sample mean and variance best?",
+      "answers": [
+        "About 3 and about 2.1",
+        "About 3 and about 3",
+        "About 0.3 and about 0.21"
+      ]
+    },
+    "after": "The sample mean is 2.98 and the variance 2.08, close to the theory values 3 and 2.1. The variance is smaller than the mean because q = 0.7 < 1, unlike a Poisson law where the two are equal."
+  },
+  {
+    "version": 1,
+    "id": "distribution-large-sample-settles",
+    "title": "A large sample settles",
+    "question": "Keep the exponential law and the seed, but draw 2000 values instead of 20. Do the sample mean and variance now agree with 1?",
+    "lab": "distribution",
+    "model": "lecture-distribution-explorer",
+    "params": {
+      "law": 2,
+      "lambda": 1,
+      "bins": 0
+    },
+    "n": 2000,
+    "R": null,
+    "seed": 4,
+    "prediction": {
+      "question": "What happens to the mean and variance with 100 times more values?",
+      "answers": [
+        "They stay as far from 1 as before",
+        "They move close to 1",
+        "They become exactly 1"
+      ]
+    },
+    "after": "With seed 4 the mean is 1.004 and the variance 1.029, and the Kolmogorov distance 0.011 is below the 99.9% band 0.044. The same seed that misled at n = 20 now agrees with the law, though no sample is ever exactly equal to it."
+  },
+  {
+    "version": 1,
+    "id": "distribution-small-sample-lies",
+    "title": "A small sample lies",
+    "question": "Draw 20 values from the exponential law with lambda 1, whose mean and variance are both 1. How far can the sample mean and variance be from the law?",
+    "lab": "distribution",
+    "model": "lecture-distribution-explorer",
+    "params": {
+      "law": 2,
+      "lambda": 1,
+      "bins": 0
+    },
+    "n": 20,
+    "R": null,
+    "seed": 4,
+    "prediction": {
+      "question": "How close will the sample mean and variance be to 1?",
+      "answers": [
+        "Both within 0.05 of 1",
+        "Both within about 0.2 of 1",
+        "Off by more than 0.3 at least once"
+      ]
+    },
+    "after": "With seed 4 the sample mean is 1.46 and the variance 2.16, far from 1 although the code is correct. Twenty values from a skewed law are too few; the Kolmogorov distance 0.27 also sits well above what 2000 values give."
+  }
+]
