@@ -162,8 +162,10 @@
   .orbital-lab .orbit-node[data-row='0'] {
     top: 0;
   }
+  /* #520: the middle row is centred on the rail by its own height, not by a guessed 64 px. */
   .orbital-lab .orbit-node[data-row='1'] {
-    top: calc(50% - 64px);
+    top: 50%;
+    transform: translateY(-50%);
   }
   .orbital-lab .orbit-node[data-row='2'] {
     bottom: 0;
@@ -195,6 +197,41 @@
   }
   .orbital-lab .orbit-heading {
     padding-top: 8px;
+  }
+}
+/*
+ * #520: on a short desktop window (a laptop at 125% zoom) three cards must fit on each rail between the HUD bars.
+ * First the summary drops to one line; below 680 px it goes and the card tightens, keeping the name, the miniature
+ * and the provenance line. Tall screens keep the full card.
+ */
+@media (min-width: 761px) and (max-height: 760px) {
+  .orbital-lab .orbit-node .orbit-preview {
+    min-height: 0;
+  }
+  .orbital-lab .station-card-summary {
+    -webkit-line-clamp: 1;
+  }
+}
+@media (min-width: 761px) and (max-height: 680px) {
+  .orbital-lab .orbit-node .orbit-preview {
+    gap: 5px;
+    padding: 8px 10px 6px;
+  }
+  .orbital-lab .station-card-summary {
+    display: none;
+  }
+  .orbital-lab .orbit-node .station-miniature {
+    height: 24px;
+  }
+  /* The sample-window cards: a flatter chart, and the measure name on one line (its full text stays in the title). */
+  .orbital-lab .orbit-node .orbit-preview-chart {
+    height: 24px;
+  }
+  .orbital-lab .orbit-node .orbit-preview-meta > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
