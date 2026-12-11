@@ -187,13 +187,13 @@ function StationApp() {
       <SceneDock key={station.id} title={station.name} eyebrow={<><i /> {t('STATION · ORBIT', 'СТАНЦИЯ · ОРБИТА')} {orbits.find(o => o.id === station.orbit)!.numeral}</>} lead={lead} onClose={close} testId="station-dock">
         {chip}
         <Suspense fallback={null}>{station.kind === 'kernel' ? (
-          <KernelStation station={station} carried={carried} onCarry={setCarried} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps}
-            onState={(seed, params, texts, snaps) => {
+          <KernelStation station={station} carried={carried} onCarry={setCarried} seed={route.seed ?? DEFAULT_SEED} params={station.id === 'distribution' ? explorerParams(route.params) : route.params} texts={route.texts} snaps={route.snaps} scenario={route.scenario} prediction={route.prediction}
+            onState={(seed, params, texts, snaps, preset) => {
               // Replace, not push: autoplay draws must not flood the back button, and no hashchange re-mounts the station.
               // A result that lands after the address has moved on (the way back to the lecture was followed while the
               // lazily loaded station was still running) must not pull the address back to the station.
               if (!isStationOpen(window.location.hash, station.id)) return;
-              const baseHash = stationHash(station.id, seed, params, back, texts, snaps);
+              const baseHash = stationHash(station.id, seed, params, back, texts, snaps, preset);
               const hash = carriedRef.current ? baseHash + (baseHash.includes('?') ? '&' : '?') + 'carried=' + encodeURIComponent(encodeDescriptor(carriedRef.current)) : baseHash;
               if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
             }} />

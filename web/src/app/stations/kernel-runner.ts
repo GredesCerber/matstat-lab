@@ -10,7 +10,7 @@ export type Outcome = { job: Job; ok: true; result: unknown; ms: number } | { jo
  * replace each other and only the newest runs next. Falls back to the main thread if workers fail.
  * Returns the newest outcome and whether the newest requested job has finished.
  */
-export function useKernelRunner(kernelId: string, station: string, kernel: Kernel, job: Job) {
+export function useKernelRunner(kernelId: string, station: string, kernel: Kernel, job: Job | null) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const worker = useRef<Worker | null>(null);
   const failed = useRef(false);
@@ -83,6 +83,8 @@ export function useKernelRunner(kernelId: string, station: string, kernel: Kerne
   };
 
   useEffect(() => {
+    // A null job holds the run back (a prediction is pending): nothing is sent until a job arrives.
+    if (!job) return;
     if (inFlight.current) pending.current = job;
     else send.current(job);
   }, [job]);
@@ -94,5 +96,5 @@ export function useKernelRunner(kernelId: string, station: string, kernel: Kerne
     pending.current = null;
   }, []);
 
-  return { outcome, done: settled === job };
+  return { outcome, done: job != null && settled === job };
 }

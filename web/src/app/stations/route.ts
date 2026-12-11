@@ -18,6 +18,10 @@ export type Route = {
   texts: Record<string, string>;
   /** Snapshots of the station (#114), as written in the address: `snap=A7~n:10`. */
   snaps: string[];
+  /** The preset scenario picked in the Distribution Explorer (#265), as `scenario=<id>`. */
+  scenario: string | null;
+  /** The answer to its prediction (#265): the option's index, or `skip`. Absent while the prediction is open. */
+  prediction: string | null;
   drawer: 'notes' | 'record' | 'lectures' | null;
   /** The open lecture walkthrough, if any. */
   lecture: { n: number; step: number } | null;
@@ -26,7 +30,7 @@ export type Route = {
   present: boolean;
 };
 
-const empty = (): Route => ({ orbit: null, station: null, seed: null, params: {}, texts: {}, snaps: [], drawer: null, lecture: null, back: null, present: false });
+const empty = (): Route => ({ orbit: null, station: null, seed: null, params: {}, texts: {}, snaps: [], scenario: null, prediction: null, drawer: null, lecture: null, back: null, present: false });
 const lectureNumber = (v: unknown) => (typeof v === 'string' && /^\d{1,2}$/.test(v) && +v >= 1 && +v <= 12 ? +v : null);
 const stepNumber = (v: unknown) => (typeof v === 'string' && /^\d{1,3}$/.test(v) && +v >= 1 ? +v : null);
 const legacy: Record<string, string> = { workspace: 'distribution' };
@@ -38,6 +42,8 @@ const decode = (s: string) => {
   }
 };
 const SEED = /^\d{1,10}$/;
+const SCENARIO = /^[a-z0-9-]{1,80}$/;
+const ANSWER = /^(skip|\d{1,2})$/;
 const NUMBER = /^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i;
 
 export function parseRoute(hash: string): Route {
@@ -62,6 +68,10 @@ export function parseRoute(hash: string): Route {
       if (SEED.test(raw) && Number(raw) <= 4294967295) route.seed = Number(raw);
     } else if (key === 'present') {
       route.present = raw === '1';
+    } else if (key === 'scenario') {
+      if (SCENARIO.test(raw)) route.scenario = raw;
+    } else if (key === 'prediction') {
+      if (ANSWER.test(raw)) route.prediction = raw;
     } else if (key === 'snap') {
       if (raw.length <= 400 && route.snaps.length < 4) route.snaps.push(raw);
     } else if (key === 'lecture' || key === 'step') {
@@ -78,12 +88,14 @@ export function parseRoute(hash: string): Route {
 }
 
 export type LectureRef = { n: number; step: number; present?: boolean };
-export function stationHash(id: string, seed?: number | null, params: Record<string, number> = {}, from?: LectureRef | null, texts: Record<string, string> = {}, snaps: readonly string[] = []) {
+export function stationHash(id: string, seed?: number | null, params: Record<string, number> = {}, from?: LectureRef | null, texts: Record<string, string> = {}, snaps: readonly string[] = [], preset: { scenario?: string | null; prediction?: string | null } = {}) {
   const query = [
     ...(seed == null ? [] : [`seed=${seed}`]),
     ...Object.entries(params).map(([k, v]) => `${encodeURIComponent(k)}=${v}`),
     ...Object.entries(texts).map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`),
     ...snaps.map((s) => `snap=${encodeURIComponent(s).replace(/%7E/gi, '~').replace(/%3A/gi, ':')}`),
+    ...(preset.scenario ? [`scenario=${encodeURIComponent(preset.scenario)}`] : []),
+    ...(preset.scenario && preset.prediction ? [`prediction=${encodeURIComponent(preset.prediction)}`] : []),
     ...(from ? [`lecture=${from.n}`, `step=${from.step}`, ...(from.present ? ['present=1'] : [])] : []),
   ].join('&');
   return `#station/${id}${query ? `?${query}` : ''}`;

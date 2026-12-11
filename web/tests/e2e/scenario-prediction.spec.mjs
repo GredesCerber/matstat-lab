@@ -38,6 +38,43 @@ test('answering the prediction and running stores the answer and shows it next t
   const review = dock.getByRole('region', { name: 'Prediction and result' });
   await expect(review).toContainText('Your prediction: Both within about 0.2 of 1');
   await expect(review).toContainText('What happened: With seed 4 the sample mean is 1.46');
+  // The answer is stored with the run: after a reload the question is back, answered, with its result.
+  await expect(page).toHaveURL(/prediction=1/);
+  await page.reload();
+  await expect(dockOf(page).getByRole('region', { name: 'Prediction and result' })).toContainText('Your prediction: Both within about 0.2 of 1');
+  await expect(dockOf(page).getByTestId('scenario-card')).toContainText('How far can the sample mean and variance be from the law?');
+});
+
+test('the run is held until the prediction is answered: play does not run the kernel', async ({ page }) => {
+  await page.goto('/#station/distribution');
+  const dock = dockOf(page);
+  await pickScenario(dock, 'A small sample lies');
+  const question = dock.getByRole('group', { name: 'How close will the sample mean and variance be to 1?' });
+  await expect(question).toBeVisible();
+  await expect(dock.locator('.autoplay-status')).toContainText('Waiting for the prediction');
+  // Play would start the ticker and move the seed on; while the prediction is open neither happens.
+  await dock.getByRole('button', { name: 'Play the experiment', exact: true }).click();
+  await page.waitForTimeout(1500);
+  await expect(page).toHaveURL(/seed=4/);
+  await expect(dock.getByRole('table', { name: 'Readouts' })).toHaveCount(0);
+  await expect(dock.locator('.autoplay-status')).toContainText('Waiting for the prediction');
+  await question.getByRole('radio', { name: 'Both within about 0.2 of 1' }).check();
+  await dock.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(dock.getByRole('table', { name: 'Readouts' })).toBeVisible();
+});
+
+test('editing a parameter by hand ends the preset run: its card and review go', async ({ page }) => {
+  await page.goto('/#station/distribution');
+  const dock = dockOf(page);
+  await pickScenario(dock, 'A small sample lies');
+  await dock.getByRole('group', { name: 'How close will the sample mean and variance be to 1?' }).getByRole('radio', { name: 'Both within about 0.2 of 1' }).check();
+  await dock.getByRole('button', { name: 'Run', exact: true }).click();
+  await expect(dock.getByRole('region', { name: 'Prediction and result' })).toBeVisible();
+  await dock.locator('#p-n').fill('30');
+  await dock.locator('#p-n').press('Enter');
+  await expect(dock.getByTestId('scenario-card')).toHaveCount(0);
+  await expect(dock.getByRole('region', { name: 'Prediction and result' })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/scenario=|prediction=/);
 });
 
 test('skipping the prediction starts the run and the result says no prediction was made', async ({ page }) => {

@@ -7,3 +7,20 @@ export function scenarioSettings(s) {
   if (s.R !== null) params.R = s.R;
   return { params, seed: s.seed };
 }
+
+/** The scenario with this id, or null. */
+export function findScenario(scenarios, id) {
+  return id ? scenarios.find((s) => s.id === id) ?? null : null;
+}
+
+/**
+ * The prediction step as the address says it (#265): `skip` skipped it, an option's index answered it, and a scenario
+ * with a question and no answer yet is still open, holding the run back. Null when the scenario has no question.
+ */
+export function restorePrediction(s, answer) {
+  if (!s?.prediction) return null;
+  if (answer === 'skip') return { state: 'skipped' };
+  const index = answer == null ? NaN : Number(answer);
+  if (Number.isInteger(index) && index >= 0 && index < s.prediction.answers.length) return { state: 'answered', index };
+  return { state: 'open' };
+}

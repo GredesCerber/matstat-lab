@@ -30,7 +30,7 @@ import { TextField } from './text-field';
 import { SnapshotStrip, type SnapView } from './snapshots';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
-import { scenarioSettings } from './scenario-math.mjs';
+import { findScenario, restorePrediction, scenarioSettings } from './scenario-math.mjs';
 import presetFiles from '../content/scenarios/distribution.json';
 import presetRu from '../content/i18n/ru/scenarios/distribution.json';
 
@@ -173,6 +173,7 @@ export function KernelStation({
   params,
   texts = NO_TEXTS,
   snaps = NO_SNAPS,
+  scenario = null, prediction = null,
   onState, carried, onCarry,
 }: {
   station: KernelStationInfo;
@@ -182,13 +183,15 @@ export function KernelStation({
   params: Record<string, number>;
   texts?: Record<string, string>;
   snaps?: string[];
-  onState: (seed: number, params: Record<string, number>, texts: Record<string, string>, snaps: string[]) => void;
+  scenario?: string | null;
+  prediction?: string | null;
+  onState: (seed: number, params: Record<string, number>, texts: Record<string, string>, snaps: string[], preset: PresetRoute) => void;
 }) {
   const load = useKernel(station.kernel);
   if (load.state === 'missing') return <PendingStation station={station} />;
   if (load.state === 'loading') return <p className="station-status" role="status">{t(`Loading the ${station.name} kernel…`, `Загрузка ядра станции «${station.name}»…`)}</p>;
   if (load.state === 'error') return <p className="station-status" role="alert">{t('The kernel failed to load: ', 'Ядро не загрузилось: ')}{load.message}</p>;
-  return <ReadyStation station={station} kernel={load.kernel} seed={seed} params={params} texts={texts} snaps={snaps} onState={onState} carried={carried} onCarry={onCarry} />;
+  return <ReadyStation station={station} kernel={load.kernel} seed={seed} params={params} texts={texts} snaps={snaps} scenario={scenario} prediction={prediction} onState={onState} carried={carried} onCarry={onCarry} />;
 }
 
 /** Parameters as a stable string, to tell a new experiment from a new draw of the same one. */
@@ -216,6 +219,9 @@ const localPreset = (s: Preset, english: boolean): Preset => {
 };
 /** The prediction step: `open` holds the run back until the student answers or skips (#265). */
 type PredictionState = { state: 'open' } | { state: 'answered'; index: number } | { state: 'skipped' };
+/** The scenario and its answer as the address keeps them (`scenario=`, `prediction=`). */
+type PresetRoute = { scenario: string | null; prediction: string | null };
+const presetFor = (stationId: string, id: string | null): Preset | null => findScenario(PRESETS[stationId] ?? [], id);
 
 /** The prediction step (#265): one answer, or skip; the run waits for it. */
 function PredictionForm({ question, answers, onRun, onSkip }: { question: string; answers: string[]; onRun: (index: number) => void; onSkip: () => void }) {
@@ -238,10 +244,11 @@ function PredictionForm({ question, answers, onRun, onSkip }: { question: string
 
 type Draw = { draw: number; seed: number; result: KernelResult };
 
-function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, onState, carried, onCarry }: {
+function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, scenario: scenarioProp, prediction: predictionProp, onState, carried, onCarry }: {
   carried: Descriptor | null; onCarry: (d: Descriptor) => void;
   station: KernelStationInfo; kernel: Kernel; seed: number; params: Record<string, number>; texts: Record<string, string>; snaps: string[];
-  onState: (seed: number, params: Record<string, number>, texts: Record<string, string>, snaps: string[]) => void;
+  scenario: string | null; prediction: string | null;
+  onState: (seed: number, params: Record<string, number>, texts: Record<string, string>, snaps: string[], preset: PresetRoute) => void;
 }) {
   const lang = useLang();
   const declared = kernel.stations?.[station.id]?.params ?? kernel.meta.params;
@@ -295,11 +302,18 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const [reach, setReach] = useState(1);
   useEffect(() => setReach((r) => (draws === 0 ? 1 : Math.max(r, draws + 1))), [draws]);
 
-  // Preset scenarios (#265): a pick sets the run and holds it back while a prediction is open.
+  // Preset scenarios (#265): a pick sets the parameters, n, R and seed; the kernel does not run until the prediction
+  // is answered or skipped. The scenario and its answer are kept in the address, so a reload restores them.
   const presets = PRESETS[station.id];
   const english = lang === 'en';
-  const [preset, setPreset] = useState<Preset | null>(null);
-  const [prediction, setPrediction] = useState<PredictionState | null>(null);
+  const [preset, setPreset] = useState<Preset | null>(() => presetFor(station.id, scenarioProp));
+  const [prediction, setPrediction] = useState<PredictionState | null>(() => restorePrediction(presetFor(station.id, scenarioProp), predictionProp));
+  // A link opened from outside (or a back step) sets the scenario and its answer, as it sets the parameters.
+  useEffect(() => {
+    const s = presetFor(station.id, scenarioProp);
+    setPreset(s);
+    setPrediction(restorePrediction(s, predictionProp));
+  }, [station.id, scenarioProp, predictionProp]);
   const pickPreset = (s: Preset) => {
     const { params: p, seed: sd } = scenarioSettings(s);
     setPreset(s);
@@ -311,12 +325,24 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     setPlaying(false);
     setPrediction(s.prediction ? { state: 'open' } : null);
   };
+  // The preset's review describes its run: once a parameter is edited by hand, that run is no longer shown, so the
+  // scenario and its answer are dropped (#265). Autoplay draws change the seed only and keep the scenario.
+  const presetSettings = preset ? scenarioSettings(preset).params : null;
+  const matchesPreset = !presetSettings || Object.entries(presetSettings).every(([k, v]) => params[k] === v);
+  useEffect(() => {
+    if (matchesPreset) return;
+    setPreset(null);
+    setPrediction(null);
+  }, [matchesPreset]);
+  /** The prediction holds the run back: no kernel job and no autoplay tick until the student answers or skips. */
+  const holding = prediction?.state === 'open';
   const shownPreset = preset && localPreset(preset, english);
 
-  const job = useMemo<Job>(() => {
+  const job = useMemo<Job | null>(() => {
+    if (holding) return null;
     const p = growing && size ? { ...params, [size.key]: grownSize(size, params[size.key], grow) } : params;
     return { params: p, seed, tag: growing ? 'grow' : 'draw', texts };
-  }, [params, seed, grow, growing, size, texts]);
+  }, [params, seed, grow, growing, size, texts, holding]);
   const { outcome, done } = useKernelRunner(station.kernel, station.id, kernel, job);
 
   const result = useMemo<KernelResult | { error: string } | null>(() => {
@@ -335,10 +361,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   // The URL always reproduces what is on screen (replaceState: no history entry per draw).
   const sync = useRef(onState);
   sync.current = onState;
+  const scenarioId = preset?.id ?? null;
+  const answerKey = prediction?.state === 'answered' ? String(prediction.index) : prediction?.state === 'skipped' ? 'skip' : null;
   useEffect(() => {
-    const t = window.setTimeout(() => sync.current(seed, params, texts, snaps.map(encodeSnap)), playing ? 900 : 250);
+    const t = window.setTimeout(() => sync.current(seed, params, texts, snaps.map(encodeSnap), { scenario: scenarioId, prediction: answerKey }), playing ? 900 : 250);
     return () => clearTimeout(t);
-  }, [seed, params, texts, snaps, playing]);
+  }, [seed, params, texts, snaps, playing, scenarioId, answerKey]);
 
   const advance = useCallback(() => {
     if (growing && size) setGrow((k) => growFrom(size, params[size.key], k + 1));
@@ -348,27 +376,30 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     }
   }, [growing, size, params]);
   const step = useCallback(() => {
+    if (holding) return;
     setPlaying(false);
     setGrow(GROWTH.length);
     setSeed((s) => (s + 1) >>> 0);
     setDraws((d) => d + 1);
-  }, [setPlaying]);
+  }, [setPlaying, holding]);
   const restart = useCallback(() => {
+    if (holding) return;
     setSeed((s) => (s + 1) >>> 0);
     setDraws(0);
     setGrow(size ? growFrom(size, params[size.key], 0) : GROWTH.length);
     setPlaying(true);
-  }, [size, params, setPlaying]);
+  }, [size, params, setPlaying, holding]);
   /** Jump to draw d of this experiment: the same seed a fresh run would use there, already grown. */
   const goTo = useCallback((d: number) => {
+    if (holding) return;
     const target = Math.max(1, Math.floor(d));
     setPlaying(false);
     setGrow(GROWTH.length);
     setSeed(seedAtDraw(origin, target));
     setDraws(target - 1);
-  }, [origin, setPlaying]);
+  }, [origin, setPlaying, holding]);
   useAutoplayKeys(() => setPlaying((p) => !p), step, (d) => { if (!playing) goTo(draws + 1 + d); }, () => takeSnap.current());
-  useTicker(playing && done && !failed, tickDelay(speed, outcome?.ms ?? 0, growing), job, advance);
+  useTicker(playing && done && !failed && !holding, tickDelay(speed, outcome?.ms ?? 0, growing), job, advance);
 
   // History of draws of this exact experiment: the trace of one readout and the 3D ridge.
   const expKey = keyOf(declared, params, texts);
@@ -453,8 +484,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const chartSeries = useMemo(() => (liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), [liveSeries, ghosts]);
 
   const sizeName = size ? mathToPlain(kernelText(station.kernel, size.label)).replace(/\s*\(.*\)$/, '') : '';
-  const status = failed ? t('Stopped: the kernel rejected these parameters', 'Остановлено: ядро отклонило эти параметры')
-    : growing && size ? t(`Growing the sample · ${sizeName} ${fmtInt(job.params[size.key])} of ${fmtInt(params[size.key])}`, `Выборка растёт · ${sizeName} ${fmtInt(job.params[size.key])} из ${fmtInt(params[size.key])}`)
+  const status = holding ? t('Waiting for the prediction', 'Ждём прогноз')
+    : failed ? t('Stopped: the kernel rejected these parameters', 'Остановлено: ядро отклонило эти параметры')
+    : growing && size && job ? t(`Growing the sample · ${sizeName} ${fmtInt(job.params[size.key])} of ${fmtInt(params[size.key])}`, `Выборка растёт · ${sizeName} ${fmtInt(job.params[size.key])} из ${fmtInt(params[size.key])}`)
     : t(`${playing ? 'Live' : 'Stopped'} · draw ${draws + 1} · seed ${seed}`, `${playing ? 'Идёт' : 'Остановлено'} · прогон ${draws + 1} · зерно ${seed}`);
 
   // every kernel station uses the instrument layout: results first, model controls in the rail, tools folded
@@ -551,7 +583,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   );
   return (
     <div className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
-      {station.id === 'sample' && <button data-testid="carry-sample" disabled={!outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
+      {station.id === 'sample' && <button data-testid="carry-sample" disabled={holding || !outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
       {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
