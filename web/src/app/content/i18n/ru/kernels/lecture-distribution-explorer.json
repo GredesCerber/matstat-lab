@@ -19,6 +19,8 @@
  "below $[[1]]$ in 99.9% of samples": "меньше $[[1]]$ в 99,9% выборок",
  "$\\lambda_{0.999}/\\sqrt{n}$, $n = [[1]]$": "$\\lambda_{0.999}/\\sqrt{n}$, $n = [[1]]$",
  "for a discrete law the distance is smaller still": "для дискретного закона расстояние ещё меньше",
+ "reached at $x = [[1]]$; for a discrete law the distance is smaller still": "достигается при $x = [[1]]$; для дискретного закона расстояние ещё меньше",
+ "reached at $x = [[1]]$; $\\lambda_{0.999}/\\sqrt{n}$, $n = [[2]]$": "достигается при $x = [[1]]$; $\\lambda_{0.999}/\\sqrt{n}$, $n = [[2]]$",
  "Smallest and largest values": "Наименьшее и наибольшее значения",
  "histogram, $k = [[1]]$ intervals": "гистограмма, интервалов: $k = [[1]]$",
  "density $f(x)$ of the [[1]]": "плотность $f(x)$: [[1]]",

@@ -103,17 +103,27 @@ export function lawFor(q) {
   }
 }
 
-/** sup |Fₙ(x) − F(x)|, with F(x−) on the lower side (it equals F(x) for a continuous law). */
-export function kolmogorovDistance(sorted, F) {
+/**
+ * sup |Fₙ(x) − F(x)|, with F(x−) on the lower side (it equals F(x) for a continuous law), and the point `at` where it
+ * is reached: `limit` is 'right' when the gap is at F(at) itself, 'left' when it is just before the jump at `at`.
+ */
+export function kolmogorovArgmax(sorted, F) {
   const n = sorted.length, left = F.left ?? F;
-  let d = 0;
+  let d = 0, at = n ? sorted[0] : NaN, limit = 'right';
   for (let i = 0; i < n; i++) {
     if (i + 1 < n && sorted[i + 1] === sorted[i]) continue;
     let first = i;
     while (first > 0 && sorted[first - 1] === sorted[i]) first--;
-    d = Math.max(d, (i + 1) / n - F(sorted[i]), left(sorted[i]) - first / n);
+    const up = (i + 1) / n - F(sorted[i]), down = left(sorted[i]) - first / n;
+    if (up > d) { d = up; at = sorted[i]; limit = 'right'; }
+    if (down > d) { d = down; at = sorted[i]; limit = 'left'; }
   }
-  return d;
+  return { d, at, limit };
+}
+
+/** sup |Fₙ(x) − F(x)|, see kolmogorovArgmax. */
+export function kolmogorovDistance(sorted, F) {
+  return kolmogorovArgmax(sorted, F).d;
 }
 
 /** L10's rule of thumb for the number of intervals. */
@@ -130,7 +140,7 @@ function run1(q, seed) {
   let ss = 0;
   for (const v of x) ss += (v - mean) ** 2;
   const s2 = n > 1 ? ss / (n - 1) : NaN;
-  const D = kolmogorovDistance(sorted, L.cdf);
+  const { d: D, at: Dat } = kolmogorovArgmax(sorted, L.cdf);
   const band = kolmogorovQuantile(0.999) / Math.sqrt(n);
   const series = [], linked = [];
   let lo, hi, k = null;
@@ -170,6 +180,9 @@ function run1(q, seed) {
       ecdfSeries(sorted),
     );
   }
+  // The marker of D on the ECDF chart: a vertical rule at the point where the sup is reached (a jump of Fₙ or F).
+  // Unlabelled on purpose: a legend entry would add a line under the chart and push the readouts down the screen.
+  linked.push({ id: 'ks', kind: 'rule', tone: 'accent', x: [r6(Dat)], y: [0] });
   const sd = Math.sqrt(L.variance);
   return {
     readouts: [
@@ -177,7 +190,8 @@ function run1(q, seed) {
       { key: 'var', label: 'Sample variance $s^2$ against $DX$', observed: r6(s2), theory: r6(L.variance), convention: 'divisor $n - 1$: unbiased' },
       { key: 'sd', label: 'Standard deviation $s$ against $\\sigma = \\sqrt{DX}$', observed: r6(Math.sqrt(s2)), theory: r6(sd) },
       { key: 'ks', label: 'Kolmogorov distance $D_n = \\sup_x |F_n(x) - F(x)|$', observed: r6(D), theory: `below $${d4(band)}$ in 99.9% of samples`,
-        convention: L.kind === 'discrete' ? 'for a discrete law the distance is smaller still' : `$\\lambda_{0.999}/\\sqrt{n}$, $n = ${n}$` },
+        convention: L.kind === 'discrete' ? `reached at $x = ${d4(Dat)}$; for a discrete law the distance is smaller still`
+          : `reached at $x = ${d4(Dat)}$; $\\lambda_{0.999}/\\sqrt{n}$, $n = ${n}$` },
       { key: 'range', label: 'Smallest and largest values', observed: `${d4(sorted[0])} … ${d4(sorted[n - 1])}`, theory: null },
     ],
     series,
