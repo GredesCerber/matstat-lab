@@ -39,8 +39,8 @@ for (const width of [390, 1280]) {
 test('a failed archival image and an unlisted scientist keep the existing fallback', async ({ page }) => {
   await page.route('**/portraits/bernoulli-jacob.webp', (route) => route.fulfill({ status: 404 }));
   await page.route('**/portraits/bernoulli-jacob.txt', (route) => route.fulfill({ status: 404 }));
-  await page.route('**/portraits/bayes.txt', (route) => route.fulfill({ status: 404 }));
-  for (const [step, slug, name] of [examples[0], ['2/6', 'bayes', 'Bayes']]) {
+  await page.route('**/portraits/kerrich.txt', (route) => route.fulfill({ status: 404 }));
+  for (const [step, slug, name] of [examples[0], ['1/15', 'kerrich', 'Kerrich']]) {
     await page.goto(`/#lecture/${step}`);
     const card = page.locator(`.portrait[data-slug="${slug}"]`);
     await expect(card.locator('.portrait-placeholder')).toBeVisible();

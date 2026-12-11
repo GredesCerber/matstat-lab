@@ -1,98 +1,91 @@
-import { useEffect, useState } from 'react';
-import { useStationReducedMotion } from '../motion-preference';
-import { fitPortrait, PORTRAIT, portraitScale, revealFrames, revealPortrait, type Scientist } from './script';
+import { useEffect, useRef, useState } from 'react';
+import { Maximize2 } from 'lucide-react';
+import { PORTRAIT, type Scientist } from './script';
 import roster from '../content/lectures/scientists.json';
 import { MathText } from '../math';
 import { scientistText, t } from '../i18n';
+import { PortraitViewer } from './portrait-viewer';
 import './lectures.css';
 
 const scientists = (roster as { scientists: Scientist[] }).scientists;
 export const findScientist = (slug: string) => scientists.find((s) => s.slug === slug);
+export const portraitUrl = (file: string) => `${import.meta.env.BASE_URL}portraits/${file}`;
 
-const portraitCache = new Map<string, Promise<string | null>>();
-function loadPortrait(slug: string) {
-  let p = portraitCache.get(slug);
-  if (!p) {
-    p = fetch(`${import.meta.env.BASE_URL}portraits/${slug}.txt`, { cache: 'no-cache' })
-      .then((r) => (r.ok ? r.text() : null))
-      .then(fitPortrait)
-      .catch(() => {
-        portraitCache.delete(slug); // a network error is retried on the next visit
-        return null;
-      });
-    portraitCache.set(slug, p);
-  }
-  return p;
-}
-
-/** The owner's ASCII portrait in a fixed slot, or a labelled placeholder while the file is empty or missing. */
+/**
+ * An archival likeness in a fixed slot: a button that opens the enlarged viewer. People without a verified,
+ * reusable image get a named placeholder; nothing is generated and no text art is fetched.
+ */
 export function Portrait({ slug }: { slug: string }) {
   const person = findScientist(slug);
-  const [art, setArt] = useState<string | null | undefined>(undefined);
   const [failedImage, setFailedImage] = useState<string | null>(null);
+  const [readySlug, setReadySlug] = useState<string | null>(null);
+  const [viewing, setViewing] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const opened = useRef(false);
+  // Once the viewer has left the DOM (the page is inert until then), focus returns to the portrait that opened it.
   useEffect(() => {
-    let live = true;
-    loadPortrait(slug).then((a) => live && setArt(a));
-    return () => {
-      live = false;
-    };
-  }, [slug]);
+    if (viewing) opened.current = true;
+    else if (opened.current) {
+      opened.current = false;
+      trigger.current?.focus({ preventScroll: true });
+    }
+  }, [viewing]);
   const name = person ? scientistText(slug, 'name', person.name) : slug;
+  const image = person?.portrait && failedImage !== slug ? person.portrait : null;
+  const src = image ? portraitUrl(image.file) : '';
   return (
-    <figure className="portrait" data-slug={slug} data-state={person?.portrait && failedImage !== slug ? 'image' : art ? 'art' : 'placeholder'} style={{ ['--cols' as string]: PORTRAIT.columns, ['--lines' as string]: PORTRAIT.lines }}>
-      {person?.portrait && failedImage !== slug ? (
-        <div className="portrait-art portrait-image-slot"><img className="portrait-image" src={`${import.meta.env.BASE_URL}portraits/${person.portrait.file}`} alt={t(`Portrait of ${name}`, `Портрет: ${name}`)} onError={() => setFailedImage(slug)} /></div>
-      ) : art ? (
-        <PortraitArt art={art} name={name} />
+    <figure className="portrait" data-slug={slug} data-state={image ? 'image' : 'placeholder'} style={{ ['--cols' as string]: PORTRAIT.columns, ['--lines' as string]: PORTRAIT.lines }}>
+      {image ? (
+        <button
+          ref={trigger}
+          type="button"
+          className="portrait-art portrait-image-slot portrait-trigger"
+          data-ready={readySlug === slug}
+          aria-haspopup="dialog"
+          aria-label={t(`View portrait: ${name}`, `Открыть портрет: ${name}`)}
+          onClick={() => setViewing(true)}
+        >
+          <img
+            key={slug}
+            className="portrait-image"
+            src={src}
+            width={480}
+            height={600}
+            alt=""
+            ref={(el) => { if (el?.complete && el.naturalWidth) setReadySlug(slug); }}
+            onLoad={() => setReadySlug(slug)}
+            onError={() => { setViewing(false); setFailedImage(slug); }}
+          />
+          <span className="portrait-slice portrait-slice--a" aria-hidden="true" style={{ backgroundImage: `url(${src})` }} />
+          <span className="portrait-slice portrait-slice--b" aria-hidden="true" style={{ backgroundImage: `url(${src})` }} />
+          <span className="portrait-zoom-hint" aria-hidden="true"><Maximize2 size={10} /></span>
+        </button>
       ) : (
         <div className="portrait-art portrait-placeholder" aria-hidden="true">
           <span>{initials(name)}</span>
-          <small>{t('portrait', 'портрет')} · {slug}.txt</small>
+          <small>{t('portrait', 'портрет')}</small>
         </div>
       )}
       <figcaption>
         <b>{name}</b> {person && <span className="portrait-years">{person.years}</span>}
         {person && <span className="portrait-line"><MathText text={scientistText(slug, 'contribution', person.contribution)} /></span>}
-        {person?.portrait && failedImage !== slug && <PortraitAttribution person={person} />}
+        {image && person && <PortraitAttribution person={person} />}
       </figcaption>
+      {viewing && person && image && (
+        <PortraitViewer
+          person={person}
+          src={src}
+          onClose={() => setViewing(false)}
+        />
+      )}
     </figure>
   );
 }
 export function PortraitAttribution({ person }: { person: Scientist }) {
   const portrait = person.portrait;
   if (!portrait) return null;
-  return <span className="portrait-attribution" translate="no">{portrait.author}, {portrait.date} · <a href={portrait.source} target="_blank" rel="noreferrer">Wikimedia Commons</a> · {portrait.licenseUrl ? <a href={portrait.licenseUrl} target="_blank" rel="noreferrer">{portrait.license}</a> : portrait.license}{portrait.changes && <> · {portrait.changes}</>}</span>;
+  return <span className="portrait-attribution" translate="no">{portrait.author}, {portrait.date} · <a href={portrait.source} target="_blank" rel="noreferrer">{portrait.sourceLabel ?? 'Wikimedia Commons'}</a> · {portrait.licenseUrl ? <a href={portrait.licenseUrl} target="_blank" rel="noreferrer">{portrait.license}</a> : portrait.license}{portrait.changes && <> · {portrait.changes}</>}</span>;
 }
-/**
- * The art types itself in with a short diagonal sweep (about 0.8 s), then stays. Art larger than the slot is
- * scaled down as a whole, so no line ever wraps. Reduced motion shows it at once.
- */
-function PortraitArt({ art, name }: { art: string; name: string }) {
-  const reduced = useStationReducedMotion();
-  const frames = revealFrames(art);
-  const [k, setK] = useState(() => (reduced ? frames : 0));
-  useEffect(() => {
-    if (reduced) return setK(frames);
-    setK(0);
-    const t0 = performance.now(), duration = 800;
-    let raf = 0;
-    const tick = (now: number) => {
-      const next = Math.ceil((frames * (now - t0)) / duration);
-      setK(next);
-      if (next < frames) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [art, frames, reduced]);
-  const { scale } = portraitScale(art);
-  const typing = k < frames;
-  return (
-    <pre className="portrait-art" role="img" aria-label={t(`ASCII portrait of ${name}`, `ASCII-портрет: ${name}`)} data-typing={typing || undefined}>
-      <span className="portrait-text" style={{ ['--fit' as string]: scale }}>{typing ? revealPortrait(art, k) : art}</span>
-    </pre>
-  );
-}
-
 const initials = (name: string) =>
   name
     .replace(/\(.*?\)/g, '')

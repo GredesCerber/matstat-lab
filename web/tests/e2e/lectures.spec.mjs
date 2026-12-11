@@ -145,15 +145,20 @@ test('presenter mode enlarges type, reduces the scene chrome and keeps the count
   await expect(page.getByRole('navigation', { name: 'Lecture orbits' })).toBeVisible();
 });
 
-test('a portrait file renders in the fixed slot; an empty or missing file shows a labelled placeholder', async ({ page }) => {
-  const art = ' .---.\n( o o )\n |   |\n';
-  await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: art }));
-  await page.goto('/#lecture/2/6');
-  const bayes = page.locator('.portrait[data-slug="bayes"]');
-  await expect(bayes.getByRole('img', { name: 'ASCII portrait of Thomas Bayes' })).toHaveText(art.trimEnd());
-  await expect(bayes).toContainText('1701–1761');
+test('an archival portrait and the named placeholder share one fixed slot; text art is never fetched or shown', async ({ page }) => {
+  const textRequests = [];
+  page.on('request', (r) => { if (/\/portraits\/.*\.txt/.test(r.url())) textRequests.push(r.url()); });
+  await page.route('**/portraits/*.txt', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: 'FAKE ASCII' }));
+  await page.goto('/#lecture/1/15');
+  // No verified likeness of Kerrich: a named placeholder, even when a text file exists.
+  const kerrich = page.locator('.portrait[data-slug="kerrich"]');
+  await expect(kerrich).toHaveAttribute('data-state', 'placeholder');
+  await expect(kerrich).toContainText('John Kerrich');
+  await expect(kerrich).toContainText('1903–1985');
+  await expect(kerrich.locator('pre')).toHaveCount(0);
+  const filled = await kerrich.locator('.portrait-art').boundingBox();
 
-  // With the archival image unavailable and an empty ASCII file, show the named placeholder.
+  // A portrait whose image fails to load falls back to the same named placeholder, in the same slot.
   await page.route('**/portraits/de-moivre.webp', (r) => r.fulfill({ status: 404 }));
   await page.goto('/#lecture/3/6');
   const moivre = page.locator('.portrait[data-slug="de-moivre"]');
@@ -162,21 +167,9 @@ test('a portrait file renders in the fixed slot; an empty or missing file shows 
   await expect(moivre).toContainText('1667–1754');
   await expect(moivre).toContainText('Normal approximation to the binomial law.');
   const slot = await moivre.locator('.portrait-art').boundingBox();
-  await page.goto('/#lecture/2/6');
-  const filled = await page.locator('.portrait[data-slug="bayes"] .portrait-art').boundingBox();
   expect(Math.round(filled.width)).toBe(Math.round(slot.width));
   expect(Math.round(filled.height)).toBe(Math.round(slot.height));
-
-  // A missing file (404, or the dev server's HTML fallback page) is a placeholder too.
-  await page.unroute('**/portraits/bayes.txt');
-  await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 404, body: 'Not found' }));
-  await page.route('**/portraits/laplace.webp', (r) => r.fulfill({ status: 404 }));
-  await page.route('**/portraits/laplace.txt', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><html><body></body></html>' }));
-  await page.goto('/?fresh=1#lecture/2/6'); // a full load: the portrait cache lives in the page
-  await expect(page.locator('.portrait[data-slug="bayes"]')).toHaveAttribute('data-state', 'placeholder');
-  await expect(page.locator('.portrait[data-slug="bayes"]')).toContainText('Thomas Bayes');
-  await page.goto('/#lecture/3/7');
-  await expect(page.locator('.portrait[data-slug="laplace"]')).toHaveAttribute('data-state', 'placeholder');
+  expect(textRequests).toEqual([]);
 });
 
 test('lectures load no network fonts or other external resources', async ({ page }) => {
@@ -192,28 +185,3 @@ test('lectures load no network fonts or other external resources', async ({ page
   expect(external).toEqual([]);
 });
 
-test('#98: a portrait types itself in, and art larger than the slot is scaled down without wrapping', async ({ page }) => {
-  const wide = Array.from({ length: 30 }, (_, i) => String(i % 10).repeat(70)).join('\n');
-  await page.route('**/portraits/bayes.txt', (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: wide }));
-  await page.emulateMedia({ reducedMotion: 'no-preference' }); // the file's beforeEach reduces motion
-  await page.goto('/#lecture/2/6');
-  const art = page.locator('.portrait[data-slug="bayes"] pre.portrait-art');
-  // It types in over a few frames, then settles on the art itself.
-  await expect(art).toHaveAttribute('data-typing', 'true');
-  await expect(art).not.toHaveAttribute('data-typing', 'true');
-  await expect(art).toHaveText(wide);
-  const fit = await art.evaluate((pre) => {
-    const text = pre.querySelector('.portrait-text');
-    const a = pre.getBoundingClientRect(), t = text.getBoundingClientRect();
-    const lineHeight = parseFloat(getComputedStyle(text).lineHeight);
-    return { inside: t.width <= a.width + 0.5 && t.height <= a.height + 0.5, lines: Math.round(t.height / lineHeight) };
-  });
-  expect(fit.inside).toBe(true);
-  expect(fit.lines).toBe(30); // 30 source lines, 30 rendered lines: nothing wrapped
-
-  // Reduced motion: the art is there at once.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/?again=1#lecture/2/6');
-  await expect(page.locator('.portrait[data-slug="bayes"] pre.portrait-art')).toHaveText(wide);
-  await expect(page.locator('.portrait[data-slug="bayes"] pre.portrait-art')).not.toHaveAttribute('data-typing', 'true');
-});

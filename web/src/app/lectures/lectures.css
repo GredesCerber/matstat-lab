@@ -510,3 +510,179 @@ html[data-present] .portrait figcaption {
   text-decoration: none;
   border-bottom: 1px solid currentColor;
 }
+
+/* Archival portrait: the slot is a button; one short signal reveal, then a still image. */
+.portrait .portrait-trigger {
+  display: block;
+  position: relative;
+  padding: 0;
+  border: 1px solid #333;
+  background: none;
+  cursor: zoom-in;
+  font: var(--cell) / 1.15 var(--mono);
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.portrait-trigger:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+.portrait-trigger .portrait-image {
+  opacity: 0;
+}
+.portrait-trigger[data-ready="true"] .portrait-image {
+  opacity: 1;
+  animation: portrait-signal-in 260ms steps(1, end) 1;
+}
+.portrait-slice {
+  position: absolute;
+  inset: 0;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: grayscale(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.portrait-trigger[data-ready="true"] .portrait-slice {
+  animation: portrait-signal-slice 260ms steps(1, end) 1;
+}
+.portrait-slice--a { clip-path: inset(18% 0 66% 0); }
+.portrait-slice--b { clip-path: inset(58% 0 28% 0); animation-delay: 40ms; }
+@keyframes portrait-signal-in {
+  0%, 30% { opacity: 0.35; }
+  100% { opacity: 1; }
+}
+@keyframes portrait-signal-slice {
+  0% { opacity: 0.9; transform: translateX(-5%); }
+  35% { opacity: 0.9; transform: translateX(4%); }
+  65% { opacity: 0.6; transform: translateX(-2%); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+.portrait-zoom-hint {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  color: var(--ink);
+  background: rgb(8 8 8 / 0.7);
+  opacity: 0.7;
+  transition: opacity 150ms;
+  pointer-events: none;
+}
+.portrait-trigger:hover .portrait-zoom-hint,
+.portrait-trigger:focus-visible .portrait-zoom-hint { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .portrait-trigger[data-ready="true"] .portrait-image,
+  .portrait-trigger[data-ready="true"] .portrait-slice { animation: none; }
+  .portrait-zoom-hint { transition: none; }
+}
+
+/* Viewer */
+dialog.portrait-viewer {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+dialog.portrait-viewer[open] {
+  display: grid;
+  place-items: center;
+}
+dialog.portrait-viewer::backdrop {
+  background: rgb(8 8 8 / 0.82);
+  opacity: 0;
+  transition: opacity 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.portrait-viewer[data-phase="open"]::backdrop { opacity: 1; }
+dialog.portrait-viewer[data-phase="closing"]::backdrop { opacity: 0; transition-duration: 180ms; }
+.portrait-viewer-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(880px, 100%);
+  max-height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--signal);
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition: opacity 240ms cubic-bezier(0.2, 0.8, 0.2, 1), transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+dialog.portrait-viewer[data-phase="open"] .portrait-viewer-panel { opacity: 1; transform: none; }
+dialog.portrait-viewer[data-phase="closing"] .portrait-viewer-panel {
+  opacity: 0;
+  transform: translateY(4px) scale(0.985);
+  transition-duration: 180ms;
+}
+dialog.portrait-viewer[data-motion="reduced"]::backdrop,
+dialog.portrait-viewer[data-motion="reduced"] .portrait-viewer-panel { transition: none; transform: none; }
+.portrait-viewer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.portrait-viewer-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
+.portrait-viewer-title h2 { margin: 0; font: 600 18px/1.2 var(--sans); }
+.portrait-viewer-years { color: var(--grey); font: 12px var(--mono); }
+.portrait-viewer-tools { display: flex; gap: 6px; flex: none; }
+.portrait-viewer-tools button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+.portrait-viewer-tools button[aria-pressed="true"] { border-color: var(--signal); color: var(--signal); }
+.portrait-viewer-tools button:hover { border-color: var(--grey); }
+.portrait-viewer-tools button:focus-visible,
+.portrait-viewer-stage:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.portrait-viewer-stage {
+  display: grid;
+  place-content: center;
+  height: min(58dvh, 680px);
+  min-height: 160px;
+  overflow: auto;
+  background: var(--black);
+  overscroll-behavior: contain;
+}
+.portrait-viewer-stage[data-zoomed="true"] { place-content: start; }
+.portrait-viewer-image {
+  display: block;
+  height: min(58dvh, 680px);
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: grayscale(100%);
+  transform-origin: 0 0;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+}
+.portrait-viewer-stage[data-zoomed="true"] .portrait-viewer-image { transform: scale(2); }
+dialog.portrait-viewer[data-motion="reduced"] .portrait-viewer-image { transition: none; }
+.portrait-viewer-caption {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 12px;
+  font: 13px/1.5 var(--sans);
+}
+.portrait-viewer-caption p { margin: 0 0 6px; }
+.portrait-viewer-kind { color: var(--signal); font: 11px var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.portrait-viewer-more { color: #cfcfcf; }
+.portrait-viewer-caption .portrait-attribution { margin-top: 4px; }
+.portrait-viewer-note { color: var(--signal); }
