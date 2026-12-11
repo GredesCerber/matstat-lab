@@ -55,16 +55,16 @@ The interactive lectures use ten live figures (`web/src/app/lectures/figures/spe
 
 | Figure | Mechanism shown | Outcome in the model | Station it expands into |
 | --- | --- | --- | --- |
-| `clt-factory` | Sums of draws stacking into a normal shape | Each draw adds to one sum; the histogram collects the sums | [`clt`](http://127.0.0.1:4175/#station/clt) |
+| `clt-factory` | Sums of draws stacking into a normal shape | Each draw adds to one sum; the histogram collects the standardised sums | [`clt`](http://127.0.0.1:4175/#station/clt) |
 | `ci-wall` | Repeated intervals around a fixed truth | Each interval either covers μ or misses it | [`confidence`](http://127.0.0.1:4175/#station/confidence) |
 | `estimate-cloud` | Repeated samples giving a cloud of estimates | Each sample yields one estimate, placed as a point | [`estimation`](http://127.0.0.1:4175/#station/estimation) |
-| `lln-corridor` | Running means entering and leaving a corridor | Each path is one running mean; the readout is the share outside the corridor | [`lln`](http://127.0.0.1:4175/#station/lln) |
+| `lln-corridor` | Running means entering and leaving a corridor | Each path is one sequence of running means; the readout is the share outside the corridor | [`lln`](http://127.0.0.1:4175/#station/lln) |
 | `centre-mass` | Weights on a beam balancing at their mean | Each weight is a mass at its point; the fulcrum sits at the mean | [`balance`](http://127.0.0.1:4175/#station/balance), [`moments`](http://127.0.0.1:4175/#station/moments), [`convolution`](http://127.0.0.1:4175/#station/convolution) |
 | `geo-darts` | Darts landing on a board, hit or miss | Each dart is a point; hit or miss sets its colour and the ratio gives the estimate | [`darts`](http://127.0.0.1:4175/#station/darts) |
 | `rv-function` | A random variable as a function from outcomes to values | Each outcome is carried to its value X(ω) | [`cdf`](http://127.0.0.1:4175/#station/cdf) |
 | `sample-life` | A living population being sampled | Each member is either in the sample or not | [`sample`](http://127.0.0.1:4175/#station/sample) |
 | `test-court` | A hypothesis judged on a statistic | Each trial gives one statistic that is either inside or outside the critical region | [`testing`](http://127.0.0.1:4175/#station/testing) |
-| `charfn-arrows` | Unit vectors e^{itX} averaged to φ(t) | Each value turns into one arrow; their mean is the estimate of φ(t) | [`charfn`](http://127.0.0.1:4175/#station/charfn) |
+| `charfn-arrows` | Unit vectors e^{itX} averaged to φ(t) | Each value turns into one arrow; their mean is the empirical estimate of φ(t) | [`charfn`](http://127.0.0.1:4175/#station/charfn) |
 
 The figures add no random draws of their own. They read the same seeded runs as their stations, so a replay of a station shows the same outcomes here.
 
