@@ -40,6 +40,19 @@ test('Later is remembered for this session only', () => {
   assert.equal(nextStart.decide('1.0.0', '1.0.1'), 'offer');
 });
 
+test('the v prefix does not change which release was postponed', () => {
+  const session = createUpdateSession();
+  session.postpone('1.0.1');
+  assert.equal(session.decide('1.0.0', 'v1.0.1'), 'none');
+  const other = createUpdateSession();
+  other.postpone('v1.0.1');
+  assert.equal(other.decide('1.0.0', '1.0.1'), 'none');
+});
+
+test('surrounding spaces are malformed, not trimmed', () => {
+  assert.equal(parseVersion(' 1.0.1 '), null);
+});
+
 test('postponing a malformed version changes nothing', () => {
   const session = createUpdateSession();
   session.postpone('garbage');

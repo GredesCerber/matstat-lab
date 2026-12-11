@@ -9,7 +9,7 @@ const SEMVER = /^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 /** Parses "1.2.3" or "v1.2.3". Returns null for anything else (malformed input is never offered). */
 export function parseVersion(text: string): Version | null {
-  const match = SEMVER.exec(text.trim());
+  const match = SEMVER.exec(text);
   if (!match) return null;
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
@@ -34,16 +34,24 @@ export interface UpdateSession {
   postpone(latest: string): void;
 }
 
+/** Canonical form, so "1.0.1" and "v1.0.1" are the same release. */
+function canonical(version: Version): string {
+  return version.join('.');
+}
+
 export function createUpdateSession(): UpdateSession {
   const postponed = new Set<string>();
   return {
     decide(current, latest) {
       const order = compareVersions(latest, current);
       if (order !== 1) return 'none';
-      return postponed.has(latest) ? 'none' : 'offer';
+      const release = parseVersion(latest);
+      if (!release) return 'none';
+      return postponed.has(canonical(release)) ? 'none' : 'offer';
     },
     postpone(latest) {
-      if (parseVersion(latest)) postponed.add(latest.trim().replace(/^v/, ''));
+      const release = parseVersion(latest);
+      if (release) postponed.add(canonical(release));
     },
   };
 }
