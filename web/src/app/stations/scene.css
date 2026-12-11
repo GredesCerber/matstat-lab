@@ -255,22 +255,19 @@ html:has(.orbital-lab) body {
   overscroll-behavior: contain;
   padding: 14px 18px 18px;
 }
-/* #414: a panel whose content runs past its bottom edge says so: a fade and a label over the last 44 px. */
+/* #414: a panel whose content runs past its bottom edge says so with a label.
+   #497: the label is a footer below the scrolling body, not a band over it, so it never hides text or controls. */
 .scene-dock-cue {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
+  flex: none;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 44px;
-  padding-bottom: 8px;
+  height: 24px;
   box-sizing: border-box;
   color: #d8d8d8;
   font: 11px / 1 var(--mono);
   letter-spacing: 0.04em;
-  /* Opaque band: a fade would leave covered text half-visible, below the contrast floor. */
   background: rgb(8 8 8);
   border-top: 1px solid rgb(255 255 255 / 0.12);
   pointer-events: none;

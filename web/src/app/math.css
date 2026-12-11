@@ -19,7 +19,9 @@
 .tex-display .katex-display > .katex {
   text-align: left;
   font-size: 1.32em;
-  padding: 0.12em 0;
+  /* #497: a \dfrac denominator reaches up to 0.3em below the KaTeX box; the extra bottom padding keeps it inside
+     the formula row, whose overflow-y is hidden so that only the horizontal scroll shows. */
+  padding: 0.12em 0 0.45em;
 }
 /* Inline formulas inside small mono UI labels: keep them readable without breaking the line height. */
 .tex:not(.tex-display) {

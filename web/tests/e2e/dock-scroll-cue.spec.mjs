@@ -28,8 +28,8 @@ test('an overflowing station panel shows a scroll cue at its bottom edge', async
   await expect(cue).toHaveText(/Scroll down for more/);
   const cueBox = await cue.boundingBox();
   const bodyBox = await body.boundingBox();
-  // The cue hangs on the bottom edge of the visible panel, not in the middle of it.
-  expect(cueBox.y + cueBox.height).toBeCloseTo(bodyBox.y + bodyBox.height, 0);
+  // #497: the cue is a footer that begins at or below the bottom of the scrolling body, so it covers none of it.
+  expect(cueBox.y).toBeGreaterThanOrEqual(bodyBox.y + bodyBox.height - 0.5);
   expect(cueBox.height).toBeLessThanOrEqual(48);
   // Reaching the end of the content retires the cue.
   // Retry: the station may still be growing under a loaded machine, so each try scrolls to the current end.

@@ -140,6 +140,14 @@ export function SceneDock({
       window.removeEventListener('resize', check);
     };
   }, []);
+  // #497: the cue is a footer, so showing it shortens the body by its height. A focused text field that was just
+  // scrolled into view at the body's bottom edge would end up under the new edge: bring it back into view.
+  useEffect(() => {
+    const el = bodyRef.current;
+    const control = document.activeElement;
+    if (!more || !el || !(control instanceof HTMLElement) || !el.contains(control) || !control.matches('input, textarea, [contenteditable="true"]')) return;
+    control.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [more]);
   useEffect(() => {
     const dock = panel.current;
     const viewport = window.visualViewport;
