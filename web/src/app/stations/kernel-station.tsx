@@ -391,7 +391,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.series.length > 0 && (
             <div className="chart-stage">
               <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} domain={view.domain} focus={seriesFocus} width={paired ? 460 : undefined} />
-              {view.linked && <Chart series={view.linked.series} xLabel={view.linked.axes?.x} yLabel={view.linked.axes?.y} domain={view.linked.domain} height={paired ? 260 : 200} width={paired ? 460 : undefined} focus={seriesFocus} />}
+              {view.linked && <Chart series={view.linked.series} xLabel={view.linked.axes?.x} yLabel={view.linked.axes?.y} domain={view.linked.domain} height={paired ? 260 : LINKED_STACKED_HEIGHT} width={paired ? 460 : undefined} focus={seriesFocus} />}
               <RidgeToggle draws={past} on={ridgeOn} onToggle={() => setRidgeOn((v) => !v)} />
             </div>
           )}
@@ -469,6 +469,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
 
 /** The width at which the instrument layout puts its two charts side by side (scene.css uses the same 1100px). */
 const WIDE = '(min-width: 1100px)';
+/** #497 (#513, option a): below WIDE the linked chart stacks under the density; a shorter drawing lets the readouts
+ *  header reach the first screen on a 390x844 phone now that the scroll cue sits below the panel body. */
+const LINKED_STACKED_HEIGHT = 160;
 function useWide() {
   return useSyncExternalStore(
     (onChange) => {
