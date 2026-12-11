@@ -35,7 +35,7 @@ This starts the Vite dev server on `127.0.0.1:5173` and opens the window against
 
 ## Version
 
-The version is set in `desktop/src-tauri/tauri.conf.json` (`version`). `desktop/package.json` and `desktop/src-tauri/Cargo.toml` carry the same number and must be changed together with it.
+The version is set once, in `desktop/src-tauri/tauri.conf.json` (`version`), and it is what the installers use. `desktop/src-tauri/Cargo.toml` has a `version` field because Cargo requires one; keep it equal to the config value.
 
 ## Behaviour
 

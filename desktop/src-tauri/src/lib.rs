@@ -46,8 +46,11 @@ pub fn run() {
                     if is_app_url(url) {
                         return true;
                     }
-                    // External link: open it in the system browser and keep the lab in place.
-                    let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                    // External link: open http(s) and mailto links in the system browser and keep the lab in place.
+                    // Any other scheme (file:, javascript:, custom) is refused outright.
+                    if matches!(url.scheme(), "http" | "https" | "mailto") {
+                        let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                    }
                     false
                 })
                 .build()?;

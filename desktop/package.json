@@ -1,7 +1,6 @@
 {
   "name": "statum-lab-desktop",
   "private": true,
-  "version": "1.0.0",
   "type": "module",
   "description": "Desktop wrapper for Statum Lab (Tauri 2) built from web/",
   "scripts": {
