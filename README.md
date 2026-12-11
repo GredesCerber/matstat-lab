@@ -2,27 +2,27 @@
 
 STATUM LAB is an interactive Monte Carlo laboratory for students and instructors of probability and mathematical statistics. Its central question: how do sample size and the shape of a distribution affect estimator accuracy and the reliability of statistical conclusions? Students pick a distribution, predict, run a seeded experiment, and compare theory with the simulated result; instructors use the same experiments on a projector.
 
-**Status:** the project is in the `discovery` phase. The plan ([PRD](docs/prd.md)) is a draft awaiting the captain's approval, and the working prototype lives in [`spikes/visual-foundation/`](spikes/visual-foundation/). No production code exists yet.
+**Status:** the app lives in [`web/`](web/) and is published on GitHub Pages: https://gredescerber.github.io/matstat-lab/. The earlier prototype stays in [`spikes/visual-foundation/`](spikes/visual-foundation/) for reference.
 
 > **New on the team?** Ask the captain to add you to this repo, then tell your coding agent (Claude Code or Codex), in any language: **"Join the development of GredesCerber/matstat-lab"**. The agent reads [JOIN.md](JOIN.md) and does the rest; you only log in to GitHub when it asks.
 
-## Run the prototype
+## Run the app
 
 You need Node.js 22.18+ and, for the browser tests, an installed Chrome.
 
 ```sh
-cd spikes/visual-foundation
+cd web
 npm ci
 npm run dev -- --host 127.0.0.1 --port 4175
 ```
 
 Open http://127.0.0.1:4175/. The orbital scene opens the experiment stations; the **Lectures** drawer plays the twelve course lectures step by step.
 
-| Command (in `spikes/visual-foundation/`) | What it does |
+| Command (in `web/`) | What it does |
 | --- | --- |
-| `npm test` | unit tests: statistics, kernels, lectures, translations |
-| `npm run build` | type check and production build |
-| `npm run e2e` | Playwright browser tests |
+| `npm test` | unit tests (`node --test`): `tests/unit/` and the experiment kernels in `src/app/kernels/` |
+| `npm run build` | type check (`tsc --noEmit`) and production build (`vite build`) |
+| `npm run e2e` | Playwright browser tests on desktop, phone and tablet viewports |
 
 Timing-sensitive specs run last, on one worker: under load from parallel workers they miss their time limits. These are every test that slows the page CPU (`Emulation.setCPUThrottlingRate`) and the tests listed in `otherTimingSensitiveTests`. Only the `timing-sensitive` project in `web/playwright.config.ts` runs them, as the teardown of an empty `e2e-start` project that every other project depends on, so it starts after all other projects have finished, even when some of their tests failed. A new test that throttles the CPU needs its title added to `cpuThrottledTests` there; `web/tests/unit/e2e-cpu-throttled-project.test.mjs` fails until it is.
 
