@@ -1,0 +1,14 @@
+{
+  "name": "statum-lab-desktop",
+  "private": true,
+  "type": "module",
+  "description": "Desktop wrapper for Statum Lab (Tauri 2) built from web/",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}

@@ -1,0 +1,61 @@
+use tauri::{Url, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_opener::OpenerExt;
+
+/// Runs before the lab loads. Links that ask for a new tab (target="_blank") and
+/// window.open calls become ordinary navigations, which the navigation guard below
+/// hands to the system browser, so external links never open inside the app window.
+const EXTERNAL_LINKS_SCRIPT: &str = r#"
+(() => {
+  const toSameView = (url) => { window.location.href = url; };
+  window.open = (url) => { if (url) toSameView(String(url)); return null; };
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+    if (link && link.target === '_blank') {
+      event.preventDefault();
+      toSameView(link.href);
+    }
+  }, true);
+})();
+"#;
+
+/// True when the URL belongs to the bundled lab (or the dev server), so it may load in the window.
+fn is_app_url(url: &Url) -> bool {
+    match url.scheme() {
+        // Bundled assets: tauri://localhost (macOS, Linux) and http(s)://tauri.localhost (Windows).
+        "tauri" => true,
+        "http" | "https" => matches!(url.host_str(), Some("tauri.localhost"))
+            || (cfg!(debug_assertions) && matches!(url.host_str(), Some("127.0.0.1") | Some("localhost"))),
+        // Internal documents the webview itself creates.
+        "about" | "blob" | "data" => true,
+        _ => false,
+    }
+}
+
+pub fn run() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            let handle = app.handle().clone();
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+                .title("Statum Lab")
+                .inner_size(1280.0, 800.0)
+                .min_inner_size(360.0, 640.0)
+                .resizable(true)
+                .initialization_script(EXTERNAL_LINKS_SCRIPT)
+                .on_navigation(move |url| {
+                    if is_app_url(url) {
+                        return true;
+                    }
+                    // External link: open http(s) and mailto links in the system browser and keep the lab in place.
+                    // Any other scheme (file:, javascript:, custom) is refused outright.
+                    if matches!(url.scheme(), "http" | "https" | "mailto") {
+                        let _ = handle.opener().open_url(url.as_str(), None::<&str>);
+                    }
+                    false
+                })
+                .build()?;
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error while running Statum Lab");
+}
