@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { MathText, SvgMathText, Tex } from '../math';
 import { t, useLang } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
+import { ReadoutAnnouncement } from '../readout-announcement';
 import type { BayesTree as Data } from './kernel-contract';
 
 /**
@@ -27,6 +28,7 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
   useLang();
   const reduced = useStationReducedMotion();
   const [inverse, setInverse] = useState(false);
+  const radios = useRef<(HTMLButtonElement | null)[]>([]);
   const { lik, H: countH, HA, A, n, particles, observe } = tree;
   const sym = tree.symbol ?? 'H';
   // #89: observations arrive one by one; after each, the posterior becomes the prior and the branches reweight.
@@ -95,6 +97,19 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
   }
   const width = (p: number) => Math.max(1, MAX_W * p);
   const count = (k: number, a: number) => (a ? HA[k] : countH[k] - HA[k]);
+  /** #496: a concise result for the one persistent live region; the full formula stays outside it. */
+  const announcement = !observe || m === 0 || at === 0 ? ''
+    : dead ? t(`Observation ${at} has no posterior; the tree keeps the last valid prediction.`, `После наблюдения ${at} апостериорная вероятность не определена; дерево сохраняет последний допустимый прогноз.`)
+      : t(`After ${at} of ${m} observations, P(${A}) for the next event is ${fmt(pA)}.`, `После ${at} из ${m} наблюдений P(${A}) для следующего события равна ${fmt(pA)}.`);
+  /** #496: Arrow keys move between the two options, and focus follows the selection (roving tabindex). */
+  const moveDirection = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = (index + step + 2) % 2;
+    setInverse(next === 1);
+    radios.current[next]?.focus();
+  };
   const summary = inverse
     ? t(`Inverse tree: P(A) = ${fmt(pA)}; posteriors ${post ? post.map(fmt).join(', ') : 'undefined'}`, `Обратное дерево: P(A) = ${fmt(pA)}; апостериорные ${post ? post.map(fmt).join('; ') : 'не определены'}`)
     : t(`Forward tree: priors ${priors.map(fmt).join(', ')}; likelihoods ${lik.map(fmt).join(', ')}`, `Прямое дерево: априорные ${priors.map(fmt).join('; ')}; правдоподобия ${lik.map(fmt).join('; ')}`);
@@ -102,11 +117,14 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
     <section className="bayes-tree" aria-label={t('Bayes tree', 'Дерево Байеса')} data-mode={inverse ? 'inverse' : 'forward'} data-reduced={reduced || undefined}>
       <div className="bt-head">
         <div className="bt-modes" role="radiogroup" aria-label={t('Tree', 'Дерево')}>
-          <button type="button" role="radio" aria-checked={!inverse} onClick={() => setInverse(false)}>{t('Forward: hypothesis, then A', 'Прямое: гипотеза, затем A')}</button>
-          <button type="button" role="radio" aria-checked={inverse} onClick={() => setInverse(true)}>{t('Inverse: by the outcome A', 'Обратное: по исходу A')}</button>
+          <button ref={(el) => { radios.current[0] = el; }} type="button" role="radio" aria-checked={!inverse} tabIndex={inverse ? -1 : 0}
+            onClick={() => setInverse(false)} onKeyDown={(e) => moveDirection(e, 0)}>{t('Forward: hypothesis, then A', 'Прямое: гипотеза, затем A')}</button>
+          <button ref={(el) => { radios.current[1] = el; }} type="button" role="radio" aria-checked={inverse} tabIndex={inverse ? 0 : -1}
+            onClick={() => setInverse(true)} onKeyDown={(e) => moveDirection(e, 1)}>{t('Inverse: by the outcome A', 'Обратное: по исходу A')}</button>
         </div>
         <span className="bt-count" data-a={A}>{t(`${A} of ${n} particles reached A`, `до A дошли ${A} из ${n} частиц`)}</span>
       </div>
+      <ReadoutAnnouncement text={announcement} />
       <svg viewBox={`0 0 ${W} ${H + 12}`} role="img" aria-label={summary}>
         {edges.map((e) => (
           <path key={e.id} className="bt-edge" data-tone={e.tone} data-edge={e.id} style={{ d: `path('${curve(e.from, e.to)}')`, strokeWidth: width(e.p) }} d={curve(e.from, e.to)} />
@@ -161,7 +179,7 @@ export function BayesTree({ tree, drawKey }: { tree: Data; drawKey: number }) {
               </li>
             ))}
           </ol>
-          <div className="bt-observe-formula" aria-live="polite">
+          <div className="bt-observe-formula">
             {dead ? (
               <p>{t('This observation is impossible under every hypothesis left: the posterior is not defined.', 'Это наблюдение невозможно ни при одной оставшейся гипотезе: апостериорная вероятность не определена.')}</p>
             ) : (
