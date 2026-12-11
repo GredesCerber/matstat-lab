@@ -30,6 +30,9 @@ import { TextField } from './text-field';
 import { SnapshotStrip, type SnapView } from './snapshots';
 import { decodeSnaps, encodeSnap, freeSlot, ghostSeries, sameAxes, sameSnap, SNAP_SLOTS, type Snap } from './snapshot-math.mjs';
 import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
+import { scenarioSettings } from './scenario-math.mjs';
+import presetFiles from '../content/scenarios/distribution.json';
+import presetRu from '../content/i18n/ru/scenarios/distribution.json';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
 import { kernelAvailable, keyFor, sources } from './kernel-sources';
@@ -198,6 +201,41 @@ const keyOf = (declared: KernelParam[], p: Record<string, number>, texts: Record
 const numeric = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const TRACE = 60, RIDGE = 18;
 
+/** Preset scenarios (#265): the lab's list. The contract holds the English texts; the Russian ones sit beside them. */
+type Preset = {
+  id: string; title?: string; question: string; lab: string; params: Record<string, number>; n: number | null; R: number | null; seed: number;
+  prediction?: { question: string; answers: string[] }; after?: string;
+};
+type PresetText = { title?: string; question: string; after?: string; prediction?: { question: string; answers: string[] } };
+const PRESETS: Record<string, Preset[]> = { distribution: presetFiles as unknown as Preset[] };
+const PRESET_RU = presetRu as unknown as Record<string, PresetText>;
+/** The scenario in the current language (numbers, parameters and seed are the contract's in both). */
+const localPreset = (s: Preset, english: boolean): Preset => {
+  const r = english ? undefined : PRESET_RU[s.id];
+  return r ? { ...s, title: r.title, question: r.question, after: r.after, prediction: r.prediction } : s;
+};
+/** The prediction step: `open` holds the run back until the student answers or skips (#265). */
+type PredictionState = { state: 'open' } | { state: 'answered'; index: number } | { state: 'skipped' };
+
+/** The prediction step (#265): one answer, or skip; the run waits for it. */
+function PredictionForm({ question, answers, onRun, onSkip }: { question: string; answers: string[]; onRun: (index: number) => void; onSkip: () => void }) {
+  const [choice, setChoice] = useState<number | null>(null);
+  return (
+    <form className="scenario-prediction" onSubmit={(e) => { e.preventDefault(); if (choice != null) onRun(choice); }}>
+      <fieldset>
+        <legend>{question}</legend>
+        {answers.map((a, i) => (
+          <label key={i}><input type="radio" name="scenario-prediction" value={i} checked={choice === i} onChange={() => setChoice(i)} /> <span>{a}</span></label>
+        ))}
+      </fieldset>
+      <div className="scenario-actions">
+        <button type="submit" disabled={choice == null}>{t('Run', 'Запустить')}</button>
+        <button type="button" onClick={onSkip}>{t('Skip the prediction', 'Пропустить прогноз')}</button>
+      </div>
+    </form>
+  );
+}
+
 type Draw = { draw: number; seed: number; result: KernelResult };
 
 function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, texts: textsProp, snaps: snapsProp, onState, carried, onCarry }: {
@@ -256,6 +294,24 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const origin = originSeed(seed, draws);
   const [reach, setReach] = useState(1);
   useEffect(() => setReach((r) => (draws === 0 ? 1 : Math.max(r, draws + 1))), [draws]);
+
+  // Preset scenarios (#265): a pick sets the run and holds it back while a prediction is open.
+  const presets = PRESETS[station.id];
+  const english = lang === 'en';
+  const [preset, setPreset] = useState<Preset | null>(null);
+  const [prediction, setPrediction] = useState<PredictionState | null>(null);
+  const pickPreset = (s: Preset) => {
+    const { params: p, seed: sd } = scenarioSettings(s);
+    setPreset(s);
+    setParams(resolveParams(declared, p));
+    setTexts({});
+    setSeed(sd);
+    setDraws(0);
+    setGrow(GROWTH.length);
+    setPlaying(false);
+    setPrediction(s.prediction ? { state: 'open' } : null);
+  };
+  const shownPreset = preset && localPreset(preset, english);
 
   const job = useMemo<Job>(() => {
     const p = growing && size ? { ...params, [size.key]: grownSize(size, params[size.key], grow) } : params;
@@ -421,13 +477,32 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     </div>
   );
   const notes = onView && onView.notes.length > 0 && <NotesBlock notes={onView.notes} />;
+  const presetCard = shownPreset && (
+    <div className="scenario-card" data-testid="scenario-card">
+      {shownPreset.title && <p className="scenario-title"><b>{shownPreset.title}</b></p>}
+      <p className="scenario-question">{shownPreset.question}</p>
+    </div>
+  );
+  const predictionForm = preset && shownPreset?.prediction && prediction?.state === 'open' && (
+    <PredictionForm key={preset.id} question={shownPreset.prediction.question} answers={shownPreset.prediction.answers}
+      onRun={(index) => setPrediction({ state: 'answered', index })} onSkip={() => setPrediction({ state: 'skipped' })} />
+  );
+  const predictionReview = shownPreset && prediction && prediction.state !== 'open' && (
+    <section className="scenario-review" aria-label={t('Prediction and result', 'Прогноз и результат')}>
+      {prediction.state === 'answered'
+        ? <p><b>{t('Your prediction', 'Ваш прогноз')}</b>: {shownPreset.prediction?.answers[prediction.index]}</p>
+        : <p>{t('No prediction was made.', 'Прогноз не сделан.')}</p>}
+      {shownPreset.after && <p><b>{t('What happened', 'Что получилось')}</b>: {shownPreset.after}</p>}
+    </section>
+  );
   const outputs = (
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
+      {presetCard}
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
         progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
       <ReadoutAnnouncement text={onView?.readouts[0] ? `${mathToPlain(onView.readouts[0].label)}: ${mathToPlain(show(onView.readouts[0].observed))}${onView.readouts[0].unit ? ` ${onView.readouts[0].unit}` : ''}` : ''} />
       {!instrument && snapshotStrip}
-      {!view ? (
+      {predictionForm || (!view ? (
         <p className="station-status" role="status">{t('Running the first experiment…', 'Идёт первый эксперимент…')}</p>
       ) : 'error' in view ? (
         <p className="station-status" role="alert">{t('The kernel rejected these parameters: ', 'Ядро отклонило эти параметры: ')}{kernelText(station.kernel, view.error)}</p>
@@ -466,11 +541,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               {view.readouts.map((r, i) => <ReadoutRow key={r.key + i} r={r} trackKey={trackKey} onTrack={setTracked} />)}
             </tbody>
           </table>
+          {predictionReview}
           {instrument && formula}
           {trackKey && <Trace draws={past} readoutKey={trackKey} kernel={station.kernel} />}
           {!instrument && notes}
         </>
-      )}
+      ))}
     </Panel>
   );
   return (
@@ -480,6 +556,15 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {instrument && outputs}
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
         <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
+        {presets && (
+          <Disclosure title={t('Preset scenarios', 'Готовые сценарии')}>
+            <ul className="scenario-list">
+              {presets.map((s) => (
+                <li key={s.id}><button type="button" aria-pressed={preset?.id === s.id} onClick={() => pickPreset(s)}>{localPreset(s, english).title}</button></li>
+              ))}
+            </ul>
+          </Disclosure>
+        )}
         <ParameterControls labelled={labelled} params={params} setParams={setParams} declaredTexts={declaredTexts} texts={texts} setTexts={setTexts} kernel={kernel} station={station} instrument={instrument} seedField={instrument ? null : seedField} />
         {instrument && (
           <>
