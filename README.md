@@ -24,6 +24,8 @@ Open http://127.0.0.1:4175/. The orbital scene opens the experiment stations; th
 | `npm run build` | type check and production build |
 | `npm run e2e` | Playwright browser tests |
 
+Timing-sensitive specs run last, on one worker: under load from parallel workers they miss their time limits. These are every test that slows the page CPU (`Emulation.setCPUThrottlingRate`) and the tests listed in `otherTimingSensitiveTests`. Only the `timing-sensitive` project in `web/playwright.config.ts` runs them, as the teardown of an empty `e2e-start` project that every other project depends on, so it starts after all other projects have finished, even when some of their tests failed. A new test that throttles the CPU needs its title added to `cpuThrottledTests` there; `web/tests/unit/e2e-cpu-throttled-project.test.mjs` fails until it is.
+
 How to use the lab (controls, autoplay, saved results) is in the [prototype README](spikes/visual-foundation/README.md).
 
 ## Where things are
