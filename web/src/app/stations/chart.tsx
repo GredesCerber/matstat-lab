@@ -1,9 +1,21 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MathText, SvgMathText, mathToPlain } from '../math';
 import type { Series } from './kernel-contract';
 import { lerp, lerpArray } from './surface-math.mjs';
 import { useTween } from './use-tween';
-import { locale, t } from '../i18n-core';
+import { locale, t, useLang } from '../i18n-core';
+
+/** Plain-text forms of labels, each worked out once (a glide renders the chart ~30 times a second with the same labels). */
+const plains = new Map<string, string>();
+const plain = (text: string) => {
+  let out = plains.get(text);
+  if (out === undefined) {
+    if (plains.size > 500) plains.clear();
+    out = mathToPlain(text);
+    plains.set(text, out);
+  }
+  return out;
+};
 
 /** "Nice" tick values (1, 2, 2.5, 5 × 10ᵏ) covering [lo, hi]. */
 export function ticks(lo: number, hi: number, target = 5) {
@@ -56,6 +68,13 @@ function extents(series: Series[], dx?: [number, number], dy?: [number, number])
   return [x0, x1, y0, y1];
 }
 
+/** Glide an array; one that does not move (the bins of a histogram) is the target itself: lerp(a, a, t) is a. */
+const glide = (a: number[], b: number[], t: number) => {
+  let same = a.length === b.length;
+  for (let i = 0; same && i < b.length; i++) same = a[i] === b[i];
+  return same ? b : lerpArray(a, b, t);
+};
+
 const sameShape = (a: Series, b: Series) =>
   a.id === b.id && a.kind === b.kind && (a.x?.length ?? 0) === (b.x?.length ?? 0) && (a.y?.length ?? 0) === (b.y?.length ?? 0) && (a.y2?.length ?? -1) === (b.y2?.length ?? -1);
 
@@ -67,12 +86,58 @@ function mixFrame(from: Frame, to: Frame, t: number): Frame | null {
     const prev = from.series[i];
     if (!prev || !sameShape(prev, s)) return s;
     any = true;
-    return { ...s, x: lerpArray(prev.x, s.x, t), y: lerpArray(prev.y, s.y, t), ...(s.y2 && prev.y2 ? { y2: lerpArray(prev.y2, s.y2, t) } : {}) };
+    return { ...s, x: glide(prev.x, s.x, t), y: glide(prev.y, s.y, t), ...(s.y2 && prev.y2 ? { y2: glide(prev.y2, s.y2, t) } : {}) };
   });
   if (!any) return null;
   const f = from.ext, g = to.ext;
   return { series, ext: [lerp(f[0], g[0], t), lerp(f[1], g[1], t), lerp(f[2], g[2], t), lerp(f[3], g[3], t)] };
 }
+
+type Box = { x0: number; x1: number; y0: number; y1: number; W: number; H: number; L: number; R: number; T: number; B: number };
+const sameBox = (a: Box, b: Box) =>
+  a.x0 === b.x0 && a.x1 === b.x1 && a.y0 === b.y0 && a.y1 === b.y1 && a.W === b.W && a.H === b.H && a.L === b.L && a.R === b.R && a.T === b.T && a.B === b.B;
+
+/** The grid depends on the axes only: while a glide leaves them where they are, its lines are not rebuilt. */
+const Grid = memo(function Grid({ x0, x1, y0, y1, W, H, L, R, T, B }: Box) {
+  const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 4);
+  const sx = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
+  const sy = (y: number) => H - B - ((y - y0) / (y1 - y0)) * (H - T - B);
+  return (
+    <g className="chart-grid" aria-hidden="true">
+      {yt.map((v) => <line key={'y' + v} x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} />)}
+      {xt.map((v) => <line key={'x' + v} x1={sx(v)} x2={sx(v)} y1={T} y2={H - B} />)}
+    </g>
+  );
+}, sameBox);
+
+const Axes = memo(function Axes({ x0, x1, y0, y1, W, H, L, R, T, B, xLabel, yLabel }: Box & { xLabel?: string; yLabel?: string }) {
+  useLang(); // tick numbers use the current locale: re-render on a switch
+  const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 4);
+  const xs_ = xt.length > 1 ? xt[1] - xt[0] : 1, ys_ = yt.length > 1 ? yt[1] - yt[0] : 1;
+  const sx = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
+  const sy = (y: number) => H - B - ((y - y0) / (y1 - y0)) * (H - T - B);
+  return (
+    <g className="chart-axis" aria-hidden="true">
+      <path d={`M${L},${T}V${H - B}H${W - R}`} />
+      {yt.map((v) => <text key={'ty' + v} x={L - 7} y={sy(v) + 3.5} textAnchor="end">{tickText(v, ys_)}</text>)}
+      {xt.map((v) => <text key={'tx' + v} x={sx(v)} y={H - B + 15} textAnchor="middle">{tickText(v, xs_)}</text>)}
+      {xLabel && <SvgMathText className="chart-title" x={(L + W - R) / 2} y={H - 6} anchor="middle" text={xLabel} />}
+      {yLabel && <SvgMathText className="chart-title" x={L - 44} y={12} anchor="start" text={yLabel} />}
+    </g>
+  );
+}, (a, b) => sameBox(a, b) && a.xLabel === b.xLabel && a.yLabel === b.yLabel);
+
+/** The legend names the series, not their numbers: a glide step or a new draw of the same series keeps it as it is. */
+const Legend = memo(function Legend({ series }: { series: Series[] }) {
+  return (
+    <figcaption>
+      {series.filter((s, i) => s.label && series.findIndex((t) => t.label === s.label && t.kind === s.kind && t.tone === s.tone) === i).map((s, si) => (
+        <span key={s.id + si} className={`chart-key chart-key--${s.kind} tone-${s.tone ?? 'default'}${s.marker ? ` chart-marker--${s.marker}` : ''}`}><i /><MathText text={s.label} /></span>
+      ))}
+    </figcaption>
+  );
+}, (a, b) => a.series === b.series || (a.series.length === b.series.length
+  && a.series.every((s, i) => { const o = b.series[i]; return s.id === o.id && s.label === o.label && s.kind === o.kind && s.tone === o.tone && s.marker === o.marker; })));
 
 export function Chart({
   series,
@@ -125,13 +190,18 @@ export function Chart({
   if (!shown.ext) return <p className="chart-empty">{t('No data to plot yet.', 'Данных для графика пока нет.')}</p>;
   const [x0, x1, y0, y1] = shown.ext;
   series = shown.series;
-  const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 4);
-  const xs_ = xt.length > 1 ? xt[1] - xt[0] : 1, ys_ = yt.length > 1 ? yt[1] - yt[0] : 1;
   const sx = (x: number) => L + ((x - x0) / (x1 - x0)) * (W - L - R);
   const sy = (y: number) => H - B - ((y - y0) / (y1 - y0)) * (H - T - B);
   const pts = (s: Series, ys2: number[] = s.y) =>
     s.x.map((x, i) => [x, ys2[i]] as const).filter(([x, y]) => finite(x) && finite(y));
-  const poly = (s: Series) => pts(s).map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join('');
+  const poly = (s: Series) => {
+    let d = '';
+    for (let i = 0; i < s.x.length; i++) {
+      const px = s.x[i], py = s.y[i];
+      if (finite(px) && finite(py)) d += `${d ? 'L' : 'M'}${sx(px).toFixed(1)},${sy(py).toFixed(1)}`;
+    }
+    return d;
+  };
   const steps = (s: Series) => {
     const p = pts(s);
     if (!p.length) return '';
@@ -140,19 +210,16 @@ export function Chart({
     return d + `H${sx(x1).toFixed(1)}`;
   };
   const base = sy(Math.max(y0, Math.min(0, y1)));
-  const label = series.map((s) => mathToPlain(s.label ?? s.id)).join(', ');
+  const label = series.map((s) => plain(s.label ?? s.id)).join(', ');
   return (
     <figure className="chart" ref={figureRef}>
-      <svg viewBox={`0 0 ${W} ${H}`} data-focus={focus && series.some((s) => s.id === focus) ? focus : undefined} role="img" aria-label={`${label}${xLabel ? t(` against ${mathToPlain(xLabel)}`, ` по оси ${mathToPlain(xLabel)}`) : ''}`}>
+      <svg viewBox={`0 0 ${W} ${H}`} data-focus={focus && series.some((s) => s.id === focus) ? focus : undefined} role="img" aria-label={`${label}${xLabel ? t(` against ${plain(xLabel)}`, ` по оси ${plain(xLabel)}`) : ''}`}>
         <defs>
           <clipPath id={clip}>
             <rect x={L} y={T} width={W - L - R} height={H - T - B} />
           </clipPath>
         </defs>
-        <g className="chart-grid" aria-hidden="true">
-          {yt.map((v) => <line key={'y' + v} x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} />)}
-          {xt.map((v) => <line key={'x' + v} x1={sx(v)} x2={sx(v)} y1={T} y2={H - B} />)}
-        </g>
+        <Grid x0={x0} x1={x1} y0={y0} y1={y1} W={W} H={H} L={L} R={R} T={T} B={B} />
         <g clipPath={`url(#${clip})`}>
           {series.map((s, si) => {
             const cls = `chart-series chart-series--${s.kind} tone-${s.tone ?? 'default'}${s.thin ? ' chart-series--thin' : ''}${focus && s.id === focus ? ' chart-series--lit' : ''}`;
@@ -166,9 +233,10 @@ export function Chart({
             if (s.kind === 'hist') {
               const p = pts(s);
               const w = p.length > 1 ? sx(p[1][0]) - sx(p[0][0]) : 6;
-              return <g key={s.id + si} className={cls}>{p.map(([x, y], i) => (
-                <rect key={i} x={sx(x) + 0.5} y={Math.min(base, sy(y))} width={Math.max(0.5, w - 1)} height={Math.abs(base - sy(y))} />
-              ))}</g>;
+              return <g key={s.id + si} className={cls}>{p.map(([x, y], i) => {
+                const top = sy(y);
+                return <rect key={i} x={sx(x) + 0.5} y={Math.min(base, top)} width={Math.max(0.5, w - 1)} height={Math.abs(base - top)} />;
+              })}</g>;
             }
             if (s.kind === 'pmf') {
               const p = pts(s).filter(([x]) => x >= x0 && x <= x1);
@@ -193,19 +261,9 @@ export function Chart({
             return <path key={s.id + si} className={cls} d={s.kind === 'ecdf' ? steps(s) : poly(s)} />;
           })}
         </g>
-        <g className="chart-axis" aria-hidden="true">
-          <path d={`M${L},${T}V${H - B}H${W - R}`} />
-          {yt.map((v) => <text key={'ty' + v} x={L - 7} y={sy(v) + 3.5} textAnchor="end">{tickText(v, ys_)}</text>)}
-          {xt.map((v) => <text key={'tx' + v} x={sx(v)} y={H - B + 15} textAnchor="middle">{tickText(v, xs_)}</text>)}
-          {xLabel && <SvgMathText className="chart-title" x={(L + W - R) / 2} y={H - 6} anchor="middle" text={xLabel} />}
-          {yLabel && <SvgMathText className="chart-title" x={L - 44} y={12} anchor="start" text={yLabel} />}
-        </g>
+        <Axes x0={x0} x1={x1} y0={y0} y1={y1} W={W} H={H} L={L} R={R} T={T} B={B} xLabel={xLabel} yLabel={yLabel} />
       </svg>
-      <figcaption>
-        {series.filter((s, i) => s.label && series.findIndex((t) => t.label === s.label && t.kind === s.kind && t.tone === s.tone) === i).map((s, si) => (
-          <span key={s.id + si} className={`chart-key chart-key--${s.kind} tone-${s.tone ?? 'default'}${s.marker ? ` chart-marker--${s.marker}` : ''}`}><i /><MathText text={s.label} /></span>
-        ))}
-      </figcaption>
+      <Legend series={series} />
     </figure>
   );
 }

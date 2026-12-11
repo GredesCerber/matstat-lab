@@ -14,16 +14,31 @@ import type { ModuleId } from './modules';
 import { LabNotesContent } from './lab-shell';
 import { findStation, orbitOfLecture, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
 import { isStationOpen, lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
-import { findLecture } from './lectures/catalog';
+import { findLecture, loadLectures } from './lectures/catalog';
 // The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
 // or the lecture list opens: the scene itself starts with neither.
-const KernelStation = lazy(() => import('./stations/kernel-station').then((m) => ({ default: m.KernelStation })));
-const MethodPreview = lazy(() => import('./method-preview').then((m) => ({ default: m.MethodPreview })));
-const LecturePlayer = lazy(() => import('./lectures/player').then((m) => ({ default: m.LecturePlayer })));
-const LectureList = lazy(() => import('./lectures/player').then((m) => ({ default: m.LectureList })));
+// The Russian dictionaries they print with are lazy chunks too, fetched before the component first renders.
+const KernelStation = lazy(() => import('./stations/kernel-station').then(async (m) => { await loadKernelTexts(); return { default: m.KernelStation }; }));
+const MethodPreview = lazy(() => import('./method-preview').then(async (m) => { await loadKernelTexts(); return { default: m.MethodPreview }; }));
+const LecturePlayer = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LecturePlayer }; }));
+const LectureList = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LectureList }; }));
 import { SceneDock } from './stations/station-dock';
-import { lectureText, t, useLang } from './i18n';
+import { lectureText, loadKernelTexts, loadLectureTexts, t, useLang } from './i18n';
 import { initialSettings, sources, type Distribution, type RunSettings } from './statistics.ts';
+
+/** The lecture scripts and their Russian texts: lazy chunks, loaded when a lecture or the lecture list opens. */
+const loadLectureData = () => Promise.all([loadLectures(), loadLectureTexts()]).then(() => undefined);
+/** True once the lecture data is in (starts loading when `wanted`), so `findLecture` and the lecture texts can be read. */
+function useLectureData(wanted: boolean) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!wanted || ready) return;
+    let alive = true;
+    loadLectureData().then(() => { if (alive) setReady(true); }, () => {});
+    return () => { alive = false; };
+  }, [wanted, ready]);
+  return ready;
+}
 
 // Once the scene has settled, fetch the station UI when the main thread is idle (no deadline, so it never interrupts a
 // busy frame), so the first station opens without an empty dock.
@@ -91,7 +106,8 @@ function StationApp() {
   const [lastVisited, setLastVisited] = useState<string | undefined>(readLastVisited);
   const settings = results.distribution?.settings ?? initialSettings;
   const station = route.station ? findStation(route.station) ?? null : null;
-  const lecture = route.lecture ? findLecture(route.lecture.n) : null;
+  const lectureReady = useLectureData(Boolean(route.lecture));
+  const lecture = route.lecture && lectureReady ? findLecture(route.lecture.n) : null;
   const back = route.back ? { ...route.back, present: route.present } : null;
 
   const complete = useCallback((id: ModuleId, result: LastResult) => {
