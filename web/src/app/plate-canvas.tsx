@@ -17,6 +17,86 @@ export type RendererFactory = (canvas: HTMLCanvasElement) => Renderer | null;
 /** #195: at most about 2.5 megapixels of backing store for one plate (1920×1080 at DPR 1.75 would be 6.4). */
 export const MAX_PIXELS = 2_500_000;
 
+/**
+ * #545: the adaptive frame rate of a plate. A frame is slow when its draw takes more than FRAME_BUDGET ms or when
+ * the gap before it is between SLOW_GAP and STALL_GAP ms. Slow frames are counted over a sliding window, not over
+ * the session: SLOW_IN_WINDOW of them within WINDOW ms lower the rate to LOW_INTERVAL. After `hold` ms at the low
+ * rate the normal rate is tried again and kept if frames are fast; a failed try doubles the hold (up to MAX_HOLD),
+ * so a device that stays slow settles at the low rate and switches no more than once every few seconds.
+ * A gap of STALL_GAP ms or more is a pause (a hidden or occluded window, a drag or resize, a lazy chunk), not a slow
+ * frame, and so is anything in the first SETTLE ms after mount or QUIET ms after a pause or `rest()`.
+ */
+const FRAME_BUDGET = 24,
+  SLOW_GAP = 80,
+  STALL_GAP = 250,
+  WINDOW = 2000,
+  SLOW_IN_WINDOW = 6,
+  LOW_INTERVAL = 64,
+  HOLD = 3000,
+  MAX_HOLD = 12_000,
+  SETTLE = 1000,
+  QUIET = 500;
+
+export function frameGovernor(base: number) {
+  let normal = base,
+    interval = base,
+    slow: number[] = [],
+    quietUntil = -1,
+    settle = SETTLE,
+    lowSince = -1,
+    probeSince = -1,
+    hold = HOLD;
+  return {
+    get interval() {
+      return interval;
+    },
+    /** The scene's own interval changed (a CPU fallback after a lost WebGL context). */
+    setBase(ms: number) {
+      normal = ms;
+      if (lowSince < 0) interval = ms;
+    },
+    /** The loop stopped (hidden, scrolled away, resized, restarted): the next frames are not judged for a while. */
+    rest() {
+      slow = [];
+      quietUntil = -1;
+    },
+    /** One frame drawn by the loop at rAF time `now`, `gap` ms after the previous one (0 for the first), `cost` ms to draw. */
+    sample(now: number, gap: number, cost: number) {
+      if (quietUntil < 0) {
+        quietUntil = now + settle;
+        settle = QUIET;
+      }
+      if (gap >= STALL_GAP) {
+        slow = [];
+        quietUntil = Math.max(quietUntil, now + QUIET);
+      }
+      if (lowSince >= 0) {
+        if (now - lowSince >= hold) {
+          interval = normal;
+          lowSince = -1;
+          probeSince = now;
+          slow = [];
+        }
+        return;
+      }
+      if (now < quietUntil) return;
+      if (probeSince >= 0 && now - probeSince > WINDOW) {
+        probeSince = -1;
+        hold = HOLD;
+      }
+      if (cost <= FRAME_BUDGET && !(gap > SLOW_GAP && gap < STALL_GAP)) return;
+      slow.push(now);
+      while (now - slow[0] > WINDOW) slow.shift();
+      if (slow.length < SLOW_IN_WINDOW) return;
+      interval = Math.max(LOW_INTERVAL, normal);
+      lowSince = now;
+      slow = [];
+      if (probeSince >= 0) hold = Math.min(hold * 2, MAX_HOLD);
+      probeSince = -1;
+    },
+  };
+}
+
 export function PlateCanvas({
   create,
   fallback,
@@ -64,29 +144,28 @@ export function PlateCanvas({
     const frame: Frame = { width: 0, height: 0, dpr: 1, time: 0, yaw: 0, mesh: false, cue };
     let raf = 0,
       last = 0,
-      visible = true,
-      slowFrames = 0;
-    let interval = small ? 33 : 16;
+      visible = true;
+    const rate = frameGovernor(small ? 33 : 16);
     let pointer: { id: number; start: number; startY: number; yaw: number; x: number; t: number; active: boolean } | null = null;
     // A released drag keeps a little spin that eases out, so a nudge feels physical.
     let spin = 0;
+    /** Draws a frame and returns how long the draw took, in ms. */
     function draw() {
-      if (!frame.width || !frame.height) return;
+      if (!frame.width || !frame.height) return 0;
       frame.mesh = state.current.mesh;
       frame.cue = state.current.cue;
       const start = performance.now();
       engine.draw(frame);
       // Frames drawn, read by the e2e specs (a plain property, no DOM write).
       (canvas as HTMLCanvasElement & { __frames?: number }).__frames = ((canvas as HTMLCanvasElement & { __frames?: number }).__frames ?? 0) + 1;
-      // #193: a capped (covered) globe is not a slow device; slow frames count only at the scene's own rate.
-      if (!state.current.maxFps && performance.now() - start > 24 && ++slowFrames > 4) interval = 64;
+      return performance.now() - start;
     }
     function loop(now: number) {
       const cap = state.current.maxFps ? 1000 / state.current.maxFps : 0;
       // A few ms of slack: rAF ticks land on display frames, so a 100 ms cap must accept a 99.8 ms gap.
-      if (now - last >= Math.max(interval, cap - 4) || !last) {
+      if (now - last >= Math.max(rate.interval, cap - 4) || !last) {
+        const delta = last ? now - last : 0;
         if (last) {
-          const delta = now - last;
           const step = Math.min(delta / 1000, cap ? cap / 1000 + 0.02 : 0.12);
           frame.time += step;
           if (spin && !pointer?.active) {
@@ -94,16 +173,18 @@ export function PlateCanvas({
             spin *= Math.exp(-step * 2.6);
             if (Math.abs(spin) < 0.01) spin = 0;
           }
-          if (!cap && delta > 80 && ++slowFrames > 6) interval = 64;
         }
         last = now;
-        draw();
+        const cost = draw();
+        // #193: a capped (covered) globe is not a slow device; frames are judged only at the scene's own rate.
+        if (!cap) rate.sample(now, delta, cost);
       }
       raf = requestAnimationFrame(loop);
     }
     function refresh() {
       cancelAnimationFrame(raf);
       last = 0;
+      rate.rest();
       if (!visible || document.hidden) return;
       draw();
       if (state.current.playing) raf = requestAnimationFrame(loop);
@@ -174,7 +255,7 @@ export function PlateCanvas({
       engine.dispose?.();
       engine = cpu;
       canvas = replacement;
-      interval = 55;
+      rate.setBase(55);
       resize();
     }
     canvas.addEventListener('webglcontextlost', contextLost);
