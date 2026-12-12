@@ -4,6 +4,7 @@ import { Tex } from './math';
 import { orbits, type OrbitId } from './stations/catalog';
 import { orbitHash } from './stations/route';
 import { setLang, t, useLang } from './i18n';
+import { DownloadApp } from './download-app';
 
 export function LabMark() {
   return (
@@ -113,6 +114,7 @@ export function LabHeader({ orbit, action }: { orbit?: OrbitId | null; action?: 
           <a href="#lectures" className="lab-tool"><GraduationCap size={14} aria-hidden="true" /> {t('Lectures', 'Лекции')}</a>
           <a href="#record" className="lab-tool">{t('Sample record', 'Журнал выборки')}</a>
           <a href="#notes" className="lab-tool"><BookOpen size={14} aria-hidden="true" /> {t('About the lab', 'О лаборатории')}</a>
+          <DownloadApp />
           <button
             type="button"
             className="lab-tool lab-lang"
