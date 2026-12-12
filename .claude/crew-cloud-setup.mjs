@@ -3,14 +3,33 @@ import { execFileSync } from 'node:child_process';
 
 if (process.env.CLAUDE_CODE_REMOTE !== 'true') process.exit(0);
 const run = (cmd, args) => {
-  try { return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 240000 }).trim(); } catch { return null; }
+  try {
+    return { out: execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 240000 }).trim(), err: '' };
+  } catch (e) {
+    return { out: '', err: String(e.stderr || e.message || 'failed').trim().split('\n')[0] };
+  }
 };
-const DEFAULT = '@gredescerber/agent-crew';
-// the version this repo pins (a repo variable, read over REST); a spec that is not a plain npm one falls back to the latest
-let spec = run('gh', ['api', 'repos/{owner}/{repo}/actions/variables/CREW_HARNESS', '--jq', '.value']) || DEFAULT;
-if (!/^@?[\w./-]+(@[\w.-]+)?$/.test(spec)) spec = DEFAULT;
-if (!run('crew', ['--version'])) run('npm', ['install', '-g', spec]);
-const version = run('crew', ['--version']);
-console.log(version
-  ? `crew ${version} is installed in this cloud session. Work through crew as AGENTS.md says: run crew task next and follow its next_actions (crew claim, crew commit, crew pr open). GitHub GraphQL is blocked here; crew talks REST.`
-  : 'crew could not be installed in this cloud session (npm install -g failed). Tell the human; do not work around crew with plain git pushes.');
+function cloudPlan({ pin = null, pinError = '', installed = null, latest = '@gredescerber/agent-crew' } = {}) {
+  if (pin && /^@?[\w./-]+(@[\w.-]+)?$/.test(pin)) {
+    const exact = /^@?[^@]+@(\d+\.\d+\.\d+[\w.-]*)$/.exec(pin);
+    const wanted = exact ? exact[1] : null;
+    const have = installed && (!wanted || installed === wanted);
+    return { install: have ? null : pin, pinned: true, wanted, spec: pin, why: '' };
+  }
+  const why = pin ? 'CREW_HARNESS is not a plain npm package spec (' + pin + ')'
+    : 'could not read the repo variable CREW_HARNESS (' + (pinError || 'no value') + ')';
+  return { install: installed ? null : latest, pinned: false, wanted: null, spec: null, why };
+}
+function cloudMessage({ plan, version = null, npmErr = '' } = {}) {
+  const work = 'Work through crew as AGENTS.md says: run crew task next and follow its next_actions (crew claim, crew commit, crew pr open). GitHub GraphQL is blocked here; crew talks REST.';
+  if (!version) return 'crew could not be installed in this cloud session (npm install -g ' + (plan.install || 'crew') + ' failed' + (npmErr ? ': ' + npmErr : '') + '). Tell the human; do not work around crew with plain git pushes.';
+  if (plan.pinned && plan.wanted && version !== plan.wanted) return 'crew ' + version + ' is installed, but this repo pins ' + plan.wanted + ' and installing it failed' + (npmErr ? ': ' + npmErr : '') + '. Tell the human at the start of your reply; if it is older than the pin, crew pr open refuses to run. ' + work;
+  if (plan.pinned && !plan.wanted) return 'crew ' + version + ' is installed in this cloud session (this repo pins ' + plan.spec + ', not an exact version). ' + work;
+  if (plan.pinned) return 'crew ' + version + ' (the version this repo pins) is installed in this cloud session. ' + work;
+  return 'crew ' + version + ' is installed in this cloud session, but it is not the version this repo pins: ' + plan.why + '. Tell the human at the start of your reply; if it is older than the pin, crew-guard marks its PRs as outdated_crew. ' + work;
+}
+// the version this repo pins (a repo variable, read over REST)
+const pin = run('gh', ['api', 'repos/{owner}/{repo}/actions/variables/CREW_HARNESS', '--jq', '.value']);
+const plan = cloudPlan({ pin: pin.out || null, pinError: pin.err, installed: run('crew', ['--version']).out || null });
+const npm = plan.install ? run('npm', ['install', '-g', plan.install]) : { err: '' };
+console.log(cloudMessage({ plan, version: run('crew', ['--version']).out || null, npmErr: npm.err }));
