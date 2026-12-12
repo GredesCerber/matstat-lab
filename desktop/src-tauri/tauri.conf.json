@@ -32,6 +32,15 @@
       "webviewInstallMode": {
         "type": "embedBootstrapper"
       }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY (captain: paste the contents of the .key.pub file from `npx tauri signer generate`, see docs/release.md)",
+      "endpoints": [
+        "https://github.com/GredesCerber/matstat-lab/releases/latest/download/latest.json"
+      ]
     }
   }
 }

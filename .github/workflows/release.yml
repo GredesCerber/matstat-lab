@@ -1,0 +1,113 @@
+# Publishes the desktop app as a GitHub Release when a version tag is pushed:
+#   git tag v1.2.3 && git push origin v1.2.3
+# The tag must equal "version" in desktop/src-tauri/tauri.conf.json (checked before building).
+# The installers keep fixed names, so https://github.com/<repo>/releases/latest/download/<name>
+# always serves the newest one. See docs/release.md. It never runs on pull requests
+# (desktop-build.yml is the PR build check) and never touches GitHub Pages.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)publish, e.g. v1.2.3
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - name: Tag matches the app version
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          CONF: desktop/src-tauri/tauri.conf.json
+        run: |
+          # version-check:begin
+          set -euo pipefail
+          case "$TAG" in v*) ;; *) echo "::error::Release tags start with v, got '$TAG'."; exit 1 ;; esac
+          want="${TAG#v}"
+          have="$(node -p "JSON.parse(require('fs').readFileSync(process.env.CONF, 'utf8')).version")"
+          if [ "$want" != "$have" ]; then
+            echo "::error::Tag $TAG is version $want, but desktop/src-tauri/tauri.conf.json has version $have. Set the config version to $want, or tag v$have."
+            exit 1
+          fi
+          echo "Tag $TAG matches tauri.conf.json version $have."
+          # version-check:end
+
+  build:
+    needs: verify
+    uses: ./.github/workflows/desktop-build.yml
+    with:
+      ref: ${{ inputs.tag || github.ref }}
+      sign: true
+    secrets: inherit
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: assets
+          merge-multiple: true
+
+      - name: Write latest.json for the updater
+        working-directory: assets
+        run: |
+          set -euo pipefail
+          ls -l
+          if ! ls ./*.sig >/dev/null 2>&1; then
+            echo "::warning::No signing key in repo secrets: the release has unsigned installers and no latest.json, so the in-app updater will not see it. See docs/release.md."
+            exit 0
+          fi
+          node - <<'EOF'
+          const fs = require('fs');
+          const base = `https://github.com/${process.env.GH_REPO}/releases/download/${process.env.TAG}`;
+          const entry = (file) => ({ signature: fs.readFileSync(`${file}.sig`, 'utf8').trim(), url: `${base}/${file}` });
+          const mac = entry('StatumLab-macos-universal.app.tar.gz');
+          const latest = {
+            version: process.env.TAG.replace(/^v/, ''),
+            notes: `Statum Lab ${process.env.TAG}`,
+            pub_date: new Date().toISOString(),
+            platforms: {
+              'windows-x86_64': entry('StatumLab-windows-x64-setup.exe'),
+              'darwin-aarch64': mac,
+              'darwin-x86_64': mac,
+              'linux-x86_64': entry('StatumLab-linux-x86_64.AppImage'),
+            },
+          };
+          fs.writeFileSync('latest.json', JSON.stringify(latest, null, 2) + '\n');
+          EOF
+          cat latest.json
+
+      - name: Create or update the release
+        working-directory: assets
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ./* --clobber
+          else
+            pre=()
+            case "$TAG" in *-*) pre=(--prerelease) ;; esac
+            gh release create "$TAG" ./* --title "$TAG" --verify-tag --generate-notes "${pre[@]}"
+          fi
