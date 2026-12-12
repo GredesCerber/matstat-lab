@@ -68,17 +68,46 @@ The interactive lectures use ten live figures (`web/src/app/lectures/figures/spe
 
 The figures add no random draws of their own. They read the same seeded runs as their stations, so a replay of a station shows the same outcomes here.
 
-## Suggested follow-up groups
+## Coverage map (#516)
 
-| Group | Scope | Independently testable outcome |
-| --- | --- | --- |
-| Individual probability trials | Urn modes 1–3, the two Darts presets, Frequency | A fixed run supplies examples inside and outside the event. Shown outcomes reconstruct the checked prefix counts and corresponding chart points. |
-| Event models | Bayes event, product-only and guessing modes, plus Bernoulli frequency and field | A fixture shows an actual outcome turning on the correct event flags, or a real count reaching the correct tolerance/field cell. Existing tetrahedron and posterior tree remain intact. |
-| From a sample to a chart | Distribution, continuous CDF, Moments, Transform and Scatter | A small set of sample points yields the displayed bin, cutoff, contribution or mapping with exactly the same results as the live chart. Include one degenerate map or nonlinear dependence. |
-| From terms to a limit | Convolution, LLN and CLT | A displayed seeded replicate reconstructs the selected sum or mean and arrives at the corresponding path, bin or distance point. Keep the legacy Convergence route and covered phasor as existing references. |
-| From data to a decision | Sample, Fit, Estimation, Confidence and Homogeneity | An actual observation or replicate reconstructs the assignment, estimate, interval or decision it illustrates and connects to the reported aggregate. Use fixtures that distinguish two methods or two outcomes. |
+Every visible station and lecture figure is mapped to an existing visual model or to one focused delivery task. Each task names its model, the outcome it shows, and Given/When/Then criteria. The tasks were filed as `status:needs-spec` for the captain to review before they move to `ready`.
 
-Each follow-up should preserve the current random stream and numerical results. With the same model, parameters and seed, the displayed example must replay identically. Label the sample, trial position, and whether the quantity is exact, observed or an approximation. Expose outcome text alongside shape or colour, keep controls keyboard-reachable, and provide an immediate static result in reduced motion. Bound the amount animated per update and cancel stale animation on new results, pause or close. Check a narrow phone and desktop layout. Use [#333] and the [tetrahedron PR][#483] as references.
+| Simulation | Visual model |
+| --- | --- |
+| `urn` view 4 | Existing: [UrnDraw] |
+| `urn` views 1–3 | [#551] drawn balls and placements |
+| `events` | Existing: [OutcomeSpace] |
+| `frequency` | [#552] success/failure series |
+| `bernoulli` view 0 | Existing: [TrialsMachine] |
+| `bernoulli` views 1–2 | [#552] success/failure series |
+| `darts` views 2–4 | Existing: [Board], chord constructions, Buffon needles, [outcome icon] ([#333]) |
+| `darts` views 0–1 | [#553] hit/miss board for the presets |
+| `bayes` view 2 model 1 | Existing: [Tetrahedron] ([#483]) |
+| `bayes` view 3 | Existing: [BayesTree] |
+| `bayes` views 1, 2 (model 2), 4 | [#554] outcome and its events |
+| `distribution` | [#555] single draws in bins, cutoff, moments |
+| `cdf` two-dice map | Existing: [OutcomeFlight] |
+| `cdf` continuous sources | [#555] single draws in bins, cutoff, moments |
+| `moments` | [#555] single draws in bins, cutoff, moments |
+| `balance` | Existing: [Beam] |
+| `transform` | [#556] paired values |
+| `scatter` | [#556] paired values |
+| `convolution` | [#557] terms to a sum or mean |
+| `convergence` | Existing: [MethodPreview] |
+| `lln` | [#557] terms to a sum or mean |
+| `clt` | [#557] terms to a sum or mean |
+| `charfn` | Existing: [Phasor] |
+| `sample` | [#558] single observations to bins, ECDF and fit |
+| `fit` | [#558] single observations to bins, ECDF and fit |
+| `estimation` | [#559] one replicate to an estimate, interval or decision |
+| `confidence` | [#559] one replicate to an estimate, interval or decision |
+| `testing` | Existing: [DecisionZones] |
+| `homogeneity` | [#559] one replicate to an estimate, interval or decision |
+| The ten lecture figures | Existing: see [Lecture figures](#lecture-figures) |
+
+Hidden catalogue entries (`combinatorics`, `conditional`, `bayes-tree`, `randomness`, `contract-fixture`) are not public and are not mapped.
+
+Each delivery task should preserve the current random stream and numerical results. With the same model, parameters and seed, the displayed example must replay identically. Label the sample, trial position, and whether the quantity is exact, observed or an approximation. Expose outcome text alongside shape or colour, keep controls keyboard-reachable, and provide an immediate static result in reduced motion. Bound the amount animated per update and cancel stale animation on new results, pause or close. Check a narrow phone and desktop layout. Use [#333] and the [tetrahedron PR][#483] as references.
 
 Coordinate the result/provenance fields with the [home preview task][#290]. A home card can reuse a completed result or a labelled demo snapshot. Use saved results for previews and reserve live runner work for the station itself.
 
@@ -107,5 +136,14 @@ Coordinate the result/provenance fields with the [home preview task][#290]. A ho
 [the inference kernel]: ../../web/src/app/kernels/lecture-estimation-intervals/kernel.mjs
 [the testing kernel]: ../../web/src/app/kernels/lecture-hypothesis-tests/kernel.mjs
 [#290]: https://github.com/GredesCerber/matstat-lab/issues/290
+[#551]: https://github.com/GredesCerber/matstat-lab/issues/551
+[#552]: https://github.com/GredesCerber/matstat-lab/issues/552
+[#553]: https://github.com/GredesCerber/matstat-lab/issues/553
+[#554]: https://github.com/GredesCerber/matstat-lab/issues/554
+[#555]: https://github.com/GredesCerber/matstat-lab/issues/555
+[#556]: https://github.com/GredesCerber/matstat-lab/issues/556
+[#557]: https://github.com/GredesCerber/matstat-lab/issues/557
+[#558]: https://github.com/GredesCerber/matstat-lab/issues/558
+[#559]: https://github.com/GredesCerber/matstat-lab/issues/559
 [#333]: https://github.com/GredesCerber/matstat-lab/issues/333
 [#483]: https://github.com/GredesCerber/matstat-lab/pull/483
