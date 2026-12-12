@@ -31,9 +31,29 @@ fn is_app_url(url: &Url) -> bool {
     }
 }
 
+/// Whether this install can update itself in place (#534). The web app asks before it checks for an update.
+/// - Debug builds (`tauri dev`) never update: there is no installed app to replace.
+/// - On Linux only the AppImage updates in place (Tauri sets `APPIMAGE` when it runs); a .deb install is updated
+///   by installing the newer .deb, and `latest.json` carries no .deb entry, so it is not offered there.
+#[tauri::command]
+fn updater_supported() -> bool {
+    if cfg!(debug_assertions) {
+        return false;
+    }
+    if cfg!(target_os = "linux") {
+        return std::env::var_os("APPIMAGE").is_some();
+    }
+    true
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        // The update check and the dialog live in the web app (web/src/app/desktop-update.tsx); these plugins give it
+        // the signed download and install (updater) and the restart afterwards (process).
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
+        .invoke_handler(tauri::generate_handler![updater_supported])
         .setup(|app| {
             let handle = app.handle().clone();
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))

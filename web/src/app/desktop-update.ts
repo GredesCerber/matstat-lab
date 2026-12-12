@@ -1,6 +1,6 @@
 // Decision logic for the desktop update prompt (#534).
-// The updater itself is not wired yet: it stays off until the captain adds the signing public key.
-// Nothing here touches the network or the Tauri runtime; the prompt code calls these functions later.
+// Nothing here touches the network or the Tauri runtime, and nothing here imports Tauri code: the web build loads this
+// module, while the dialog that talks to the updater (desktop-update.tsx) is a lazy chunk loaded only in the desktop app.
 
 export type Version = readonly [number, number, number];
 export type UpdateOffer = 'offer' | 'none';
@@ -54,4 +54,25 @@ export function createUpdateSession(): UpdateSession {
       if (release) postponed.add(canonical(release));
     },
   };
+}
+
+/** True inside the Tauri webview (the desktop app), false in a browser. Tauri injects `__TAURI_INTERNALS__` before any page script. */
+export function isDesktopApp(win: unknown = typeof window === 'undefined' ? undefined : window): boolean {
+  return typeof win === 'object' && win !== null && (win as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ != null;
+}
+
+/** The first `count` non-empty lines of the release notes, with leading markdown marks (#, -, *, >) stripped. */
+export function notesPreview(notes: string | undefined, count = 3): string[] {
+  if (!notes) return [];
+  return notes
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:#{1,6}|[-*+>])\s+/, '').trim())
+    .filter((line) => line.length > 0)
+    .slice(0, count);
+}
+
+/** Whole percent downloaded, capped at 100; null while the total size is unknown. */
+export function downloadPercent(received: number, total: number | undefined): number | null {
+  if (!total || total <= 0) return null;
+  return Math.min(100, Math.floor((received / total) * 100));
 }

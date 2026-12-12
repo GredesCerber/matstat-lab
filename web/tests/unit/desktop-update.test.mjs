@@ -58,3 +58,42 @@ test('postponing a malformed version changes nothing', () => {
   session.postpone('garbage');
   assert.equal(session.decide('1.0.0', '1.0.1'), 'offer');
 });
+
+// #534: the pieces the update dialog is built from.
+import { isDesktopApp, notesPreview, downloadPercent } from '../../src/app/desktop-update.ts';
+
+test('only the Tauri webview counts as the desktop app', () => {
+  assert.equal(isDesktopApp({ __TAURI_INTERNALS__: {} }), true);
+  assert.equal(isDesktopApp({}), false);
+  assert.equal(isDesktopApp(undefined), false);
+  assert.equal(isDesktopApp({ __TAURI_INTERNALS__: undefined }), false);
+});
+
+test('the dialog shows the first non-empty lines of the release notes, without markdown marks', () => {
+  const notes = '## What is new\n\n- Faster lectures\r\n* New station\n\nThird paragraph\nFourth line';
+  assert.deepEqual(notesPreview(notes), ['What is new', 'Faster lectures', 'New station']);
+  assert.deepEqual(notesPreview(notes, 5), ['What is new', 'Faster lectures', 'New station', 'Third paragraph', 'Fourth line']);
+  assert.deepEqual(notesPreview(undefined), []);
+  assert.deepEqual(notesPreview('   \n\n'), []);
+});
+
+test('download progress is a whole percent, or null while the size is unknown', () => {
+  assert.equal(downloadPercent(0, 1000), 0);
+  assert.equal(downloadPercent(333, 1000), 33);
+  assert.equal(downloadPercent(1000, 1000), 100);
+  assert.equal(downloadPercent(1500, 1000), 100);
+  assert.equal(downloadPercent(10, undefined), null);
+  assert.equal(downloadPercent(10, 0), null);
+});
+
+test('the web build reaches the updater only through a dynamic import behind the desktop check', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (file) => readFileSync(new URL(`../../src/app/${file}`, import.meta.url), 'utf8');
+  const staticTauri = /^\s*import\s[^;]*['"]@tauri-apps\//m;
+  // The entry imports app.tsx and the decision module statically: neither may pull in Tauri code.
+  assert.doesNotMatch(read('app.tsx'), staticTauri);
+  assert.doesNotMatch(read('desktop-update.ts'), staticTauri);
+  assert.doesNotMatch(read('app.tsx'), /^\s*import\s[^;]*['"]\.\/desktop-update\.tsx['"]/m);
+  assert.match(read('app.tsx'), /import\(['"]\.\/desktop-update\.tsx['"]\)/);
+  assert.match(read('app.tsx'), /desktopApp && /);
+});

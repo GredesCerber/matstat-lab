@@ -22,6 +22,15 @@ const KernelStation = lazy(() => import('./stations/kernel-station').then(async 
 const MethodPreview = lazy(() => import('./method-preview').then(async (m) => { await loadKernelTexts(); return { default: m.MethodPreview }; }));
 const LecturePlayer = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LecturePlayer }; }));
 const LectureList = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LectureList }; }));
+// #534: the desktop app asks to update on start. The dialog and the Tauri updater code are a lazy chunk that only the
+// desktop app loads; in a browser isDesktopApp() is false and the chunk is never fetched.
+// A chunk that fails to load must not take the lab down: it is logged and the app runs without the prompt.
+const DesktopUpdate = lazy(() => import('./desktop-update.tsx').catch((error) => {
+  console.error('[updater] the update prompt did not load:', error);
+  return { default: () => null };
+}));
+import { isDesktopApp } from './desktop-update.ts';
+const desktopApp = isDesktopApp();
 import { SceneDock } from './stations/station-dock';
 import { lectureText, loadKernelTexts, loadLectureTexts, t, useLang } from './i18n';
 import { initialSettings, sources, type Distribution, type RunSettings } from './statistics.ts';
@@ -226,7 +235,8 @@ function StationApp() {
     );
   }
   return <><Observatory settings={settings} orbit={orbit} openStation={station?.id ?? null} openKey={station?.id ?? route.drawer} results={results}
-    lastVisited={lastVisited} onSample={completeDistribution} overlay={overlay} ownSample={Boolean(station)} />{!station && chip}</>;
+    lastVisited={lastVisited} onSample={completeDistribution} overlay={overlay} ownSample={Boolean(station)} />{!station && chip}
+    {desktopApp && <Suspense fallback={null}><DesktopUpdate /></Suspense>}</>;
 }
 
 /** Mounts the whole lab (scene, stations, lectures) into `root`; web/src/main.tsx only calls this. */
