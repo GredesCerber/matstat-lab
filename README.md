@@ -4,6 +4,27 @@ STATUM LAB is an interactive Monte Carlo laboratory for students and instructors
 
 **Status:** the app lives in [`web/`](web/) and is published on GitHub Pages: https://gredescerber.github.io/matstat-lab/. The earlier prototype stays in [`spikes/visual-foundation/`](spikes/visual-foundation/) for reference.
 
+## Download
+
+The lab is also a desktop app for Windows, macOS and Linux. It works offline and updates itself. These links always download the newest release:
+
+| Platform | Download |
+| --- | --- |
+| Windows 10/11 x64 | [StatumLab-windows-x64-setup.exe](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-windows-x64-setup.exe) |
+| macOS (Apple Silicon and Intel) | [StatumLab-macos-universal.dmg](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-macos-universal.dmg) |
+| Linux x86_64, AppImage | [StatumLab-linux-x86_64.AppImage](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-x86_64.AppImage) |
+| Linux x86_64, Debian/Ubuntu | [StatumLab-linux-amd64.deb](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-amd64.deb) |
+
+All files and release notes: https://github.com/GredesCerber/matstat-lab/releases/latest
+
+The installers are not code-signed, so the first run shows a warning:
+
+- **Windows:** SmartScreen says "Windows protected your PC". Click **More info → Run anyway**.
+- **macOS (Gatekeeper):** "Apple cannot check it for malicious software". In Finder, right-click (or Control-click) the app → **Open**, then **Open** again. On macOS 15 and later, if there is no Open button: System Settings → Privacy & Security → **Open Anyway**. If macOS says the app "is damaged", run `xattr -cr "/Applications/Statum Lab.app"` in Terminal once.
+- **Linux:** make the AppImage executable first (`chmod +x StatumLab-linux-x86_64.AppImage`); install the `.deb` with `sudo apt install ./StatumLab-linux-amd64.deb`.
+
+How releases are made: [docs/release.md](docs/release.md).
+
 > **New on the team?** Ask the captain to add you to this repo, then tell your coding agent (Claude Code or Codex), in any language: **"Join the development of GredesCerber/matstat-lab"**. The agent reads [JOIN.md](JOIN.md) and does the rest; you only log in to GitHub when it asks.
 
 ## Run the app
