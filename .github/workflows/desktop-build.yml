@@ -1,0 +1,163 @@
+# Builds the Tauri desktop app (desktop/) for Windows x64, macOS universal and Linux x86_64
+# and uploads the installers, under their fixed release names, as workflow artifacts.
+#
+# - On a pull request that touches desktop/ or the desktop workflows it is a build check:
+#   unsigned, read-only, nothing is published.
+# - release.yml calls it with sign: true. When the repo secrets TAURI_SIGNING_PRIVATE_KEY and
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD exist, it also emits signed updater artifacts (*.sig);
+#   while they are missing it builds unsigned installers without updater files.
+#
+# Fixed names (see docs/release.md): StatumLab-windows-x64-setup.exe, StatumLab-macos-universal.dmg,
+# StatumLab-linux-x86_64.AppImage, StatumLab-linux-amd64.deb, updater: StatumLab-macos-universal.app.tar.gz.
+name: desktop-build
+
+on:
+  pull_request:
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/desktop-build.yml'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build (a release tag). Empty means the triggering ref.
+        type: string
+        default: ''
+      sign:
+        description: Sign updater artifacts when the signing secrets exist.
+        type: boolean
+        default: false
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        required: false
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest # x86_64-pc-windows-msvc, the default Rust host there
+            rust_targets: ''
+            args: ''
+          - platform: macos
+            os: macos-latest
+            rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
+            args: --target universal-apple-darwin
+          - platform: linux
+            os: ubuntu-22.04
+            rust_targets: ''
+            args: ''
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+
+      - name: Linux build dependencies
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            desktop/package-lock.json
+            web/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust_targets }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+          key: ${{ matrix.platform }}
+
+      - name: Install desktop dependencies
+        run: npm --prefix desktop ci --no-audit --no-fund
+
+      - name: Decide signing
+        shell: bash
+        env:
+          HAS_KEY: ${{ inputs.sign && secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" = "true" ]; then
+            echo "SIGNED=true" >> "$GITHUB_ENV"
+            echo "Signing updater artifacts with TAURI_SIGNING_PRIVATE_KEY."
+          else
+            echo "SIGNED=false" >> "$GITHUB_ENV"
+            # Updater artifacts need the private key; without it build plain installers.
+            # This edits the CI checkout only, nothing is committed.
+            node -e "const f='desktop/src-tauri/tauri.conf.json';const fs=require('fs');const c=JSON.parse(fs.readFileSync(f,'utf8'));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2))"
+            echo "::warning::Building unsigned installers without updater artifacts (no signing key for this run)."
+          fi
+
+      - name: Build with tauri-action
+        uses: tauri-apps/tauri-action@v0
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
+        with:
+          projectPath: desktop
+          args: ${{ matrix.args }}
+
+      - name: Give bundles their fixed names
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          version="$(node -p "JSON.parse(require('fs').readFileSync('desktop/src-tauri/tauri.conf.json','utf8')).version")"
+          t=desktop/src-tauri/target
+          mkdir -p out
+          # pick <fixed name> <candidates...>: exactly one bundle of this version, plus its .sig when signed.
+          pick() {
+            local dest="$1"; shift
+            local found=("$@")
+            if [ "${#found[@]}" -ne 1 ]; then
+              echo "::error::expected one bundle for $dest (version $version), found ${#found[@]}: ${found[*]-}"
+              exit 1
+            fi
+            cp "${found[0]}" "out/$dest"
+            if [ "$SIGNED" = "true" ]; then
+              if [ ! -f "${found[0]}.sig" ]; then echo "::error::missing signature ${found[0]}.sig"; exit 1; fi
+              cp "${found[0]}.sig" "out/$dest.sig"
+            fi
+          }
+          case "$PLATFORM" in
+            windows)
+              pick StatumLab-windows-x64-setup.exe "$t"/release/bundle/nsis/*_"$version"_x64-setup.exe
+              ;;
+            macos)
+              mac="$t/universal-apple-darwin/release/bundle"
+              SIGNED=false pick StatumLab-macos-universal.dmg "$mac"/dmg/*_"$version"_universal.dmg
+              if [ "$SIGNED" = "true" ]; then
+                pick StatumLab-macos-universal.app.tar.gz "$mac"/macos/*.app.tar.gz
+              fi
+              ;;
+            linux)
+              pick StatumLab-linux-x86_64.AppImage "$t"/release/bundle/appimage/*_"$version"_amd64.AppImage
+              SIGNED=false pick StatumLab-linux-amd64.deb "$t"/release/bundle/deb/*_"$version"_amd64.deb
+              ;;
+          esac
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
