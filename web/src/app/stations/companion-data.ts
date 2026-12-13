@@ -686,6 +686,64 @@ export const COMPANION: Record<string, CompanionEntry> = {
       }
     ]
   },
+  "convergence-lab": {
+    "id": "convergence-lab",
+    "title": "Convergence Laboratory",
+    "brief": "One model, two questions: where does one running mean go as data accumulate (LLN), and how are many sample means spread at a fixed n (CLT)? Four times more data halves the spread of the means.",
+    "primaryFormula": "\\bar X_n\\to\\mu,\\qquad \\dfrac{\\sqrt n\\,(\\bar X_n-\\mu)}{\\sigma}\\;\\Rightarrow\\;N(0,1),\\qquad \\dfrac{\\sigma/\\sqrt{n_1}}{\\sigma/\\sqrt{n_2}}=\\sqrt{\\dfrac{n_2}{n_1}}",
+    "formulaApplicability": "The first part is the LLN panel: each running mean tends to mu, with probability one. The second is the CLT panel at a fixed n. The ratio is exact for the theoretical spreads and is compared with the observed ratio in the readouts.",
+    "assumptions": [
+      "Observations are independent and identically distributed with finite positive variance; the four laws of the lab satisfy this.",
+      "The law of large numbers alone needs only a finite mean; the normal limit and the sigma over root n spread also need the finite variance.",
+      "Path i and mean number i of both runs reuse the same draws, so the run at n2 extends the run at n1 and the two runs are not independent."
+    ],
+    "limitations": [
+      "The normal curves and the band mu plus or minus two sigma over root k are approximations: at small n a skewed or discrete law keeps its skew or its lattice steps, and the band covers about 95% of paths at each k, not every path at once.",
+      "The observed ratio of spreads is an estimate from R means and varies from run to run; it is not the exact theoretical value."
+    ],
+    "details": "The standard deviation of a mean of n independent observations is exactly sigma over root n for any law with finite variance, so the theoretical ratio of the two spreads, the square root of n2 over n1, does not depend on the law; only the bell shape is a limit statement. Four times more data therefore halves the spread, a ratio of 2, not 4.",
+    "interpretation": {
+      "singleRun": "One path shows one running mean settling toward mu; one run gives R means at one n, and their sample standard deviation is one estimate of sigma over root n.",
+      "repeatedSampling": "Over new seeds the observed ratio of spreads scatters around the square root of n2 over n1, which is 2 when n2 is four times n1; as n grows the standardized means approach the standard normal law."
+    },
+    "sources": [
+      {
+        "lecture": 7,
+        "step": 2,
+        "title": "Running means settle",
+        "href": "#lecture/7/2",
+        "relation": "context"
+      },
+      {
+        "lecture": 7,
+        "step": 3,
+        "title": "Chebyshev's theorem: a corridor of many paths",
+        "href": "#lecture/7/3",
+        "relation": "context"
+      },
+      {
+        "lecture": 8,
+        "step": 4,
+        "title": "Centre and scale",
+        "href": "#lecture/8/4",
+        "relation": "context"
+      },
+      {
+        "lecture": 8,
+        "step": 5,
+        "title": "Thousands of sums",
+        "href": "#lecture/8/5",
+        "relation": "context"
+      },
+      {
+        "lecture": 8,
+        "step": 6,
+        "title": "The central limit theorem",
+        "href": "#lecture/8/6",
+        "relation": "context"
+      }
+    ]
+  },
   "sample": {
     "id": "sample",
     "title": "Sample",

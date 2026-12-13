@@ -15,6 +15,10 @@ const catalogue = read(`${sourceRoot}src/stations/catalog.ts`).split('export con
 assert.ok(catalogue, 'station catalogue boundary must be recognized');
 const stations = [...catalogue.matchAll(/\{ kind: '(\w+)', id: '([^']+)'[^\n]*?(?:kernel: '([^']+)'|module: '([^']+)')/g)]
   .map(m => ({ kind: m[1], id: m[2], kernel: m[3], module: m[4] }));
+// Lab stations exist only in the web catalogue (#258 convergence-lab); the map describes them too (#292),
+// and their parameters are the keys of the lab's own model, labParams() in its numerical source.
+const webCatalogue = read('web/src/app/stations/catalog.ts');
+for (const m of webCatalogue.matchAll(/\{ kind: 'lab', id: '([^']+)'/g)) if (!stations.some(s => s.id === m[1])) stations.push({ kind: 'lab', id: m[1] });
 const words = text => text.trim().split(/\s+/).length;
 const sorted = xs => [...xs].sort();
 const hash = text => createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
@@ -80,6 +84,10 @@ async function checkContent(data) {
       const k = await import(new URL(`spikes/${catalogueEntry.kernel}/kernel.mjs`, root));
       const declaration = k.stations?.[s.id];
       assert.deepEqual(sorted(keys), sorted([...(declaration?.params ?? k.meta.params).map(p => p.key), ...(declaration?.texts ?? []).map(p => p.key)]), s.id + ': actual parameter names');
+    } else if (catalogueEntry.kind === 'lab') {
+      assert.match(s.numericalSource, /^web\/src\/app\/stations\/[a-z-]+-math\.mjs$/, s.id + ': a lab names its model module');
+      const lab = await import(new URL(s.numericalSource, root));
+      assert.deepEqual(sorted(keys), sorted(Object.keys(lab.labParams())), s.id + ': actual parameter names');
     } else assert.deepEqual(sorted(keys), ['dist', 'n', 'scale']);
   }
 }

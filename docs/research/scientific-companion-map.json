@@ -3739,6 +3739,119 @@
       "numericalSource": "spikes/lecture-limit-theorems/kernel.mjs"
     },
     {
+      "id": "convergence-lab",
+      "scope": "curricular",
+      "href": "#station/convergence-lab",
+      "title": "Convergence Laboratory",
+      "family": "limits",
+      "brief": "One model, two questions: where does one running mean go as data accumulate (LLN), and how are many sample means spread at a fixed n (CLT)? Four times more data halves the spread of the means.",
+      "primaryFormula": "\\bar X_n\\to\\mu,\\qquad \\dfrac{\\sqrt n\\,(\\bar X_n-\\mu)}{\\sigma}\\;\\Rightarrow\\;N(0,1),\\qquad \\dfrac{\\sigma/\\sqrt{n_1}}{\\sigma/\\sqrt{n_2}}=\\sqrt{\\dfrac{n_2}{n_1}}",
+      "assumptions": [
+        "Observations are independent and identically distributed with finite positive variance; the four laws of the lab satisfy this.",
+        "The law of large numbers alone needs only a finite mean; the normal limit and the sigma over root n spread also need the finite variance.",
+        "Path i and mean number i of both runs reuse the same draws, so the run at n2 extends the run at n1 and the two runs are not independent."
+      ],
+      "interpretation": {
+        "singleRun": "One path shows one running mean settling toward mu; one run gives R means at one n, and their sample standard deviation is one estimate of sigma over root n.",
+        "repeatedSampling": "Over new seeds the observed ratio of spreads scatters around the square root of n2 over n1, which is 2 when n2 is four times n1; as n grows the standardized means approach the standard normal law."
+      },
+      "limitations": [
+        "The normal curves and the band mu plus or minus two sigma over root k are approximations: at small n a skewed or discrete law keeps its skew or its lattice steps, and the band covers about 95% of paths at each k, not every path at once.",
+        "The observed ratio of spreads is an estimate from R means and varies from run to run; it is not the exact theoretical value."
+      ],
+      "details": "The standard deviation of a mean of n independent observations is exactly sigma over root n for any law with finite variance, so the theoretical ratio of the two spreads, the square root of n2 over n1, does not depend on the law; only the bell shape is a limit statement. Four times more data therefore halves the spread, a ratio of 2, not 4.",
+      "formulaApplicability": "The first part is the LLN panel: each running mean tends to mu, with probability one. The second is the CLT panel at a fixed n. The ratio is exact for the theoretical spreads and is compared with the observed ratio in the readouts.",
+      "parameters": {
+        "numeric": [
+          {
+            "key": "law",
+            "label": "Law of one observation (0 normal, 1 uniform, 2 exponential, 3 Bernoulli $p = 0.2$)",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 2
+          },
+          {
+            "key": "n1",
+            "label": "Sample size $n_1$",
+            "min": 1,
+            "max": 400,
+            "step": 1,
+            "default": 4
+          },
+          {
+            "key": "n2",
+            "label": "Sample size $n_2$",
+            "min": 1,
+            "max": 400,
+            "step": 1,
+            "default": 36
+          },
+          {
+            "key": "R",
+            "label": "Means per run $R$",
+            "min": 200,
+            "max": 5000,
+            "step": 100,
+            "default": 2000
+          },
+          {
+            "key": "M",
+            "label": "Running-mean paths $M$",
+            "min": 1,
+            "max": 20,
+            "step": 1,
+            "default": 12
+          }
+        ],
+        "text": []
+      },
+      "seedControl": "A seed field of the lab, kept in the route together with the preset scenario. Replaying a seed is reproducibility, not independent replication.",
+      "sources": [
+        {
+          "lecture": 7,
+          "step": 2,
+          "title": "Running means settle",
+          "href": "#lecture/7/2",
+          "relation": "context",
+          "reason": "This step shows running means of independent sequences settling on the expectation, the question of the LLN panel."
+        },
+        {
+          "lecture": 7,
+          "step": 3,
+          "title": "Chebyshev's theorem: a corridor of many paths",
+          "href": "#lecture/7/3",
+          "relation": "context",
+          "reason": "The many-path corridor and the variance sigma squared over n of the mean underlie the band and the spread readouts."
+        },
+        {
+          "lecture": 8,
+          "step": 4,
+          "title": "Centre and scale",
+          "href": "#lecture/8/4",
+          "relation": "context",
+          "reason": "This step centres and scales sums by n times the mean and sigma times root n, the standardization behind the normal curves."
+        },
+        {
+          "lecture": 8,
+          "step": 5,
+          "title": "Thousands of sums",
+          "href": "#lecture/8/5",
+          "relation": "context",
+          "reason": "Repeating the experiment thousands of times and histogramming the results is what the CLT panel does with sample means."
+        },
+        {
+          "lecture": 8,
+          "step": 6,
+          "title": "The central limit theorem",
+          "href": "#lecture/8/6",
+          "relation": "context",
+          "reason": "This step states the Lindeberg-Levy theorem with finite variance, the limit the normal approximations rely on."
+        }
+      ],
+      "numericalSource": "web/src/app/stations/convergence-lab-math.mjs"
+    },
+    {
       "id": "sample",
       "scope": "curricular",
       "href": "#station/sample",
