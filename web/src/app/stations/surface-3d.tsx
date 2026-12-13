@@ -6,6 +6,7 @@ import { RotateCcw } from 'lucide-react';
 import { Button } from '../ui';
 import type { Surface } from './kernel-contract';
 import { clamp, easeOutCubic, lerpArray, lerpGrid, niceTicks, projector, quadsByDepth, unit } from './surface-math.mjs';
+import { formatNumber } from '../number-format.mjs';
 import { locale, t } from '../i18n';
 import { FRAME_MS, TWEEN_MS } from './use-tween';
 import { onQualityChange, qualityProfile } from '../quality';
@@ -34,7 +35,7 @@ function mixSurface(a: Surface, b: Surface, t: number): Surface | null {
   };
 }
 
-/** Tick labels repeat every frame of a turn: each is formatted once per language (toLocaleString is slow). */
+/** Tick labels repeat every frame of a turn: each is formatted once per language, with a reused formatter (#293). */
 const labelCache = new Map<string, string>();
 const fmt = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9)));
@@ -42,7 +43,7 @@ const fmt = (v: number, step: number) => {
   let out = labelCache.get(key);
   if (out === undefined) {
     if (labelCache.size > 2000) labelCache.clear();
-    out = v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).replace('-', '−');
+    out = formatNumber(v, locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: false }).replace('-', '−');
     labelCache.set(key, out);
   }
   return out;
@@ -55,7 +56,7 @@ const pathOf = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L'
 type Item = { points: number[][]; bias?: number; kind: 'quad' | 'stem' | 'bar' | 'overlay'; h: number; cell?: [number, number]; faces?: number[][][] };
 /** #84: idle turn speed (radians per millisecond), and how long a drag or a key holds the camera before it turns again. */
 const SPIN = 0.00016, HOLD_MS = 4000;
-const sig4 = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(4)).toLocaleString(locale(), { maximumSignificantDigits: 4, useGrouping: false }).replace('-', '−') : '—');
+const sig4 = (v: number) => (Number.isFinite(v) ? formatNumber(Number(v.toPrecision(4)), locale(), { maximumSignificantDigits: 4, useGrouping: false }).replace('-', '−') : '—');
 
 type View = { yaw: number; pitch: number };
 const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

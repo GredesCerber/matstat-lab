@@ -5,6 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 import { decimalComma } from './i18n/translate.mjs';
+import { formatNumber } from './number-format.mjs';
 
 export type Lang = 'ru' | 'en';
 const KEY = 'statum-lab:lang';
@@ -61,7 +62,7 @@ export const dec = (s: string) => (lang === 'en' ? s : decimalComma(s));
 /** A TeX formula (without `$`) with Russian decimal commas: `0.05` → `0{,}05`. */
 export const texDec = (tex: string) => (lang === 'en' ? tex : decimalComma(`$${tex}$`).slice(1, -1));
 /** Thousands grouped with a thin space in both languages, as the lab always wrote them: 4 294 967 295. */
-export const int = (v: number) => Math.round(v).toLocaleString('en-US').replace(/,/g, ' ');
+export const int = (v: number) => formatNumber(Math.round(v), 'en-US').replace(/,/g, ' ');
 
 /**
  * Gives `target` getters that return its English value or, in Russian, the value from `ru`.

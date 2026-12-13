@@ -2,6 +2,7 @@ import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MathText, SvgMathText, mathToPlain } from '../math';
 import type { Series } from './kernel-contract';
 import { lerp, lerpArray } from './surface-math.mjs';
+import { formatNumber } from '../number-format.mjs';
 import { useTween } from './use-tween';
 import { locale, t, useLang } from '../i18n-core';
 
@@ -28,7 +29,7 @@ export function ticks(lo: number, hi: number, target = 5) {
   for (let i = first; i <= last; i++) out.push(Number((i * step).toPrecision(12)) || 0);
   return out;
 }
-/** Tick labels: each formatted once per language and precision (toLocaleString is slow, a glide repeats them). */
+/** Tick labels: each formatted once per language and precision (a glide repeats them), with a reused formatter (#293). */
 const tickTexts = new Map<string, string>();
 const tickText = (v: number, step: number) => {
   const digits = Math.max(0, Math.min(6, -Math.floor(Math.log10(step) + 1e-9)));
@@ -36,7 +37,7 @@ const tickText = (v: number, step: number) => {
   let out = tickTexts.get(key);
   if (out === undefined) {
     if (tickTexts.size > 2000) tickTexts.clear();
-    out = v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
+    out = formatNumber(v, locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits, useGrouping: locale() === 'en-US' }).replace('-', '−');
     tickTexts.set(key, out);
   }
   return out;
