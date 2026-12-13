@@ -33,6 +33,9 @@ import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 import { findScenario, restorePrediction, scenarioSettings } from './scenario-math.mjs';
 import presetFiles from '../content/scenarios/distribution.json';
 import presetRu from '../content/i18n/ru/scenarios/distribution.json';
+import { JournalPanel } from './journal-panel';
+import { runRecord } from './run-replay.mjs';
+import { journalChanged, journalErrorText, runJournal } from './run-journal';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
 import { kernelAvailable, keyFor, sources } from './kernel-sources';
@@ -439,6 +442,25 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const trackKey = tracked && trackable.some((r) => r.key === tracked) ? tracked
     : (trackable.find((r) => numeric(r.theory)) ?? trackable[0])?.key ?? null;
 
+  // ---- the run journal (#268, #269): save the run on screen with its prediction; the panel lists, exports and imports
+  const [journalOpen, setJournalOpen] = useState(false);
+  const [journalNote, setJournalNote] = useState<{ kind: 'status' | 'error'; text: string } | null>(null);
+  const canSave = Boolean(!holding && outcome?.ok && outcome.job.tag !== 'grow' && result && !('error' in result));
+  const saveRun = () => {
+    if (!canSave || !outcome?.ok || !result || 'error' in result) return;
+    const answer = preset?.prediction && prediction && prediction.state !== 'open'
+      ? { scenario: preset.id, answer: prediction.state === 'answered' ? prediction.index : 'skip' as const, question: preset.prediction.question,
+          ...(prediction.state === 'answered' ? { choice: preset.prediction.answers[prediction.index] } : {}) }
+      : null;
+    try {
+      const saved = runJournal().save(runRecord(kernel, station.id, outcome.job, result, { prediction: answer }));
+      setJournalNote({ kind: 'status', text: t(`Saved to the journal: seed ${saved.seed}.`, `Сохранено в журнал: зерно ${saved.seed}.`) });
+      journalChanged();
+    } catch (e) {
+      setJournalNote({ kind: 'error', text: journalErrorText(e) });
+    }
+  };
+
   // ---- snapshots (#114)
   const canTake = Boolean(outcome?.ok && result && !('error' in result));
   const takeSnap = useRef(() => {});
@@ -506,6 +528,13 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     <SnapshotStrip snaps={snapViews} canTake={canTake} full={!freeSlot(snaps)} onTake={() => takeSnap.current()}
       onToggle={(slot) => setSnaps((list) => list.map((x) => (x.slot === slot ? { ...x, hidden: !x.hidden } : x)))}
       onRestore={restoreSnap} onRemove={(slot) => setSnaps((list) => list.filter((x) => x.slot !== slot))} />
+  );
+  const journalTools = (
+    <div className="journal-tools" role="group" aria-label={t('Run journal', 'Журнал прогонов')}>
+      <button type="button" onClick={saveRun} disabled={!canSave}>{t('Save to journal', 'Сохранить в журнал')}</button>
+      <button type="button" onClick={() => setJournalOpen(true)}>{t('Open the journal', 'Открыть журнал')}</button>
+      {journalNote && <p role={journalNote.kind === 'error' ? 'alert' : 'status'}>{journalNote.text}</p>}
+    </div>
   );
     const formula = onView?.formula && onView.formula.length > 0 && (
     <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group" tabIndex={0}>
@@ -608,12 +637,14 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               {seedField}
               <AutoplayTools playback={playback} timeline={timeline} />
               {snapshotStrip}
+              {journalTools}
             </Disclosure>
             {notes && <Disclosure title={t('Why this happens', 'Почему так происходит')}>{notes}</Disclosure>}
           </>
         )}
       </Panel>
       {!instrument && outputs}
+      {journalOpen && <JournalPanel station={station.id} onClose={() => setJournalOpen(false)} />}
     </div>
   );
 }

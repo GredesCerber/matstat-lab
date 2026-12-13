@@ -1,0 +1,54 @@
+{
+  "lecture-bernoulli-approximations": {
+    "version": "lecture-bernoulli-approximations@1",
+    "fingerprint": "ea06be39b9995e46"
+  },
+  "lecture-combinatorics": {
+    "version": "lecture-combinatorics@1",
+    "fingerprint": "00e0495d8e7685c3"
+  },
+  "lecture-conditional-bayes": {
+    "version": "lecture-conditional-bayes@1",
+    "fingerprint": "f10b5e467b5d0227"
+  },
+  "lecture-distribution-explorer": {
+    "version": "lecture-distribution-explorer@1",
+    "fingerprint": "51f236466c93822a"
+  },
+  "lecture-estimation-intervals": {
+    "version": "lecture-estimation-intervals@1",
+    "fingerprint": "be76ac75de4adc4f"
+  },
+  "lecture-geometric-probability": {
+    "version": "lecture-geometric-probability@1",
+    "fingerprint": "e85fa45b159be727"
+  },
+  "lecture-hypothesis-tests": {
+    "version": "lecture-hypothesis-tests@1",
+    "fingerprint": "ea8a29b197853225"
+  },
+  "lecture-limit-theorems": {
+    "version": "lecture-limit-theorems@1",
+    "fingerprint": "925cd51ae4090468"
+  },
+  "lecture-outcome-space": {
+    "version": "lecture-outcome-space@1",
+    "fingerprint": "f5039bec9f4f7f7a"
+  },
+  "lecture-random-vectors": {
+    "version": "lecture-random-vectors@1",
+    "fingerprint": "418607f6d75eeaa1"
+  },
+  "lecture-sampling-goodness-of-fit": {
+    "version": "lecture-sampling-goodness-of-fit@1",
+    "fingerprint": "44c6123bd1576ea0"
+  },
+  "scene-module-host": {
+    "version": "scene-module-host@1",
+    "fingerprint": "05fdbd3f5846392e"
+  },
+  "station-template": {
+    "version": "station-template@1",
+    "fingerprint": "8b723bdb0588202b"
+  }
+}

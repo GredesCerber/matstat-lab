@@ -16,7 +16,12 @@ export type KernelParam = { key: string; label: string; min: number; max: number
 export type TextParam = { key: string; label: string; default: string; presets?: string[]; when?: When; hint?: string };
 /** A text the kernel rejected: the English `message`, and its `template` with `[[n]]` holes for `values` (for translation). */
 export type TextCheck = { message: string; template: string; values: string[] } | null;
-export type KernelMeta = { id: string; lectures: string[]; title: string; params: KernelParam[] };
+/**
+ * `version` (#268): the kernel's output version, 1 when absent. Raise it whenever the same parameters and seed give other
+ * readouts, so a run saved or exported before is marked as recorded on another version instead of passing for a replay
+ * (tests/unit/kernel-version-268.test.mjs fails until it is raised).
+ */
+export type KernelMeta = { id: string; lectures: string[]; title: string; params: KernelParam[]; version?: number };
 export type Readout = { key: string; label: string; observed?: number | string | null; theory?: number | string | null; unit?: string; convention?: string };
 /** `bar` (#260): one bar per x, from y to y2 (from 0 to y without y2); two bar series on the same x stack into one bar. */
 /** `segment` (#262): one line per i, from (x[i], y[i]) to (x2[i], y2[i]); without y2 it is level at y[i]. */
