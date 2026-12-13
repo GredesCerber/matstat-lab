@@ -34,15 +34,19 @@ function runEvents(p, seed) {
   const { P, rect } = eventGeometry(p);
   const n = p.n, cnt = { A: 0, B: 0, C: 0, AB: 0, AuB: 0, AuBuC: 0 };
   const cls = { AB: [[], []], A: [[], []], B: [[], []], none: [[], []] };
+  let last = null;
   for (let i = 0; i < n; i++) {
     const x = u01(seed, 0, i), y = u01(seed, 1, i);
     const A = inRect(rect.A, x, y), B = inRect(rect.B, x, y), C = inRect(rect.C, x, y);
     cnt.A += A; cnt.B += B; cnt.C += C; cnt.AB += A && B; cnt.AuB += A || B; cnt.AuBuC += A || B || C;
     if (i < 1500) { const k = A && B ? 'AB' : A ? 'A' : B ? 'B' : 'none'; cls[k][0].push(x); cls[k][1].push(y); }
+    if (i === n - 1) last = { x, y, inA: A, inB: B, inC: C };
   }
   const ro = (key, label, m, theory, denom = n) => ({ key, label, observed: ratio(m, denom), theory, band: theory == null ? null : band(theory, denom), count: m });
   const outline = (id, [x0, x1, y0, y1], label) => ({ id, kind: 'line', tone: 'signal', label, x: [x0, x1, x1, x0, x0], y: [y0, y0, y1, y1, y0] });
   return {
+    // #554: the last point of this very batch, with the memberships the counters above used.
+    bayesOutcome: { kind: 'point', trial: n, total: n, x: last.x, y: last.y, inA: last.inA, inB: last.inB, inC: last.inC, rects: rect },
     axes: { x: 'x (unit square)', y: 'y (unit square)' },
     readouts: [
       ro('pA', 'P(A)', cnt.A, P.A), ro('pB', 'P(B)', cnt.B, P.B), ro('pC', 'P(C)', cnt.C, P.C),
@@ -152,10 +156,10 @@ export function independenceCheck(outcomes) {
 function runBernstein(p, seed) {
   const key = p.model === 2 ? 'productOnly' : 'bernstein', outcomes = MODELS[key], chk = independenceCheck(outcomes), N = chk.N;
   const labels = ['A', 'B', 'C', 'AB', 'AC', 'BC', 'ABC'], hits = Object.fromEntries(labels.map((l) => [l, 0]));
-  let lastOutcome;
+  let lastOutcome, lastIndex;
   for (let i = 0; i < p.n; i++) {
-    const o = outcomes[Math.floor(u01(seed, 2, i) * N)];
-    lastOutcome = o;
+    const k = Math.floor(u01(seed, 2, i) * N), o = outcomes[k];
+    lastOutcome = o; lastIndex = k;
     for (const l of labels) if ([...l].every((e) => o.includes(e))) hits[l]++;
   }
   const exact = (l) => chk.counts[l] / N;
@@ -163,6 +167,8 @@ function runBernstein(p, seed) {
   const x = labels.map((_, i) => i + 1);
   return {
     ...(key === 'bernstein' && lastOutcome ? { tetrahedron: { face: lastOutcome.join(''), trial: p.n, total: p.n } } : {}),
+    // #554: the last drawn element ω ∈ Ω = {1 … 8} of the product-only model, and the sets of Ω.
+    ...(key === 'productOnly' && lastOutcome ? { bayesOutcome: { kind: 'element', trial: p.n, total: p.n, element: lastIndex + 1, sets: outcomes.map((o) => [...o]) } } : {}),
     axes: { x: 'event: 1 A, 2 B, 3 C, 4 AB, 5 AC, 6 BC, 7 ABC', y: 'probability' },
     readouts: [
       ...labels.map((l) => ({ key: 'p' + l, label: `$P(${l})$`, observed: hits[l] / p.n, theory: exact(l), band: band(exact(l), p.n), count: hits[l] })),
@@ -344,17 +350,21 @@ export const guessingPosterior = (p, m) => posteriors([p, 1 - p], [1, 1 / m])[1]
 
 function runGuessing(p, seed) {
   const { skill, m, n } = p;
-  let correct = 0, guessedCorrect = 0;
+  let correct = 0, guessedCorrect = 0, last = null;
   for (let i = 0; i < n; i++) {
     const knows = u01(seed, 5, i) < skill;
-    const ok = knows || Math.floor(u01(seed, 6, i) * m) === 0;
+    const pick = knows ? null : Math.floor(u01(seed, 6, i) * m);
+    const ok = knows || pick === 0;
     if (ok) { correct++; if (!knows) guessedCorrect++; }
+    if (i === n - 1) last = { knows, correct: ok, option: pick };
   }
   const theory = guessingPosterior(skill, m), pCorrect = skill + (1 - skill) / m;
   const grid = Array.from({ length: 101 }, (_, i) => i / 100);
   const curve = grid.map((q) => (1 - q) / ((m - 1) * q + 1));
   const bands = grid.map((q, i) => band(curve[i], n * (q + (1 - q) / m)) ?? [curve[i], curve[i]]);
   return {
+    // #554: the last answer of this batch: known or guessed (option 0 of m is the right one), correct or not.
+    bayesOutcome: { kind: 'answer', trial: n, total: n, knows: last.knows, correct: last.correct, option: last.option, m },
     axes: { x: 'probability p that the student solves the problem', y: 'P(guessed | correct answer)' },
     readouts: [
       { key: 'post', label: '$P(\\text{guessed} \\mid \\text{correct})$', observed: ratio(guessedCorrect, correct), theory, band: band(theory, n * pCorrect), count: guessedCorrect },

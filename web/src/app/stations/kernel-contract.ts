@@ -170,6 +170,12 @@ export type BernoulliSeries =
   | { kind: 'path'; p: number; N: number; trials: boolean[] }
   | { kind: 'series'; p: number; eps: number; n: number; R: number; inside: number; counts: number[] }
   | { kind: 'cell'; n: number; k: number; approx: 0 | 1 };
+ * #554: the last trial of the batch behind the Bayes station's aggregate views (events, product-only Ω, guessing).
+export type BayesOutcome = { trial: number; total: number } & (
+  | { kind: 'point'; x: number; y: number; inA: boolean; inB: boolean; inC: boolean; rects: { A: number[]; B: number[]; C: number[] } }
+  | { kind: 'element'; element: number; sets: string[][] }
+  | { kind: 'answer'; knows: boolean; correct: boolean; option: number | null; m: number }
+);
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -193,6 +199,7 @@ export type KernelResult = {
   urn?: Urn;
   urnTrial?: UrnTrial;
   tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
+  bayesOutcome?: BayesOutcome;
   phasor?: Phasor;
   machine?: TrialsMachine;
   bernoulliSeries?: BernoulliSeries;
