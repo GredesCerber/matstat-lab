@@ -20,6 +20,7 @@ const phoneProjects = ['phone-360', 'phone-390'];
 export const cpuThrottledTests = [
   '#294 reduced motion and 4× CPU: deterministic replay and paused lifecycle',
   'AC3 reduced motion and 4x CPU throttling show the same readouts and record time to first readout',
+  '#197 production build at 6x CPU: low has no worse p90 frame gap and long-task time than high',
 ];
 // Not CPU-throttled, but fails under parallel load and passes alone (#269, #524).
 export const otherTimingSensitiveTests = [
@@ -65,7 +66,13 @@ export default defineConfig({
     channel: process.env.PW_CHROMIUM ? undefined : 'chrome',
     launchOptions: process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : undefined,
     // The lab opens in Russian; the specs read the English UI (tests/i18n.spec.mjs covers Russian and the switch).
-    storageState: { cookies: [], origins: [{ origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'statum-lab:lang', value: 'en' }] }] },
+    // #197: the specs run at a fixed device quality level (high: the frame rates and resolutions they were written
+    // for), so the test machine's cores, memory or a slow moment under the parallel run cannot change what they count.
+    // tests/e2e/quality-profile.spec.mjs clears it where it checks detection and the step-down.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: `http://127.0.0.1:${port}`, localStorage: [{ name: 'statum-lab:lang', value: 'en' }, { name: 'statum-lab:quality', value: 'high' }] }],
+    },
   },
   webServer: {
     command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
