@@ -36,8 +36,8 @@ const sizeOf = ({ width, height }) => `${width}x${height}`;
 const squash = (text) => text.replace(/\s+/g, '');
 const visibleStations = (orbit) => stations.filter((s) => s.orbit === orbit && !s.hidden);
 
-/** The station's first result is on screen: the kernel's readouts table, or a legacy station's main value. */
-const readyLocator = (dock, station) => (station.kind === 'kernel'
+/** The station's first result is on screen: the readouts table of a kernel station or of the Convergence Laboratory (#258), or a legacy station's main value. */
+const readyLocator = (dock, station) => (station.kind === 'kernel' || station.kind === 'lab'
   ? dock.getByRole('table', { name: /Readouts|Показания/ }).locator('tbody tr').first()
   : dock.locator('.method-value strong'));
 
@@ -90,7 +90,7 @@ test.describe('fullscreen layout (#95)', () => {
         expect.soft(scene.problems, `#orbit/${orbit.id} at ${sizeOf(viewport)}`).toEqual([]);
 
         // The clamped summaries: one per station card, each in full in its card's accessible name.
-        const cards = visibleStations(orbit.id).filter((s) => s.kind === 'kernel').map((s) => s.id).sort();
+        const cards = visibleStations(orbit.id).filter((s) => s.kind === 'kernel' || s.kind === 'lab').map((s) => s.id).sort();
         const summaries = new Map(scene.measured.summaries.filter((s) => s.id).map((s) => [s.id, s.text]));
         expect.soft([...summaries.keys()].sort(), `#orbit/${orbit.id}: one summary per station card`).toEqual(cards);
         for (const [id, text] of summaries) {

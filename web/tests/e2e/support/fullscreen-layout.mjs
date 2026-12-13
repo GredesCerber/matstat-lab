@@ -265,7 +265,8 @@ export function fullscreenProblems(m, { summaryLines = SUMMARY_LINES } = {}) {
   for (const s of m.summaries) {
     if (!s.text) problems.push(`the summary of ${s.id} has no text`);
     const clamp = Number(s.clamp);
-    const clamped = /^-webkit-(inline-)?box$/.test(s.display) && /^(hidden|clip)$/.test(s.overflowY);
+    // Chromium 148+ computes a line-clamped `display: -webkit-box` as `flow-root` (the standard line-clamp), so both count.
+    const clamped = /^(-webkit-(inline-)?box|flow-root)$/.test(s.display) && /^(hidden|clip)$/.test(s.overflowY);
     if (!clamped || !Number.isInteger(clamp) || clamp < 1) problems.push(`the summary of ${s.id} is not clamped (line clamp ${s.clamp}, display ${s.display}, overflow ${s.overflowY})`);
     else if (clamp > summaryLines) problems.push(`the summary of ${s.id} may show ${clamp} lines (at most ${summaryLines})`);
   }
