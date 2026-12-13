@@ -1,0 +1,113 @@
+# #234: every merge to main produces a downloadable static build of web/, named statum-lab-web-<short-sha>
+# (kept 14 days), and the demo-path smoke test runs against that build on a plain static server
+# (infra/static-server.mjs), not the Vite dev server. Artifact only: nothing is deployed or published here;
+# the Pages deployment (pages.yml) is separate.
+#
+# To open a downloaded build: unzip it and run `node infra/static-server.mjs <unzipped dir> 4175`, then open
+# http://127.0.0.1:4175/. It is built for the site root (`/`), so serve it at a root, not under a sub-path.
+#
+# Triggers:
+# - push to main: a merge made with a person's or an app's token.
+# - workflow_run of `crew`: merges that the crew sweep makes with GITHUB_TOKEN start no push workflows (see
+#   crew.yml), so after each scheduled crew run this builds main's head unless that SHA already has an artifact.
+# - workflow_dispatch: build the chosen ref by hand.
+name: static-preview
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [crew]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read # look up existing artifacts (workflow_run)
+
+env:
+  APP_DIR: web
+
+jobs:
+  build:
+    # From workflow_run, react only to the scheduled crew run (the one that sweeps and merges).
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # push / dispatch: the SHA that triggered the run. workflow_run: main's current head.
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.sha }}
+
+      - name: Name the artifact after the built SHA
+        id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          sha="$(git rev-parse HEAD)"
+          short="${sha::7}"
+          name="statum-lab-web-${short}"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          skip=false
+          if [ "$EVENT" = "workflow_run" ]; then
+            existing="$(gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts?name=${name}&per_page=100" \
+              --jq '[.artifacts[] | select(.expired == false)] | length')"
+            if [ "$existing" != "0" ]; then
+              skip=true
+              echo "main is at $short and $name already exists; nothing to build."
+            fi
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.meta.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
+
+      - name: Build
+        if: steps.meta.outputs.skip != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      # Uploaded before the smoke test so a failing build can still be downloaded and inspected;
+      # the run is red when the smoke test fails.
+      - name: Upload the static build
+        if: steps.meta.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.name }}
+          path: ${{ env.APP_DIR }}/dist
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Install the Playwright browser
+        if: steps.meta.outputs.skip != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          npx playwright install --with-deps chromium
+          echo "PW_CHROMIUM=$(node -p "require('@playwright/test').chromium.executablePath()")" >> "$GITHUB_ENV"
+
+      # The demo-path smoke spec against web/dist served by infra/static-server.mjs (infra/playwright.static.config.mts).
+      - name: Smoke test on a plain static server
+        if: steps.meta.outputs.skip != 'true'
+        working-directory: ${{ env.APP_DIR }}
+        env:
+          PORT: '4175'
+        run: npx playwright test --config ../infra/playwright.static.config.mts --project=desktop --no-deps tests/e2e/smoke.spec.mjs
+
+      - name: Keep the Playwright traces of a failed smoke test
+        if: failure() && steps.meta.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.meta.outputs.name }}-smoke-results
+          path: ${{ env.APP_DIR }}/test-results
+          if-no-files-found: ignore
+          retention-days: 14
