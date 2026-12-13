@@ -9,6 +9,8 @@ import { savePreview } from './preview-store';
 import type { DemoReply, DemoRequest } from './preview-worker';
 
 const asked = new Set<string>();
+/** How long one demo may take in the worker before it is given up (demos are small: R and reps are capped). */
+const DEMO_TIMEOUT_MS = 20_000;
 const queue: { station: string; kernel: string }[] = [];
 let busy = false;
 let paused = false;
@@ -50,8 +52,11 @@ function pump() {
       return;
     }
     run(job).then(
-      (snap) => { if (snap && checkSnapshot(snap)) savePreview(snap); },
-      () => { /* no demo: the card keeps its empty frame and says so */ },
+      (snap) => {
+        if (snap && checkSnapshot(snap)) savePreview(snap);
+        else asked.delete(job.station); // no usable demo: a later visit to the card may ask again
+      },
+      () => { asked.delete(job.station); /* no demo now: the card keeps its empty frame; a later visit may ask again */ },
     ).finally(() => {
       busy = false;
       if (queue.length) pump();
@@ -82,7 +87,15 @@ function run(job: { station: string; kernel: string }): Promise<PreviewSnapshot 
   if (!w) return import('./preview-demo-run').then((m) => m.computeDemo(job.station, job.kernel));
   return new Promise((resolve, reject) => {
     const id = ++seq;
+    // A kernel that never answers must not hold the queue: give up on it, drop the worker and let the next demo run.
+    const timer = window.setTimeout(() => {
+      done();
+      w.terminate();
+      if (worker === w) worker = null;
+      reject(new Error('demo timed out'));
+    }, DEMO_TIMEOUT_MS);
     const done = () => {
+      window.clearTimeout(timer);
       w.removeEventListener('message', onMessage);
       w.removeEventListener('error', onError);
     };
