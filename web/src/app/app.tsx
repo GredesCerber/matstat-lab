@@ -30,6 +30,7 @@ const DesktopUpdate = lazy(() => import('./desktop-update.tsx').catch((error) =>
   return { default: () => null };
 }));
 import { isDesktopApp } from './desktop-update.ts';
+import { pageQuality } from './quality';
 const desktopApp = isDesktopApp();
 import { SceneDock } from './stations/station-dock';
 import { lectureText, loadKernelTexts, loadLectureTexts, t, useLang } from './i18n';
@@ -241,6 +242,8 @@ function StationApp() {
 
 /** Mounts the whole lab (scene, stations, lectures) into `root`; web/src/main.tsx only calls this. */
 export function mountApp(root: HTMLElement) {
+  // #197: pick the device quality level (and set data-quality on <html>) before the first frame is drawn.
+  pageQuality();
   createRoot(root).render(
     <StrictMode><MotionConfig reducedMotion="user"><StationApp /></MotionConfig></StrictMode>,
   );

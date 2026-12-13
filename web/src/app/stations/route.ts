@@ -74,7 +74,8 @@ export function parseRoute(hash: string): Route {
       if (ANSWER.test(raw)) route.prediction = raw;
     } else if (key === 'snap') {
       if (raw.length <= 400 && route.snaps.length < 4) route.snaps.push(raw);
-    } else if (key === 'lecture' || key === 'step') {
+    } else if (key === 'lecture' || key === 'step' || key === 'quality') {
+      // `quality` is the device quality override (#197, quality.ts), not a station parameter.
       continue;
     } else if (NUMBER.test(raw) && Number.isFinite(Number(raw))) route.params[key] = Number(raw);
     else if (raw.length <= 200) route.texts[key] = raw;

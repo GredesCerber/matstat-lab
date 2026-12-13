@@ -8,6 +8,7 @@ import type { Surface } from './kernel-contract';
 import { clamp, easeOutCubic, lerpArray, lerpGrid, niceTicks, projector, quadsByDepth, unit } from './surface-math.mjs';
 import { locale, t } from '../i18n';
 import { FRAME_MS, TWEEN_MS } from './use-tween';
+import { onQualityChange, qualityProfile } from '../quality';
 
 const W = 680, H = 340;
 const VIEWPORT = { cx: 340, cy: 180, scale: 112 };
@@ -389,7 +390,7 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [surface, reduced]);
 
-  /** The canvas backing store follows the SVG's size on screen (at most 2× the CSS pixels), and the theme colours. */
+  /** The canvas backing store follows the SVG's size on screen (at most the quality profile's DPR cap, #197), and the theme colours. */
   useLayoutEffect(() => {
     const svg = svgRef.current, canvas = canvasRef.current;
     if (!svg || !canvas) return;
@@ -398,7 +399,7 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     colors.current = { ink: ink || colors.current.ink, signal: signal ? hex(signal) : colors.current.signal };
     const fit = () => {
       const width = svg.getBoundingClientRect().width;
-      const px = Math.max(1, Math.round(width * Math.min(devicePixelRatio || 1, 2)));
+      const px = Math.max(1, Math.round(width * Math.min(devicePixelRatio || 1, qualityProfile().dprCap)));
       if (canvas.width === px) return;
       canvas.width = px;
       canvas.height = Math.round((px * H) / W);
@@ -408,7 +409,8 @@ function Surface3DView({ surface, keyLabel }: { surface: Surface; keyLabel?: str
     if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(fit);
     ro.observe(svg);
-    return () => ro.disconnect();
+    const unquality = onQualityChange(fit);
+    return () => { ro.disconnect(); unquality(); };
   }, []);
 
   /** The idle turn: a rAF loop only while on screen, in a visible tab, not reduced and not held; it paints without React. */

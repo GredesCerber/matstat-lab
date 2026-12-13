@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { PALETTE } from './specs.mjs';
 import { dec, int, t, texDec } from '../../i18n-core';
 import { additive, BOARD, chords, crossings, darts, inA, inB, longShare, needles, piPath, quarter } from './geo-model.mjs';
-import { Label, lerp, rgba, useCanvasLoop, useThrottledReport, type FigureProps, type Frame } from './kit';
+import { Label, lerp, rgba, shownCount, useCanvasLoop, useThrottledReport, type FigureProps, type Frame } from './kit';
 
 /**
  * Darts on a board (L4). Every draw is the Darts station's own (same seed, streams and indices).
@@ -14,6 +14,7 @@ import { Label, lerp, rgba, useCanvasLoop, useThrottledReport, type FigureProps,
  * Beat "chords": the three Bertrand schemes draw chords in three circles; long chords (longer than √3) are lit and
  * their shares settle at 1/2, 1/3 and 1/4.
  */
+// The newest darts, needles and chords drawn at the high quality level; lower levels draw a share (#197, shownCount).
 const SHOW_DARTS = 2500;
 const SHOW_NEEDLES = 240;
 const SHOW_CHORDS = 70;
@@ -163,7 +164,7 @@ function drawAdditive(s: Sim, o: Live, { ctx, w, h }: Frame) {
   frame(ctx, S.x, S.y, S.side, S.side);
   if (a > 0) small(ctx, 'A', X(a / 2), Y(0) + 20, 'center', PALETTE.coral, 15);
   if (b > 0) small(ctx, 'B', X(1 - b / 2), Y(0) + 20, 'center', PALETTE.violet, 15);
-  const from = Math.max(0, s.count - SHOW_DARTS);
+  const from = Math.max(0, s.count - shownCount(SHOW_DARTS));
   for (let k = from; k < s.count; k++) {
     const p = inA(xs[k], a), q = inB(xs[k], b);
     ctx.fillStyle = p && q ? PALETTE.signal : p ? PALETTE.coral : q ? PALETTE.violet : 'rgba(244,244,242,0.35)';
@@ -212,7 +213,7 @@ function drawSquare(s: Sim, o: Live, { ctx, w, h }: Frame) {
   ctx.beginPath();
   ctx.arc(X(0), Y(0), S.side, -Math.PI / 2, 0);
   ctx.stroke();
-  const from = Math.max(0, s.count - SHOW_DARTS);
+  const from = Math.max(0, s.count - shownCount(SHOW_DARTS));
   for (let k = from; k < s.count; k++) {
     const inside = xs[k] * xs[k] + ys[k] * ys[k] <= 1;
     ctx.fillStyle = inside ? rgba(PALETTE.signal, 0.85) : 'rgba(244,244,242,0.35)';
@@ -230,9 +231,9 @@ function drawNeedles(s: Sim, o: Live, { ctx, w, h }: Frame) {
   ctx.strokeStyle = 'rgba(244,244,242,0.45)';
   ctx.lineWidth = 1;
   for (let j = 0; j <= BOARD.strips; j++) { ctx.beginPath(); ctx.moveTo(X(0), Y(j * d) + 0.5); ctx.lineTo(X(BOARD.width * d), Y(j * d) + 0.5); ctx.stroke(); }
-  const from = Math.max(0, s.count - SHOW_NEEDLES);
+  const shown = shownCount(SHOW_NEEDLES), from = Math.max(0, s.count - shown);
   for (let k = from; k < s.count; k++) {
-    const age = (s.count - 1 - k) / SHOW_NEEDLES, c = Math.cos(nd.theta[k]) * half, sn = Math.sin(nd.theta[k]) * half;
+    const age = (s.count - 1 - k) / shown, c = Math.cos(nd.theta[k]) * half, sn = Math.sin(nd.theta[k]) * half;
     ctx.strokeStyle = nd.hit[k] ? rgba(PALETTE.coral, 1 - age * 0.7) : `rgba(244,244,242,${0.75 - age * 0.55})`;
     ctx.lineWidth = nd.hit[k] ? 1.8 : 1.2;
     ctx.beginPath();
@@ -259,9 +260,9 @@ function drawChords(s: Sim, o: Live, { ctx, w, h }: Frame) {
     ctx.beginPath();
     for (let v = 0; v <= 3; v++) { const t = -Math.PI / 2 + (v * 2 * Math.PI) / 3; v ? ctx.lineTo(cx + r * Math.cos(t), cy + r * Math.sin(t)) : ctx.moveTo(cx + r * Math.cos(t), cy + r * Math.sin(t)); }
     ctx.stroke();
-    const from = Math.max(0, s.count - SHOW_CHORDS);
+    const shown = shownCount(SHOW_CHORDS), from = Math.max(0, s.count - shown);
     for (let k = from; k < s.count; k++) {
-      const age = (s.count - 1 - k) / SHOW_CHORDS, e = c.ends;
+      const age = (s.count - 1 - k) / shown, e = c.ends;
       ctx.strokeStyle = c.long[k] ? rgba(PALETTE.signal, (hot === ids[j] ? 1 : 0.85) - age * 0.6) : `rgba(244,244,242,${0.4 - age * 0.3})`;
       ctx.lineWidth = c.long[k] ? 1.4 : 1;
       ctx.beginPath();
