@@ -197,6 +197,21 @@ export type PairedValues =
   | { kind: 'atom'; b: number; xs: number[]; ys: number[]; n: number }
   | { kind: 'pairs'; xs: number[]; ys: number[]; n: number; mx: number; my: number; cov: number }
   | { kind: 'matching'; perm: number[]; trial: number; reps: number; ks: number[]; counts: number[] };
+ * #557: one existing replicate traced from its terms to what a limit-theorem chart collects (see contracts/kernel.md).
+ * `sum`: the `values` of replicate `replicate` of `total` add up to `value`, in bin `bin` ([`edges`]) of series `series`.
+ * `standardized`: the same with the sample `mean` of `n` terms standardized as (mean − `mu`)·√n/`sigma` into `value`.
+ * `mean`: running-mean `steps` of path `path` (and, in the corridor view, the `corridor` link to the outside share).
+ * `distance`: the Kolmogorov `distance` at the chosen `n`.
+export type TermsTrace =
+  | { kind: 'sum'; series: string; replicate: number; total: number; values: number[]; value: number; bin: number | null; edges: [number, number] | null }
+  | { kind: 'standardized'; series: string; replicate: number; total: number; values: number[]; n: number; mean: number; mu: number; sigma: number; value: number; bin: number | null; edges: [number, number] | null }
+  | { kind: 'mean'; series: string; path: number; steps: TermsStep[]; mu: number | null; corridor?: TermsCorridor }
+  | { kind: 'distance'; series: string; n: number; distance: number; onGrid: boolean };
+export type TermsStep = { n: number; x: number; prev: number | null; mean: number };
+export type TermsCorridor = {
+  centre: number; eps: number; outside: number; paths: number; share: number;
+  leaver: { path: number; lgn: number[]; means: number[]; final: number; leftAt: number | null } | null;
+};
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -221,6 +236,7 @@ export type KernelResult = {
   urnTrial?: UrnTrial;
   tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
   bayesOutcome?: BayesOutcome;
+  terms?: TermsTrace;
   phasor?: Phasor;
   machine?: TrialsMachine;
   bernoulliSeries?: BernoulliSeries;

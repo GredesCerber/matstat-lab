@@ -1,0 +1,30 @@
+/* #557: the terms behind a sum or mean. The chart grammar of scene.css: observed = ink, the traced replicate and
+   theory = signal yellow, context = grey. Every shape is also stated in the text beside it. */
+.terms-model { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--rule); min-width: 0; font-size: 13px; line-height: 1.5; }
+.terms-model p { margin: 6px 0; }
+.tm-head { color: var(--ink); }
+.tm-outcome { color: var(--ink); overflow-wrap: anywhere; }
+.tm-note { color: var(--quiet); }
+.tm-terms { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; padding: 0; list-style: none; }
+.tm-term { padding: 2px 7px; border: 1px solid var(--rule); font: 13px var(--mono); color: var(--quiet); opacity: .35; transition: opacity 160ms var(--ease); }
+.tm-term[data-on="true"] { opacity: 1; color: var(--ink); }
+.tm-term[data-gap] { border-style: dashed; }
+.tm-result[data-on="true"] { border-color: var(--signal); color: var(--signal); font-weight: 700; }
+.tm-hist, .tm-line, .tm-path { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px 0; overflow: visible; }
+.tm-bar { fill: var(--grey); opacity: .55; }
+.tm-bar[data-on="true"] { fill: var(--signal); opacity: 1; }
+.tm-mark, .tm-left { stroke: var(--signal); stroke-width: 1.5; }
+.tm-axis { stroke: var(--rule); stroke-width: 1; }
+.tm-mu { stroke: var(--grey); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.tm-prev { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.tm-obs { fill: var(--ink); }
+.tm-new { fill: var(--signal); }
+.tm-new[data-open] { fill: none; stroke: var(--signal); stroke-width: 2; }
+.tm-move { stroke: var(--signal); stroke-width: 2; }
+.tm-band { fill: var(--signal); opacity: .14; }
+.tm-leaver, .tm-dline { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.tm-steps { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.tm-steps button { min-width: 34px; min-height: 30px; padding: 2px 6px; border: 1px solid var(--rule); background: transparent; color: var(--ink); font: 13px var(--mono); cursor: pointer; }
+.tm-steps button[aria-pressed="true"] { border-color: var(--signal); color: var(--signal); font-weight: 700; }
+.tm-steps button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tm-term { transition: none; } }
