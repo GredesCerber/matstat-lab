@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 import { useStationReducedMotion } from '../motion-preference';
 import { SPEEDS, clampSpeed, parseNumberInput } from './autoplay-math.mjs';
+import { ownsKey } from './hotkeys-math.mjs';
 import { t } from '../i18n';
 
 /**
@@ -62,15 +63,40 @@ const typing = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(el.tagName) || el.getAttribute('role') === 'tab' || el.closest('svg[tabindex]') != null);
 
 /**
- * Space plays or stops, N draws once more; ← and → move one draw back or forward (#113) when `onArrow` is given.
- * Ignored while typing or when a control has focus.
+ * The projector keys of a lab (#271), each optional: R starts over, ↑ and ↓ move the size one step on its scale (return
+ * false when there is none, so the page scrolls as usual), B opens the comparison, ? the list of keys. They work while a
+ * button has focus too, and never while a field takes the key (typing in a text or number box, arrows on a slider).
  */
-export function useAutoplayKeys(onToggle: () => void, onStep: () => void, onArrow?: (d: -1 | 1) => void, onSnap?: () => void) {
-  const ref = useRef({ onToggle, onStep, onArrow, onSnap });
-  ref.current = { onToggle, onStep, onArrow, onSnap };
+export type LabKeys = { onReset?: () => void; onSize?: (d: 1 | -1) => boolean; onCompare?: () => void; onHelp?: () => void };
+
+/**
+ * Space plays or stops, N draws once more; ← and → move one draw back or forward (#113) when `onArrow` is given.
+ * Ignored while typing or when a control has focus. `keys` adds the projector keys (#271).
+ */
+export function useAutoplayKeys(onToggle: () => void, onStep: () => void, onArrow?: (d: -1 | 1) => void, onSnap?: () => void, keys?: LabKeys) {
+  const ref = useRef({ onToggle, onStep, onArrow, onSnap, keys });
+  ref.current = { onToggle, onStep, onArrow, onSnap, keys };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || typing(e.target)) return;
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const lab = ref.current.keys;
+      if (lab && !ownsKey(e.target, e.key)) {
+        const k = e.key;
+        const fire = (f: (() => void) | undefined) => {
+          if (!f) return false;
+          e.preventDefault();
+          f();
+          return true;
+        };
+        if (k === '?' && fire(lab.onHelp)) return;
+        if (!e.shiftKey && (k === 'r' || k === 'R' || k === 'к' || k === 'К') && fire(lab.onReset)) return;
+        if (!e.shiftKey && (k === 'b' || k === 'B' || k === 'и' || k === 'И') && fire(lab.onCompare)) return;
+        if ((k === 'ArrowUp' || k === 'ArrowDown') && lab.onSize) {
+          if (lab.onSize(k === 'ArrowUp' ? 1 : -1)) e.preventDefault();
+          return;
+        }
+      }
+      if (typing(e.target)) return;
       if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         ref.current.onToggle();

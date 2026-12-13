@@ -106,8 +106,12 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
   // B: the run on screen against the last saved run of this station.
   const opened = useRef(false);
   useEffect(() => {
-    if (!compareCurrent || opened.current || !current) return;
+    if (!compareCurrent || opened.current) return;
     opened.current = true;
+    if (!current) {
+      setMessage({ kind: 'status', text: t('There is no finished run on screen to compare yet.', 'На экране пока нет завершённого прогона для сравнения.') });
+      return;
+    }
     let list: JournalRecord[] = [];
     try { list = newestFirst(runJournal().load().runs); } catch { /* the load error is shown by reload */ }
     const previous = list.find((r) => r.station === current.station);

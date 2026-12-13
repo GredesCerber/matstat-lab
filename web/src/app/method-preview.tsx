@@ -10,6 +10,7 @@ import { Chart } from './stations/chart';
 import { methodSeries } from './stations/method-series';
 import { collect, sources, type RunSettings } from './statistics';
 import { Button, Slider } from './ui';
+import { KeysHelp, labKeys } from './stations/keys-help';
 import { dec, kernelText, t, texDec, useLang } from './i18n';
 
 export function MethodPreview({
@@ -53,7 +54,16 @@ export function MethodPreview({
     pace.setPlaying(false);
     setSize((s) => (s >= settings.count ? 8 : Math.min(settings.count, s + batch)));
   };
-  useAutoplayKeys(() => playback.setPlaying((p) => !p), step);
+  // #271: R starts the sample over and ? lists the keys, as in every kernel station.
+  const [keysOpen, setKeysOpen] = useState(false);
+  useAutoplayKeys(() => playback.setPlaying((p) => !p), step, undefined, undefined, {
+    onReset: () => {
+      setTarget(settings.count);
+      setSize(8);
+      pace.setPlaying(true);
+    },
+    onHelp: () => setKeysOpen(true),
+  });
   const all = useMemo(() => collect(settings), [settings]);
   const sample = useMemo(() => all.slice(0, size), [all, size]);
   const data = moduleReadout(id, sample, settings, t);
@@ -108,6 +118,7 @@ export function MethodPreview({
           <p><MathText text={dec(data.detail)} /></p>
         </section>
       </div>
+      {keysOpen && <KeysHelp onClose={() => setKeysOpen(false)} rows={[labKeys.space(), { ...labKeys.step(), what: t('More observations', 'Больше наблюдений') }, { ...labKeys.reset(), what: t('Grow the sample again from the start', 'Нарастить выборку заново с начала') }, labKeys.help(), labKeys.escape()]} />}
     </div>
   );
 }
