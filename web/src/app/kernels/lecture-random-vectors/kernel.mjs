@@ -240,7 +240,7 @@ function discreteMedian(law) {
   return { value: law.support.at(-1), flat: false };
 }
 
-/** Moments with stated divisors: mean, s² (n − 1), and m₂, m₃, m₄ (divisor n) for Sk and Ek. */
+/** Moments with stated divisors: mean, s² (n − 1), and m₂, m₃, m₄ (divisor n) for Sk and Ek; `ss` = Σ (xᵢ − x̄)² (#555). */
 export function sampleMoments(xs) {
   const n = xs.length;
   let mean = 0;
@@ -248,9 +248,9 @@ export function sampleMoments(xs) {
   mean /= n;
   let m2 = 0, m3 = 0, m4 = 0;
   for (const x of xs) { const d = x - mean, d2 = d * d; m2 += d2; m3 += d2 * d; m4 += d2 * d2; }
-  const s2 = m2 / (n - 1);
+  const ss = m2, s2 = m2 / (n - 1);
   m2 /= n; m3 /= n; m4 /= n;
-  return { n, mean, s2, m2, skew: m2 > 0 ? m3 / m2 ** 1.5 : null, exkurt: m2 > 0 ? m4 / (m2 * m2) - 3 : null };
+  return { n, mean, ss, s2, m2, skew: m2 > 0 ? m3 / m2 ** 1.5 : null, exkurt: m2 > 0 ? m4 / (m2 * m2) - 3 : null };
 }
 const sampleMedian = (sorted) => {
   const n = sorted.length;
@@ -272,6 +272,9 @@ function histogram(xs, lo, hi, bins) {
 }
 
 // ---------------------------------------------------------------- Moments (L6)
+
+/** #555: how many of the sample's first draws the Moments and Distribution function stations show one by one. */
+export const SHOWN_DRAWS = 12;
 
 const lawParam = { key: 'law', label: 'Law (0 Bernoulli · 1 Binomial · 2 Poisson · 3 Uniform · 4 Exponential · 5 Normal · 6 Gamma · 7 Beta)', min: 0, max: 7, step: 1, default: 5 };
 const momentsParams = [
@@ -352,7 +355,9 @@ function runMoments({ law: li, p, m, lambda, sigma, a = 2, b = 2, n }, seed) {
   const formula = law.formula ?? [
     `M\\xi = ${r6(law.mean)} \\qquad D\\xi = ${r6(law.variance)} \\qquad Sk = ${r6(law.skew)} \\qquad Ek = ${r6(law.exkurt)}`,
   ];
-  return { axes: { x: 'value $x$', y: law.discrete ? 'probability' : 'density $f(x)$' }, readouts, series, notes, formula };
+  // #555: the first draws with their distances from x̄; Σ (xᵢ − x̄)² over all n, over the readout's divisor n − 1, is s².
+  const sampleDraws = { kind: 'deviations', values: xs.slice(0, SHOWN_DRAWS), n, mean: sm.mean, sumSq: sm.ss, divisor: n - 1, variance: sm.s2 };
+  return { axes: { x: 'value $x$', y: law.discrete ? 'probability' : 'density $f(x)$' }, readouts, series, notes, formula, sampleDraws };
 }
 
 // ---------------------------------------------------------------- Random variable and its CDF (L5, #131)
@@ -511,6 +516,8 @@ function runCdf({ source, map, a, b, x, n }, seed) {
     ],
     series,
     linked: { series: linked, axes: { x: 'value $x$', y: '$F(x)$' }, domain: { x: [lo, hi], y: [0, 1.04] } },
+    // #555: the first draws against the bound; `below` counts the whole sample, so below / n is the observed F(x).
+    sampleDraws: { kind: 'cutoff', values: xs.slice(0, SHOWN_DRAWS), n, x, below: xs.reduce((k, v) => (v < x ? k + 1 : k), 0), theory: F },
   };
 }
 

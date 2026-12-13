@@ -176,6 +176,15 @@ export type BayesOutcome = { trial: number; total: number } & (
   | { kind: 'element'; element: number; sets: string[][] }
   | { kind: 'answer'; knows: boolean; correct: boolean; option: number | null; m: number }
 );
+ * #555: the first draws of the sample (`values`, in draw order, out of `n`) and where each feeds a readout: a histogram
+ * bin from `lo` of `width` with the sample's `counts` (`bins`, density), a support cell `cells[k]` with its count and
+ * exact probability `probs[k]` (`cells`), the bound `x` with `below` draws of all n under it and the exact F(x) `theory`
+ * (`cutoff`), or the sample mean with Σ (xᵢ − x̄)² over all n (`sumSq`) and the readout's `divisor` (`deviations`).
+export type SampleDraws =
+  | { kind: 'bins'; values: number[]; n: number; lo: number; width: number; counts: number[] }
+  | { kind: 'cells'; values: number[]; n: number; cells: number[]; counts: number[]; probs: number[] }
+  | { kind: 'cutoff'; values: number[]; n: number; x: number; below: number; theory: number }
+  | { kind: 'deviations'; values: number[]; n: number; mean: number; sumSq: number; divisor: number; variance: number };
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -203,6 +212,7 @@ export type KernelResult = {
   phasor?: Phasor;
   machine?: TrialsMachine;
   bernoulliSeries?: BernoulliSeries;
+  sampleDraws?: SampleDraws;
 };
 export type Kernel = {
   meta: KernelMeta;
