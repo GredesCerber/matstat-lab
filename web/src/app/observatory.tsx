@@ -4,6 +4,7 @@ import { ChevronDown, RotateCw } from 'lucide-react';
 import { FigureCaption, LabHeader } from './lab-shell';
 import { orbits, stations, stationsOf, type OrbitId } from './stations/catalog';
 import { StationCard } from './stations/station-card';
+import { pauseDemos } from './stations/preview-demo';
 import { FirstVisitStrip, useFirstVisit } from './first-visit';
 import { SpecimenView } from './specimen-view';
 import { Matrix, Trace } from './sample-readouts';
@@ -93,6 +94,9 @@ export function Observatory({
     const visible = target && target.getClientRects().length > 0;
     (visible ? target : document.querySelector<HTMLElement>('.lab-session .lab-more') ?? target)?.focus({ preventScroll: true });
   }, [openKey]);
+  // #290: home-card demos wait while a station or a drawer is open, so they never compete with the open station's kernel.
+  const docked = Boolean(overlay);
+  useEffect(() => pauseDemos(docked), [docked]);
   const orbitStations = stationsOf(orbit);
   const current = orbits.find((o) => o.id === orbit)!;
   const active = openStation ?? focus ?? hover ?? (orbitStations.some((s) => s.id === lastVisited) ? lastVisited! : orbitStations[0].id);

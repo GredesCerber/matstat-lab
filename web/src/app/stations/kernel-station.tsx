@@ -52,6 +52,8 @@ import { markStationOpened, reloadedAt } from './reload-resume.mjs';
 import { parseRoute } from './route';
 import type { NewRun } from '../../functional/research-data/journal.mjs';
 import { download, journalChanged, journalErrorText, runJournal } from './run-journal';
+import { buildSnapshot, createPreviewWriter } from './preview-snapshot.mjs';
+import { savePreview } from './preview-store';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
 import { kernelAvailable, keyFor, sources } from './kernel-sources';
@@ -483,6 +485,27 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const trackable = shown?.readouts.filter((r) => numeric(r.observed)) ?? [];
   const trackKey = tracked && trackable.some((r) => r.key === tracked) ? tracked
     : (trackable.find((r) => numeric(r.theory)) ?? trackable[0])?.key ?? null;
+
+  // ---- the home preview (#290): the completed run on screen becomes this station's card snapshot. The writer keeps only
+  // the latest run, builds its snapshot when it writes (at most once every few seconds while autoplay draws), and writes
+  // what is pending when the station closes or the page hides; a growing frame or a held run is never offered.
+  const previewWriter = useMemo(() => createPreviewWriter(savePreview), []);
+  useEffect(() => {
+    const flush = () => previewWriter.flush();
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      previewWriter.flush();
+    };
+  }, [previewWriter]);
+  useEffect(() => {
+    if (holding || !outcome?.ok || outcome.job.tag === 'grow' || !result || 'error' in result) return;
+    const { job } = outcome;
+    previewWriter.offer(() => buildSnapshot({
+      station: station.id, kernel: station.kernel, version: kernel.meta.version, seed: job.seed, params: job.params, texts: job.texts,
+      declared, result, provenance: 'run',
+    }));
+  }, [outcome, result, holding, previewWriter, station.id, station.kernel, kernel, declared]);
 
   // ---- the run journal (#268, #269): save the run on screen with its prediction; the panel lists, exports and imports
   const [journal, setJournal] = useState<null | { compare: boolean; current: NewRun | null }>(null);

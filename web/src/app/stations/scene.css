@@ -145,6 +145,25 @@ html:has(.orbital-lab) body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* #290: the provenance line of a station card stays one line: the status and seed on the left, the key value and the
+   sizes on the right, cut with an ellipsis (the full text is in the card's accessible name). */
+.station-card .orbit-preview-provenance {
+  flex-wrap: nowrap;
+}
+.station-card .station-card-status {
+  flex: none;
+  white-space: nowrap;
+}
+.station-card .station-card-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.station-card[data-provenance='pending'] .station-preview .station-miniature-axis {
+  stroke-dasharray: 2 3;
+}
 .station-card[data-ready='false'] .orbit-preview-provenance span:first-child {
   color: var(--quiet);
 }
