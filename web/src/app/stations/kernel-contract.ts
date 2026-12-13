@@ -139,6 +139,14 @@ export type BayesTree = {
 };
 export type Urn = { counts: number[]; replace: boolean; r: number; focus: number; samples: { balls: number[]; colours: number[] }[]; law: string[] };
 /**
+ * One seeded urn trial (#551), repetition 0 of the very draw the counters use: the numbered balls of urn view 1, the
+ * red and white balls of view 2 or the placement of view 3, with the x of the chart bar it lands on.
+ */
+export type UrnTrial =
+  | { kind: 'numbers'; n: number; replace: boolean; ordered: boolean; order: number[]; bar: number | null }
+  | { kind: 'red'; n: number; red: number; order: number[]; bar: number }
+  | { kind: 'boxes'; m: number; placed: number[]; bar: number };
+/**
  * The characteristic function on the complex plane (#121): the sample `xs`, how many vectors to draw (`shown`), the
  * t range [-T, T], the typed `t`, whether t sweeps by itself (`motion`), and the exact φ on the grid `ts` as [re, im].
  */
@@ -173,6 +181,7 @@ export type KernelResult = {
   square?: EventSquare;
   tree?: BayesTree;
   urn?: Urn;
+  urnTrial?: UrnTrial;
   tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
   phasor?: Phasor;
   machine?: TrialsMachine;
