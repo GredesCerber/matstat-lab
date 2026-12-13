@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { summarize } from '../../src/functional/research-data/run-file.mjs';
 import { kernelVersion } from '../../src/app/stations/kernel-version.mjs';
 import { choicesOf } from '../../src/app/stations/autoplay-math.mjs';
@@ -51,7 +51,7 @@ test('every kernel whose readouts changed has a new version', async () => {
   const now = {};
   for (const dir of readdirSync(kernels).sort()) {
     if (!existsSync(`${kernels}${dir}/kernel.mjs`)) continue;
-    const mod = await import(`${kernels}${dir}/kernel.mjs`);
+    const mod = await import(pathToFileURL(`${kernels}${dir}/kernel.mjs`).href);
     const kernel = mod.default ?? mod;
     if (typeof kernel?.run !== 'function' || !kernel.meta) continue;
     now[kernel.meta.id] = { version: kernelVersion(kernel), fingerprint: await fingerprint(kernel) };

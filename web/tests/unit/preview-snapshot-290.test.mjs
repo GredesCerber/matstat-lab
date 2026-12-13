@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   buildSnapshot, checkSnapshot, createPreviewWriter, demoParams, describePreview, DEMO_REPLICATES, DEMO_SEED, labSnapshot,
   parsePreviewCache, PREVIEW_BOX, PREVIEW_KERNEL_VERSIONS, PREVIEW_LIMITS, PREVIEW_SCHEMA, PREVIEW_STORAGE_KEY, previewPaths,
@@ -24,7 +24,7 @@ const shown = kernelStations.filter((s) => !s.hidden);
 const kernels = new Map();
 async function kernelOf(id) {
   if (!kernels.has(id)) {
-    const mod = await import(`${kernelsDir}${id}/kernel.mjs`);
+    const mod = await import(pathToFileURL(`${kernelsDir}${id}/kernel.mjs`).href);
     kernels.set(id, mod.default ?? mod);
   }
   return kernels.get(id);
