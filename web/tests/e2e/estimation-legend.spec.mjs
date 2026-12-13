@@ -93,7 +93,8 @@ async function collectMarkPoints(chart) {
     const clipTop = screenPoint(0, Number(clip.getAttribute('y'))).y;
     const clipBottom = screenPoint(0, Number(clip.getAttribute('y')) + Number(clip.getAttribute('height'))).y;
     const pointsByGroup = groups.map((group) => {
-      const shapes = [...group.querySelectorAll('rect, line')];
+      // #559: the replicate model adds two dots (one per divisor) above the histograms; probe their centres too.
+      const shapes = [...group.querySelectorAll('rect, line, circle')];
       const isRule = group.classList.contains('chart-series--rule');
       const points = [];
       for (const shape of shapes) {
@@ -113,6 +114,8 @@ async function collectMarkPoints(chart) {
           for (let y = y1 + on / 2; y < y2; y += period) {
             points.push({ x: box.left + box.width / 2, y: svgTop + y * scale });
           }
+        } else if (shape.tagName === 'circle') {
+          points.push({ x: box.left + box.width / 2, y: box.top + box.height / 2 });
         } else if (box.width >= 3 && box.height >= 6) {
           // The centers of histogram rectangles avoid antialiased edges.
           const x = box.left + box.width / 2, y = box.top + box.height / 2;

@@ -251,7 +251,7 @@ test('trial view 3: placement of repetition 0, target "no empty box" (e = 0, the
   assert.equal(run({ view: 3, balls: 2, boxes: 4 }, { seed: 1 }).trial.matched, false);
 });
 
-test('trial: every existing output is byte-identical to the pre-change kernel (sha256 of JSON minus `trial`)', () => {
+test('trial: every existing output is byte-identical to the pre-change kernel (sha256 of JSON minus `trial` and the #551 `urnTrial`)', () => {
   // Recorded by running the unmodified kernel before #356 was implemented: [params, seed, first 16 hex of sha256].
   const SNAPSHOT = [
     ['{"view":1,"scheme":0,"n":3,"k":2}', 1, '1dfb5773d0fe20af'],
@@ -280,7 +280,7 @@ test('trial: every existing output is byte-identical to the pre-change kernel (s
     ['{"view":3,"balls":2,"boxes":4}', 20261125, '3d0d8d78b5ecbe82'],
   ];
   for (const [params, seed, hash] of SNAPSHOT) {
-    const { trial, ...rest } = run(JSON.parse(params), { seed });
+    const { trial, urnTrial, ...rest } = run(JSON.parse(params), { seed });
     assert.ok(trial);
     assert.equal(createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0, 16), hash, `${params} seed ${seed}`);
   }

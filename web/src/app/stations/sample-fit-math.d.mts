@@ -1,0 +1,10 @@
+import type { SampleFitModel } from './kernel-contract';
+type Of<K extends SampleFitModel['kind']> = Extract<SampleFitModel, { kind: K }>;
+export function defaultSelection(model: SampleFitModel | null | undefined): number;
+export function binOf(model: Of<'hist'>, pick: Of<'hist'>['picks'][number]): { index: number; lo: number; hi: number; closed: boolean; count: number };
+export function ecdfStep(model: Of<'ecdf'>, pick: Of<'ecdf'>['picks'][number]): { below: number; upTo: number; ties: number; from: number; to: number };
+export function gapOf(model: Of<'gap'>): { gap: number; count: number; upper: boolean };
+export function cellShare(model: Of<'pearson'>, index: number): { cell: Of<'pearson'>['cells'][number]; term: number; share: number | null; merged: boolean; last: number };
+export function lineRange(values: number[], region?: [number, number]): [number, number];
+export function modelKey(model: SampleFitModel, drawKey: number): string;
+export function shouldReveal(state: { playing: boolean; reduced: boolean; stopped: boolean }): boolean;

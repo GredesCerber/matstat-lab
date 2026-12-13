@@ -1,0 +1,120 @@
+[
+ {
+  "station": "estimation",
+  "params": {
+   "n": 5,
+   "sigma": 1,
+   "law": 0,
+   "R": 2000,
+   "view": 0
+  },
+  "seed": 1111,
+  "hash": "20d706ce642af7e36d6e"
+ },
+ {
+  "station": "estimation",
+  "params": {
+   "n": 12,
+   "sigma": 2,
+   "law": 1,
+   "R": 500,
+   "view": 0
+  },
+  "seed": 7,
+  "hash": "aca9d7ef82aa50e7b222"
+ },
+ {
+  "station": "estimation",
+  "params": {
+   "n": 6,
+   "sigma": 1,
+   "law": 0,
+   "R": 500,
+   "view": 1
+  },
+  "seed": 3,
+  "hash": "59b7b0d714fb39029416"
+ },
+ {
+  "station": "confidence",
+  "params": {
+   "n": 10,
+   "gamma": 0.95,
+   "target": 0,
+   "law": 0,
+   "R": 1000,
+   "view": 0,
+   "method": 1
+  },
+  "seed": 559,
+  "hash": "bd03b391202e0bf120bd"
+ },
+ {
+  "station": "confidence",
+  "params": {
+   "n": 8,
+   "gamma": 0.9,
+   "target": 1,
+   "law": 0,
+   "R": 1000,
+   "view": 1,
+   "method": 1
+  },
+  "seed": 262,
+  "hash": "026f02f66a2fbac48f26"
+ },
+ {
+  "station": "confidence",
+  "params": {
+   "n": 30,
+   "gamma": 0.95,
+   "target": 0,
+   "law": 1,
+   "R": 600,
+   "view": 1,
+   "method": 0
+  },
+  "seed": 11,
+  "hash": "778139c44fc409e1caa0"
+ },
+ {
+  "station": "confidence",
+  "params": {
+   "n": 15,
+   "gamma": 0.9,
+   "target": 1,
+   "law": 1,
+   "R": 400,
+   "view": 1,
+   "method": 0
+  },
+  "seed": 12,
+  "hash": "cf6092325746ce9f6828"
+ },
+ {
+  "station": "homogeneity",
+  "params": {
+   "n1": 1000,
+   "p1": 0.485,
+   "n2": 1000,
+   "p2": 0.485,
+   "alpha": 0.05,
+   "R": 1000
+  },
+  "seed": 5,
+  "hash": "8f989fb0fa8814138887"
+ },
+ {
+  "station": "homogeneity",
+  "params": {
+   "n1": 200,
+   "p1": 0.3,
+   "n2": 400,
+   "p2": 0.4,
+   "alpha": 0.1,
+   "R": 400
+  },
+  "seed": 9,
+  "hash": "62f90b3bcbaf61608e5d"
+ }
+]

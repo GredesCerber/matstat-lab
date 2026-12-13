@@ -240,7 +240,7 @@ function discreteMedian(law) {
   return { value: law.support.at(-1), flat: false };
 }
 
-/** Moments with stated divisors: mean, s² (n − 1), and m₂, m₃, m₄ (divisor n) for Sk and Ek. */
+/** Moments with stated divisors: mean, s² (n − 1), and m₂, m₃, m₄ (divisor n) for Sk and Ek; `ss` = Σ (xᵢ − x̄)² (#555). */
 export function sampleMoments(xs) {
   const n = xs.length;
   let mean = 0;
@@ -248,9 +248,9 @@ export function sampleMoments(xs) {
   mean /= n;
   let m2 = 0, m3 = 0, m4 = 0;
   for (const x of xs) { const d = x - mean, d2 = d * d; m2 += d2; m3 += d2 * d; m4 += d2 * d2; }
-  const s2 = m2 / (n - 1);
+  const ss = m2, s2 = m2 / (n - 1);
   m2 /= n; m3 /= n; m4 /= n;
-  return { n, mean, s2, m2, skew: m2 > 0 ? m3 / m2 ** 1.5 : null, exkurt: m2 > 0 ? m4 / (m2 * m2) - 3 : null };
+  return { n, mean, ss, s2, m2, skew: m2 > 0 ? m3 / m2 ** 1.5 : null, exkurt: m2 > 0 ? m4 / (m2 * m2) - 3 : null };
 }
 const sampleMedian = (sorted) => {
   const n = sorted.length;
@@ -272,6 +272,9 @@ function histogram(xs, lo, hi, bins) {
 }
 
 // ---------------------------------------------------------------- Moments (L6)
+
+/** #555: how many of the sample's first draws the Moments and Distribution function stations show one by one. */
+export const SHOWN_DRAWS = 12;
 
 const lawParam = { key: 'law', label: 'Law (0 Bernoulli · 1 Binomial · 2 Poisson · 3 Uniform · 4 Exponential · 5 Normal · 6 Gamma · 7 Beta)', min: 0, max: 7, step: 1, default: 5 };
 const momentsParams = [
@@ -352,7 +355,9 @@ function runMoments({ law: li, p, m, lambda, sigma, a = 2, b = 2, n }, seed) {
   const formula = law.formula ?? [
     `M\\xi = ${r6(law.mean)} \\qquad D\\xi = ${r6(law.variance)} \\qquad Sk = ${r6(law.skew)} \\qquad Ek = ${r6(law.exkurt)}`,
   ];
-  return { axes: { x: 'value $x$', y: law.discrete ? 'probability' : 'density $f(x)$' }, readouts, series, notes, formula };
+  // #555: the first draws with their distances from x̄; Σ (xᵢ − x̄)² over all n, over the readout's divisor n − 1, is s².
+  const sampleDraws = { kind: 'deviations', values: xs.slice(0, SHOWN_DRAWS), n, mean: sm.mean, sumSq: sm.ss, divisor: n - 1, variance: sm.s2 };
+  return { axes: { x: 'value $x$', y: law.discrete ? 'probability' : 'density $f(x)$' }, readouts, series, notes, formula, sampleDraws };
 }
 
 // ---------------------------------------------------------------- Random variable and its CDF (L5, #131)
@@ -511,6 +516,8 @@ function runCdf({ source, map, a, b, x, n }, seed) {
     ],
     series,
     linked: { series: linked, axes: { x: 'value $x$', y: '$F(x)$' }, domain: { x: [lo, hi], y: [0, 1.04] } },
+    // #555: the first draws against the bound; `below` counts the whole sample, so below / n is the observed F(x).
+    sampleDraws: { kind: 'cutoff', values: xs.slice(0, SHOWN_DRAWS), n, x, below: xs.reduce((k, v) => (v < x ? k + 1 : k), 0), theory: F },
   };
 }
 
@@ -629,10 +636,16 @@ export function makeTransform({ phi, alpha, b, beta, lambda, sigma }) {
   };
 }
 
+/** #556: how many input/output pairs (Transform) and points (Scatter) the stations carry one by one. */
+export const SHOWN_PAIRS = 8;
+
 function runTransform(params, seed) {
   if (params.phi === 0 && params.alpha === 0) {
     // Degenerate case the slider passes through: η = b with probability 1, so η has no density.
+    // #556: the inputs ξ are the draws the other slopes use (same stream and indices); every one maps to b.
+    const xs = Array.from({ length: SHOWN_PAIRS }, (_, i) => params.sigma * gauss(seed, 70, i));
     return {
+      pairedValues: { kind: 'atom', b: params.b, xs, ys: xs.map(() => params.b), n: params.n },
       axes: { x: 'value $y$ of $\\eta$', y: 'probability' },
       readouts: [{ key: 'mean', label: '$M\\eta$', observed: params.b, theory: params.b, convention: '$\\eta = b$ with probability 1' }],
       series: [{ id: 'atom', kind: 'pmf', tone: 'signal', label: '$P(\\eta = b) = 1$', x: [params.b], y: [1] }],
@@ -641,9 +654,13 @@ function runTransform(params, seed) {
   }
   const t = makeTransform(params);
   const { n, lambda, sigma } = params;
-  const ys = Array.from({ length: n }, (_, i) => t.map(t.source === 'normal' ? sigma * gauss(seed, 70, i) : -Math.log(uni(seed, 72, i)) / lambda));
+  const input = (i) => (t.source === 'normal' ? sigma * gauss(seed, 70, i) : -Math.log(uni(seed, 72, i)) / lambda);
+  const ys = Array.from({ length: n }, (_, i) => t.map(input(i)));
   const [lo, hi] = t.range, bins = 40;
   const h = histogram(ys, lo, hi, bins);
+  // #556: the first inputs ξ and their outputs η = φ(ξ), the very draws counted in the histogram's bins.
+  const xs = Array.from({ length: Math.min(n, SHOWN_PAIRS) }, (_, i) => input(i));
+  const pairedValues = { kind: 'map', phi: params.phi, alpha: params.alpha, b: params.b, beta: params.beta, xs, ys: ys.slice(0, xs.length), n, lo, hi, counts: h.counts };
   // Expected bin densities from CDF differences: exact even where f is unbounded at 0.
   const expected = h.x.map((a) => (t.cdf(a + h.w) - t.cdf(a)) / h.w);
   const cap = 1.6 * Math.max(...expected, ...h.y);
@@ -676,6 +693,7 @@ function runTransform(params, seed) {
   if (t.unboundedAtZero) notes.push(`$f_\\eta(y) \\to \\infty$ as $y \\to 0$; the drawn curve is cut at ${r6(cap)}.`);
   if (params.phi === 3) notes.push('$x^2$ is not monotone on $\\mathbb{R}$; it is monotone on the support $x \\ge 0$ of $\\mathrm{Exp}(\\lambda)$, so the change-of-variables formula applies with one branch.');
   return {
+    pairedValues,
     axes: { x: 'value $y$ of $\\eta$', y: 'density' }, readouts, notes,
     series: [
       { id: 'hist', kind: 'hist', label: 'Histogram of $\\eta = \\varphi(\\xi)$', x: h.x, y: h.y },
@@ -838,8 +856,11 @@ function runVector({ mode, rho, sigma1 = 1, sigma2, n }, seed) {
       `Mean of $\\xi^2$ is ${r6(ex2 / n)} (theory $\\tfrac14$), of $\\eta^2$ ${r6(ey2 / n)} (theory $\\tfrac14$).`,
     ];
   }
-  return { axes: { x: '$x$ (value of $\\xi$)', y: '$y$ (value of $\\eta$)' }, readouts, series, notes, surface };
+  return { axes: { x: '$x$ (value of $\\xi$)', y: '$y$ (value of $\\eta$)' }, readouts, series, notes, surface, pairedValues: pairsOf(xs, ys, st) };
 }
+
+/** #556: the first pairs of a cloud with the cloud's own sample means and covariance (divisor n − 1). */
+const pairsOf = (xs, ys, st) => ({ kind: 'pairs', xs: xs.slice(0, SHOWN_PAIRS), ys: ys.slice(0, SHOWN_PAIRS), n: xs.length, mx: st.mx, my: st.my, cov: st.cov });
 
 // #133: nonlinear dependence that the correlation coefficient does not see.
 /** Parabola: ξ uniform on [−A, A], η = ξ² + Sε. Cov(ξ, ξ²) = Mξ³ = 0, so ρ = 0 while η is almost a function of ξ. */
@@ -914,7 +935,7 @@ function runNonlinear({ mode, n }, seed) {
       'Yet $\\xi$ and $\\eta$ are strongly dependent: $|\\xi|$ close to 1 forces $\\eta$ close to 0, and $\\xi^2 + \\eta^2 \\approx 1$.',
       'Uncorrelated does not mean independent (L6); the correlation of $\\xi^2$ and $\\eta^2$ is close to $-1$.',
     ];
-  return { axes: { x: '$x$ (value of $\\xi$)', y: '$y$ (value of $\\eta$)' }, readouts, series, notes, surface };
+  return { axes: { x: '$x$ (value of $\\xi$)', y: '$y$ (value of $\\eta$)' }, readouts, series, notes, surface, pairedValues: pairsOf(xs, ys, st) };
 }
 
 /** Exact P(M = k) for the number of fixed points of a random permutation of n: (1/k!) Σⱼ₌₀ⁿ⁻ᵏ (−1)ʲ/j!. */
@@ -928,14 +949,18 @@ export function matchPmf(n) {
   });
 }
 
-/** Fixed points of one seeded Fisher–Yates shuffle of n cards (draw r uses indices r·64 + i). */
-export function shuffleMatches(seed, r, n) {
+/** One seeded Fisher–Yates shuffle of n cards (draw r uses indices r·64 + i): `perm[i]` is the card at place i. */
+export function shufflePerm(seed, r, n) {
   const perm = Array.from({ length: n }, (_, i) => i);
   for (let i = n - 1; i > 0; i--) {
     const j = Math.min(i, Math.floor(uni(seed, 100, r * 64 + i) * (i + 1)));
     [perm[i], perm[j]] = [perm[j], perm[i]];
   }
-  return perm.reduce((c, v, i) => (v === i ? c + 1 : c), 0);
+  return perm;
+}
+/** Fixed points of one seeded shuffle: the places whose own card came back. */
+export function shuffleMatches(seed, r, n) {
+  return shufflePerm(seed, r, n).reduce((c, v, i) => (v === i ? c + 1 : c), 0);
 }
 
 /** Predeclared bands for the lottery: 3.5 standard errors of the mean and of s² (exact μ₄ per n). */
@@ -961,6 +986,8 @@ function runMatching({ players: n, reps }, seed) {
   const fact = (k) => (k <= 1 ? 1 : k * fact(k - 1));
   const poisson = shown.map((k) => Math.exp(-1) / fact(k));
   return {
+    // #556: the first lottery draw as its permutation, beside the count of draws per number of matches.
+    pairedValues: { kind: 'matching', perm: shufflePerm(seed, 0, n), trial: 1, reps, ks: shown, counts: shown.map((k) => counts[k]) },
     axes: { x: 'number of matches $k$', y: 'probability' },
     readouts: [
       { key: 'mean', label: 'Mean number of prizes $M\\mu$', observed: r6(sm.mean), theory: 1, convention: `band $\\pm ${r6(bands.mean)}$` },

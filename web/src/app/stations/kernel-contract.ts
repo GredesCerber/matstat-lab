@@ -115,6 +115,8 @@ export type Board =
   | { kind: 'segment'; intervals: number[][]; darts: number[][]; hits: boolean[] }
   /** #119: points [x, y, z] in the unit cube, `hits[i]` whether each is in the region. */
   | { kind: 'cube'; darts: number[][]; hits: boolean[] }
+  /** #553: the first darts of a Darts preset, `sine` ([x, y] as on its chart) or `disc` (unit square); `m` hits of all `n` throws. */
+  | { kind: 'preset'; preset: 'sine' | 'disc'; darts: number[][]; hits: boolean[]; m: number; n: number }
   /** #124: Bertrand's three circles; `chords[i]` = [x1, y1, x2, y2] on the unit circle, `long[i]` longer than √3. */
   | { kind: 'chords'; circles: { id: string; label: string; exact: number; share: number; chords: number[][]; long: boolean[] }[] };
 /**
@@ -139,6 +141,14 @@ export type BayesTree = {
 };
 export type Urn = { counts: number[]; replace: boolean; r: number; focus: number; samples: { balls: number[]; colours: number[] }[]; law: string[] };
 /**
+ * One seeded urn trial (#551), repetition 0 of the very draw the counters use: the numbered balls of urn view 1, the
+ * red and white balls of view 2 or the placement of view 3, with the x of the chart bar it lands on.
+ */
+export type UrnTrial =
+  | { kind: 'numbers'; n: number; replace: boolean; ordered: boolean; order: number[]; bar: number | null }
+  | { kind: 'red'; n: number; red: number; order: number[]; bar: number }
+  | { kind: 'boxes'; m: number; placed: number[]; bar: number };
+/**
  * The characteristic function on the complex plane (#121): the sample `xs`, how many vectors to draw (`shown`), the
  * t range [-T, T], the typed `t`, whether t sweeps by itself (`motion`), and the exact φ on the grid `ts` as [re, im].
  */
@@ -152,6 +162,91 @@ export type Phasor = {
  * and its trials folded into `cells` (share of successes per cell); the k `window` drawn and the exact law on it.
  */
 export type TrialsMachine = { n: number; p: number; rows: { k: number; cells: number[] }[]; window: [number, number]; exact: (number | null)[] };
+/**
+ * #552: the success/failure series behind a frequency. `path`: the first `trials` (true = success) of the first plotted
+ * path; `series`: the first `counts` of the R series, `inside` of all R within ε; `cell`: the (n, k) cell lit first.
+ */
+export type BernoulliSeries =
+  | { kind: 'path'; p: number; N: number; trials: boolean[] }
+  | { kind: 'series'; p: number; eps: number; n: number; R: number; inside: number; counts: number[] }
+  | { kind: 'cell'; n: number; k: number; approx: 0 | 1 };
+/**
+ * #554: the last trial of the batch behind the Bayes station's aggregate views (events, product-only Ω, guessing).
+ */
+export type BayesOutcome = { trial: number; total: number } & (
+  | { kind: 'point'; x: number; y: number; inA: boolean; inB: boolean; inC: boolean; rects: { A: number[]; B: number[]; C: number[] } }
+  | { kind: 'element'; element: number; sets: string[][] }
+  | { kind: 'answer'; knows: boolean; correct: boolean; option: number | null; m: number }
+);
+/**
+ * #555: the first draws of the sample (`values`, in draw order, out of `n`) and where each feeds a readout: a histogram
+ * bin from `lo` of `width` with the sample's `counts` (`bins`, density), a support cell `cells[k]` with its count and
+ * exact probability `probs[k]` (`cells`), the bound `x` with `below` draws of all n under it and the exact F(x) `theory`
+ * (`cutoff`), or the sample mean with Σ (xᵢ − x̄)² over all n (`sumSq`) and the readout's `divisor` (`deviations`).
+ */
+export type SampleDraws =
+  | { kind: 'bins'; values: number[]; n: number; lo: number; width: number; counts: number[] }
+  | { kind: 'cells'; values: number[]; n: number; cells: number[]; counts: number[]; probs: number[] }
+  | { kind: 'cutoff'; values: number[]; n: number; x: number; below: number; theory: number }
+  | { kind: 'deviations'; values: number[]; n: number; mean: number; sumSq: number; divisor: number; variance: number };
+/**
+ * #556: paired values on their way into the readouts. `map`: the first inputs `xs` of the Transform station and their
+ * outputs `ys` = φ(x) for φ chosen by `phi` (`alpha`, `b`, `beta`), with the histogram of all `n` outputs on [`lo`, `hi`]
+ * in `counts`; `atom`: slope 0, every output is `b`; `pairs`: the first points of a scatter cloud with the cloud's
+ * sample means `mx`, `my` and covariance `cov`; `matching`: lottery draw `trial` as `perm` (the card at each place) with
+ * the count of the `reps` draws per number of matches `ks`.
+ */
+export type PairedValues =
+  | { kind: 'map'; phi: number; alpha: number; b: number; beta: number; xs: number[]; ys: number[]; n: number; lo: number; hi: number; counts: number[] }
+  | { kind: 'atom'; b: number; xs: number[]; ys: number[]; n: number }
+  | { kind: 'pairs'; xs: number[]; ys: number[]; n: number; mx: number; my: number; cov: number }
+  | { kind: 'matching'; perm: number[]; trial: number; reps: number; ks: number[]; counts: number[] };
+/**
+ * #557: one existing replicate traced from its terms to what a limit-theorem chart collects (see contracts/kernel.md).
+ * `sum`: the `values` of replicate `replicate` of `total` add up to `value`, in bin `bin` ([`edges`]) of series `series`.
+ * `standardized`: the same with the sample `mean` of `n` terms standardized as (mean − `mu`)·√n/`sigma` into `value`.
+ * `mean`: running-mean `steps` of path `path` (and, in the corridor view, the `corridor` link to the outside share).
+ * `distance`: the Kolmogorov `distance` at the chosen `n`.
+ */
+export type TermsTrace =
+  | { kind: 'sum'; series: string; replicate: number; total: number; values: number[]; value: number; bin: number | null; edges: [number, number] | null }
+  | { kind: 'standardized'; series: string; replicate: number; total: number; values: number[]; n: number; mean: number; mu: number; sigma: number; value: number; bin: number | null; edges: [number, number] | null }
+  | { kind: 'mean'; series: string; path: number; steps: TermsStep[]; mu: number | null; corridor?: TermsCorridor }
+  | { kind: 'distance'; series: string; n: number; distance: number; onGrid: boolean };
+export type TermsStep = { n: number; x: number; prev: number | null; mean: number };
+export type TermsCorridor = {
+  centre: number; eps: number; outside: number; paths: number; share: number;
+  leaver: { path: number; lgn: number[]; means: number[]; final: number; leftAt: number | null } | null;
+};
+/**
+ * #558: the single observations behind the Sample and Fit stations, taken from the very result the readouts describe.
+ * `hist`/`ecdf`: the first values drawn, with the interval or the step of Fₙ each one makes; `biased`: the first members
+ * of the random and of the biased sample and whether the region includes them; `gap`: the two ends of Kolmogorov's
+ * largest gap; `pearson`: the tested (merged) cells with their terms.
+ */
+export type SampleFitModel =
+  | { kind: 'hist'; n: number; mean: number; edges: number[]; counts: number[]; picks: { i: number; x: number; bin: number }[] }
+  | { kind: 'ecdf'; n: number; mean: number; picks: { i: number; x: number; rank: number; below: number; at: number }[] }
+  | {
+    kind: 'biased'; n: number; lo: number; hi: number; a: number; meanRandom: number; meanBiased: number; inRegion: number;
+    random: { i: number; x: number; included: boolean }[]; biased: { i: number; x: number }[];
+  }
+  | { kind: 'gap'; n: number; at: number; model: number; ecdf: number; d: number; critical: number; reject: boolean }
+  | {
+    kind: 'pearson'; n: number; chi2: number; df: number; valid: boolean; worst: number;
+    cells: { from: number | null; to: number | null; observed: number; expected: number; term: number; parts: number; first: number; values?: number[]; other?: boolean }[];
+  };
+/** #559: one traced confidence interval: its 1-based replicate `index`, the sample's mean and corrected variance, the estimate, the endpoints, and whether it covers the truth. */
+export type IntervalTrace = { index: number; mean: number; s2: number; estimate: number; lower: number; upper: number; covers: boolean };
+/**
+ * #559: one replicate behind an inference station, from the same seeded draws as its readouts: the Estimation station's
+ * first sample and both variance estimates, the Confidence station's traced intervals with the method's critical
+ * values, or the Homogeneity station's first trial with the batch's rejection count kept apart.
+ */
+export type Replicate =
+  | { kind: 'estimation'; index: number; total: number; view: number; sample: number[]; varN: number; varN1: number; truth: number }
+  | { kind: 'interval'; total: number; view: number; target: 'mean' | 'variance'; method: string; n: number; gamma: number; critical: number[]; df: number | null; truth: number; hits: number; traces: IntervalTrace[] }
+  | { kind: 'homogeneity'; index: number; total: number; m1: number; n1: number; m2: number; n2: number; alpha: number; critical: number; z: number | null; pValue: number | null; reject: boolean | null; rejected: number; valid: number };
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -173,9 +268,17 @@ export type KernelResult = {
   square?: EventSquare;
   tree?: BayesTree;
   urn?: Urn;
+  urnTrial?: UrnTrial;
   tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
+  bayesOutcome?: BayesOutcome;
+  terms?: TermsTrace;
+  sampleFit?: SampleFitModel;
   phasor?: Phasor;
   machine?: TrialsMachine;
+  bernoulliSeries?: BernoulliSeries;
+  sampleDraws?: SampleDraws;
+  pairedValues?: PairedValues;
+  replicate?: Replicate;
 };
 export type Kernel = {
   meta: KernelMeta;

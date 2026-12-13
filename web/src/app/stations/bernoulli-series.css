@@ -1,0 +1,41 @@
+/* #552: the success/failure series behind the Frequency and Bernoulli stations. */
+.bseries { margin: 4px 0 12px; font: 11px var(--mono); color: #a8a8a8; }
+.bseries-head { margin: 0 0 6px; }
+.bseries-head b { color: var(--ink); font-weight: 600; }
+.bseries-strip { display: flex; flex-wrap: wrap; gap: 4px; }
+.bseries-step {
+  display: grid; justify-items: center; gap: 1px; min-width: 42px; padding: 4px 3px;
+  border: 1px solid #4a4a4a; background: transparent; color: #c8c8c8; font: inherit; cursor: pointer;
+  animation: bseries-in 0.18s ease-out both;
+}
+.bseries-step[aria-checked='true'] { border-color: var(--signal); color: var(--ink); background: rgba(232, 228, 133, 0.08); }
+.bseries-step:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.bseries-i { color: #8a8a8a; }
+.bseries-word { font-weight: 600; }
+.bseries-freq { color: var(--signal); }
+.bseries-mark { display: block; overflow: visible; }
+.bseries-mark circle, .bseries-mark rect { fill: none; stroke: #c9a0a0; stroke-width: 1.6; }
+.bseries-mark path { fill: none; stroke: #c9a0a0; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bseries-mark[data-success] circle { fill: var(--signal); stroke: var(--signal); }
+.bseries-mark[data-success] path { stroke: #111; }
+.bseries-pop { display: block; animation: bseries-in 0.2s ease-out both; }
+.bseries-spark, .bseries-line, .bseries-field { display: block; width: 100%; max-width: 340px; margin-top: 6px; overflow: visible; }
+.bseries-p { stroke: #8a8a8a; stroke-dasharray: 3 3; }
+.bseries-path { fill: none; stroke: var(--signal); stroke-width: 1.4; }
+.bseries-dot { fill: var(--signal); }
+.bseries-dot[data-lit] { fill: var(--ink); stroke: var(--signal); stroke-width: 2; }
+.bseries-band { fill: rgba(232, 228, 133, 0.16); }
+.bseries-axis { stroke: #5a5a5a; }
+.bseries-tick { fill: #8a8a8a; font: 10px var(--mono); }
+.bseries-pin { fill: none; stroke: #c9a0a0; stroke-width: 2; stroke-linecap: round; }
+.bseries-pin[data-success] { fill: var(--signal); stroke: var(--ink); stroke-width: 1.2; }
+.bseries-detail, .bseries-total { margin: 6px 0 0; color: var(--ink); font-size: 12px; overflow-wrap: anywhere; }
+.bseries-detail[data-source] { display: grid; gap: 2px; }
+.bseries-cell { fill: var(--signal); cursor: pointer; }
+.bseries-cell-lit { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+.bseries-field:focus-visible { outline: 1px solid var(--signal); outline-offset: 2px; }
+.bseries-tag { display: inline-block; margin-right: 6px; padding: 0 4px; border: 1px solid #5a5a5a; font-size: 10px; text-transform: uppercase; }
+.bseries-tag[data-tag='exact'] { border-color: var(--signal); color: var(--signal); }
+.bseries[data-reduced] .bseries-step, .bseries[data-reduced] .bseries-pop,
+.bseries[data-still] .bseries-step, .bseries[data-still] .bseries-pop { animation: none; }
+@keyframes bseries-in { from { opacity: 0; transform: translateY(-4px); } }

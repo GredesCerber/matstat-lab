@@ -139,6 +139,8 @@ export function uniformSums(m, R, seed) {
   return out;
 }
 const CONV_LO = 0, CONV_HI = 6, CONV_BINS = 60; // fixed display range: the picture spreads as m grows
+/** #557: a traced value's bin index and its edges [lo, hi), or nulls when it falls outside the drawn bins. */
+const binOf = (k, lo, w, bins) => (k >= 0 && k < bins ? { bin: k, edges: [lo + k * w, lo + (k + 1) * w] } : { bin: null, edges: null });
 
 function runConvolution({ m, R }, seed) {
   const sums = uniformSums(m, R, seed);
@@ -160,6 +162,9 @@ function runConvolution({ m, R }, seed) {
     { key: 'gap', label: 'Largest gap, exact density vs normal $N(m/2,\\, m/12)$', observed: null, theory: r6(gap),
       convention: 'shrinks as m grows: the central limit theorem at work' },
   ];
+  // #557: replicate 1 traced from its m terms (the same counters as uniformSums) to its sum and destination bin.
+  const terms = Array.from({ length: m }, (_, t) => uni(seed, 100 + t, 0));
+  const bin = Math.floor((sums[0] - CONV_LO) / w);
   const pieces = m === 1 ? 'a constant 1 on $[0, 1]$' : m === 2 ? 'a triangle: $x$ on $[0, 1]$, $2 - x$ on $[1, 2]$'
     : m === 3 ? 'three parabolas: $\\dfrac{x^2}{2}$, $\\dfrac{-2x^2 + 6x - 3}{2}$, $\\dfrac{(3 - x)^2}{2}$' : `${m} polynomial pieces of degree ${m - 1}`;
   return {
@@ -170,6 +175,7 @@ function runConvolution({ m, R }, seed) {
       { id: 'exact', kind: 'pdf', tone: 'signal', label: `exact density, $m = ${m}$`, x: fine, y: fine.map((x) => irwinHallPdf(x, m)) },
     ],
     axes: { x: `sum of $m = ${m}$ uniforms`, y: 'density' },
+    terms: { kind: 'sum', series: 'hist', replicate: 1, total: R, values: terms, value: sums[0], ...binOf(bin, CONV_LO, w, CONV_BINS) },
     notes: [
       `The density of a sum is the convolution of the densities (L6, formula 53). For $m = ${m}$ it is ${pieces}.`,
       'Each convolution smooths the curve: $m = 2$ has a corner, $m = 3$ is already smooth and close to the bell. This is the CLT seen before it is proved.',
@@ -194,6 +200,23 @@ export function runningMeans(law, N, seed, paths = CONV_PATHS) {
     out.push(y);
   }
   return { ns, paths: out };
+}
+
+/**
+ * #557: the running-mean update on path 0, from the same draws as runningMeans: the first `first` steps and the last
+ * one (n = N), each as its observation x_n, the previous mean X̄_{n−1} (null at n = 1) and the new mean X̄_n = S_n/n.
+ */
+export function meanSteps(law, N, seed, first = 10) {
+  const steps = [];
+  let s = 0, prev = null;
+  for (let n = 1; n <= N; n++) {
+    const x = law.draw(seed, 300, n);
+    s += x;
+    const mean = s / n;
+    if (n <= first || n === N) steps.push({ n, x, prev, mean });
+    prev = mean;
+  }
+  return steps;
 }
 
 // #116: many paths and the Chebyshev corridor a ± ε.
@@ -233,7 +256,19 @@ function runCorridor({ law: li, N, M, eps, custom }, seed) {
       'The bound must hold for every law with this variance, so it is crude: the real share of paths outside is usually far below it.',
       `The share is counted over $M = ${M}$ paths; it may exceed the bound only by Monte Carlo error, at most $4 \\cdot \\tfrac{1}{2\\sqrt{M}} = ${fmt(corridorBand(M), 3)}$.`];
   const spread = Math.max(...paths.map((y) => y.at(-1))) - Math.min(...paths.map((y) => y.at(-1)));
+  // #557: the first path outside the corridor at n = N, one of the m counted in the share, and where it last left.
+  const out = (v) => Math.abs(v - a) >= eps;
+  const first = paths.findIndex((y) => out(y.at(-1)));
+  let leaver = null;
+  if (first >= 0) {
+    const y = paths[first];
+    let j = y.length - 1;
+    while (j > 0 && out(y[j - 1])) j--;
+    leaver = { path: first + 1, lgn: lx, means: y, final: y.at(-1), leftAt: j > 0 ? ns[j] : null };
+  }
   return {
+    terms: { kind: 'mean', series: 'first', path: 1, steps: meanSteps(law, N, seed), mu: cauchy ? null : law.mean,
+      corridor: { centre: a, eps, outside: m, paths: M, share, leaver } },
     readouts: [
       { key: 'outside', label: `Share of paths outside $a \\pm \\varepsilon$ at $n = ${N}$`, observed: r6(share), theory: bound == null ? 'no bound' : r6(bound),
         convention: bound == null ? `${m} of ${M} paths` : `${m} of ${M} paths; theory: the Chebyshev bound` },
@@ -301,6 +336,7 @@ function runConvergence({ law: li, k, N, view, M, eps, custom }, seed) {
   const finals = paths.map((y) => y.at(-1));
   const spread = Math.max(...finals) - Math.min(...finals);
   return {
+    terms: { kind: 'mean', series: 'path0', path: 1, steps: meanSteps(law, N, seed), mu: cauchy ? null : law.mean },
     readouts: [
       { key: 'final', label: `Running mean at $n = ${N}$, first sequence`, observed: r6(finals[0]), theory: cauchy ? 'does not exist' : r6(law.mean) },
       { key: 'spread', label: `Spread of the ${CONV_PATHS} running means at $n = ${N}$`, observed: r6(spread),
@@ -433,6 +469,7 @@ function runRidge({ source: si, p, nmax, R, custom }, seed) {
       { id: 'ks-dots', kind: 'points', tone: 'default', x: ns, y: ds },
     ],
     axes: { x: '$n$, terms in the sum', y: '$D_n$' },
+    terms: { kind: 'distance', series: 'ks', n: nmax, distance: ds.at(-1), onGrid: true },
     surface: {
       x: xs, y: ns, z,
       labels: { x: '$x$', y: '$n$', z: 'density' },
@@ -480,7 +517,11 @@ function runClt({ law: li, n, R, view, source, p, nmax, custom }, seed) {
   }
   if (view === 1) {
     const ds = CLT_N_GRID.map((k) => kolmogorovDistance(standardizedSums(law, k, R, seed), normalCdf));
+    // #557: the distance at the chosen n, from the same R replicates as the histogram view at this n.
+    const at = CLT_N_GRID.indexOf(n);
+    const dn = at >= 0 ? ds[at] : kolmogorovDistance(standardizedSums(law, n, R, seed), normalCdf);
     return {
+      terms: { kind: 'distance', series: 'ks', n, distance: dn, onGrid: at >= 0 },
       readouts: [
         { key: 'ks-first', label: `Kolmogorov distance to $N(0, 1)$ at $n = ${CLT_N_GRID[0]}$`, observed: r6(ds[0]) },
         { key: 'ks-last', label: `Kolmogorov distance at $n = ${CLT_N_GRID.at(-1)}$`, observed: r6(ds.at(-1)), theory: `noise floor $\\approx ${fmt(band)}$`,
@@ -505,7 +546,12 @@ function runClt({ law: li, n, R, view, source, p, nmax, custom }, seed) {
   }
   const fine = grid(Z_LO, Z_HI, 161);
   const D = kolmogorovDistance(z, normalCdf);
+  // #557: replicate 1 traced from its n terms (the same counters as standardizedSums) through its mean into a bin.
+  const terms = Array.from({ length: n }, (_, t) => law.draw(seed, 500 + 2 * t * 7919, 0));
+  const total = terms.reduce((acc, v) => acc + v, 0);
   return {
+    terms: { kind: 'standardized', series: 'hist', replicate: 1, total: R, values: terms, n, mean: total / n, mu: law.mean, sigma: law.sd,
+      value: z[0], ...binOf(Math.floor((z[0] - Z_LO) / w), Z_LO, w, Z_BINS) },
     readouts: [
       { key: 'ks', label: `Kolmogorov distance to $N(0, 1)$, $n = ${n}$`, observed: r6(D), theory: `noise floor $\\approx ${fmt(band)}$`,
         convention: D <= band ? 'indistinguishable from normal at this R' : 'still visibly not normal' },

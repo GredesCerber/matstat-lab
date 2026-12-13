@@ -17,27 +17,34 @@ export const band3 = (p, n) => 3 * Math.sqrt((p * (1 - p)) / n);
 
 // ---------------------------------------------------------------- Frequency station (L1, statistical definition)
 const PATHS = 5;
+/** #552: at most this many first trials of the first path are shown one by one, each a checkpoint of the chart. */
+export const STRIP_TRIALS = 12;
 /**
  * `paths` independent sequences of N trials of an event with probability p. Trial i of path j is a hit when
- * uni(seed, 10 + j, i) < p. Returns, per path, the running hit counts at the checkpoints.
+ * uni(seed, 10 + j, i) < p. Returns, per path, the running hit counts at the checkpoints, and (#552) `first`, the
+ * outcomes of the first trials of path 0 recorded on the way, as long as every one of them is a checkpoint.
  */
 export function frequencyRuns(p, N, seed, paths = PATHS) {
   const ns = checkpoints(N);
-  const counts = [];
+  let strip = 0;
+  while (strip < STRIP_TRIALS && ns[strip] === strip + 1) strip++;
+  const counts = [], first = [];
   for (let j = 0; j < paths; j++) {
     let c = 0, k = 0;
     const row = [];
     for (let i = 1; i <= N; i++) {
-      if (uni(seed, 10 + j, i) < p) c++;
+      const hit = uni(seed, 10 + j, i) < p;
+      if (hit) c++;
+      if (j === 0 && i <= strip) first.push(hit);
       if (i === ns[k]) { row.push(c); k++; }
     }
     counts.push(row);
   }
-  return { ns, counts };
+  return { ns, counts, first };
 }
 
 function runFrequency({ p, N }, seed) {
-  const { ns, counts } = frequencyRuns(p, N, seed);
+  const { ns, counts, first } = frequencyRuns(p, N, seed);
   const lx = ns.map((n) => Math.log10(n)), lN = Math.log10(N);
   const finals = counts.map((row) => row.at(-1) / N);
   const half = band3(p, N);
@@ -58,6 +65,8 @@ function runFrequency({ p, N }, seed) {
         label: j === 0 ? `relative frequency $m/n$, ${PATHS} sequences` : undefined, x: lx, y: row.map((c, k) => c / ns[k]) })),
     ],
     axes: { x: '$\\lg n$ ($n = 10, 100, 1000$ at 1, 2, 3)', y: 'relative frequency $m/n$' },
+    // #552: the first trials of the first plotted path, success or failure, in order.
+    bernoulliSeries: { kind: 'path', p, N, trials: first },
     notes: [
       'Statistical definition (L1): the probability of an event is the number near which its relative frequency $m/n$ settles in long series of trials.',
       'Early on the frequency swings widely; its typical distance from $p$ shrinks like $1/\\sqrt{n}$, which is why the band narrows. Bernoulli\'s theorem (L7) proves this.',
@@ -67,6 +76,8 @@ function runFrequency({ p, N }, seed) {
 
 // ---------------------------------------------------------------- Darts station (L1, L4: geometric method)
 const SHOW = 1500; // points drawn on the picture; the counts use all N
+/** #553: darts drawn on the hit/miss board of the two presets (the first ones of the same loop); `m`, `n` count all N. */
+export const PRESET_DARTS = 400;
 /** L1 example 1: x ~ U(0, π); y = √(0.5 − sin²x) exists when sin²x ≤ 1/2, i.e. x ∈ [0, π/4] ∪ [3π/4, π]: P = 1/2. */
 export const sinHit = (x) => Math.sin(x) ** 2 <= 0.5;
 /** A region in [0, 1]²: the quarter disc x² + y² ≤ 1, measure π/4. */
@@ -140,7 +151,7 @@ function runDarts({ view, N, l, d, dim = 2, region, region1, region3 }, seed) {
       ],
     };
   }
-  const hitX = [], hitY = [], missX = [], missY = [];
+  const hitX = [], hitY = [], missX = [], missY = [], boardDarts = [], boardHits = [];
   let hits = 0;
   const exact = view === 0 ? 0.5 : Math.PI / 4;
   for (let i = 0; i < N; i++) {
@@ -150,6 +161,7 @@ function runDarts({ view, N, l, d, dim = 2, region, region1, region3 }, seed) {
     else { px = u; py = v; hit = discHit(u, v); }
     if (hit) hits++;
     if (i < SHOW) (hit ? (hitX.push(px), hitY.push(py)) : (missX.push(px), missY.push(py)));
+    if (i < PRESET_DARTS) { boardDarts.push([r6(px), r6(py)]); boardHits.push(hit); }
   }
   const half = band3(exact, N);
   const freq = hits / N;
@@ -169,6 +181,9 @@ function runDarts({ view, N, l, d, dim = 2, region, region1, region3 }, seed) {
   return {
     readouts,
     meet,
+    // #553: the hit/miss board of the preset: the first darts of this very loop, already classified, and the counts
+    // m of n that the share and the estimate of π are made of.
+    board: { kind: 'preset', preset: view === 0 ? 'sine' : 'disc', darts: boardDarts, hits: boardHits, m: hits, n: N },
     series: view === 0 ? [
       { id: 'curve', kind: 'line', tone: 'signal', label: '$y = 0.5 - \\sin^2 x$ ($\\sqrt{y}$ exists where $y \\ge 0$)', x: fine, y: fine.map((x) => 0.5 - Math.sin(x) ** 2) },
       { id: 'zero', kind: 'line', tone: 'muted', x: [0, Math.PI], y: [0, 0] },

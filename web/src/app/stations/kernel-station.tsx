@@ -22,9 +22,19 @@ import { Board } from './board';
 import { EventSquare } from './event-square';
 import { BayesTree } from './bayes-tree';
 import { UrnDraw } from './urn-draw';
+import { UrnTrialModel } from './urn-trial';
+import { trialMark } from './urn-trial-math.mjs';
 import { Tetrahedron } from './tetrahedron';
+import { BayesOutcomeView } from './bayes-outcome';
+import { SampleDraws } from './sample-draws';
+import { PairedValues } from './paired-values';
+import { TermsModel } from './terms-model';
+import { SampleFitObservations } from './sample-fit-model';
+import { ReplicateModel } from './replicate-model';
+import { replicateSeries } from './replicate-model-math.mjs';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
+import { BernoulliSeries } from './bernoulli-series';
 import { MeetStrip } from './meet-strip';
 import { TextField } from './text-field';
 import { TheoryCompanion, type LiveReadout } from './theory-companion';
@@ -78,9 +88,17 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     square: r.square,
     tree: r.tree,
     urn: r.urn,
+    urnTrial: r.urnTrial,
     tetrahedron: r.tetrahedron,
+    bayesOutcome: r.bayesOutcome,
+    terms: r.terms,
+    sampleFit: r.sampleFit,
     phasor: r.phasor,
     machine: r.machine,
+    bernoulliSeries: r.bernoulliSeries,
+    sampleDraws: r.sampleDraws,
+    pairedValues: r.pairedValues,
+    replicate: r.replicate,
     meet: r.meet && {
       label: k(r.meet.label),
       ...(['exact', 'approx', 'sim'] as const).reduce((o, key) => (r.meet![key] ? { ...o, [key]: { ...r.meet![key]!, label: k(r.meet![key]!.label) } } : o), {}),
@@ -363,7 +381,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, urnTrial: out.urnTrial, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet, bernoulliSeries: out.bernoulliSeries, bayesOutcome: out.bayesOutcome, sampleDraws: out.sampleDraws, pairedValues: out.pairedValues, terms: out.terms, sampleFit: out.sampleFit, replicate: out.replicate };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -535,8 +553,13 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     return ghostSeries(r, s.slot, `${s.slot} · ${s.desc}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [ghostKey]);
-  const liveSeries = view && !('error' in view) ? view.series : null;
-  const chartSeries = useMemo(() => (liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), [liveSeries, ghosts]);
+  // #551: the bar of the urn trial on show, drawn again in ink over the exact law.
+  const urnMark = useMemo(() => (view && !('error' in view) && view.urnTrial ? trialMark(view.urnTrial, view.series, t('this trial', 'этот опыт')) : null), [view, lang]);
+  // #559: the replicate model's marks (both estimates of one replicate, the traced intervals) join the kernel's series.
+  const liveSeries = useMemo(() => (view && !('error' in view) ? (view.replicate ? [...view.series, ...replicateSeries(view.replicate, view.series, {
+    varN: t('this replicate, divisor $n$', 'этот повтор, делитель $n$'), varN1: t('this replicate, divisor $n - 1$', 'этот повтор, делитель $n - 1$'),
+    trace: t('ends of the traced intervals', 'концы прослеженных интервалов'), coverage: t('coverage of the traced method', 'покрытие прослеженного метода') })] : view.series) : null), [view]);
+  const chartSeries = useMemo(() => [...(liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), ...(urnMark ? [urnMark] : [])], [liveSeries, ghosts, urnMark]);
 
   const sizeName = size ? mathToPlain(kernelText(station.kernel, size.label)).replace(/\s*\(.*\)$/, '') : '';
   const status = holding ? t('Waiting for the prediction', 'Ждём прогноз')
@@ -620,10 +643,18 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.constructions && outcome?.ok && <Constructions data={view.constructions} drawKey={outcome.job.seed} />}
           {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} playing={playing} onFocusLine={setLineFocus} />}
           {view.machine && outcome?.ok && <TrialsMachine machine={view.machine} drawKey={outcome.job.seed} />}
+          {view.bernoulliSeries && outcome?.ok && <BernoulliSeries data={view.bernoulliSeries} surface={view.surface} drawKey={outcome.job.seed} playing={playing} />}
           {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
           {view.urn && outcome?.ok && <UrnDraw urn={view.urn} drawKey={outcome.job.seed} />}
+          {view.urnTrial && outcome?.ok && <UrnTrialModel trial={view.urnTrial} drawKey={outcome.job.seed} playing={playing} />}
           {view.tetrahedron && outcome?.ok && <Tetrahedron result={view.tetrahedron} drawKey={outcome.job.seed} playing={playing} />}
+          {view.bayesOutcome && outcome?.ok && <BayesOutcomeView outcome={view.bayesOutcome} readouts={view.readouts} drawKey={outcome.job.seed} playing={playing} />}
+          {view.sampleDraws && outcome?.ok && <SampleDraws model={view.sampleDraws} drawKey={outcome.job.seed} playing={playing} />}
+          {view.pairedValues && outcome?.ok && <PairedValues model={view.pairedValues} drawKey={outcome.job.seed} playing={playing} />}
+          {view.terms && outcome?.ok && <TermsModel terms={view.terms} source={view.series.find((x) => x.id === view.terms?.series)} drawKey={outcome.job.seed} playing={playing} />}
+          {view.sampleFit && outcome?.ok && <SampleFitObservations model={view.sampleFit} drawKey={outcome.job.seed} playing={playing} />}
+          {view.replicate && outcome?.ok && <ReplicateModel rep={view.replicate} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}

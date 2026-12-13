@@ -136,6 +136,9 @@ export function kolmogorovDistance(sorted, F) {
   return kolmogorovArgmax(sorted, F).d;
 }
 
+/** #555: how many of the sample's first draws the station shows landing in their bars. */
+export const SHOWN_DRAWS = 12;
+
 /** L10's rule of thumb for the number of intervals. */
 export const binCount = (n) => Math.max(5, Math.round(5 * Math.log10(n)));
 
@@ -153,7 +156,7 @@ function run1(q, seed) {
   const { d: D, at: Dat } = kolmogorovArgmax(sorted, L.cdf);
   const band = kolmogorovQuantile(0.999) / Math.sqrt(n);
   const series = [], linked = [];
-  let lo, hi, k = null;
+  let lo, hi, k = null, sampleDraws;
   if (L.kind === 'continuous') {
     lo = Math.min(L.range[0], sorted[0]);
     hi = Math.max(L.range[1], sorted[n - 1]);
@@ -161,6 +164,8 @@ function run1(q, seed) {
     const a = sorted[0], b = sorted[n - 1], h = (b - a) / k || 1;
     const counts = new Array(k).fill(0);
     for (const v of x) counts[Math.min(k - 1, Math.floor((v - a) / h))]++;
+    // #555: the first draws with the very bins they were counted in (start a, width h, the same rule as above).
+    sampleDraws = { kind: 'bins', values: x.slice(0, SHOWN_DRAWS), n, lo: a, width: h, counts };
     const grid = Array.from({ length: 241 }, (_, i) => lo + ((hi - lo) * i) / 240);
     series.push(
       { id: 'hist', kind: 'hist', tone: 'default', label: `histogram, $k = ${k}$ intervals`, x: Array.from({ length: k }, (_, i) => r6(a + i * h)), y: counts.map((c) => r6(c / (n * h))) },
@@ -179,6 +184,8 @@ function run1(q, seed) {
     lo = shown[0] - (L.unit ? 1 : 0.5);
     hi = shown.at(-1) + (L.unit ? 1 : 0.5);
     const freq = shown.map((v) => r6((counts.get(v) ?? 0) / n));
+    // #555: every drawn value is one of `shown`, so each first draw lands on the bar of its own value.
+    sampleDraws = { kind: 'cells', values: x.slice(0, SHOWN_DRAWS), n, cells: shown, counts: shown.map((v) => counts.get(v) ?? 0), probs: shown.map((v) => L.probs[L.values.indexOf(v)]) };
     series.push(
       L.unit
         ? { id: 'hist', kind: 'hist', tone: 'default', label: 'relative frequencies $m_k/n$', x: shown.map((v) => v - 0.5), y: freq }
@@ -196,6 +203,7 @@ function run1(q, seed) {
   linked.push({ id: 'ks', kind: 'rule', tone: 'accent', x: [r6(Dat)], y: [0] });
   const sd = Math.sqrt(L.variance);
   return {
+    sampleDraws,
     // #253: every row sets the sample's value (Observed) against the law's (Theory), and its label says which is which;
     // the variance comes with both divisors, n − 1 (unbiased) and n (biased by −DX/n).
     readouts: [

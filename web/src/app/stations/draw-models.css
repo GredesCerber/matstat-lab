@@ -1,0 +1,50 @@
+/* #555 #556: the draw models under a station's controls: single draws, pairs and permutations on their way into the readouts. */
+.draw-model { margin: 4px 0 12px; min-width: 0; }
+.draw-model-head { margin: 0 0 6px; color: #a8a8a8; font: 12px var(--mono); }
+.draw-model-head b { color: var(--ink); font-weight: 600; }
+.draw-model svg { display: block; width: 100%; max-width: 720px; overflow: visible; }
+.dm-axis { stroke: #555; stroke-width: 1; }
+.dm-bar { fill: rgba(255, 255, 255, .14); }
+.dm-bar[data-hit] { fill: rgba(255, 255, 255, .32); }
+.dm-theory { stroke: var(--signal); stroke-width: 2; }
+.dm-tick { fill: #a8a8a8; font: 12px var(--mono); }
+.dm-dot { fill: var(--ink); stroke: #0d0d0d; stroke-width: .8; }
+.dm-dot[data-side="below"] { fill: var(--signal); }
+.dm-dot[data-side="above"] { fill: #8a8a8a; }
+.dm-region { fill: var(--signal); opacity: .08; }
+.dm-bound { stroke: var(--signal); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.dm-gap { stroke: var(--ink); stroke-width: 1.5; opacity: .7; }
+.dm-dev[data-sign="minus"] .dm-gap { stroke-dasharray: 3 2; }
+.draw-model[data-animating="true"] .dm-dot { animation: dm-drop .32s var(--ease) both; }
+.draw-model[data-animating="true"] .dm-gap { animation: dm-grow .32s var(--ease) both; }
+@keyframes dm-drop { from { transform: translateY(-18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dm-grow { from { opacity: 0; } to { opacity: .7; } }
+.dm-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2px 16px; margin: 6px 0 0; padding: 0 0 0 1.6em; color: #a8a8a8; font: 12px/1.45 var(--mono); }
+.dm-list li { min-width: 0; overflow-wrap: anywhere; }
+.dm-sum { margin: 6px 0 0; color: var(--ink); font: 12px/1.45 var(--mono); overflow-wrap: anywhere; }
+.dm-sum--theory { color: var(--signal); }
+.dm-table { border-collapse: collapse; margin: 6px 0 0; font: 12px var(--mono); color: #a8a8a8; }
+.dm-table th, .dm-table td { padding: 1px 10px 1px 0; text-align: right; font-weight: 400; }
+.dm-table thead th { color: var(--ink); }
+/* #556 */
+.dm-dot--out[data-outside] { fill: none; stroke: var(--ink); }
+.dm-atom line { stroke: var(--signal); stroke-width: 3; }
+.dm-atom circle { fill: var(--signal); }
+.dm-bar[data-active="true"] { fill: var(--signal); }
+.dm-area { fill: var(--signal); opacity: .22; }
+.dm-area[data-sign="minus"] { fill: #e88a7a; }
+.dm-dot[data-active] { fill: var(--signal); }
+.dm-picks { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.dm-picks button { min-height: 32px; padding: 2px 8px; border: 1px solid #555; background: transparent; color: #a8a8a8; font: 12px var(--mono); cursor: pointer; }
+.dm-picks button[aria-pressed="true"] { border-color: var(--signal); color: var(--ink); }
+.dm-picks button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.dm-size { display: block; height: 6px; margin-top: 4px; max-width: 240px; background: rgba(255, 255, 255, .06); }
+.dm-size i { display: block; height: 100%; background: var(--signal); }
+.dm-size i[data-sign="-1"] { background: #e88a7a; }
+.dm-cards { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font: 12px var(--mono); }
+.dm-cards li { display: grid; min-width: 30px; padding: 2px 4px; border: 1px solid #444; text-align: center; color: #a8a8a8; }
+.dm-cards li b { color: var(--ink); font-weight: 600; }
+.dm-cards li[data-fixed] { border-color: var(--signal); background: rgba(255, 255, 255, .08); }
+.dm-cards li[data-fixed] b { color: var(--signal); }
+.draw-model[data-animating="true"] .dm-cards li { animation: dm-drop .32s var(--ease) both; }
+@media (prefers-reduced-motion: reduce) { .draw-model .dm-dot, .draw-model .dm-gap, .draw-model .dm-cards li { animation: none !important; } }

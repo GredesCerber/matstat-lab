@@ -1,0 +1,11 @@
+export type PathStep = { i: number; success: boolean; k: number; freq: number };
+export type SeriesVerdict = { index: number; count: number; share: number; gap: number; inside: boolean };
+export type FieldCell = { n: number; k: number; exact: number; approx: number | null; row: number; col: number };
+type Data = { kind?: string; [key: string]: unknown } | null | undefined;
+type FieldSurface = { x?: number[]; y?: number[]; z?: number[][]; overlay?: number[][] } | null | undefined;
+export function pathSteps(data: Data): PathStep[];
+export function insideTolerance(count: number, n: number, p: number, eps: number): boolean;
+export function seriesVerdict(data: Data, j: number): SeriesVerdict | null;
+export function insideShare(data: Data): number | null;
+export function fieldCell(surface: FieldSurface, n: number, k: number): FieldCell | null;
+export function clampCell(surface: FieldSurface, n: number, k: number): { n: number; k: number } | null;

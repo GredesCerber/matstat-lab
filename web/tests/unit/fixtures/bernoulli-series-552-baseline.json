@@ -1,0 +1,14 @@
+{
+  "frequency p=0.5 N=2000 seed=1": "6d3c803cb1ea70e1",
+  "frequency p=0.3 N=500 seed=7": "f07301a89496d879",
+  "frequency p=0.05 N=100 seed=12345": "ca94a5d86aea5acd",
+  "frequency p=0.95 N=20000 seed=3": "ca9efd88602f7eff",
+  "bernoulli {\"view\":1} seed=1": "52082efbf8a64a33",
+  "bernoulli {\"view\":1} seed=12345": "6abf3845a7ccac66",
+  "bernoulli {\"view\":1,\"p\":0.3,\"eps\":0.05,\"gamma\":0.9,\"R\":500} seed=1": "393edb65e549380e",
+  "bernoulli {\"view\":1,\"p\":0.3,\"eps\":0.05,\"gamma\":0.9,\"R\":500} seed=12345": "8b7b85f50a9f464d",
+  "bernoulli {\"view\":2} seed=1": "771bdac68b042587",
+  "bernoulli {\"view\":2} seed=12345": "771bdac68b042587",
+  "bernoulli {\"view\":2,\"pf\":0.1,\"N\":50,\"approx\":0} seed=1": "fe50a80d0dd8d2cb",
+  "bernoulli {\"view\":2,\"pf\":0.1,\"N\":50,\"approx\":0} seed=12345": "fe50a80d0dd8d2cb"
+}

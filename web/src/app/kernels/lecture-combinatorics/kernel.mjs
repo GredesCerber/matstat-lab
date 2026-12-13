@@ -64,18 +64,19 @@ export function urnOutcomeProbability(scheme, n, k, sample) {
   return { p: fact(k) / den, q: BigInt(n) ** BigInt(k) };
 }
 
-/** One sample drawn ball by ball from an urn (stream 1, indices 64·i + t). */
-function drawUrn(scheme, n, k, seed, i) {
-  const { ordered, repetition } = URN_SCHEMES[scheme];
+/** The balls of one sample in the order they leave the urn (stream 1, indices 64·i + t). */
+function drawUrnOrder(scheme, n, k, seed, i) {
+  const { repetition } = URN_SCHEMES[scheme];
   const u = (t) => u01(seed, 1, 64 * i + t);
-  let s;
-  if (repetition) s = Array.from({ length: k }, (_, t) => Math.min(n - 1, Math.floor(u(t) * n)));
-  else {
-    const a = Array.from({ length: n }, (_, j) => j);
-    for (let t = 0; t < k; t++) { const r = t + Math.min(n - t - 1, Math.floor(u(t) * (n - t))); [a[t], a[r]] = [a[r], a[t]]; }
-    s = a.slice(0, k);
-  }
-  return ordered ? s : s.sort((x, y) => x - y);
+  if (repetition) return Array.from({ length: k }, (_, t) => Math.min(n - 1, Math.floor(u(t) * n)));
+  const a = Array.from({ length: n }, (_, j) => j);
+  for (let t = 0; t < k; t++) { const r = t + Math.min(n - t - 1, Math.floor(u(t) * (n - t))); [a[t], a[r]] = [a[r], a[t]]; }
+  return a.slice(0, k);
+}
+/** One sample drawn ball by ball from an urn, as the scheme counts it (sorted when order is ignored). */
+function drawUrn(scheme, n, k, seed, i) {
+  const s = drawUrnOrder(scheme, n, k, seed, i);
+  return URN_SCHEMES[scheme].ordered ? s : s.sort((x, y) => x - y);
 }
 
 // ---------- view 2: the hypergeometric law (L1 ex. 8, formula 3) ----------
@@ -85,17 +86,17 @@ export function hypergeometric(n, k, r) {
   const p = Array.from({ length: r + 1 }, (_, s) => binom(k, s) * binom(n - k, r - s));
   return { p, q };
 }
-/** Red balls in r draws without replacement from n balls, k of them red (stream 2, indices 64·i + t). */
-function drawRed(n, k, r, seed, i) {
+/** The r balls drawn without replacement from n, in draw order (stream 2, indices 64·i + t); balls 0 … k−1 are red. */
+function drawRedBalls(n, r, seed, i) {
   const a = Array.from({ length: n }, (_, j) => j);
-  let red = 0;
   for (let t = 0; t < r; t++) {
     const j = t + Math.min(n - t - 1, Math.floor(u01(seed, 2, 64 * i + t) * (n - t)));
     [a[t], a[j]] = [a[j], a[t]];
-    if (a[t] < k) red++;
   }
-  return red;
+  return a.slice(0, r);
 }
+/** Red balls in r draws without replacement from n balls, k of them red. */
+const drawRed = (n, k, r, seed, i) => drawRedBalls(n, r, seed, i).filter((b) => b < k).length;
 
 // ---------- view 3: n distinguishable balls into m distinguishable boxes ----------
 /** Stirling numbers of the second kind S(n, j), j = 0 … n (BigInt). */
@@ -275,6 +276,11 @@ function normalize(q) {
 //   view 4 (your own urn, #89): sample = { balls, colours, hits } of repetition 0 (= urn.samples[0]); target = { colour: the
 //     focus colour }; hits = X, the count of that colour, the variable whose law the view shows; matched = (hits > 0).
 const trialOf = (view, sample, target, matched, label) => ({ view, sample, target, matched, label });
+// #551: views 1–3 also return `urnTrial`, the same repetition 0 as the station draws it (contract type `UrnTrial`):
+//   view 1 { kind: 'numbers', n, replace, ordered, order: the balls in draw order, bar: index of its sample in
+//     `urnSamples` (null when the samples are not listed) }; view 2 { kind: 'red', n, red, order: ball ids in draw order
+//     (ids below `red` are red), bar: red count }; view 3 { kind: 'boxes', m, placed: box of each ball, bar: empty boxes }.
+//   It reads the very draw the counters made (no extra randomness), so readouts and series are unchanged.
 
 const simNote = (R) => `Simulated frequencies come from ${R} seeded repetitions; bands are $\\pm${BAND_Z}$ standard errors, omitted when $R\\,P(1-P) < ${MIN_SPREAD}$.`;
 
@@ -293,7 +299,8 @@ function runUrn({ scheme, n, k, R }, seed) {
       if (k > 0 && s.every((b) => b === s[0])) allEqual++;
     }
   }
-  const first = N > 0n ? drawUrn(scheme, n, k, seed, 0) : null;
+  const order = N > 0n ? drawUrnOrder(scheme, n, k, seed, 0) : null;
+  const first = order && (URN_SCHEMES[scheme].ordered ? [...order] : [...order].sort((x, y) => x - y));
   const sameNumber = first != null && k > 0 && first.every((b) => b === first[0]);
   const trial = trialOf(1, first, { event: 'all-equal', text: 'all k numbers equal' }, sameNumber,
     first == null ? 'no sample exists for these parameters' : `drawn ${first.length ? `(${first.join(', ')})` : 'nothing (k = 0)'}; target: all k numbers equal`);
@@ -337,6 +344,7 @@ function runUrn({ scheme, n, k, R }, seed) {
     readouts, series, notes,
     urnSamples: outcomes.map((s, j) => ({ sample: s, exact: fraction(exact[j].p, exact[j].q), observed: hits[j] })),
     trial,
+    ...(order ? { urnTrial: { kind: 'numbers', n, replace: repetition, ordered, order, bar: listed ? index.get(keyOf(first)) : null } } : {}),
   };
 }
 
@@ -350,7 +358,8 @@ function runHyper({ N, K, r, s, R }, seed) {
   const variance = N > 1 ? (r * (K / N) * (1 - K / N) * (N - r)) / (N - 1) : 0;
   const xs = p.map((_, j) => j);
   const bands = P.map((v) => band(v, R));
-  const red0 = drawRed(N, K, r, seed, 0);
+  const balls0 = drawRedBalls(N, r, seed, 0);
+  const red0 = balls0.filter((b) => b < K).length;
   const trial = trialOf(2, red0, s, red0 === s, `${red0} red among ${r} drawn; target: A_${s} (exactly ${s} red)`);
   const readouts = [
     { key: 'ps', label: `$P(A_{${s}}) = C_{${K}}^{${s}}\\,C_{${N - K}}^{${r - s}} / C_{${N}}^{${r}}$`, theory: r6(P[s]), exact: fraction(p[s], q), observed: r6(freq[s] / R), band: bands[s], convention: 'exact, formula (3)' },
@@ -373,6 +382,7 @@ function runHyper({ N, K, r, s, R }, seed) {
     ],
     pmf: p.map((v) => fraction(v, q)),
     trial,
+    urnTrial: { kind: 'red', n: N, red: K, order: balls0, bar: red0 },
   };
 }
 
@@ -404,7 +414,8 @@ function runBoxes({ balls, boxes, R }, seed) {
     simNote(R),
   ];
   if (balls === 5 && boxes === 5) notes.push('The lecture answers for $n = 5$: 24/625, 48/125, 12/25, 12/125, 1/625; all five agree with the exact values.');
-  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)), trial };
+  return { axes: { x: 'empty boxes $e$', y: 'probability' }, readouts, series, notes, pmf: p.map((v) => fraction(v, q)), trial,
+    urnTrial: { kind: 'boxes', m: boxes, placed, bar: empty0 } };
 }
 
 export function run(q = {}, { seed = 1 } = {}) {
