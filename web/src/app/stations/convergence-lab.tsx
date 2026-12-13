@@ -7,6 +7,7 @@ import { Panel, PanelHeading, Slider } from '../ui';
 import { ReadoutAnnouncement } from '../readout-announcement';
 import { KeysHelp, labKeys } from './keys-help';
 import { AutoplayBar, useAutoplayKeys, usePlayback, useTicker, type Playback } from './autoplay';
+import { TheoryCompanion, type LiveReadout } from './theory-companion';
 import { ticks } from './chart';
 import { dec, locale, t, texDec, useLang } from '../i18n';
 import {
@@ -47,6 +48,8 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
     return labParams(p ? { law: p.law, n1: p.n1, n2: p.n2, R: p.R, M: p.M, ...params } : params);
   });
   const [seed, setSeed] = useState<number>(() => seedProp ?? findPreset(scenario)?.seed ?? DEFAULT_SEED);
+  /** Draws taken with "Next seed" since the model or the seed was last set; the theory companion counts from 1 (#292). */
+  const [draws, setDraws] = useState(0);
   const preset = findPreset(presetId);
   // A link followed while the lab is open (a lecture step, the back button) sets the model again, as on opening.
   // The lab's own address updates replace the hash without a hashchange, so they do not come back here.
@@ -59,6 +62,7 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
     setPresetId(p?.id ?? null);
     setModel(labParams(p ? { law: p.law, n1: p.n1, n2: p.n2, R: p.R, M: p.M, ...params } : params));
     setSeed(seedProp ?? p?.seed ?? DEFAULT_SEED);
+    setDraws(0);
   }, [propKey]); // eslint-disable-line react-hooks/exhaustive-deps -- propKey names the three props
 
   const report = useRef(onState);
@@ -117,6 +121,7 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
   const step = () => {
     pace.setPlaying(false);
     setSeed((s) => (s + 1) >>> 0);
+    setDraws((d) => d + 1);
   };
   const restart = () => {
     setReveal(0);
@@ -151,13 +156,25 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
   const update = (patch: Partial<LabParams>) => {
     setModel((m) => labParams({ ...m, ...patch }));
     setPresetId(null);
+    setDraws(0);
   };
   const pickPreset = (p: ConvergencePreset) => {
     setModel(labParams({ law: p.law, n1: p.n1, n2: p.n2, R: p.R, M: p.M }));
     setSeed(p.seed);
     setPresetId(p.id);
     setLit(null);
+    setDraws(0);
   };
+
+  // The spread readouts as the table writes them; the theory companion repeats the same text (#292).
+  const observedSd = [fmt(current.a && reveal >= 1 ? cmp.observedSd[0] : null), fmt(current.b && reveal >= 1 ? cmp.observedSd[1] : null)];
+  const observedRatio = cmp.observedRatio == null ? '…' : dec(cmp.observedRatio.toFixed(3));
+  const theoryRatio = dec(formatRatio(cmp.theoryRatio));
+  const live: LiveReadout[] = [
+    { key: 'spread-n1', label: t(`Spread of the means at $n_1 = ${model.n1}$`, `Разброс средних при $n_1 = ${model.n1}$`), observed: observedSd[0], theory: fmt(cmp.theorySd[0]) },
+    { key: 'spread-n2', label: t(`Spread of the means at $n_2 = ${model.n2}$`, `Разброс средних при $n_2 = ${model.n2}$`), observed: observedSd[1], theory: fmt(cmp.theorySd[1]) },
+    { key: 'spread-ratio', label: t('Ratio of the spreads, $n_1$ to $n_2$', 'Отношение разбросов, $n_1$ к $n_2$'), observed: observedRatio, theory: theoryRatio },
+  ].filter((r) => r.observed !== '…');
 
   const status = current.error
     ? t('The simulation stopped: ', 'Моделирование остановлено: ') + current.error
@@ -190,7 +207,7 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
             min={LAB_LIMITS.R[0]} max={LAB_LIMITS.R[1]} step={LAB_LIMITS.RStep} onChange={(R) => update({ R })} />
           <Slider id="cl-M" label={t('Running-mean paths $M$', 'Траекторий среднего $M$')} value={model.M} display={String(model.M)}
             min={LAB_LIMITS.M[0]} max={LAB_LIMITS.M[1]} step={1} onChange={(M) => { update({ M }); setLit(null); }} />
-          <SeedField seed={seed} onSeed={setSeed} />
+          <SeedField seed={seed} onSeed={(v) => { setSeed(v); setDraws(0); }} />
           <p className="cl-model-note">
             <MathText text={t(
               `Path $i$ and mean no. $i$ of both runs use the same draws, so the run at $n_2$ is the run at $n_1$ with more data.`,
@@ -223,17 +240,17 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
             <tr data-testid="spread-n1">
               <th scope="row"><MathText text={t(`Spread of the means at $n_1 = ${model.n1}$`, `Разброс средних при $n_1 = ${model.n1}$`)} />
                 <small><MathText text={t('sample SD of $R$ means · theory $\\sigma/\\sqrt{n}$', 'выборочное СКО $R$ средних · теория $\\sigma/\\sqrt{n}$')} /></small></th>
-              <td>{fmt(current.a && reveal >= 1 ? cmp.observedSd[0] : null)}</td><td>{fmt(cmp.theorySd[0])}</td>
+              <td>{observedSd[0]}</td><td>{fmt(cmp.theorySd[0])}</td>
             </tr>
             <tr data-testid="spread-n2">
               <th scope="row"><MathText text={t(`Spread of the means at $n_2 = ${model.n2}$`, `Разброс средних при $n_2 = ${model.n2}$`)} /></th>
-              <td>{fmt(current.b && reveal >= 1 ? cmp.observedSd[1] : null)}</td><td>{fmt(cmp.theorySd[1])}</td>
+              <td>{observedSd[1]}</td><td>{fmt(cmp.theorySd[1])}</td>
             </tr>
             <tr data-testid="spread-ratio" data-ended={ended || undefined}>
               <th scope="row"><MathText text={t('Ratio of the spreads, $n_1$ to $n_2$', 'Отношение разбросов, $n_1$ к $n_2$')} />
                 <small><MathText text={t(`theory $\\sqrt{n_2/n_1} = \\sqrt{${model.n2}/${model.n1}}$`, `теория $\\sqrt{n_2/n_1} = \\sqrt{${model.n2}/${model.n1}}$`)} /></small></th>
-              <td data-testid="spread-ratio-observed">{cmp.observedRatio == null ? '…' : dec(cmp.observedRatio.toFixed(3))}</td>
-              <td data-testid="spread-ratio-theory">{dec(formatRatio(cmp.theoryRatio))}</td>
+              <td data-testid="spread-ratio-observed">{observedRatio}</td>
+              <td data-testid="spread-ratio-theory">{theoryRatio}</td>
             </tr>
             <tr data-testid="paths-inside">
               <th scope="row"><MathText text={t(`Paths inside the approximate band at $k = ${kMax}$`, `Траектории внутри приближённой полосы при $k = ${kMax}$`)} /></th>
@@ -242,6 +259,7 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
             </tr>
           </tbody>
         </table>
+        <TheoryCompanion station="convergence-lab" params={{ ...model }} seed={seed} draw={draws + 1} live={live} liveFormula={false} />
         <div className="station-notes cl-notes"><p>
           <MathText text={t(
             'Both theorems speak of the same means. The LLN says each one settles on $\\mu$ as $k$ grows; the CLT says how the many means at one $n$ are spread: about normally, with standard deviation $\\sigma/\\sqrt{n}$. The normal curves and the band are approximations, not exact laws.',
