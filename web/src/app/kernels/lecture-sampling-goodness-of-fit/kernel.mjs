@@ -252,7 +252,8 @@ function pearsonDiscrete(sample, t, { alpha, merge }) {
   };
 }
 function mergeCells(cells) {
-  const join = (a, b) => ({ from: a.from, to: b.to, observed: a.observed + b.observed, expected: a.expected + b.expected, ...(a.values ? { values: [...a.values, ...b.values] } : {}) });
+  // `parts`: how many of the original cells a merged cell holds (absent: one), shown by the #558 cell model.
+  const join = (a, b) => ({ from: a.from, to: b.to, observed: a.observed + b.observed, expected: a.expected + b.expected, parts: (a.parts ?? 1) + (b.parts ?? 1), ...(a.values ? { values: [...a.values, ...b.values] } : {}) });
   const out = [];
   let cur = null;
   for (const c of cells) {
@@ -499,7 +500,58 @@ function runRepresentative({ law = 0, n = 100, bins = 0, lo: lo0 = 1.5, hi: hi0 
       `The biased sample is a sample of the law of $\\xi$ given $${region}$: its histogram copies $f(x)$ cut to the region and renormalised, and its mean settles at $${f4(T.mean)}$, not at $a = ${f4(L.mean)}$.`,
       'Lower chart: the mean error over repeated samples. The random one falls as $1/\\sqrt{n}$; the biased one stops at the bias. A larger biased sample is only more sure of the wrong answer.',
     ],
+    sampleFit: biasedModel(random, biased, lo, hi, L.mean, mr.mean, mb.mean),
   };
+}
+
+// ---------------------------------------------------------------- #558: single observations behind the views
+/** How many sample values the Sample model shows: the first ones drawn, the same values the readouts use. */
+export const SHOWN = 6;
+/** The first SHOWN values of `sample` (draw order) with the histogram interval each one is counted in (as frequencyTable). */
+export function histogramModel(sample, table, mean) {
+  const k = table.counts.length, lo = table.edges[0];
+  const picks = sample.slice(0, SHOWN).map((x, i) => ({ i: i + 1, x, bin: Math.min(k - 1, Math.floor((x - lo) / table.h)) }));
+  return { kind: 'hist', n: sample.length, mean, edges: table.edges, counts: table.counts, picks };
+}
+/** The first SHOWN values with the step of Fₙ each one makes: Fₙ(x−) = #{xⱼ < x}/n below, Fₙ(x) = #{xⱼ ≤ x}/n at it. */
+export function ecdfModel(sample, mean) {
+  const n = sample.length;
+  const picks = sample.slice(0, SHOWN).map((x, i) => {
+    let lt = 0, le = 0;
+    for (const v of sample) { if (v < x) lt++; if (v <= x) le++; }
+    return { i: i + 1, x, rank: lt + 1, below: lt / n, at: le / n };
+  });
+  return { kind: 'ecdf', n, mean, picks };
+}
+/**
+ * The representative-vs-biased model: the first members of the random sample (draws from the whole population), each
+ * marked by whether the biased sampler's region [lo, hi] includes it, and the first members of the biased sample.
+ */
+export function biasedModel(random, biased, lo, hi, a, meanRandom, meanBiased) {
+  const inside = (x) => x >= lo && x <= hi;
+  return {
+    kind: 'biased', n: random.length, lo, hi, a, meanRandom, meanBiased, inRegion: random.filter(inside).length,
+    random: random.slice(0, SHOWN).map((x, i) => ({ i: i + 1, x, included: inside(x) })),
+    biased: biased.slice(0, SHOWN).map((x, i) => ({ i: i + 1, x })),
+  };
+}
+/**
+ * Pearson's cells as tested (after merging): counts, each term (mᵢ − npᵢ)²/npᵢ, and the original cells each one joins
+ * (`first`, `parts`); an open or absent end is null. `worst` is the cell with the largest term, as in the chart.
+ */
+export function pearsonModel(pearson, n) {
+  const terms = pearsonTerms(pearson);
+  let first = 1;
+  const cells = pearson.groups.map((g, i) => {
+    const parts = g.other ? 1 : g.parts ?? 1;
+    const end = (v) => (Number.isFinite(v) ? v : null);
+    const cell = { from: end(g.from), to: end(g.to), observed: g.observed, expected: g.expected, term: terms[i], parts, first, ...(g.values ? { values: g.values } : {}), ...(g.other ? { other: true } : {}) };
+    if (!g.other) first += parts;
+    return cell;
+  });
+  let worst = 0;
+  terms.forEach((v, i) => { if (v > terms[worst]) worst = i; });
+  return { kind: 'pearson', n, chi2: pearson.chi2, df: pearson.df, valid: pearson.valid, worst, cells };
 }
 
 // ---------------------------------------------------------------- contract
@@ -612,6 +664,7 @@ function runSample({ law = 0, n = 100, bins = 0, digits = 0, view = 0, ...rest }
         : 'All values are distinct, so every step of $F_n$ is $1/n$. Round the values to create ties.',
       ECDF_CONVENTION,
     ],
+    sampleFit: view === 1 ? ecdfModel(sample, mom.mean) : histogramModel(sample, table, mom.mean),
   };
 }
 
@@ -634,6 +687,7 @@ function runFit({ view = 0, law = 0, h0 = 0, n = 200, alpha = 0.05, cells = 10, 
   bx.push(hi); bl.push(1); bu.push(1);
   const band = { id: 'band', kind: 'band', tone: 'muted', label: `$F_n \\pm \\lambda_n(\\alpha)$, $\\lambda_n = ${fmt(kol.critical)}$`, x: bx, y: bl.map((v) => Math.max(0, v - kol.critical)), y2: bu.map((v) => Math.min(1, v + kol.critical)) };
   const ksValid = !opts.estimate;
+  const ends = gapEnds(sample, F0, kol.at);
   const se = {
     skew: Math.sqrt((6 * (n - 2)) / ((n + 1) * (n + 3))),
     kurt: Math.sqrt((24 * n * (n - 2) * (n - 3)) / ((n + 1) ** 2 * (n + 3) * (n + 5))),
@@ -666,8 +720,8 @@ function runFit({ view = 0, law = 0, h0 = 0, n = 200, alpha = 0.05, cells = 10, 
         band,
         { id: 'f0', kind: 'cdf', tone: 'signal', label: `$H_0$: $F(x)$, ${hLabel}`, x: xs, y: xs.map(F0) },
         { id: 'ecdf', kind: 'ecdf', tone: 'default', label: `$F_n(x)$, sample from ${L.label}`, x: E.x, y: E.y },
-        { id: 'gap', kind: 'line', tone: 'accent', label: `$D_n = ${fmt(kol.d)}$ at $x_0 = ${fmt(kol.at, 3)}$`, x: [kol.at, kol.at], y: gapEnds(sample, F0, kol.at) },
-        { id: 'gapEnds', kind: 'points', tone: 'accent', x: [kol.at, kol.at], y: gapEnds(sample, F0, kol.at) },
+        { id: 'gap', kind: 'line', tone: 'accent', label: `$D_n = ${fmt(kol.d)}$ at $x_0 = ${fmt(kol.at, 3)}$`, x: [kol.at, kol.at], y: ends },
+        { id: 'gapEnds', kind: 'points', tone: 'accent', x: [kol.at, kol.at], y: ends },
       ],
       formula: [
         `D_n = \\sup_x \\bigl|F_n^*(x) - F(x)\\bigr| = \\bigl|F_n^*(${fmt(kol.at, 3)}) - F(${fmt(kol.at, 3)})\\bigr| = ${fmt(kol.d)}`,
@@ -689,6 +743,8 @@ function runFit({ view = 0, law = 0, h0 = 0, n = 200, alpha = 0.05, cells = 10, 
       ...(estimate === 1 && !H.family ? ['A typed law has no parameters to estimate: $H_0$ is used exactly as typed.'] : []),
       ...(H.discrete ? ['$H_0$ is discrete: Kolmogorov\'s critical values assume a continuous $F$, so for a discrete law the test is conservative (it rejects less often than $\\alpha$). Pearson\'s test has no such restriction.'] : []),
     ],
+    sampleFit: view === 1 ? pearsonModel(pearson, n)
+      : { kind: 'gap', n, at: kol.at, model: ends[0], ecdf: ends[1], d: kol.d, critical: kol.critical, reject: kol.reject },
   };
 }
 

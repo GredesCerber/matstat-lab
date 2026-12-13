@@ -212,6 +212,22 @@ export type TermsCorridor = {
   centre: number; eps: number; outside: number; paths: number; share: number;
   leaver: { path: number; lgn: number[]; means: number[]; final: number; leftAt: number | null } | null;
 };
+ * #558: the single observations behind the Sample and Fit stations, taken from the very result the readouts describe.
+ * `hist`/`ecdf`: the first values drawn, with the interval or the step of Fₙ each one makes; `biased`: the first members
+ * of the random and of the biased sample and whether the region includes them; `gap`: the two ends of Kolmogorov's
+ * largest gap; `pearson`: the tested (merged) cells with their terms.
+export type SampleFitModel =
+  | { kind: 'hist'; n: number; mean: number; edges: number[]; counts: number[]; picks: { i: number; x: number; bin: number }[] }
+  | { kind: 'ecdf'; n: number; mean: number; picks: { i: number; x: number; rank: number; below: number; at: number }[] }
+  | {
+    kind: 'biased'; n: number; lo: number; hi: number; a: number; meanRandom: number; meanBiased: number; inRegion: number;
+    random: { i: number; x: number; included: boolean }[]; biased: { i: number; x: number }[];
+  }
+  | { kind: 'gap'; n: number; at: number; model: number; ecdf: number; d: number; critical: number; reject: boolean }
+  | {
+    kind: 'pearson'; n: number; chi2: number; df: number; valid: boolean; worst: number;
+    cells: { from: number | null; to: number | null; observed: number; expected: number; term: number; parts: number; first: number; values?: number[]; other?: boolean }[];
+  };
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -237,6 +253,7 @@ export type KernelResult = {
   tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
   bayesOutcome?: BayesOutcome;
   terms?: TermsTrace;
+  sampleFit?: SampleFitModel;
   phasor?: Phasor;
   machine?: TrialsMachine;
   bernoulliSeries?: BernoulliSeries;
