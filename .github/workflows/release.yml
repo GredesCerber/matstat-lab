@@ -1,5 +1,6 @@
 # Publishes the desktop app as a GitHub Release when a version tag is pushed:
-#   git tag v1.2.3 && git push origin v1.2.3
+#   git tag -a v1.2.3 -m "What changed" && git push origin v1.2.3
+# The annotated tag's message becomes the release notes (latest.json and the release page); see docs/release.md.
 # The tag must equal "version" in desktop/src-tauri/tauri.conf.json (checked before building).
 # The installers keep fixed names, so https://github.com/<repo>/releases/latest/download/<name>
 # always serves the newest one. See docs/release.md. It never runs on pull requests
@@ -65,6 +66,41 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      # #549: the release notes are the annotated tag's message. The text goes through a file, never through
+      # the shell, so quotes, backticks, $ and Russian stay as written.
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          path: tag-notes
+          fetch-depth: 1
+          sparse-checkout: README.md
+      - name: Read the release notes from the tag
+        run: |
+          set -euo pipefail
+          notes="$RUNNER_TEMP/release-notes.md"
+          cd tag-notes
+          # actions/checkout may store an annotated tag as a lightweight one; fetch the tag object itself.
+          git fetch -q --depth=1 --force --no-tags origin "+refs/tags/${TAG}:refs/tags/${TAG}"
+          if [ "$(git for-each-ref --format='%(objecttype)' "refs/tags/${TAG}")" = tag ]; then
+            git for-each-ref --format='%(contents)' "refs/tags/${TAG}" > "$notes.raw"
+            git for-each-ref --format='%(contents:signature)' "refs/tags/${TAG}" > "$notes.sig"
+          else
+            : > "$notes.raw"; : > "$notes.sig"
+          fi
+          node -e '
+            const fs = require("fs");
+            const [raw, sig, out, tag] = process.argv.slice(1);
+            let text = fs.readFileSync(raw, "utf8");
+            const signature = fs.readFileSync(sig, "utf8").trim();
+            // Leave out the signature block of a signed tag.
+            if (signature && text.includes(signature)) text = text.slice(0, text.lastIndexOf(signature));
+            text = text.replace(/\r\n/g, "\n").trim();
+            fs.writeFileSync(out, (text || `Statum Lab ${tag}`) + "\n");
+          ' "$notes.raw" "$notes.sig" "$notes" "$TAG"
+          rm -f "$notes.raw" "$notes.sig"
+          echo "RELEASE_NOTES_FILE=$notes" >> "$GITHUB_ENV"
+          echo "Release notes:"; cat "$notes"
+
       - uses: actions/download-artifact@v4
         with:
           pattern: desktop-*
@@ -87,7 +123,7 @@ jobs:
           const mac = entry('StatumLab-macos-universal.app.tar.gz');
           const latest = {
             version: process.env.TAG.replace(/^v/, ''),
-            notes: `Statum Lab ${process.env.TAG}`,
+            notes: fs.readFileSync(process.env.RELEASE_NOTES_FILE, 'utf8').trim(),
             pub_date: new Date().toISOString(),
             platforms: {
               'windows-x86_64': entry('StatumLab-windows-x64-setup.exe'),
@@ -105,9 +141,11 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
+            # A re-run takes the notes from the tag again, so the release page and latest.json stay the same text.
+            gh release edit "$TAG" --notes-file "$RELEASE_NOTES_FILE"
             gh release upload "$TAG" ./* --clobber
           else
             pre=()
             case "$TAG" in *-*) pre=(--prerelease) ;; esac
-            gh release create "$TAG" ./* --title "$TAG" --verify-tag --generate-notes "${pre[@]}"
+            gh release create "$TAG" ./* --title "$TAG" --verify-tag --notes-file "$RELEASE_NOTES_FILE" "${pre[@]}"
           fi
