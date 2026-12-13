@@ -3,6 +3,7 @@ import type { Board as Data } from './kernel-contract';
 import { BoardOutcome } from './outcome-icon';
 import { presetTally, SINE_HIT_BANDS, SINE_Y } from './board-preset-math.mjs';
 import './board-preset.css';
+import { formatNumber } from '../number-format.mjs';
 
 /**
  * #553: the hit/miss board of the two Monte Carlo presets of Darts, the sin² example and the quarter disc. Every mark
@@ -13,7 +14,7 @@ import './board-preset.css';
 type Preset = Extract<Data, { kind: 'preset' }>;
 const W = 300, H_SINE = 200;
 /** As the readout table writes a number: six significant digits from the kernel, then at most five on screen. */
-const num = (v: number) => new Intl.NumberFormat(locale(), { maximumSignificantDigits: 5 }).format(Number(v.toPrecision(6))).replace(/\u00a0/g, '\u2009');
+const num = (v: number) => formatNumber(Number(v.toPrecision(6)), locale(), { maximumSignificantDigits: 5 }).replace(/\u00a0/g, '\u2009');
 
 export function PresetBoard({ board, drawKey, reduced, playing }: { board: Preset; drawKey: number; reduced: boolean; playing?: boolean }) {
   useLang();

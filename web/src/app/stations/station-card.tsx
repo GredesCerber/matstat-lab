@@ -8,13 +8,11 @@ import { describePreview, previewPaths, PREVIEW_BOX, type PreviewSnapshot } from
 import { usePreview } from './preview-store';
 import { requestDemo } from './preview-demo';
 import { int, kernelText, locale, t, useLang } from '../i18n';
+import { formatNumber as sharedFormat } from '../number-format.mjs';
 
-const formats = new Map<string, Intl.NumberFormat>();
 /** Numbers as the station's readout table prints them (five significant digits, the reader's locale). */
 const formatNumber = (v: number) => {
-  let f = formats.get(locale());
-  if (!f) formats.set(locale(), (f = new Intl.NumberFormat(locale(), { maximumSignificantDigits: 5 })));
-  return f.format(v).replace(/ /g, ' ');
+  return sharedFormat(v, locale(), { maximumSignificantDigits: 5 }).replace(/ /g, ' ');
 };
 
 /**

@@ -17,6 +17,7 @@ import {
 import { createPreviewWriter, labSnapshot } from './preview-snapshot.mjs';
 import { savePreview } from './preview-store';
 import './convergence-lab.css';
+import { formatNumber } from '../number-format.mjs';
 
 /**
  * #258: the Convergence Laboratory. One model (law, n₁, n₂, R, M, seed) drives two panels side by side:
@@ -35,7 +36,7 @@ const TICK_MS = 85;
 type Runs = { key: string; a: CltResult | null; b: CltResult | null; error: string | null };
 const lang2 = (s: { en: string; ru: string }) => t(s.en, s.ru);
 const fmt = (v: number | null | undefined, digits = 4) => (v == null || !Number.isFinite(v) ? '…' : dec(v.toFixed(digits)));
-const num = (v: number) => v.toLocaleString(locale(), { maximumFractionDigits: 3 }).replace('-', '−');
+const num = (v: number) => formatNumber(v, locale(), { maximumFractionDigits: 3 }).replace('-', '−');
 
 export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
   seed: number | null;

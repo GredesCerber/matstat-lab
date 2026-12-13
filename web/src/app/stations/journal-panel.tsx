@@ -14,6 +14,7 @@ import { MathText } from '../math';
 import { kernelText, locale, t, useLang } from '../i18n';
 import presetRu from '../content/i18n/ru/scenarios/distribution.json';
 import './journal.css';
+import { formatNumber } from '../number-format.mjs';
 
 /** A run the comparison can show: a saved one, or the run on screen (B: "compare with the previous run"). */
 type RunLike = Pick<JournalRecord, 'station' | 'seed' | 'params' | 'kernelVersion' | 'summary'> & { texts?: Record<string, string>; id?: string };
@@ -78,16 +79,20 @@ const kernelOf = (id: string) => {
   const s = findStation(id);
   return s && s.kind === 'kernel' ? s.kernel : '';
 };
-const numberFormats = new Map<string, Intl.NumberFormat>();
 const num = (v: number | null | undefined) => {
   if (v == null || !Number.isFinite(v)) return '—';
-  let f = numberFormats.get(locale());
-  if (!f) numberFormats.set(locale(), (f = new Intl.NumberFormat(locale(), { maximumSignificantDigits: 6 })));
-  return f.format(v).replace(/ /g, ' ').replace('-', '−');
+  return formatNumber(v, locale(), { maximumSignificantDigits: 6 }).replace(/ /g, ' ').replace('-', '−');
+};
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+/** The journal's date and time, one formatter per locale (same text as Date#toLocaleString with these options). */
+const dateFormat = (loc: string) => {
+  let f = dateFormats.get(loc);
+  if (!f) dateFormats.set(loc, (f = new Intl.DateTimeFormat(loc, { dateStyle: 'medium', timeStyle: 'short' })));
+  return f;
 };
 const when = (iso: string) => {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' });
+  return Number.isNaN(d.getTime()) ? iso : dateFormat(locale()).format(d);
 };
 /** The size of a run as the journal lists it: n, else the first of N, R and reps it has. */
 function sizeOf(params: Record<string, number>): [string, number] | null {
