@@ -2,7 +2,8 @@ import { expect, test } from '@playwright/test';
 
 // #271: an instructor runs a lab from the keyboard. Space starts or pauses, R starts over, ↑ and ↓ move n one step on
 // its 1-2-5 scale, B opens the comparison with the last saved run and ? lists the keys (Escape closes the list and
-// focus goes back). In a text or number field the same keys type into the field and do not control the lab.
+// focus goes back). R, ↑, ↓ and B need keyboard focus in the lab; with focus on the page they keep their usual meaning
+// (↑ and ↓ scroll). In a text or number field the same keys type into the field and do not control the lab.
 const URL = '/#station/distribution?seed=4&law=0&n=500';
 
 async function openStation(page, url = URL) {
@@ -34,6 +35,8 @@ test('#271 AC1: Space starts and pauses, R starts over, ↑ and ↓ move n one s
 
   const n = dock.locator('#p-n');
   await expect(n).toHaveValue('500');
+  // keyboard focus in the lab: on one of its buttons
+  await dock.getByRole('button', { name: 'Play the experiment' }).focus();
   await page.keyboard.press('ArrowUp');
   await expect(n).toHaveValue('1000');
   await page.keyboard.press('ArrowDown');
@@ -48,6 +51,26 @@ test('#271 AC1: Space starts and pauses, R starts over, ↑ and ↓ move n one s
   await expect(page).not.toHaveURL(/seed=4&/);
 });
 
+test('#271 AC1: with focus outside the lab, ↑ ↓ R and B keep their usual meaning; ? still lists the keys', async ({ page }) => {
+  const dock = await openStation(page);
+  const status = dock.locator('.autoplay-status');
+  await page.evaluate(() => {
+    document.activeElement?.blur();
+    // added after the lab's own listener, so it sees what the lab did with the key
+    window.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown') window.__arrowDown = e.defaultPrevented; });
+  });
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => page.evaluate(() => window.__arrowDown)).toBe(false); // the page scrolls as usual
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('r');
+  await page.keyboard.press('b');
+  await expect(dock.locator('#p-n')).toHaveValue('500');
+  await expect(status).toContainText('Stopped');
+  await expect(page.getByTestId('run-journal')).toHaveCount(0);
+  await page.keyboard.press('?');
+  await expect(page.getByTestId('lab-keys')).toBeVisible();
+});
+
 test('#271 AC1: the keys also work while a lab button has focus', async ({ page }) => {
   const dock = await openStation(page);
   await dock.getByRole('button', { name: 'Play the experiment' }).focus();
@@ -59,7 +82,8 @@ test('#271 AC1: the keys also work while a lab button has focus', async ({ page 
 
 test('#271 AC1: B opens the comparison of the run on screen with the last saved run', async ({ page }) => {
   const dock = await openStation(page);
-  await page.locator('body').focus();
+  const play = dock.getByRole('button', { name: /Play the experiment|Stop the experiment/ });
+  await play.focus();
   await page.keyboard.press('b');
   const journal = page.getByTestId('run-journal');
   await expect(journal).toBeVisible();
@@ -73,6 +97,7 @@ test('#271 AC1: B opens the comparison of the run on screen with the last saved 
   await page.locator('body').focus();
   await page.keyboard.press('n'); // one more draw: seed 5
   await expect(dock.locator('.autoplay-status')).toContainText('seed 5');
+  await play.focus();
   await page.keyboard.press('b');
   const view = page.getByTestId('journal-compare');
   await expect(view).toBeVisible();
