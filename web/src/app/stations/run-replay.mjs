@@ -1,7 +1,7 @@
 // Saving and replaying a station run (#268): what the journal stores for a run on screen, what an imported run file is
 // checked against, and the replay itself. A kernel run is a pure function of its parameters, typed texts and seed, so
 // running it again with the same kernel version gives the same summary.
-import { summarize } from '../../functional/research-data/run-file.mjs';
+import { runFileJson, runFileName, summarize } from '../../functional/research-data/run-file.mjs';
 import { kernelVersion } from './kernel-version.mjs';
 
 const declaredParams = (kernel, station) => kernel.stations?.[station]?.params ?? kernel.meta.params;
@@ -33,4 +33,13 @@ export function runRecord(kernel, station, job, result, { prediction = null, not
 export function replayRun(kernel, run) {
   const result = kernel.run({ ...run.params, ...(run.texts ?? {}) }, { seed: run.seed, station: run.station });
   return { result, summary: summarize(result) };
+}
+
+/**
+ * The run file of a run on screen, exported straight from the station (#231) without a journal entry: the JSON the
+ * journal exports (station, kernel version, seed, parameters, summary), stamped with the export time, and its file name.
+ */
+export function runExportFile(run, now = new Date()) {
+  const record = { ...run, savedAt: now.toISOString() };
+  return { name: runFileName(record, 'json'), json: runFileJson(record) };
 }

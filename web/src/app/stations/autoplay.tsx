@@ -27,9 +27,10 @@ export type Playback = {
   setSpeed: (v: number) => void;
 };
 
-export function usePlayback(): Playback {
+/** Play state and pace of a station. `startStopped` opens it stopped whatever the motion preference (a reload, #231). */
+export function usePlayback(startStopped = false): Playback {
   const reduced = useStationReducedMotion();
-  const [playing, setPlaying] = useState(() => !reduced);
+  const [playing, setPlaying] = useState(() => !reduced && !startStopped);
   const [speed, setSpeedState] = useState(readSpeed);
   const setSpeed = useCallback((v: number) => {
     setSpeedState(v);

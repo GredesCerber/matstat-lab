@@ -14,6 +14,8 @@ import type { ModuleId } from './modules';
 import { LabNotesContent } from './lab-shell';
 import { findStation, orbitOfLecture, orbitOfModule, orbits, type OrbitId } from './stations/catalog';
 import { isStationOpen, lectureHash, orbitHash, parseRoute, stationHash, type Route } from './stations/route';
+// Read how the page was loaded before any station opens: a reload reopens the station stopped on its run (#231).
+import './stations/reload-resume.mjs';
 import { findLecture, loadLectures } from './lectures/catalog';
 // The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
 // or the lecture list opens: the scene itself starts with neither.
