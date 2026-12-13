@@ -127,10 +127,9 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
   const root = useRef<HTMLDivElement>(null);
   const [keysOpen, setKeysOpen] = useState(false);
   useAutoplayKeys(() => playback.setPlaying((p) => !p), step, undefined, undefined, {
+    root,
     onReset: restart,
     onSize: (d) => {
-      const el = document.activeElement;
-      if (!root.current || !el || !root.current.contains(el)) return false;
       const next = stepSampleSize(model, d);
       if (next !== model) update({ n2: next.n2 });
       return true;

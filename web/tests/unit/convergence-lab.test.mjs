@@ -162,6 +162,7 @@ test('#271: the lab passes the projector keys and its key list (no B: it has no 
   const src = readFileSync(new URL('../../src/app/stations/convergence-lab.tsx', import.meta.url), 'utf8');
   for (const k of ['onReset:', 'onSize:', 'onHelp:', '<KeysHelp', 'stepSampleSize(']) assert.ok(src.includes(k), k);
   assert.ok(!src.includes('onCompare:'));
-  // ↑ ↓ act only while focus is inside the lab.
-  assert.match(src, /root\.current\.contains\(/);
+  // R, ↑ ↓ act only while focus is inside the lab: the shared hook checks the lab's root (#271).
+  assert.match(src, /useAutoplayKeys\([\s\S]*?\{\s*root,/);
+  assert.match(src, /ref=\{root\}/);
 });
