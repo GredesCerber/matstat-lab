@@ -46,18 +46,22 @@ Until the secrets exist, releases still work: the workflow builds unsigned insta
 ## Cutting a release
 
 1. Bump the version in `desktop/src-tauri/tauri.conf.json` → `version` (and `desktop/src-tauri/Cargo.toml` → `version` to the same value), for example `1.2.3`. Merge it to `main` through a pull request.
-2. Tag that commit on `main` and push the tag:
+2. Tag that commit on `main` with an annotated tag whose message is the release notes, and push the tag:
 
    ```sh
    git checkout main && git pull
-   git tag v1.2.3
+   git tag -a v1.2.3 -m "Faster globe on old laptops
+   Explorer: Bernoulli law and both variance divisors
+   Journal: export and import a run"
    git push origin v1.2.3
    ```
+
+   For longer notes, write them in a file and use `git tag -a --cleanup=whitespace v1.2.3 -F notes.md`. Without `--cleanup=whitespace`, git deletes every line that starts with `#`, so Markdown headings would disappear. The message is used as is (Markdown and Russian are fine) for the release page and for `notes` in `latest.json`. The desktop app's update dialog shows the **first 3 non-empty lines**, so put the most important changes first. A signed tag's signature block is left out. A lightweight tag (`git tag v1.2.3`) or an empty message gives `latest.json` the notes `Statum Lab v1.2.3`; a new release page then gets GitHub's generated notes, and an existing release page keeps the notes it has. The release still publishes.
 
 3. Watch Actions → release. The `verify` job fails at once, naming both versions, if the tag and the config disagree; fix the config or the tag (`git tag -d v1.2.3 && git push origin :refs/tags/v1.2.3`) and push again.
 4. When it is green, the release `v1.2.3` has the four installers, the updater files and `latest.json`, and the links above serve it.
 
-Re-running the workflow for the same tag (Actions → release → Run workflow → tag `v1.2.3`) replaces the files of that release.
+Re-running the workflow for the same tag (Actions → release → Run workflow → tag `v1.2.3`) replaces the files of that release and takes the notes from the tag message again.
 
 ## What users see: the app is not code-signed
 
