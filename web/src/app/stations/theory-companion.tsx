@@ -1,6 +1,7 @@
 import { BookOpen } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { MathText, Tex } from '../math';
-import { lectureText, t, useLang } from '../i18n';
+import { lectureText, loadLectureTexts, t, useLang } from '../i18n';
 import ruCompanion from '../content/i18n/ru/companion.json';
 import { companionExamples, companionFor, formulaApplies } from './companion-lookup';
 import { INTERPRETATION_LABELS } from './interpretation-labels';
@@ -38,6 +39,12 @@ export function TheoryCompanion({ station, params, seed, draw, live, liveFormula
   liveFormula: boolean;
 }) {
   const lang = useLang();
+  // The source titles below are lecture step titles: their Russian dictionaries are a lazy chunk that a station screen
+  // does not otherwise load, so fetch it here and draw again once it is in (#581).
+  const [, setLecturesLoaded] = useState(false);
+  useEffect(() => {
+    if (lang === 'ru') void loadLectureTexts().then(() => setLecturesLoaded(true), () => undefined);
+  }, [lang]);
   const entry = companionFor(station);
   if (!entry) return null;
   /**

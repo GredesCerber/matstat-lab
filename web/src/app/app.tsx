@@ -20,10 +20,12 @@ import { findLecture, loadLectures } from './lectures/catalog';
 // The station UI loads when a station opens, the lecture player and its live figures (with their kernels) when a lecture
 // or the lecture list opens: the scene itself starts with neither.
 // The Russian dictionaries they print with are lazy chunks too, fetched before the component first renders.
-const KernelStation = lazy(() => import('./stations/kernel-station').then(async (m) => { await loadKernelTexts(); return { default: m.KernelStation }; }));
+// #581: a station's theory companion prints lecture step titles, so in Russian the lecture dictionaries come first too.
+const loadStationTexts = () => Promise.all([loadKernelTexts(), getLang() === 'ru' ? loadLectureTexts() : undefined]).then(() => undefined);
+const KernelStation = lazy(() => import('./stations/kernel-station').then(async (m) => { await loadStationTexts(); return { default: m.KernelStation }; }));
 const MethodPreview = lazy(() => import('./method-preview').then(async (m) => { await loadKernelTexts(); return { default: m.MethodPreview }; }));
 // #258: the Convergence Laboratory has its own screen on the shared LLN and CLT modules (no kernel, no worker).
-const ConvergenceLab = lazy(() => import('./stations/convergence-lab').then((m) => ({ default: m.ConvergenceLab })));
+const ConvergenceLab = lazy(() => import('./stations/convergence-lab').then(async (m) => { await loadStationTexts(); return { default: m.ConvergenceLab }; }));
 const LecturePlayer = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LecturePlayer }; }));
 const LectureList = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LectureList }; }));
 // #534: the desktop app asks to update on start. The dialog and the Tauri updater code are a lazy chunk that only the
@@ -37,7 +39,7 @@ import { isDesktopApp } from './desktop-update.ts';
 import { pageQuality } from './quality';
 const desktopApp = isDesktopApp();
 import { SceneDock } from './stations/station-dock';
-import { lectureText, loadKernelTexts, loadLectureTexts, t, useLang } from './i18n';
+import { getLang, lectureText, loadKernelTexts, loadLectureTexts, t, useLang } from './i18n';
 import { initialSettings, sources, type Distribution, type RunSettings } from './statistics.ts';
 
 /** The lecture scripts and their Russian texts: lazy chunks, loaded when a lecture or the lecture list opens. */

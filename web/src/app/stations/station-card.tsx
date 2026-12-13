@@ -52,7 +52,7 @@ export function StationCard({ station, active }: { station: KernelStation | LabS
   const symbol = value ? (value.short ? t(value.short.en, value.short.ru) : mathToPlain(text(value.label))) : null;
   const shown = value ? (typeof value.observed === 'number' ? formatNumber(value.observed) : mathToPlain(text(value.observed))) : null;
   const theory = value && value.theory !== null ? formatNumber(value.theory) : null;
-  const sizes = snap?.sizes.map((z) => `${z.key} ${int(z.value)}`).join(' · ') ?? '';
+  const sizes = snap?.sizes.map((z) => `${z.key === 'reps' ? t('reps', 'повторов') : z.key} ${int(z.value)}`).join(' · ') ?? '';
   const model = snap?.model ? mathToPlain(text(snap.model)) : null;
   const seed = snap ? `${t('seed', 'зерно')} ${snap.seed}` : '';
   const picture = !ready

@@ -154,7 +154,7 @@ function CloudPair({ model, step, identity }: { model: Extract<Model, { kind: 'p
       </Reserve>
       <p className="dm-sum" data-testid="pair-covariance" data-cov={model.cov}>
         {t(`Cov = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1) over all n = ${model.n} pairs = ${num(model.cov, 6)}: positive and negative products ${Math.abs(model.cov) < 0.05 * maxAbs ? 'nearly cancel' : 'do not cancel'}.`,
-          `Cov = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1) по всем n = ${model.n} парам = ${num(model.cov, 6)}: положительные и отрицательные произведения ${Math.abs(model.cov) < 0.05 * maxAbs ? 'почти гасят друг друга' : 'не гасят друг друга'}.`)}
+          `Ковариация = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1) по всем n = ${model.n} парам = ${num(model.cov, 6)}: положительные и отрицательные произведения ${Math.abs(model.cov) < 0.05 * maxAbs ? 'почти гасят друг друга' : 'не гасят друг друга'}.`)}
       </p>
     </>
   );

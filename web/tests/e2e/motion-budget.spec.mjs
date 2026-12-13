@@ -239,7 +239,8 @@ test.describe('#293 reduced motion', () => {
       await go(page, `#station/${s.id}`);
       const dock = dockOf(page);
       await expect(dock, `station ${s.id} did not open`).toBeVisible();
-      if (s.kind === 'kernel') await expect(readouts(dock).locator('tbody tr').first(), `station ${s.id} shows no readout`).toBeVisible({ timeout: 30_000 });
+      // #258: the convergence laboratory ('lab') shows a readouts table, not a main value.
+      if (s.kind === 'kernel' || s.kind === 'lab') await expect(readouts(dock).locator('tbody tr').first(), `station ${s.id} shows no readout`).toBeVisible({ timeout: 30_000 });
       else await expect(dock.locator('.method-value strong'), `station ${s.id} shows no main value`).toBeVisible({ timeout: 30_000 });
       await page.waitForTimeout(800);
       const now = await counts(page);

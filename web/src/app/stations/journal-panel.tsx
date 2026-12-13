@@ -99,9 +99,11 @@ function sizeOf(params: Record<string, number>): [string, number] | null {
   for (const key of ['n', 'N', 'R', 'reps']) if (Number.isFinite(params[key])) return [key, params[key]];
   return null;
 }
+/** The size as `n = 100`; the name `reps` is a word, so it is translated (#581). */
+const sizeText = (size: [string, number]) => `${size[0] === 'reps' ? t('reps', 'повторов') : size[0]} = ${size[1]}`;
 const runLabel = (slot: 'A' | 'B', r: RunLike, current = false) => {
   const size = sizeOf(r.params);
-  const parts = [slot, current ? t('this run', 'этот прогон') : null, t(`seed ${r.seed}`, `зерно ${r.seed}`), size ? `${size[0]} = ${size[1]}` : null];
+  const parts = [slot, current ? t('this run', 'этот прогон') : null, t(`seed ${r.seed}`, `зерно ${r.seed}`), size ? sizeText(size) : null];
   return parts.filter(Boolean).join(' · ');
 };
 /** Newest first: by save time, and among runs saved at the same moment, the later one first. */
@@ -293,7 +295,7 @@ function JournalRow({ run: r, other, picked, replay, onPick, onReplay, onRename,
         </label>
         <span className="journal-station">{name}</span>
         <span className="journal-seed">{t(`seed ${r.seed}`, `зерно ${r.seed}`)}</span>
-        {size && <span className="journal-n">{size[0]} = {size[1]}</span>}
+        {size && <span className="journal-n">{sizeText(size)}</span>}
         <time dateTime={r.savedAt}>{when(r.savedAt)}</time>
         {r.origin === 'imported' && <span className="journal-badge">{t('imported', 'импортирован')}</span>}
         {other && <span className="journal-badge journal-badge--other">{t('recorded on another version', 'записан на другой версии')}</span>}
