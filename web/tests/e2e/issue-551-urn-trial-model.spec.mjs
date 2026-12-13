@@ -101,6 +101,9 @@ test('a seed replay shows the same trial; the next draw shows its own, never an 
   await expect(trial.locator('.urn-drawn')).toHaveCount(3);
   const red = await trial.locator('.urn-drawn[data-focus]').count();
   await expect(trial).toHaveAttribute('data-bar', String(red));
+  // The time machine lives in the closed "Reproducibility & tools" fold since the Scientific Instrument layout (#289).
+  const fold = page.getByTestId('station-dock').locator('details.instrument-disclosure').filter({ hasText: /Reproducibility & tools|Воспроизводимость и инструменты/ });
+  await fold.evaluate((d) => { d.open = true; });
   await page.getByRole('button', { name: 'Previous draw' }).click();
   await expect(order).toHaveText('red, red, white');
   await expect(trial).toHaveAttribute('data-bar', '2');

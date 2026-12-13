@@ -2,6 +2,10 @@
 .board--preset svg { max-width: 340px; }
 .board-curve { fill: none; stroke: var(--signal); stroke-width: 1.4; }
 .board-dart--miss { fill: none; stroke: #c9a0a0; stroke-width: 1.3; stroke-linecap: round; }
+/* the legend dot is not a drawn dart: the key shapes carry none of the data-hit, board-dart--miss and board-latest hooks, so what is counted is exactly the kernel's darts */
+.board-preset-key .board-dart--key { fill: var(--signal); animation: none; }
+.board-preset-key .board-dart--key-miss { fill: none; stroke: #c9a0a0; stroke-width: 1.3; stroke-linecap: round; }
+.board-preset-key .board-dart--key-latest { fill: none; stroke: var(--ink); stroke-width: 1.6; }
 .board-latest { fill: none; stroke: var(--ink); stroke-width: 1.6; }
 .board-latest[data-outcome='miss'] { stroke-dasharray: 2.5 2; }
 .board--preset[data-still] .board-dart { animation: none; }

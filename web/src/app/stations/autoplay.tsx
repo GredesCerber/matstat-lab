@@ -104,7 +104,15 @@ export function useAutoplayKeys(onToggle: () => void, onStep: () => void, onArro
           }
         }
       }
-      if (typing(e.target)) return;
+      if (typing(e.target)) {
+        // A button, link or summary keeps Space (it presses it) but not N or the arrows: those still draw and step with
+        // the play button focused (#582); a field, slider, radio, tab or chart keeps every key it uses.
+        const control = e.target instanceof HTMLElement && /^(BUTTON|A|SUMMARY)$/.test(e.target.tagName)
+          && e.target.getAttribute('role') !== 'tab' && !e.target.closest('svg[tabindex]');
+        const drawKey = e.key === 'n' || e.key === 'N' || e.key === 'т' || e.key === 'Т';
+        const arrowKey = (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && ref.current.onArrow;
+        if (!control || !(drawKey || arrowKey) || ownsKey(e.target, e.key)) return;
+      }
       if (e.key === ' ' || e.code === 'Space') {
         e.preventDefault();
         ref.current.onToggle();

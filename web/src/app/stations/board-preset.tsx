@@ -81,9 +81,9 @@ export function PresetBoard({ board, drawKey, reduced, playing }: { board: Prese
         )}
       </svg>
       <p className="board-preset-key" aria-hidden>
-        <span><svg viewBox="0 0 10 10" width={10} height={10}><circle className="board-dart" data-hit cx={5} cy={5} r={3} /></svg> {t('hit', 'попадание')}</span>
-        <span><svg viewBox="0 0 10 10" width={10} height={10}><path className="board-dart board-dart--miss" d="M2 2l6 6m0 -6l-6 6" /></svg> {t('miss', 'промах')}</span>
-        <span><svg viewBox="0 0 14 14" width={12} height={12}><circle className="board-latest" cx={7} cy={7} r={5.5} /></svg> {t('last dart drawn', 'последний нарисованный дротик')}</span>
+        <span><svg viewBox="0 0 10 10" width={10} height={10}><circle className="board-dart board-dart--key" cx={5} cy={5} r={3} /></svg> {t('hit', 'попадание')}</span>
+        <span><svg viewBox="0 0 10 10" width={10} height={10}><path className="board-dart board-dart--key board-dart--key-miss" d="M2 2l6 6m0 -6l-6 6" /></svg> {t('miss', 'промах')}</span>
+        <span><svg viewBox="0 0 14 14" width={12} height={12}><circle className="board-dart--key-latest" cx={7} cy={7} r={5.5} /></svg> {t('last dart drawn', 'последний нарисованный дротик')}</span>
       </p>
       <p className="board-preset-ratio" data-hits={m} data-darts={n} data-share={share ?? undefined} data-pi={pi ?? undefined}>
         {t(`${m} of all ${n} darts hit: m/n = ${m}/${n} = ${ratio}`, `Попали ${m} из всех ${n} дротиков: m/n = ${m}/${n} = ${ratio}`)}

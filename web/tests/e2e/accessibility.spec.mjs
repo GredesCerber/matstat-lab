@@ -110,7 +110,9 @@ test('a visible station can be operated with keyboard under default motion', asy
   await expect(dock.locator('.readouts')).toBeVisible();
   const stop = dock.getByRole('button', { name: 'Stop the experiment' });
   const typed = dock.locator('input[type="text"]:visible').first();
-  const group = dock.getByRole('radiogroup').first();
+  // The parameter chips (law, view...). Since #552 a view can put the Bernoulli series strip, itself a radiogroup, above
+  // them, so the first radiogroup of the dock is not stable; the chips are the group this test operates.
+  const group = dock.locator('.choice-chips[role="radiogroup"]').first();
   const choice = group.getByRole('radio').first();
   await expect(choice).toHaveAttribute('aria-checked', 'true');
   await expect(stop).toBeVisible();
