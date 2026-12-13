@@ -57,13 +57,10 @@ import { savePreview } from './preview-store';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
 import { kernelAvailable, keyFor, sources } from './kernel-sources';
+import { formatNumber } from '../number-format.mjs';
 
-const formats = new Map<string, Intl.NumberFormat>();
-const format = (v: number) => {
-  let f = formats.get(locale());
-  if (!f) formats.set(locale(), (f = new Intl.NumberFormat(locale(), { maximumSignificantDigits: 5 })));
-  return f.format(v).replace(/\u00a0/g, '\u2009');
-};
+const fiveDigits = { maximumSignificantDigits: 5 } as const;
+const format = (v: number) => formatNumber(v, locale(), fiveDigits).replace(/\u00a0/g, '\u2009');
 const show = (v: number | string | null | undefined) =>
   v == null ? '—' : typeof v === 'number' ? (Number.isFinite(v) ? format(v) : String(v)) : v;
 

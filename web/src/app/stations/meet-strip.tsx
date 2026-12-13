@@ -1,6 +1,7 @@
 import { MathText } from '../math';
 import { locale, t } from '../i18n';
 import type { Meet, MeetValue } from './kernel-contract';
+import { formatNumber } from '../number-format.mjs';
 
 /**
  * #128: where the three numbers meet. The exact value, an approximation of it and the simulated estimate, side by
@@ -16,7 +17,7 @@ const KINDS = [
 const num = (v: number) => {
   const a = Math.abs(v);
   const digits = a !== 0 && a < 1e-3 ? 2 : 6;
-  return Number(v.toPrecision(digits)).toLocaleString(locale(), { maximumSignificantDigits: digits, useGrouping: false }).replace('-', '−');
+  return formatNumber(Number(v.toPrecision(digits)), locale(), { maximumSignificantDigits: digits, useGrouping: false }).replace('-', '−');
 };
 
 export function MeetStrip({ meet, onFocus }: { meet: Meet; onFocus: (series: string | null) => void }) {
