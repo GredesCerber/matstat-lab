@@ -20,10 +20,15 @@ const phoneProjects = ['phone-360', 'phone-390'];
 export const cpuThrottledTests = [
   '#294 reduced motion and 4× CPU: deterministic replay and paused lifecycle',
   'AC3 reduced motion and 4x CPU throttling show the same readouts and record time to first readout',
+  // #94: the frame budget (tests/e2e/performance-budget.spec.mjs).
+  '#94 budget: Earth turning and the Distribution Explorer autoplaying for 10 s under CPU 4x',
 ];
 // Not CPU-throttled, but fails under parallel load and passes alone (#269, #524).
 export const otherTimingSensitiveTests = [
   'AC4 captures home and the explorer at 1440x900 and 390x844, and the primary results are visible',
+  // #94: the long-task and production budgets measure real time (tests/e2e/performance-budget.spec.mjs).
+  '#94 budget: a 10^6-draw kernel run leaves no main-thread task over 50 ms',
+  '#94 budget: the production build has at most 400 kB of initial JS and is interactive within 2 s',
 ];
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export const timingSensitiveGrep = new RegExp(
