@@ -13,6 +13,16 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 const isUint32 = (v) => Number.isInteger(v) && v >= 0 && v <= 0xffffffff;
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 const SCENARIO = /^[a-z0-9-]{1,80}$/;
+/**
+ * Limits on what an imported summary may hold. Kernel readout keys are short words with digits, `-`, `+` and `.`
+ * (`mean`, `var-n+1`, `coverage-t-mean`); a label is a line of text (the longest a kernel writes is under 100 characters).
+ * The limits are generous so a real run always fits, and keys that name object internals are refused.
+ */
+export const MAX_SUMMARY_ENTRIES = 500;
+export const MAX_LABEL_LENGTH = 1000;
+export const MAX_PREDICTION_TEXT = 2000;
+const SUMMARY_KEY = /^[\w+.-]{1,80}$/;
+const RESERVED_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
  * The summary of a kernel result: every readout whose observed value is a number, keyed by the readout's key, with its
@@ -64,8 +74,13 @@ export function runFileObject(record) {
 
 export const runFileJson = (record) => `${JSON.stringify(runFileObject(record), null, 2)}\n`;
 
-const csvCell = (v) => {
-  const s = v == null ? '' : String(v);
+/**
+ * One CSV cell. A text cell that starts with = + - @, a tab or a carriage return would run as a formula in a spreadsheet
+ * (CSV injection), so it gets a leading apostrophe; numbers are written as they are, a negative one included.
+ */
+export const csvCell = (v) => {
+  let s = v == null ? '' : String(v);
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
@@ -146,20 +161,33 @@ export function parseRunFile(text, { describe } = {}) {
     if (problem) return fail('bad_text', `The typed parameter "${key}" is rejected: ${problem.message ?? problem}`, { field: key, value: v });
     texts[key] = v;
   }
-  const prediction = data.prediction ?? null;
-  if (prediction !== null) {
-    const answerOk = prediction && (prediction.answer === 'skip' || (Number.isInteger(prediction.answer) && prediction.answer >= 0 && prediction.answer < 100));
-    if (!isObject(prediction) || typeof prediction.scenario !== 'string' || !SCENARIO.test(prediction.scenario) || !answerOk) {
+  const rawPrediction = data.prediction ?? null;
+  let prediction = null;
+  if (rawPrediction !== null) {
+    // Only the fields the station writes (scenario, answer, and the question and chosen answer as text), each checked.
+    const p = rawPrediction;
+    const answerOk = isObject(p) && (p.answer === 'skip' || (Number.isInteger(p.answer) && p.answer >= 0 && p.answer < 100));
+    const textOk = (v) => v === undefined || (typeof v === 'string' && v.length <= MAX_PREDICTION_TEXT);
+    if (!isObject(p) || typeof p.scenario !== 'string' || !SCENARIO.test(p.scenario) || !answerOk || !textOk(p.question) || !textOk(p.choice)) {
       return fail('bad_field', 'The prediction is not valid.', { field: 'prediction' });
     }
+    prediction = { scenario: p.scenario, answer: p.answer };
+    if (typeof p.question === 'string') prediction.question = p.question;
+    if (typeof p.choice === 'string') prediction.choice = p.choice;
   }
   const note = data.note ?? '';
   if (typeof note !== 'string') return fail('bad_field', 'The note must be text.', { field: 'note' });
   if (!isObject(data.summary)) return fail('bad_field', 'The summary is missing.', { field: 'summary' });
+  const entries = Object.entries(data.summary);
+  if (entries.length > MAX_SUMMARY_ENTRIES) return fail('bad_field', `The summary has more than ${MAX_SUMMARY_ENTRIES} values.`, { field: 'summary' });
   const summary = {};
-  for (const [key, r] of Object.entries(data.summary)) {
+  for (const [key, r] of entries) {
+    if (!SUMMARY_KEY.test(key) || RESERVED_KEYS.has(key)) return fail('bad_field', `The summary key ${JSON.stringify(key.slice(0, 100))} is not valid.`, { field: 'summary' });
     if (!isObject(r) || !finite(r.observed) || !(r.theory == null || finite(r.theory))) {
       return fail('bad_field', `The summary value "${key}" is not a number.`, { field: 'summary' });
+    }
+    if ((typeof r.label === 'string' && r.label.length > MAX_LABEL_LENGTH) || (typeof r.unit === 'string' && r.unit.length > MAX_LABEL_LENGTH)) {
+      return fail('bad_field', `The label of the summary value "${key}" is not valid.`, { field: 'summary' });
     }
     summary[key] = { label: typeof r.label === 'string' ? r.label : key, observed: r.observed, theory: finite(r.theory) ? r.theory : null, ...(typeof r.unit === 'string' && r.unit ? { unit: r.unit } : {}) };
   }
@@ -169,7 +197,7 @@ export function parseRunFile(text, { describe } = {}) {
     seed: data.seed,
     params,
     texts,
-    prediction: prediction && { ...prediction },
+    prediction,
     note: note.slice(0, MAX_NOTE_LENGTH),
     summary,
     ...(typeof data.savedAt === 'string' && !Number.isNaN(Date.parse(data.savedAt)) ? { recordedAt: data.savedAt } : {}),
