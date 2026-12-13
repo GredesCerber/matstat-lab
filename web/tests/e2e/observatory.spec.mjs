@@ -99,7 +99,7 @@ test('the active sample updates unvisited examples', async ({ page }) => {
   await expect(page.locator('.orbit-console .session-source')).toContainText('2049');
   await page.getByRole('link', { name: 'III Limit theorems' }).click();
   const convergence = page.locator('[data-module="convergence"]');
-  await expect(convergence).toHaveAccessibleName(/Demonstration.*Uniform, seed 2049/);
+  await expect(convergence).toHaveAccessibleName(/\bDemo\b.*Uniform, seed 2049/);
   await convergence.click();
   await expect(page.locator('.method-desk .session-source')).toContainText('seed 2049');
 });

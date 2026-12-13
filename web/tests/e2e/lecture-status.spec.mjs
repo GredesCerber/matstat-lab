@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// #380: one status vocabulary. A station's "Demonstration" state (its kernel exists) and a lecture's draft state
+// #380: one status vocabulary. A station's "Demo" state (#290; "Demonstration" before) (its kernel exists) and a lecture's draft state
 // (its script is marked draft) come from different sources and carry different labels, and a draft lecture explains
 // itself to a first-time student in the lecture index and in the lecture header.
 
@@ -17,10 +17,10 @@ test('(en) the station card of lecture 5 does not claim "Ready" while lecture 5 
   await page.goto('/#orbit/variables');
   const card = page.locator('[data-station-id="distribution"]');
   await expect(card).toBeVisible();
-  await expect(card).toHaveAccessibleName(/Demonstration available/);
+  await expect(card).toHaveAccessibleName(/\bDemo\b/);
   await expect(card).not.toHaveAccessibleName(/Ready/);
   // The visible station tag names the experiment, not the lecture: it never reads as a lecture status.
-  await expect(card.locator('.orbit-preview-provenance')).toContainText('Demonstration');
+  await expect(card.locator('.orbit-preview-provenance')).toContainText('Demo');
   await expect(card.locator('.orbit-preview-provenance')).not.toContainText(/draft|Ready/i);
 });
 
@@ -29,7 +29,7 @@ test('(ru) the station card does not say "Готова" for lecture 5', async ({
   await page.goto('/#orbit/variables');
   const card = page.locator('[data-station-id="distribution"]');
   await expect(card).toBeVisible();
-  await expect(card).toHaveAccessibleName(/Демонстрация доступна/);
+  await expect(card).toHaveAccessibleName(/Демо/);
   await expect(card).not.toHaveAccessibleName(/Готова/);
   await expect(card.locator('.orbit-preview-provenance')).not.toContainText('черновик');
 });

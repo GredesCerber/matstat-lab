@@ -359,7 +359,7 @@ export function OrbitPreview({
     [module.id, count, distribution, scale, seed, size, saved, lang],
   );
   const source = sources[distribution].label.split(' (')[0];
-  const status = saved ? t('Saved result', 'Сохранённый результат') : t('Demonstration', 'Демонстрация');
+  const status = saved ? t('Saved result', 'Сохранённый результат') : t('Demo', 'Демо');
   const valueLabel = `${data.measure}: ${data.format(data.values)}`;
   return (
     <a

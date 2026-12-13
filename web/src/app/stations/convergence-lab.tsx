@@ -14,6 +14,8 @@ import {
   CONVERGENCE_PRESETS, LAB_LAWS, LAB_LIMITS, findPreset, formatRatio, labParams, meanHistogram, meansDomain, normalCurve,
   pathSummaries, revealedIndex, spreadComparison, stepSampleSize, type ConvergencePreset, type LabParams, type PathSummary,
 } from './convergence-lab-math.mjs';
+import { createPreviewWriter, labSnapshot } from './preview-snapshot.mjs';
+import { savePreview } from './preview-store';
 import './convergence-lab.css';
 
 /**
@@ -93,6 +95,26 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
     run(model.n2, 'b');
     return () => ac.abort();
   }, [runKey]); // eslint-disable-line react-hooks/exhaustive-deps -- runKey names every input of the runs
+
+  // #290: both CLT runs done is a completed run of the lab; its R means at n₂ become the home card's snapshot. The writer
+  // keeps the latest only, builds it when it writes and writes what is pending when the lab closes or the page hides.
+  const previewWriter = useMemo(() => createPreviewWriter(savePreview), []);
+  useEffect(() => {
+    const flush = () => previewWriter.flush();
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      previewWriter.flush();
+    };
+  }, [previewWriter]);
+  useEffect(() => {
+    const b = runs.b;
+    if (runs.key !== runKey || !runs.a || !b) return;
+    const snapModel = { ...model };
+    previewWriter.offer(() => labSnapshot({
+      seed, params: snapModel, means: b.means, mu: law.mean, sigma: Math.sqrt(law.variance), n: snapModel.n2, provenance: 'run',
+    }));
+  }, [runs, runKey]); // eslint-disable-line react-hooks/exhaustive-deps -- runKey names the model and the seed of the runs
 
   // Autoplay: a new model grows from k = 1 and an empty histogram; reduced motion opens it at the end.
   const pace = usePlayback();

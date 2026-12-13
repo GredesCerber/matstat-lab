@@ -11,7 +11,8 @@ test('home previews identify demonstrations and give direct access to a real exp
   const preview = page.getByTestId('station-miniature');
   await expect(preview.first()).toBeVisible();
   expect(await preview.count()).toBeGreaterThanOrEqual(6);
-  await expect(page.getByText('Demonstration', { exact: true }).first()).toBeVisible();
+  // #290: a card without the user's own run is labelled Demo (with its seed once the demo snapshot is in).
+  await expect(page.locator('.station-card-status').filter({ hasText: /^Demo\b/ }).first()).toBeVisible();
   const bounds = await page.locator('.orbital-disc').boundingBox();
   const viewport = page.viewportSize();
   expect(bounds.width * bounds.height).toBeLessThan(viewport.width * viewport.height * .25);
