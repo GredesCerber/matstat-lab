@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { MathText, Tex, mathToPlain } from './math';
 import { AutoplayBar, useAutoplayKeys, usePlayback, useTicker, type Playback } from './stations/autoplay';
 import { ReadoutAnnouncement } from './readout-announcement';
@@ -56,7 +56,9 @@ export function MethodPreview({
   };
   // #271: R starts the sample over and ? lists the keys, as in every kernel station.
   const [keysOpen, setKeysOpen] = useState(false);
+  const labRoot = useRef<HTMLDivElement>(null);
   useAutoplayKeys(() => playback.setPlaying((p) => !p), step, undefined, undefined, {
+    root: labRoot,
     onReset: () => {
       setTarget(settings.count);
       setSize(8);
@@ -88,7 +90,7 @@ export function MethodPreview({
     onComplete({ settings: nextSettings, size: observations });
   }
   return (
-    <div className="station-legacy method-station">
+    <div ref={labRoot} className="station-legacy method-station">
       <section className="method-figure" aria-label={t('Experiment chart', 'График эксперимента')}>
         <FigureCaption number="A"><MathText text={chart.y} /></FigureCaption>
         <Chart series={chart.series} xLabel={chart.x} yLabel={chart.y} height={250} domain={chart.domain} />

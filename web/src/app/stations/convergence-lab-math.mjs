@@ -7,6 +7,7 @@
 // ((seed + imul(i, 0x9e3779b9)) >>> 0 at indices 0, 1, …), so the CLT run at n₂ extends the run at n₁ with more data
 // of the same samples, and the first M means of each run are exactly where the M paths stand at k = n₁ and k = n₂.
 import { create } from '../../functional/statistics/distributions.mjs';
+import { stepOnScale } from './hotkeys-math.mjs';
 
 /** The laws of the lab, numbered like the app's other law choices (0 normal, 1 uniform, 2 exponential). */
 export const LAB_LAWS = Object.freeze([
@@ -33,6 +34,19 @@ export function labParams(raw = {}) {
     R: Math.round(R / LAB_LIMITS.RStep) * LAB_LIMITS.RStep,
     M: clampInt(raw.M, LAB_LIMITS.M, LAB_DEFAULTS.M),
   };
+}
+
+/** The sample sizes as a parameter of the projector keys' 1-2-5 scale (#271): 1, 2, 5, 10, 20, 50, 100, 200, 400. */
+export const N_SCALE = Object.freeze({ min: LAB_LIMITS.n[0], max: LAB_LIMITS.n[1], step: 1 });
+
+/**
+ * ↑ and ↓ in the lab (#271) move n₂, the larger sample of the comparison, one step on the 1-2-5 scale; n₁ stays the
+ * reference, so the class sees the ratio √(n₂/n₁) and the length of the LLN paths change together. Returns the model
+ * itself when n₂ is already at that end of the scale.
+ */
+export function stepSampleSize(model, dir) {
+  const n2 = stepOnScale(N_SCALE, model.n2, dir > 0 ? 1 : -1);
+  return n2 === model.n2 ? model : labParams({ ...model, n2 });
 }
 
 /** σ/√n: the theoretical standard deviation of one sample mean. */

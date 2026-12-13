@@ -411,7 +411,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   }, [origin, setPlaying, holding]);
   // Projector keys (#271): R starts over, ↑ ↓ move the size one step on its 1-2-5 scale, B compares, ? lists the keys.
   const [keysOpen, setKeysOpen] = useState(false);
+  const labRoot = useRef<HTMLDivElement>(null);
   useAutoplayKeys(() => setPlaying((p) => !p), step, (d) => { if (!playing) goTo(draws + 1 + d); }, () => takeSnap.current(), {
+    root: labRoot,
     onReset: restart,
     onSize: (d) => {
       if (!size || holding) return false;
@@ -460,7 +462,10 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
 
   // ---- the run journal (#268, #269): save the run on screen with its prediction; the panel lists, exports and imports
   const [journal, setJournal] = useState<null | { compare: boolean; current: NewRun | null }>(null);
-  const [journalNote, setJournalNote] = useState<{ kind: 'status' | 'error'; text: string } | null>(null);
+  /** What the last save did, kept as facts and worded at render, so a language switch rewords it. */
+  const [journalNote, setJournalNote] = useState<{ kind: 'saved'; seed: number } | { kind: 'error'; error: unknown } | null>(null);
+  const journalNoteText = (n: NonNullable<typeof journalNote>) =>
+    n.kind === 'saved' ? t(`Saved to the journal: seed ${n.seed}.`, `Сохранено в журнал: зерно ${n.seed}.`) : journalErrorText(n.error);
   const canSave = Boolean(!holding && outcome?.ok && outcome.job.tag !== 'grow' && result && !('error' in result));
   /** The run on screen as the journal keeps it, or null while it is held, growing or failed. */
   const currentRun = (): NewRun | null => {
@@ -478,10 +483,10 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!run) return;
     try {
       const saved = runJournal().save(run);
-      setJournalNote({ kind: 'status', text: t(`Saved to the journal: seed ${saved.seed}.`, `Сохранено в журнал: зерно ${saved.seed}.`) });
+      setJournalNote({ kind: 'saved', seed: saved.seed });
       journalChanged();
     } catch (e) {
-      setJournalNote({ kind: 'error', text: journalErrorText(e) });
+      setJournalNote({ kind: 'error', error: e });
     }
   };
 
@@ -559,7 +564,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       <button type="button" onClick={() => setJournal({ compare: false, current: null })}>{t('Open the journal', 'Открыть журнал')}</button>
       <button type="button" onClick={() => openCompare.current()} aria-keyshortcuts="B">{t('Compare with the last saved run', 'Сравнить с последним сохранённым')} <kbd aria-hidden>B</kbd></button>
       <button type="button" onClick={() => setKeysOpen(true)} aria-keyshortcuts="Shift+?" aria-label={t('Keyboard keys', 'Клавиши')}>{t('Keys', 'Клавиши')} <kbd aria-hidden>?</kbd></button>
-      {journalNote && <p role={journalNote.kind === 'error' ? 'alert' : 'status'}>{journalNote.text}</p>}
+      {journalNote && <p role={journalNote.kind === 'error' ? 'alert' : 'status'}>{journalNoteText(journalNote)}</p>}
     </div>
   );
     const formula = onView?.formula && onView.formula.length > 0 && (
@@ -650,7 +655,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     </Panel>
   );
   return (
-    <div className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
+    <div ref={labRoot} className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
       {station.id === 'sample' && <button data-testid="carry-sample" disabled={holding || !outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
       {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
