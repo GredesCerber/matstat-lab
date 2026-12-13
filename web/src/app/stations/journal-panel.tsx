@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import type { JournalRecord, NewRun, Summary } from '../../functional/research-data/journal.mjs';
-import { compareSummaries, MAX_RUN_FILE_BYTES, parseRunFile, runFileJson, runFileName, summaryCsv } from '../../functional/research-data/run-file.mjs';
+import { compareSummaries, MAX_RUN_FILE_BYTES, parseRunFile, runFileJson, runFileName, summaryCsv, type RunFileError } from '../../functional/research-data/run-file.mjs';
 import { findStation } from './catalog';
 import { Chart } from './chart';
 import { compareBlock, compareChart, compareRows } from './compare-math.mjs';
@@ -17,10 +17,59 @@ import './journal.css';
 
 /** A run the comparison can show: a saved one, or the run on screen (B: "compare with the previous run"). */
 type RunLike = Pick<JournalRecord, 'station' | 'seed' | 'params' | 'kernelVersion' | 'summary'> & { texts?: Record<string, string>; id?: string };
-type Message = { kind: 'status' | 'error'; text: string } | null;
-type Replay = { kind: 'same' | 'differs' | 'other' | 'error'; text: string };
+/**
+ * What the panel tells the reader, kept as a code and its values and worded at render (`messageText`, `replayText`), so
+ * a switch of language rewords a message already on screen.
+ */
+type Message =
+  | { kind: 'status'; code: 'nothing-on-screen' | 'no-previous' | 'note-saved' | 'run-deleted' }
+  | { kind: 'status'; code: 'imported'; station: string; seed: number; recorded: string; lab: string | null; same: boolean }
+  | { kind: 'error'; code: 'journal'; error: unknown }
+  | { kind: 'error'; code: 'too-large' | 'unreadable' }
+  | { kind: 'error'; code: 'refused'; file: RunFileError }
+  | null;
+type Replay =
+  | { kind: 'same'; count: number }
+  | { kind: 'differs'; keys: string[] }
+  | { kind: 'other'; recorded: string; lab: string }
+  | { kind: 'error'; code: 'no-kernel' }
+  | { kind: 'error'; code: 'rejected'; detail: string };
+type LoadProblem = { skipped: number } | { error: unknown } | null;
 
 const stationName = (id: string) => findStation(id)?.name ?? id;
+const notImported = (why: string) => t(`Not imported: ${why}`, `Не импортировано: ${why}`);
+function messageText(m: NonNullable<Message>): string {
+  switch (m.code) {
+    case 'nothing-on-screen': return t('There is no finished run on screen to compare yet.', 'На экране пока нет завершённого прогона для сравнения.');
+    case 'no-previous': return t('No saved run of this station yet: save one, then B compares the run on screen with it.', 'Сохранённых прогонов этой станции пока нет: сохраните прогон, и B сравнит с ним текущий.');
+    case 'note-saved': return t('Note saved.', 'Заметка сохранена.');
+    case 'run-deleted': return t('Run deleted.', 'Прогон удалён.');
+    case 'journal': return journalErrorText(m.error);
+    case 'too-large': return notImported(t('the file is too large to be a run file.', 'файл слишком велик для файла прогона.'));
+    case 'unreadable': return notImported(t('the file cannot be read.', 'файл не читается.'));
+    case 'refused': return notImported(runFileErrorText(m.file));
+    case 'imported': {
+      const name = stationName(m.station);
+      return m.same
+        ? t(`Imported a run of ${name}, seed ${m.seed}. Replay it to check its summary values.`, `Импортирован прогон станции «${name}», зерно ${m.seed}. Воспроизведите его, чтобы проверить итоговые значения.`)
+        : t(`Imported a run of ${name} recorded on another version (${m.recorded}; this lab runs ${m.lab ?? '?'}). It is not a replay: running it here may give other values.`,
+          `Импортирован прогон станции «${name}», записанный на другой версии (${m.recorded}; в лаборатории ${m.lab ?? '?'}). Это не воспроизведение: здесь значения могут получиться другими.`);
+    }
+  }
+}
+function replayText(r: Replay): string {
+  switch (r.kind) {
+    case 'same': return t(`Replayed: all ${r.count} summary values are identical to the recorded ones.`, `Воспроизведено: все итоговые значения (${r.count}) совпадают с записанными.`);
+    case 'differs': return t(`Replayed, but these values differ from the recording: ${r.keys.join(', ')}.`, `Воспроизведено, но эти значения отличаются от записанных: ${r.keys.join(', ')}.`);
+    case 'other': return t(`Recorded on another version (${r.recorded}; this lab runs ${r.lab}): this run is not a replay, and its values may differ from the recording.`, `Записан на другой версии (${r.recorded}; в лаборатории ${r.lab}): это не воспроизведение, значения могут отличаться от записанных.`);
+    case 'error': return r.code === 'no-kernel'
+      ? t('This lab has no kernel for this station.', 'Для этой станции в лаборатории нет ядра.')
+      : t(`The kernel rejected this run: ${r.detail}`, `Ядро отклонило этот прогон: ${r.detail}`);
+  }
+}
+const loadProblemText = (p: NonNullable<LoadProblem>) => 'skipped' in p
+  ? t(`${p.skipped} saved run(s) could not be read and are not shown.`, `Сохранённых прогонов, которые не удалось прочитать: ${p.skipped}; они не показаны.`)
+  : journalErrorText(p.error);
 const PRESET_RU = presetRu as unknown as Record<string, { prediction?: { answers?: string[] } }>;
 /** The answer a prediction chose, in the reader's language (the run keeps the scenario's English text). */
 const choiceText = (p: NonNullable<JournalRecord['prediction']>) =>
@@ -69,7 +118,7 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
   useLang();
   const [runs, setRuns] = useState<JournalRecord[]>([]);
   const [message, setMessage] = useState<Message>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<LoadProblem>(null);
   const [versions, setVersions] = useState<Record<string, string | null>>({});
   const [selected, setSelected] = useState<string[]>([]);
   const [compare, setCompare] = useState<{ a: RunLike; b: RunLike; currentB: boolean } | null>(null);
@@ -81,10 +130,10 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
     try {
       const { runs: list, skipped } = runJournal().load();
       setRuns(newestFirst(list));
-      setLoadError(skipped.length ? t(`${skipped.length} saved run(s) could not be read and are not shown.`, `Сохранённых прогонов, которые не удалось прочитать: ${skipped.length}; они не показаны.`) : null);
+      setLoadError(skipped.length ? { skipped: skipped.length } : null);
     } catch (e) {
       setRuns([]);
-      setLoadError(journalErrorText(e));
+      setLoadError({ error: e });
     }
   }, []);
   useEffect(() => {
@@ -109,22 +158,22 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
     if (!compareCurrent || opened.current) return;
     opened.current = true;
     if (!current) {
-      setMessage({ kind: 'status', text: t('There is no finished run on screen to compare yet.', 'На экране пока нет завершённого прогона для сравнения.') });
+      setMessage({ kind: 'status', code: 'nothing-on-screen' });
       return;
     }
     let list: JournalRecord[] = [];
     try { list = newestFirst(runJournal().load().runs); } catch { /* the load error is shown by reload */ }
     const previous = list.find((r) => r.station === current.station);
     if (previous) setCompare({ a: previous, b: current, currentB: true });
-    else setMessage({ kind: 'status', text: t('No saved run of this station yet: save one, then B compares the run on screen with it.', 'Сохранённых прогонов этой станции пока нет: сохраните прогон, и B сравнит с ним текущий.') });
+    else setMessage({ kind: 'status', code: 'no-previous' });
   }, [compareCurrent, current]);
 
-  const act = (f: () => void, done?: string) => {
+  const act = (f: () => void, done?: 'note-saved' | 'run-deleted') => {
     try {
       f();
-      if (done) setMessage({ kind: 'status', text: done });
+      if (done) setMessage({ kind: 'status', code: done });
     } catch (e) {
-      setMessage({ kind: 'error', text: journalErrorText(e) });
+      setMessage({ kind: 'error', code: 'journal', error: e });
     }
     reload();
     journalChanged();
@@ -135,53 +184,44 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    const fail = (text: string) => setMessage({ kind: 'error', text: t(`Not imported: ${text}`, `Не импортировано: ${text}`) });
-    if (file.size > MAX_RUN_FILE_BYTES) return fail(t('the file is too large to be a run file.', 'файл слишком велик для файла прогона.'));
+    if (file.size > MAX_RUN_FILE_BYTES) return setMessage({ kind: 'error', code: 'too-large' });
     let text: string;
     try {
       text = await file.text();
     } catch {
-      return fail(t('the file cannot be read.', 'файл не читается.'));
+      return setMessage({ kind: 'error', code: 'unreadable' });
     }
     const id = peekStation(text);
     const kernel = id ? await stationKernel(id) : null;
     const out = parseRunFile(text, { describe: (s) => (kernel && s === id ? describeStation(kernel, s) : null) });
-    if (!out.ok) return fail(runFileErrorText(out));
+    if (!out.ok) return setMessage({ kind: 'error', code: 'refused', file: out });
     let saved: JournalRecord;
     try {
       saved = runJournal().save({ ...out.run, origin: 'imported' });
     } catch (err) {
-      return setMessage({ kind: 'error', text: journalErrorText(err) });
+      return setMessage({ kind: 'error', code: 'journal', error: err });
     }
     reload();
     journalChanged();
-    setMessage({
-      kind: 'status',
-      text: out.sameVersion
-        ? t(`Imported a run of ${stationName(saved.station)}, seed ${saved.seed}. Replay it to check its summary values.`, `Импортирован прогон станции «${stationName(saved.station)}», зерно ${saved.seed}. Воспроизведите его, чтобы проверить итоговые значения.`)
-        : t(`Imported a run of ${stationName(saved.station)} recorded on another version (${saved.kernelVersion}; this lab runs ${kernel ? kernelVersion(kernel) : '?'}). It is not a replay: running it here may give other values.`,
-          `Импортирован прогон станции «${stationName(saved.station)}», записанный на другой версии (${saved.kernelVersion}; в лаборатории ${kernel ? kernelVersion(kernel) : '?'}). Это не воспроизведение: здесь значения могут получиться другими.`),
-    });
+    setMessage({ kind: 'status', code: 'imported', station: saved.station, seed: saved.seed, recorded: saved.kernelVersion, lab: kernel ? kernelVersion(kernel) : null, same: out.sameVersion });
   };
 
   const replay = async (r: JournalRecord) => {
     const kernel = await stationKernel(r.station);
     const set = (x: Replay) => setReplays((all) => ({ ...all, [r.id]: x }));
-    if (!kernel) return set({ kind: 'error', text: t('This lab has no kernel for this station.', 'Для этой станции в лаборатории нет ядра.') });
+    if (!kernel) return set({ kind: 'error', code: 'no-kernel' });
     let summary: Summary;
     try {
       summary = replayRun(kernel, r).summary;
     } catch (e) {
-      return set({ kind: 'error', text: t(`The kernel rejected this run: ${String(e)}`, `Ядро отклонило этот прогон: ${String(e)}`) });
+      return set({ kind: 'error', code: 'rejected', detail: String(e) });
     }
     const now = kernelVersion(kernel);
     if (r.kernelVersion !== now) {
-      return set({ kind: 'other', text: t(`Recorded on another version (${r.kernelVersion}; this lab runs ${now}): this run is not a replay, and its values may differ from the recording.`, `Записан на другой версии (${r.kernelVersion}; в лаборатории ${now}): это не воспроизведение, значения могут отличаться от записанных.`) });
+      return set({ kind: 'other', recorded: r.kernelVersion, lab: now });
     }
     const diff = compareSummaries(r.summary, summary);
-    set(diff.same
-      ? { kind: 'same', text: t(`Replayed: all ${Object.keys(summary).length} summary values are identical to the recorded ones.`, `Воспроизведено: все итоговые значения (${Object.keys(summary).length}) совпадают с записанными.`) }
-      : { kind: 'differs', text: t(`Replayed, but these values differ from the recording: ${diff.differences.map((d) => d.key).join(', ')}.`, `Воспроизведено, но эти значения отличаются от записанных: ${diff.differences.map((d) => d.key).join(', ')}.`) });
+    set(diff.same ? { kind: 'same', count: Object.keys(summary).length } : { kind: 'differs', keys: diff.differences.map((d) => d.key) });
   };
 
   const chosen = selected.map((id) => runs.find((r) => r.id === id)).filter((r): r is JournalRecord => Boolean(r));
@@ -197,8 +237,8 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
         <label htmlFor={fileId}>{t('Import a run file (JSON)', 'Импортировать файл прогона (JSON)')}</label>
         <input id={fileId} type="file" accept=".json,application/json" onChange={onImport} />
       </div>
-      {message && <p className={`journal-message journal-message--${message.kind}`} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</p>}
-      {loadError && <p className="journal-message journal-message--error" role="alert">{loadError}</p>}
+      {message && <p className={`journal-message journal-message--${message.kind}`} role={message.kind === 'error' ? 'alert' : 'status'}>{messageText(message)}</p>}
+      {loadError && <p className="journal-message journal-message--error" role="alert">{loadProblemText(loadError)}</p>}
       {compare && <CompareView {...compare} otherA={otherVersion(compare.a)} otherB={otherVersion(compare.b)} onBack={() => setCompare(null)} />}
       {runs.length === 0 ? (
         <p className="journal-empty">{t('No saved runs yet. Save the run on screen with “Save to journal”.', 'Сохранённых прогонов пока нет. Сохраните текущий прогон кнопкой «Сохранить в журнал».')}</p>
@@ -215,8 +255,8 @@ export function JournalPanel({ station, current = null, compareCurrent = false, 
             {runs.map((r) => (
               <JournalRow key={r.id} run={r} other={otherVersion(r)} picked={selected.indexOf(r.id)} replay={replays[r.id]}
                 onPick={() => toggle(r.id)} onReplay={() => replay(r)} onClose={onClose}
-                onRename={(note) => act(() => runJournal().rename(r.id, note), t('Note saved.', 'Заметка сохранена.'))}
-                onDelete={() => { setSelected((s) => s.filter((x) => x !== r.id)); act(() => runJournal().remove(r.id), t('Run deleted.', 'Прогон удалён.')); }} />
+                onRename={(note) => act(() => runJournal().rename(r.id, note), 'note-saved')}
+                onDelete={() => { setSelected((s) => s.filter((x) => x !== r.id)); act(() => runJournal().remove(r.id), 'run-deleted'); }} />
             ))}
           </ol>
         </>
@@ -266,7 +306,7 @@ function JournalRow({ run: r, other, picked, replay, onPick, onReplay, onRename,
         <button type="button" onClick={() => download(runFileName(r, 'csv'), summaryCsv(r.summary), 'text/csv')}>{t('Export CSV', 'Экспорт CSV')}</button>
         <button type="button" className="journal-delete" onClick={onDelete} aria-label={t(`Delete the run: ${what}`, `Удалить прогон: ${what}`)}>{t('Delete', 'Удалить')}</button>
       </div>
-      {replay && <p className={`journal-replay journal-replay--${replay.kind}`} role="status">{replay.text}</p>}
+      {replay && <p className={`journal-replay journal-replay--${replay.kind}`} role="status">{replayText(replay)}</p>}
     </li>
   );
 }

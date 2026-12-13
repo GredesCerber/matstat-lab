@@ -7,6 +7,8 @@ export declare const LAB_LIMITS: Readonly<{ n: [number, number]; R: [number, num
 export type LabParams = { law: number; n1: number; n2: number; R: number; M: number };
 export declare const LAB_DEFAULTS: Readonly<LabParams>;
 export declare function labParams(raw?: Record<string, number>): LabParams;
+export declare const N_SCALE: Readonly<{ min: number; max: number; step: number }>;
+export declare function stepSampleSize(model: LabParams, dir: number): LabParams;
 export declare function theoreticalSpread(variance: number, n: number): number;
 export declare function theoreticalSpreadRatio(n1: number, n2: number): number;
 export declare function observedSpreadRatio(sd1: number | null | undefined, sd2: number | null | undefined): number | null;

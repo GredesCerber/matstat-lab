@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ownsKey, sizeScale, stepOnScale } from '../../src/app/stations/hotkeys-math.mjs';
+import { inLab, ownsKey, sizeScale, stepOnScale } from '../../src/app/stations/hotkeys-math.mjs';
 
 const n = { min: 10, max: 20000, step: 1 };
 
@@ -55,4 +55,40 @@ test('every kernel station and the legacy method station pass the projector keys
   for (const k of ['onReset:', 'onSize:', 'onCompare:', 'onHelp:', '<KeysHelp']) assert.ok(station.includes(k), `kernel station: ${k}`);
   const legacy = readFileSync(new URL('../../src/app/method-preview.tsx', import.meta.url), 'utf8');
   for (const k of ['onReset:', 'onHelp:', '<KeysHelp']) assert.ok(legacy.includes(k), `method station: ${k}`);
+  // R, ↑, ↓ and B answer only with focus in the lab: both stations hand their root element to the keys
+  for (const [name, src] of [['kernel station', station], ['method station', legacy]]) {
+    assert.ok(/root: labRoot/.test(src) && /ref=\{labRoot\}/.test(src), `${name}: the lab root`);
+  }
+});
+
+test('the lab keys answer only with focus in the lab: not on the page, nor outside the lab root', () => {
+  const node = (parent = null) => ({ parent });
+  const root = node();
+  root.contains = (x) => { for (let n = x; n; n = n.parent) if (n === root) return true; return false; };
+  const button = node(node(root));
+  const body = node();
+  assert.equal(inLab(button, root), true);
+  assert.equal(inLab(root, root), true);
+  assert.equal(inLab(body, root), false, 'focus on the page: ↑ and ↓ scroll');
+  assert.equal(inLab(null, root), false);
+  assert.equal(inLab(button, null), false, 'no lab mounted');
+});
+
+test('a focusable chart or 3D view and a focusable scrolling box own the arrows, not the other keys', () => {
+  const svg = { ...el('svg'), closest: (sel) => (sel === 'svg[tabindex]' ? {} : null), tabIndex: 0 };
+  const inSvg = { ...el('circle'), closest: (sel) => (sel === 'svg[tabindex]' ? svg : null) };
+  for (const target of [svg, inSvg]) {
+    assert.equal(ownsKey(target, 'ArrowUp'), true);
+    assert.equal(ownsKey(target, 'ArrowDown'), true);
+    assert.equal(ownsKey(target, 'r'), false);
+    assert.equal(ownsKey(target, 'b'), false);
+  }
+  const box = (over, tabIndex = 0) => ({ ...el('DIV'), closest: () => null, tabIndex, scrollHeight: over ? 900 : 300, clientHeight: 300, scrollWidth: 200, clientWidth: 200 });
+  assert.equal(ownsKey(box(true), 'ArrowDown'), true, 'a focusable box that scrolls');
+  assert.equal(ownsKey(box(true), 'ArrowLeft'), false, 'nothing to scroll sideways');
+  assert.equal(ownsKey(box(true), 'r'), false);
+  assert.equal(ownsKey(box(false), 'ArrowDown'), false, 'a box that does not scroll');
+  assert.equal(ownsKey(box(true, -1), 'ArrowDown'), false, 'not focusable from the keyboard');
+  const tallButton = { ...el('BUTTON'), closest: () => null, tabIndex: 0, scrollHeight: 900, clientHeight: 300 };
+  assert.equal(ownsKey(tallButton, 'ArrowUp'), false, 'a button never scrolls');
 });

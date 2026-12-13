@@ -1,7 +1,8 @@
 // #268: run files. Export holds everything a replay needs; import checks every field and names the first problem.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { compareSummaries, parseRunFile, runFileJson, runFileName, summarize, summaryCsv, RUN_FILE_FORMAT, RUN_FILE_VERSION } from '../../src/functional/research-data/run-file.mjs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { compareSummaries, csvCell, parseRunFile, runFileJson, runFileName, summarize, summaryCsv, MAX_LABEL_LENGTH, MAX_SUMMARY_ENTRIES, RUN_FILE_FORMAT, RUN_FILE_VERSION } from '../../src/functional/research-data/run-file.mjs';
 import { createJournal, JOURNAL_KEY, SCHEMA_VERSION } from '../../src/functional/research-data/journal.mjs';
 
 const station = {
@@ -109,4 +110,96 @@ test('journal schema v3 keeps typed parameters, the prediction and the origin; v
   st.setItem(JOURNAL_KEY, JSON.stringify({ runs: [v2] }));
   const { runs } = createJournal(st).load();
   assert.deepEqual([runs[0].schema, runs[0].texts, runs[0].prediction, runs[0].origin, runs[0].note], [3, {}, null, 'saved', 'n']);
+});
+
+test('runs this version cannot read (a newer schema, damaged entries) survive a save, a rename and a delete unchanged', () => {
+  const st = memory();
+  const newer = { id: 'future', schema: SCHEMA_VERSION + 1, savedAt: '2027-01-01T00:00:00Z', station: 'demo', hologram: { depth: 3 } };
+  const damaged = { id: 'broken', schema: SCHEMA_VERSION, station: 'demo' };
+  const keep = { id: 'keep', schema: SCHEMA_VERSION, savedAt: '2026-01-01T00:00:00.000Z', station: 'demo', kernelVersion: 'k@1', seed: 1,
+    params: { n: 20 }, texts: {}, prediction: null, summary: {}, note: '', origin: 'saved' };
+  st.setItem(JOURNAL_KEY, JSON.stringify({ schema: SCHEMA_VERSION, runs: [newer, keep, damaged, 'junk'] }));
+  const j = createJournal(st);
+  assert.deepEqual(j.load().skipped.map((s) => s.reason), [`newer_schema_v${SCHEMA_VERSION + 1}`, 'invalid_fields', 'not_an_object']);
+  const added = j.save({ ...record });
+  j.rename('keep', 'renamed');
+  j.remove(added.id);
+  const stored = JSON.parse(st.getItem(JOURNAL_KEY)).runs;
+  assert.deepEqual(stored.filter((r) => r?.id !== 'keep'), [newer, damaged, 'junk'], 'the unreadable entries are written back as they were');
+  const { runs, skipped } = createJournal(st).load();
+  assert.deepEqual(runs.map((r) => [r.id, r.note]), [['keep', 'renamed']]);
+  assert.equal(skipped.length, 3);
+});
+
+test('CSV cells that a spreadsheet would run as a formula are written as text; numbers stay numbers', () => {
+  for (const s of ['=1+1', '+1', '-2+3', '@SUM(A1)', '\tx', '\rx']) assert.ok(csvCell(s).replace(/^"/, '').startsWith("'"), JSON.stringify(s));
+  assert.equal(csvCell('=HYPERLINK("http://x")'), `"'=HYPERLINK(""http://x"")"`);
+  assert.equal(csvCell('=1,2'), `"'=1,2"`);
+  assert.equal(csvCell('\r=1'), `"'\r=1"`);
+  assert.equal(csvCell(-0.25), '-0.25');
+  assert.equal(csvCell('mean'), 'mean');
+  assert.equal(csvCell('var-n+1'), 'var-n+1');
+  assert.equal(csvCell(null), '');
+  const csv = summaryCsv({ x: { label: '=cmd|"/c calc"!A1', observed: -1.5, theory: -2, unit: '@u' } });
+  assert.equal(csv, `key,label,observed,theory,unit\r\nx,"'=cmd|""/c calc""!A1",-1.5,-2,'@u\r\n`);
+});
+
+test('an imported summary is checked key by key: no prototype keys, no odd keys, bounded size and labels', () => {
+  const base = JSON.parse(runFileJson(record));
+  const read = (summary) => parseRunFile(JSON.stringify({ ...base, summary }).replace('"__key__"', '"__proto__"'), { describe });
+  const proto = read({ __key__: { label: 'x', observed: 1, theory: null, polluted: true } });
+  assert.equal(proto.ok, false);
+  assert.equal(proto.code, 'bad_field');
+  assert.equal(({}).polluted, undefined);
+  for (const key of ['constructor', 'prototype', '', 'a b', 'x'.repeat(81), '<img>', 'mean\n']) {
+    assert.equal(read({ [key]: { observed: 1 } }).code, 'bad_field', JSON.stringify(key));
+  }
+  for (const key of ['mean', 'var-n+1', 'coverage-t-mean', 'l11-z140', 'pCorrect', 'a.b', 'x_1']) {
+    const out = read({ [key]: { label: 'L', observed: 1, theory: 2 } });
+    assert.equal(out.ok, true, key);
+    assert.equal(Object.getPrototypeOf(out.run.summary), Object.prototype);
+    assert.deepEqual(Object.keys(out.run.summary), [key]);
+  }
+  const many = Object.fromEntries(Array.from({ length: MAX_SUMMARY_ENTRIES + 1 }, (_, i) => [`k${i}`, { observed: i }]));
+  assert.equal(read(many).code, 'bad_field');
+  delete many[`k${MAX_SUMMARY_ENTRIES}`];
+  assert.equal(read(many).ok, true);
+  assert.equal(read({ mean: { label: 'x'.repeat(MAX_LABEL_LENGTH + 1), observed: 1 } }).code, 'bad_field');
+  assert.equal(read({ mean: { label: 'x', unit: 'u'.repeat(MAX_LABEL_LENGTH + 1), observed: 1 } }).code, 'bad_field');
+  assert.equal(read({ mean: { label: 'x'.repeat(MAX_LABEL_LENGTH), observed: 1 } }).ok, true);
+});
+
+test('every summary key a real kernel writes is accepted on import', () => {
+  const base = new URL('../../src/app/kernels/', import.meta.url);
+  const keyPattern = /key: *(?:'([^']+)'|`([^`]+)`)/g;
+  let seen = 0;
+  for (const dir of readdirSync(base)) {
+    const file = new URL(`${dir}/kernel.mjs`, base);
+    if (!existsSync(file)) continue;
+    for (const m of readFileSync(file, 'utf8').matchAll(keyPattern)) {
+      // a template key stands for its shape: ${…} becomes a typical id
+      const key = (m[1] ?? m[2]).replace(/\$\{[^}]*\}/g, 'id-2');
+      const out = parseRunFile(JSON.stringify({ ...JSON.parse(runFileJson(record)), summary: { [key]: { observed: 1 } } }), { describe });
+      assert.equal(out.ok, true, `${dir}: ${key}`);
+      seen++;
+    }
+  }
+  assert.ok(seen > 100, `read ${seen} keys`);
+});
+
+test('an imported prediction keeps only the fields the station writes, each checked', () => {
+  const base = JSON.parse(runFileJson(record));
+  const read = (prediction) => parseRunFile(JSON.stringify({ ...base, prediction }), { describe });
+  const full = read({ scenario: 'small-sample', answer: 2, question: 'Which?', choice: 'This one', html: '<b>x</b>', note: 'extra' });
+  assert.equal(full.ok, true);
+  assert.deepEqual(full.run.prediction, { scenario: 'small-sample', answer: 2, question: 'Which?', choice: 'This one' });
+  assert.deepEqual(read({ scenario: 'small-sample', answer: 'skip' }).run.prediction, { scenario: 'small-sample', answer: 'skip' });
+  assert.equal(read(null).run.prediction, null);
+  const proto = parseRunFile(JSON.stringify({ ...base, prediction: { scenario: 's', answer: 0 } }).replace('"scenario"', '"__proto__":{"polluted":1},"scenario"'), { describe });
+  assert.equal(proto.ok, true);
+  assert.deepEqual(Object.keys(proto.run.prediction), ['scenario', 'answer']);
+  assert.equal(Object.getPrototypeOf(proto.run.prediction), Object.prototype);
+  for (const bad of [{ scenario: 's', answer: 0, question: 5 }, { scenario: 's', answer: 0, choice: 'x'.repeat(2001) }, { scenario: 's', answer: 0, question: 'q'.repeat(2001) }]) {
+    assert.equal(read(bad).code, 'bad_field', JSON.stringify(bad).slice(0, 60));
+  }
 });

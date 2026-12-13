@@ -22,6 +22,22 @@ export function stepOnScale(param, value, dir) {
   return [...scale].reverse().find((v) => v < value) ?? value;
 }
 
+/** Whether `el` can scroll in the direction of an arrow key: ↑ ↓ vertically, ← → sideways. */
+function scrolls(el, key) {
+  const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+  const [size, box] = vertical ? [el.scrollHeight, el.clientHeight] : [el.scrollWidth, el.clientWidth];
+  return Number.isFinite(size) && Number.isFinite(box) && size > box + 1;
+}
+
+/**
+ * Whether a key press happened in the lab (#271: "with keyboard focus in the lab"): its target is the lab's root or
+ * inside it. With focus on the page itself, or anywhere outside the lab, the keys keep their usual meaning (↑ and ↓
+ * scroll).
+ */
+export function inLab(target, root) {
+  return Boolean(root && target && typeof root.contains === 'function' && root.contains(target));
+}
+
 /** Whether a key press belongs to the element that has focus: typing in a field, or a widget that uses that key. */
 export function ownsKey(el, key) {
   if (!el || typeof el !== 'object' || !('tagName' in el)) return false;
@@ -35,7 +51,13 @@ export function ownsKey(el, key) {
     return true;
   }
   const role = typeof el.getAttribute === 'function' ? el.getAttribute('role') : null;
-  if (key.startsWith('Arrow') && role && /^(slider|radio|radiogroup|tab|tablist|listbox|option|menu|menuitem|spinbutton|grid|tree)$/.test(role)) return true;
+  if (key.startsWith('Arrow')) {
+    if (role && /^(slider|radio|radiogroup|tab|tablist|listbox|option|menu|menuitem|spinbutton|grid|tree)$/.test(role)) return true;
+    // a focusable chart or 3D view (an <svg> with a tabindex) turns or moves with the arrows
+    if (typeof el.closest === 'function' && el.closest('svg[tabindex]')) return true;
+    // a focusable box that scrolls scrolls with them
+    if (!/^(BUTTON|A|SUMMARY)$/.test(tag) && el.tabIndex >= 0 && scrolls(el, key)) return true;
+  }
   // Space and Enter press the focused button, link or summary
   if (key === ' ' && /^(BUTTON|A|SUMMARY)$/.test(tag)) return true;
   return false;
