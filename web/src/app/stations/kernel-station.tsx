@@ -30,6 +30,8 @@ import { SampleDraws } from './sample-draws';
 import { PairedValues } from './paired-values';
 import { TermsModel } from './terms-model';
 import { SampleFitObservations } from './sample-fit-model';
+import { ReplicateModel } from './replicate-model';
+import { replicateSeries } from './replicate-model-math.mjs';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { BernoulliSeries } from './bernoulli-series';
@@ -96,6 +98,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     bernoulliSeries: r.bernoulliSeries,
     sampleDraws: r.sampleDraws,
     pairedValues: r.pairedValues,
+    replicate: r.replicate,
     meet: r.meet && {
       label: k(r.meet.label),
       ...(['exact', 'approx', 'sim'] as const).reduce((o, key) => (r.meet![key] ? { ...o, [key]: { ...r.meet![key]!, label: k(r.meet![key]!.label) } } : o), {}),
@@ -383,6 +386,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       sampleDraws: out.sampleDraws, pairedValues: out.pairedValues };
       domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, terms: out.terms, phasor: out.phasor, machine: out.machine, meet: out.meet };
       domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, sampleFit: out.sampleFit, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, replicate: out.replicate, meet: out.meet };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -553,6 +557,11 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   // #551: the bar of the urn trial on show, drawn again in ink over the exact law.
   const urnMark = useMemo(() => (view && !('error' in view) && view.urnTrial ? trialMark(view.urnTrial, view.series, t('this trial', 'этот опыт')) : null), [view, lang]);
   const chartSeries = useMemo(() => [...(liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), ...(urnMark ? [urnMark] : [])], [liveSeries, ghosts, urnMark]);
+  // #559: the replicate model's marks (both estimates of one replicate, the traced intervals) join the kernel's series.
+  const liveSeries = useMemo(() => (view && !('error' in view) ? (view.replicate ? [...view.series, ...replicateSeries(view.replicate, view.series, {
+    varN: t('this replicate, divisor $n$', 'этот повтор, делитель $n$'), varN1: t('this replicate, divisor $n - 1$', 'этот повтор, делитель $n - 1$'),
+    trace: t('ends of the traced intervals', 'концы прослеженных интервалов'), coverage: t('coverage of the traced method', 'покрытие прослеженного метода') })] : view.series) : null), [view]);
+  const chartSeries = useMemo(() => (liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), [liveSeries, ghosts]);
 
   const sizeName = size ? mathToPlain(kernelText(station.kernel, size.label)).replace(/\s*\(.*\)$/, '') : '';
   const status = holding ? t('Waiting for the prediction', 'Ждём прогноз')
@@ -647,6 +656,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.pairedValues && outcome?.ok && <PairedValues model={view.pairedValues} drawKey={outcome.job.seed} playing={playing} />}
           {view.terms && outcome?.ok && <TermsModel terms={view.terms} source={view.series.find((x) => x.id === view.terms?.series)} drawKey={outcome.job.seed} playing={playing} />}
           {view.sampleFit && outcome?.ok && <SampleFitObservations model={view.sampleFit} drawKey={outcome.job.seed} playing={playing} />}
+          {view.replicate && outcome?.ok && <ReplicateModel rep={view.replicate} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}

@@ -228,6 +228,15 @@ export type SampleFitModel =
     kind: 'pearson'; n: number; chi2: number; df: number; valid: boolean; worst: number;
     cells: { from: number | null; to: number | null; observed: number; expected: number; term: number; parts: number; first: number; values?: number[]; other?: boolean }[];
   };
+/** #559: one traced confidence interval: its 1-based replicate `index`, the sample's mean and corrected variance, the estimate, the endpoints, and whether it covers the truth. */
+export type IntervalTrace = { index: number; mean: number; s2: number; estimate: number; lower: number; upper: number; covers: boolean };
+ * #559: one replicate behind an inference station, from the same seeded draws as its readouts: the Estimation station's
+ * first sample and both variance estimates, the Confidence station's traced intervals with the method's critical
+ * values, or the Homogeneity station's first trial with the batch's rejection count kept apart.
+export type Replicate =
+  | { kind: 'estimation'; index: number; total: number; view: number; sample: number[]; varN: number; varN1: number; truth: number }
+  | { kind: 'interval'; total: number; view: number; target: 'mean' | 'variance'; method: string; n: number; gamma: number; critical: number[]; df: number | null; truth: number; hits: number; traces: IntervalTrace[] }
+  | { kind: 'homogeneity'; index: number; total: number; m1: number; n1: number; m2: number; n2: number; alpha: number; critical: number; z: number | null; pValue: number | null; reject: boolean | null; rejected: number; valid: number };
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -259,6 +268,7 @@ export type KernelResult = {
   bernoulliSeries?: BernoulliSeries;
   sampleDraws?: SampleDraws;
   pairedValues?: PairedValues;
+  replicate?: Replicate;
 };
 export type Kernel = {
   meta: KernelMeta;

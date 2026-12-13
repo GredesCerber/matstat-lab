@@ -368,7 +368,10 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
     }
     notes.push(`Each point uses $R = ${Rg}$ replicates of its own stream, so a point does not change when $n$ moves.`);
   }
-  return { readouts, series, notes, axes, linked, formula };
+  // #559: replicate 1 of the R behind the readouts (stream 1000 + n, r = 0, the same counter-based draws), so the
+  // station can show its squared deviations and both variance estimates; no extra random number is drawn.
+  const replicate = { kind: 'estimation', index: 1, total: R, view, sample: sampleOf({ law, mu: MU, sigma, n, seed, stream: 1000 + n, r: 0 }), varN: e.vn[0], varN1: e.vn1[0], truth: s2 };
+  return { readouts, series, notes, axes, linked, formula, replicate };
 }
 
 // ---------------------------------------------------------------- Confidence station
@@ -503,7 +506,25 @@ function runConfidence({ n, gamma, target: t, law, R, view, method }, seed) {
     notes.unshift(`The ladder shows the first ${K} of the $R = ${R}$ intervals. Each is one replicate: it either covers the true value or misses it, and about $(1 - \\gamma)\\cdot ${K} = ${fmt((1 - gamma) * K, 1)}$ misses are expected. The ${Math.round(gamma * 100)}% belongs to the procedure, not to any one interval.`);
     if (flag) notes.unshift(`This method's assumption is violated here: ${violatedAssumptions(m.id, { law, n }).join(' and ')}. Its coverage need not reach $\\gamma$.`);
   }
-  return { readouts, series, notes, axes, ...(linked ? { linked } : {}), ...(domain ? { domain } : {}) };
+  const replicate = intervalReplicate({ n, R, gamma, law, target, truth, method, view, seed, hits: here[method === 0 ? 0 : 1].hits });
+  return { readouts, series, notes, axes, ...(linked ? { linked } : {}), ...(domain ? { domain } : {}), replicate };
+}
+/**
+ * #559: the intervals the Confidence station traces: replicate 1 of the study and, when it covers, the first miss among
+ * the intervals the ladder shows. They are recomputed from the same counter-based draws (stream 100 + n), so they are
+ * the very intervals counted in the coverage and drawn in the ladder.
+ */
+function intervalReplicate({ n, R, gamma, law, target, truth, method, view, seed, hits }) {
+  const m = METHODS[target][method === 0 ? 0 : 1], K = Math.min(LADDER, R), traces = [];
+  let critical = null, df = null;
+  for (let r = 0; r < K && traces.length < 2; r++) {
+    const x = sampleOf({ law, mu: MU, sigma: 1, n, seed, stream: 100 + n, r }), ci = m.build(x, gamma);
+    const covers = ci.lower <= truth && truth <= ci.upper;
+    if (r === 0) { critical = Array.isArray(ci.critical) ? [...ci.critical] : [ci.critical]; df = ci.df ?? null; }
+    if (r === 0 || !covers) traces.push({ index: r + 1, mean: mean(x), s2: variance(x, 'n-1'), estimate: ci.estimate, lower: ci.lower, upper: ci.upper, covers });
+    if (r === 0 && !covers) break;
+  }
+  return { kind: 'interval', total: R, view, target, method: m.id, n, gamma, critical, df, truth, hits, traces };
 }
 
 // ---------------------------------------------------------------- Homogeneity station
@@ -556,5 +577,8 @@ function runHomogeneity({ n1, p1, n2, p2, alpha, R }, seed) {
     rough ? `Here $np$ or $n(1 - p)$ is as small as ${fmt(smallest, 1)}: $z$ is discrete and skewed, so its rejection rate can leave the band around $\\alpha$. That is the limit of the normal approximation, not a simulation error.` : 'Every series expects at least 10 successes and 10 failures, so the normal approximation of $z$ is reasonable.',
     degenerate ? `${degenerate} replicate(s) had $\\tilde{p} = 0$ or $1$, where $z$ is undefined; they are left out.` : 'No replicate was degenerate ($\\tilde{p} = 0$ or $1$).',
   ];
-  return { readouts, series, notes, axes: { x: '$z$ statistic', y: 'density' } };
+  // #559: the first trial's totals, as counted above; the batch rate is kept apart from this one decision.
+  const replicate = { kind: 'homogeneity', index: 1, total: R, m1: first.m1, n1, m2: first.m2, n2, alpha, critical: crit,
+    z: first.ok ? first.z : null, pValue: first.ok ? first.pValue : null, reject: first.ok ? first.reject : null, rejected, valid };
+  return { readouts, series, notes, axes: { x: '$z$ statistic', y: 'density' }, replicate };
 }
