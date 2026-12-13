@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStationReducedMotion } from '../motion-preference';
 import { shownStep, stepDelay } from './draw-model-math.mjs';
+import { frameHealth } from './frame-health';
 
 /**
  * #555 #556: how many of a result's `total` shown draws are on screen. While the station plays, a new result (its
@@ -16,7 +17,8 @@ export function useDrawSteps(total: number, identity: string, playing: boolean) 
     let k = 0;
     setState({ identity, step: 0 });
     const timer = window.setInterval(() => {
-      k++;
+      // A slow page shows the whole result at once: each step is a render it holds up the frames for (#579).
+      k = frameHealth().janky() ? total : k + 1;
       setState({ identity, step: k });
       if (k >= total) clearInterval(timer);
     }, stepDelay(total));

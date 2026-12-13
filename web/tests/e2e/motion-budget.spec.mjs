@@ -14,8 +14,8 @@ import { frameReport } from './support/renderer-report.mjs';
 //    intervals, and repeated open/close cycles come back to the baseline, counted by the #199 leak probe
 //    (support/leak-probe.mjs).
 // 3. Reduced motion: no station runs a loop, the readouts are the same as in full motion, a step responds at once.
-// 4. A chart glide re-renders the chart, never the whole station, frame by frame; legends, axis titles and number
-//    formatters are reused.
+// 4. A chart glide re-renders the chart, never the whole station, frame by frame; a draw step of the single-draw model
+//    re-renders the model only (#579); legends, axis titles and number formatters are reused.
 // Owner preference (#94): the Earth always turns and experiments autoplay, so the turning globe is part of every
 // baseline below.
 
@@ -348,6 +348,32 @@ test.describe('#293 React and formatters', () => {
     expect(kept, 'the legend and the axis titles are kept, not rebuilt').toEqual({ sameFigure: true, sameLegend: true, sameTitles: true, legendChanges: 0 });
     expect(recorded.formats.toLocaleString, 'the app formats numbers with reused formatters, not toLocaleString').toEqual([]);
     expect(recorded.formats.numberFormat.length, `few new formatters while it runs: ${recorded.formats.numberFormat.join(', ')}`).toBeLessThanOrEqual(4);
+  });
+
+  test('#579 a draw step of the single-draw model re-renders the model, not the whole station', async ({ page }) => {
+    await page.addInitScript(installRendererProbe);
+    await installClock(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`/#station/${station}?seed=94`);
+    const dock = dockOf(page);
+    await shown(page, readouts(dock));
+    expect(await page.evaluate(() => window.__rendererProbe.reactConnected()), 'the renderer probe reaches React').toBe(true);
+    const model = dock.getByTestId('sample-draws');
+    await shown(page, model);
+    // The steady run, not the fresh sample growing: every draw shows its first values one by one (#555).
+    await advanceUntil(page, async () => (await dock.locator('.autoplay-progress').count()) === 0, { timeout: 60_000 });
+    await advance(page, 1000, 16);
+    await page.evaluate(() => window.__rendererProbe.start());
+    const frames = 240;
+    await advance(page, frames * 16, 16); // one animation frame at a time, so every step can commit
+    const recorded = await page.evaluate(() => window.__rendererProbe.stop());
+    const stationRenders = recorded.commits.filter((c) => c.rendered.includes('ReadyStation')).length;
+    const steps = recorded.commits.filter((c) => c.triggers.includes('SampleDraws') && !c.rendered.includes('ReadyStation')).length;
+    const summary = `${frames} frames: ${recorded.commits.length} commits, ${stationRenders} of the station, ${steps} draw steps on their own`;
+    console.log(`#579 React renders during autoplay: ${summary}`);
+    expect(steps, `the draw model steps by re-rendering itself (${summary})`).toBeGreaterThan(0);
+    // A draw is a few station renders (the draw, its result); the steps between them are the model's own.
+    expect(stationRenders, `the station is not re-rendered at every step (${summary})`).toBeLessThan(steps);
   });
 
   test('#293 the turning scene renders nothing through React frame by frame', async ({ page }) => {

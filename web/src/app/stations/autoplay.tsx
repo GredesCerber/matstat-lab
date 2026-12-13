@@ -4,6 +4,7 @@ import { useStationReducedMotion } from '../motion-preference';
 import { SPEEDS, clampSpeed, parseNumberInput } from './autoplay-math.mjs';
 import { inLab, ownsKey } from './hotkeys-math.mjs';
 import { t } from '../i18n';
+import { frameHealth, SMOOTH_MS } from './frame-health';
 
 /**
  * The shared autoplay engine. Every experiment plays by itself as soon as it opens: it grows a fresh
@@ -43,7 +44,13 @@ export function usePlayback(startStopped = false): Playback {
   return { playing, setPlaying, speed, setSpeed };
 }
 
-/** Calls `tick` once after `delay` ms whenever `armed` is true; re-arms when `armed`/`token` change. Skips hidden tabs. */
+/** The longest a tick is held back for a page that keeps being slow: autoplay slows down on a slow device, it never stops. */
+const MAX_HOLD_MS = 8000;
+/**
+ * Calls `tick` once after `delay` ms whenever `armed` is true; re-arms when `armed`/`token` change. Skips hidden tabs.
+ * A page that is slow (frames held up by the last draw, see frame-health.ts) gets the next draw only after a smooth
+ * stretch, so a device that cannot draw as fast as the pace asks plays slower instead of never having a free frame (#579).
+ */
 export function useTicker(armed: boolean, delay: number, token: unknown, tick: () => void) {
   const latest = useRef(tick);
   latest.current = tick;
@@ -55,7 +62,18 @@ export function useTicker(armed: boolean, delay: number, token: unknown, tick: (
   }, []);
   useEffect(() => {
     if (!armed || !visible) return;
-    const t = window.setTimeout(() => latest.current(), delay);
+    const health = frameHealth();
+    let held = 0;
+    let t = window.setTimeout(function fire() {
+      const wait = SMOOTH_MS - health.sinceSlow();
+      if (wait > 0 && held < MAX_HOLD_MS) {
+        const hold = Math.max(50, Math.ceil(wait));
+        held += hold;
+        t = window.setTimeout(fire, hold);
+        return;
+      }
+      latest.current();
+    }, delay);
     return () => clearTimeout(t);
   }, [armed, visible, delay, token]);
 }

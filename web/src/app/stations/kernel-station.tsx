@@ -1,7 +1,7 @@
 import { ReadoutAnnouncement } from '../readout-announcement';
 import { CarriedInference } from './carried-inference';
 import type { Descriptor } from './carried-sample.mjs';
-import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series, type ChartAxes } from './kernel-contract';
@@ -334,7 +334,9 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   /** The time machine (#113): draw d of this experiment is seed origin + d − 1; `reach` is the furthest draw seen. */
   const origin = originSeed(seed, draws);
   const [reach, setReach] = useState(1);
-  useEffect(() => setReach((r) => (draws === 0 ? 1 : Math.max(r, draws + 1))), [draws]);
+  // Set while rendering, not in an effect: an effect would commit the whole station a second time for each draw.
+  const reachNow = draws === 0 ? 1 : Math.max(reach, draws + 1);
+  if (reachNow !== reach) setReach(reachNow);
 
   // Preset scenarios (#265): a pick sets the parameters, n, R and seed; the kernel does not run until the prediction
   // is answered or skipped. The scenario and its answer are kept in the address, so a reload restores them.
@@ -372,10 +374,13 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const holding = prediction?.state === 'open';
   const shownPreset = preset && localPreset(preset, english);
 
+  /** The experiment the last autoplay tick asked for: its result is drawn in slices that yield to the frames (#579). */
+  const tickJob = useRef<{ seed: number; grow: number; params: Record<string, number>; texts: Record<string, string> } | null>(null);
   const job = useMemo<Job | null>(() => {
     if (holding) return null;
     const p = growing && size ? { ...params, [size.key]: grownSize(size, params[size.key], grow) } : params;
-    return { params: p, seed, tag: growing ? 'grow' : 'draw', texts };
+    const t = tickJob.current;
+    return { params: p, seed, tag: growing ? 'grow' : 'draw', texts, soft: t != null && t.seed === seed && t.grow === grow && t.params === params && t.texts === texts };
   }, [params, seed, grow, growing, size, texts, holding]);
   const { outcome, done } = useKernelRunner(station.kernel, station.id, kernel, job);
 
@@ -403,12 +408,16 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   }, [seed, params, texts, snaps, playing, scenarioId, answerKey]);
 
   const advance = useCallback(() => {
-    if (growing && size) setGrow((k) => growFrom(size, params[size.key], k + 1));
-    else {
-      setSeed((s) => (s + 1) >>> 0);
-      setDraws((d) => d + 1);
-    }
-  }, [growing, size, params]);
+    const next = growing && size ? { seed, grow: growFrom(size, params[size.key], grow + 1) } : { seed: (seed + 1) >>> 0, grow };
+    tickJob.current = { ...next, params, texts };
+    startTransition(() => {
+      setGrow(next.grow);
+      if (next.seed !== seed) {
+        setSeed(next.seed);
+        setDraws((d) => d + 1);
+      }
+    });
+  }, [growing, size, params, texts, seed, grow]);
   const step = useCallback(() => {
     if (holding) return;
     setPlaying(false);
@@ -462,13 +471,14 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   useEffect(() => {
     if (!outcome?.ok || !result || 'error' in result || outcome.job.tag === 'grow') return;
     const k = keyOf(declared, outcome.job.params, outcome.job.texts);
-    setHistory((h) => {
+    const record = (fn: () => void) => (outcome.job.soft ? startTransition(fn) : fn());
+    record(() => setHistory((h) => {
       const base = h.key === k ? h.draws : [];
       if (base.at(-1)?.seed === outcome.job.seed) return h.key === k ? h : { key: k, draws: base };
       // Draw numbers follow the seed, so stepping back drops the draws after it and the trace matches a fresh run.
       const at = drawOfSeed(originRef.current, outcome.job.seed);
       return { key: k, draws: timelineAppend(base, { draw: at, seed: outcome.job.seed, result }, originRef.current, TRACE) };
-    });
+    }));
   }, [outcome, result, declared]);
   const past = history.key === expKey ? history.draws : [];
 
