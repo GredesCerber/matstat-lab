@@ -5,12 +5,13 @@ import { simulateClt, type CltResult } from '../../functional/simulation/clt.mjs
 import { MathText, SvgMathText, mathToPlain } from '../math';
 import { Panel, PanelHeading, Slider } from '../ui';
 import { ReadoutAnnouncement } from '../readout-announcement';
+import { KeysHelp, labKeys } from './keys-help';
 import { AutoplayBar, useAutoplayKeys, usePlayback, useTicker, type Playback } from './autoplay';
 import { ticks } from './chart';
 import { dec, locale, t, texDec, useLang } from '../i18n';
 import {
   CONVERGENCE_PRESETS, LAB_LAWS, LAB_LIMITS, findPreset, formatRatio, labParams, meanHistogram, meansDomain, normalCurve,
-  pathSummaries, revealedIndex, spreadComparison, type ConvergencePreset, type LabParams, type PathSummary,
+  pathSummaries, revealedIndex, spreadComparison, stepSampleSize, type ConvergencePreset, type LabParams, type PathSummary,
 } from './convergence-lab-math.mjs';
 import './convergence-lab.css';
 
@@ -20,6 +21,8 @@ import './convergence-lab.css';
  * many means have (R sample means at n₁ and at n₂). Repetition i of both CLT runs is path i of the LLN panel
  * (convergence-lab-math.mjs), so a highlighted path is also marked among the means.
  * It plays by itself like the other stations (Space stops, N draws with the next seed); reduced motion opens it at the end.
+ * Projector keys (#271): R grows the run again, ↑ ↓ move n₂ on the 1-2-5 scale while focus is in the lab, ? lists the
+ * keys. There is no B: the lab keeps no journal of saved runs to compare with.
  */
 const DEFAULT_SEED = 2048;
 /** Share of the run revealed per tick: the paths grow along k and the histograms fill in about three seconds. */
@@ -119,7 +122,21 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
     setReveal(0);
     pace.setPlaying(true);
   };
-  useAutoplayKeys(() => playback.setPlaying((p) => !p), step);
+  // #271: the projector keys. ↑ ↓ act only while focus is inside the lab, so they never scroll-jack the page; a slider,
+  // the law's radio chips and the LLN paths keep their own arrows (they own the key or handle it first).
+  const root = useRef<HTMLDivElement>(null);
+  const [keysOpen, setKeysOpen] = useState(false);
+  useAutoplayKeys(() => playback.setPlaying((p) => !p), step, undefined, undefined, {
+    onReset: restart,
+    onSize: (d) => {
+      const el = document.activeElement;
+      if (!root.current || !el || !root.current.contains(el)) return false;
+      const next = stepSampleSize(model, d);
+      if (next !== model) update({ n2: next.n2 });
+      return true;
+    },
+    onHelp: () => setKeysOpen(true),
+  });
 
   const current = runs.key === runKey ? runs : { key: runKey, a: null, b: null, error: null };
   const ended = reveal >= 1 && Boolean(current.a && current.b);
@@ -153,7 +170,7 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
             `Идёт прогон · k до ${summaries[0]?.k ?? 1} из ${kMax} · средних ${shownMeans} из ${model.R}`);
 
   return (
-    <div className="station-grid convergence-lab" data-state={ended ? 'done' : 'running'}>
+    <div ref={root} className="station-grid convergence-lab" data-state={ended ? 'done' : 'running'}>
       <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
         <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={t('One model', 'Одна модель')} />
         <div className="parameter-body">
@@ -233,6 +250,15 @@ export function ConvergenceLab({ seed: seedProp, params, scenario, onState }: {
           )} />
         </p></div>
       </Panel>
+      {keysOpen && (
+        <KeysHelp onClose={() => setKeysOpen(false)} rows={[
+          labKeys.space(),
+          { ...labKeys.step(), what: t('Run again with the next seed', 'Новый прогон со следующим зерном') },
+          labKeys.size('n₂'),
+          { ...labKeys.reset(), what: t('Grow both panels again from the start', 'Вырастить обе панели заново с начала') },
+          labKeys.help(), labKeys.escape(),
+        ]} />
+      )}
     </div>
   );
 }

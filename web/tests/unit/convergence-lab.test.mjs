@@ -1,11 +1,12 @@
 // #258: the Convergence Laboratory's pure logic: the model, the spread ratio, the path summaries and the presets.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
 import { runLLN } from '../../src/functional/simulation/lln.mjs';
 import { simulateClt } from '../../src/functional/simulation/clt.mjs';
 import {
   CONVERGENCE_PRESETS, LAB_DEFAULTS, LAB_LAWS, findPreset, formatRatio, labParams, meanHistogram, meansDomain, normalCurve,
-  observedSpreadRatio, pathSpread, pathSummaries, revealedIndex, spreadComparison, spreadOf, theoreticalSpread, theoreticalSpreadRatio,
+  observedSpreadRatio, pathSpread, pathSummaries, revealedIndex, spreadComparison, spreadOf, stepSampleSize, theoreticalSpread, theoreticalSpreadRatio,
 } from '../../src/app/stations/convergence-lab-math.mjs';
 
 const close = (a, b, tol = 1e-12) => assert.ok(Math.abs(a - b) <= tol, `${a} vs ${b}`);
@@ -137,4 +138,30 @@ test('every preset is a valid model with texts in both languages', () => {
   }
   assert.equal(findPreset('nope'), null);
   assert.equal(findPreset(null), null);
+});
+
+test('#271: ↑ and ↓ move n₂ one step on the 1-2-5 scale of 1…400; n₁ and the rest of the model stay', () => {
+  const m = labParams(LAB_DEFAULTS); // n₁ 4, n₂ 36
+  assert.deepEqual(stepSampleSize(m, 1), { ...m, n2: 50 });
+  assert.deepEqual(stepSampleSize(m, -1), { ...m, n2: 20 });
+  let up = m;
+  const seen = [];
+  for (let i = 0; i < 6; i++) { up = stepSampleSize(up, 1); seen.push(up.n2); }
+  assert.deepEqual(seen, [50, 100, 200, 400, 400, 400]);
+  let down = m;
+  seen.length = 0;
+  for (let i = 0; i < 7; i++) { down = stepSampleSize(down, -1); seen.push(down.n2); }
+  assert.deepEqual(seen, [20, 10, 5, 2, 1, 1, 1]);
+  // At an end the model itself comes back, so the screen knows nothing changed.
+  const top = labParams({ ...m, n2: 400 });
+  assert.equal(stepSampleSize(top, 1), top);
+  assert.equal(stepSampleSize(top, -1).n1, 4);
+});
+
+test('#271: the lab passes the projector keys and its key list (no B: it has no journal of saved runs)', () => {
+  const src = readFileSync(new URL('../../src/app/stations/convergence-lab.tsx', import.meta.url), 'utf8');
+  for (const k of ['onReset:', 'onSize:', 'onHelp:', '<KeysHelp', 'stepSampleSize(']) assert.ok(src.includes(k), k);
+  assert.ok(!src.includes('onCompare:'));
+  // ↑ ↓ act only while focus is inside the lab.
+  assert.match(src, /root\.current\.contains\(/);
 });

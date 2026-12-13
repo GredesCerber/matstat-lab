@@ -136,3 +136,66 @@ test('the lab is on orbit III, speaks Russian by default and fits the screen', a
   expect(await page.evaluate(() => document.scrollingElement.scrollHeight <= window.innerHeight)).toBe(true);
   await context.close();
 });
+
+test('#271: projector keys — ↑ ↓ move n₂ on the 1-2-5 scale only with focus in the lab, R regrows, ? lists the keys', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#station/convergence-lab?seed=11&law=1&n1=25&n2=100&R=1000&M=6');
+  const dock = page.getByTestId('station-dock');
+  const lab = dock.locator('.convergence-lab');
+  await expect(lab).toHaveAttribute('data-state', 'done');
+  const n1 = dock.getByLabel('Sample size n₁', { exact: true });
+  const n2 = dock.getByLabel('Sample size n₂', { exact: true });
+
+  // Focus outside the lab: the arrows leave the model alone.
+  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
+  await page.keyboard.press('ArrowUp');
+  await expect(n2).toHaveValue('100');
+
+  // Focus on a lab button: ↑ and ↓ move n₂ one step on 1, 2, 5, 10, 20, 50, 100, 200, 400; n₁ stays.
+  const play = lab.getByRole('button', { name: 'Play the experiment' });
+  await play.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(n2).toHaveValue('200');
+  await expect(page).toHaveURL(/n2=200/);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(n2).toHaveValue('50');
+  await expect(n1).toHaveValue('25');
+
+  // A slider and the LLN paths keep their own arrows.
+  await n1.focus();
+  await page.keyboard.press('ArrowUp');
+  await expect(n1).toHaveValue('26');
+  await expect(n2).toHaveValue('50');
+  const paths = dock.getByTestId('lln-panel').locator('g.cl-path');
+  await paths.first().focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(paths.nth(1)).toBeFocused();
+  await expect(n2).toHaveValue('50');
+
+  // Keys typed into the seed field type there and do not control the lab.
+  const seed = dock.getByLabel('Random seed', { exact: true });
+  await seed.focus();
+  await page.keyboard.press('?');
+  await page.keyboard.press('r');
+  await expect(dock.getByTestId('lab-keys')).toHaveCount(0);
+  await expect(lab).toHaveAttribute('data-state', 'done');
+
+  // R grows both panels again from the start.
+  await play.focus();
+  await page.keyboard.press('r');
+  await expect(lab).toHaveAttribute('data-state', 'running');
+  await expect(lab).toHaveAttribute('data-state', 'done', { timeout: 30_000 });
+
+  // ? opens the list of keys (no B: the lab keeps no saved runs); Escape closes it and focus goes back.
+  await play.focus();
+  await page.keyboard.press('?');
+  const keys = dock.getByTestId('lab-keys');
+  await expect(keys).toBeVisible();
+  for (const k of ['Space', 'N', '↑', '↓', 'R', '?', 'Esc']) await expect(keys.locator('kbd', { hasText: k }).first()).toBeVisible();
+  await expect(keys.locator('kbd', { hasText: /^B$/ })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(keys).toHaveCount(0);
+  await expect(play).toBeFocused();
+  await expect(dock).toBeVisible();
+});
