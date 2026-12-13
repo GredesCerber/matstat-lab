@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { MathText, mathToPlain } from './math';
 import { fitToRange, fitTyped, outsideRange, parseNumberInput } from './stations/autoplay-math.mjs';
+import { formatNumber } from './number-format.mjs';
 import { locale, t } from './i18n';
 
 export function Button({ children, variant = 'secondary', className = '', type = 'button', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'ghost' }) {
@@ -84,7 +85,7 @@ export function Slider({ id, label, value, display, min, max, step, onChange }: 
   </div>;
 }
 const fmtBound = (v: number) => {
-  const s = Number(v.toPrecision(6)).toLocaleString(locale(), { maximumFractionDigits: 6 });
+  const s = formatNumber(Number(v.toPrecision(6)), locale(), { maximumFractionDigits: 6 });
   return (locale() === 'en-US' ? s.replace(/,/g, '\u2009') : s.replace(/[\u00a0\u202f]/g, '\u2009')).replace('-', '\u2212');
 };
 
