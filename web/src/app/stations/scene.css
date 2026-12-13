@@ -769,6 +769,33 @@ html:has(.orbital-lab) body {
 .chart-key--rule.tone-divisor-n i {
   border-top-style: dashed;
 }
+/* #260: stacked bars (bias² under the variance) look like histogram bars; the bias² part is the signal colour. */
+.chart-series--bar rect {
+  fill: #cfcfcf;
+  stroke: none;
+}
+.chart-series--bar.tone-muted rect {
+  fill: #4b4b4b;
+}
+.chart-series--bar:is(.tone-accent, .tone-signal) rect {
+  fill: var(--signal);
+}
+.chart-key--bar i {
+  height: 8px;
+  border: 0;
+  background: #cfcfcf;
+}
+.chart-key--bar.tone-muted i {
+  background: #4b4b4b;
+}
+.chart-key--bar:is(.tone-accent, .tone-signal) i {
+  background: var(--signal);
+}
+.chart-caption {
+  margin: 6px 0 0;
+  color: #a8a8a8;
+  font: 14px var(--mono);
+}
 .chart-empty {
   color: var(--quiet);
   font: 12px var(--mono);

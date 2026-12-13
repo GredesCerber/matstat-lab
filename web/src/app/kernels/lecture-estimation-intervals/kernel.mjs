@@ -58,8 +58,24 @@ export function oracles(n, sigma2, kappa = 0) {
     mean: { bias: 0, variance: sigma2 / n, mse: sigma2 / n },
     'var-n-1': { bias: 0, variance: varS2, mse: varS2 },
     'var-n': { bias: -sigma2 / n, variance: c * c * varS2, mse: c * c * varS2 + (sigma2 / n) ** 2 },
+    'var-n+1': divisorMoments(n, n + 1, sigma2, kappa),
   };
 }
+/**
+ * #260: bias, variance and MSE of Σ(xᵢ − x̄)²/d = ((n − 1)/d)·s² for any divisor d:
+ * bias = σ²((n − 1)/d − 1), variance = ((n − 1)/d)²·D s², MSE = bias² + variance.
+ */
+export function divisorMoments(n, d, sigma2, kappa = 0) {
+  const c = (n - 1) / d, varS2 = sigma2 ** 2 * (2 / (n - 1) + kappa / n);
+  const bias = sigma2 * (c - 1), variance = c * c * varS2;
+  return { bias, variance, mse: variance + bias * bias };
+}
+/** The three divisors of the Estimation station (#260): n − 1 (formula 126), n (formula 124) and n + 1. */
+export const DIVISORS = Object.freeze([
+  { id: 'n1', key: 'var-n-1', tex: 'n - 1', of: (n) => n - 1 },
+  { id: 'n', key: 'var-n', tex: 'n', of: (n) => n },
+  { id: 'np1', key: 'var-n+1', tex: 'n + 1', of: (n) => n + 1 },
+]);
 
 // ---------------------------------------------------------------- intervals (L11 formulas 128–138)
 const zOf = (gamma) => normalQuantile((1 + gamma) / 2);
@@ -208,37 +224,57 @@ const MU = 0; // the true mean; it only shifts the picture
 
 // ---------------------------------------------------------------- Estimation station
 function estimatorsAt(n, R, law, sigma, seed) {
-  const vn = new Float64Array(R), vn1 = new Float64Array(R), means = new Float64Array(R), meds = new Float64Array(R);
+  const vn = new Float64Array(R), vn1 = new Float64Array(R), vnp1 = new Float64Array(R), means = new Float64Array(R), meds = new Float64Array(R);
   for (let r = 0; r < R; r++) {
     const x = sampleOf({ law, mu: MU, sigma, n, seed, stream: 1000 + n, r });
     const ss = sumSquares(x);
-    vn[r] = ss / n; vn1[r] = ss / (n - 1); means[r] = mean(x); meds[r] = median(x);
+    vn[r] = ss / n; vn1[r] = ss / (n - 1); vnp1[r] = ss / (n + 1); means[r] = mean(x); meds[r] = median(x);
   }
-  return { vn, vn1, means, meds };
+  return { vn, vn1, vnp1, means, meds };
 }
-function summary(values, truth) {
+/**
+ * Monte Carlo summary of R estimates of `truth`: bias, variance (divisor R − 1), MSE, and their Monte Carlo standard
+ * errors (#260: the variance's from the fourth central moment, as in src/functional/inference/variance-estimators.mjs).
+ * `spread` is the variance with divisor R, so that bias² + spread = MSE exactly (the stacked bars).
+ */
+export function summary(values, truth) {
   const R = values.length;
   let m = 0;
   for (const v of values) m += v;
   m /= R;
-  let v2 = 0, mse = 0, mse2 = 0;
-  for (const v of values) { v2 += (v - m) ** 2; const e = (v - truth) ** 2; mse += e; mse2 += e * e; }
-  const variance = v2 / (R - 1);
+  let v2 = 0, v4 = 0, mse = 0, mse2 = 0;
+  for (const v of values) { const d2 = (v - m) ** 2; v2 += d2; v4 += d2 * d2; const e = (v - truth) ** 2; mse += e; mse2 += e * e; }
+  const variance = v2 / (R - 1), m4 = v4 / R;
   mse /= R;
-  return { mean: m, bias: m - truth, variance, mse, biasSE: Math.sqrt(variance / R), mseSE: Math.sqrt(Math.max(0, mse2 / R - mse * mse) / R) };
+  return {
+    mean: m, bias: m - truth, variance, spread: v2 / R, mse,
+    biasSE: Math.sqrt(variance / R),
+    varSE: Math.sqrt(Math.max(0, (m4 - ((R - 3) / (R - 1)) * variance * variance) / R)),
+    mseSE: Math.sqrt(Math.max(0, mse2 / R - mse * mse) / R),
+  };
 }
+const sig = (v, d = 2) => String(Number(Number(v).toPrecision(d)));
+const tex4 = (v) => String(Number(Number(v).toPrecision(4)));
+/** #260: log₁₀ for the consistency chart, whose axes are logarithmic. */
+const lg = (v) => Number(Math.log10(v).toPrecision(10));
+export const CONSISTENCY_GRID = Object.freeze([2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 200]);
 function runEstimation({ n, sigma, law, R, view }, seed) {
   const s2 = sigma ** 2, kappa = LAWS[law].kurtosis, th = oracles(n, s2, kappa);
   const e = estimatorsAt(n, R, law, sigma, seed);
-  const sn = summary(e.vn, s2), sn1 = summary(e.vn1, s2), sm = summary(e.means, MU), smed = summary(e.meds, MU);
+  const sn = summary(e.vn, s2), sn1 = summary(e.vn1, s2), snp1 = summary(e.vnp1, s2), sm = summary(e.means, MU), smed = summary(e.meds, MU);
   const band = (s) => `observed ± ${fmt(4 * s.biasSE)} (4 Monte Carlo SE, $R = ${R}$)`;
+  const se = (v) => `± ${sig(4 * v)} (4 SE)`;
+  // #260: the table gives every divisor its observed and theoretical bias, variance and MSE, each with its Monte Carlo error.
   const readouts = [
     { key: 'bias-n', label: 'Bias of $s^2$ with divisor $n$ (124)', observed: sn.bias, theory: th['var-n'].bias, convention: band(sn) },
     { key: 'bias-n1', label: 'Bias of $s^2$ with divisor $n - 1$ (126)', observed: sn1.bias, theory: 0, convention: band(sn1) },
-    { key: 'var-n', label: 'Variance of $s^2$, divisor $n$', observed: sn.variance, theory: th['var-n'].variance },
-    { key: 'var-n1', label: 'Variance of $s^2$, divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance },
-    { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: `± ${fmt(4 * sn.mseSE)} (4 SE)` },
-    { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: `± ${fmt(4 * sn1.mseSE)} (4 SE)` },
+    { key: 'bias-np1', label: 'Bias of $s^2$ with divisor $n + 1$', observed: snp1.bias, theory: th['var-n+1'].bias, convention: band(snp1) },
+    { key: 'var-n', label: 'Variance of $s^2$, divisor $n$', observed: sn.variance, theory: th['var-n'].variance, convention: se(sn.varSE) },
+    { key: 'var-n1', label: 'Variance of $s^2$, divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance, convention: se(sn1.varSE) },
+    { key: 'var-np1', label: 'Variance of $s^2$, divisor $n + 1$', observed: snp1.variance, theory: th['var-n+1'].variance, convention: se(snp1.varSE) },
+    { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: se(sn.mseSE) },
+    { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: se(sn1.mseSE) },
+    { key: 'mse-np1', label: 'MSE of $s^2$, divisor $n + 1$', observed: snp1.mse, theory: th['var-n+1'].mse, convention: se(snp1.mseSE) },
     { key: 'var-mean', label: '$D\\bar{x}$, variance of the mean (123)', observed: sm.variance, theory: s2 / n },
     { key: 'var-median', label: 'Variance of the median', observed: smed.variance, theory: law === 0 ? Math.PI * s2 / (2 * n) : null,
       convention: law === 0 ? 'theory is the large-$n$ value $\\dfrac{\\pi\\sigma^2}{2n}$' : 'no simple closed form for this law' },
@@ -248,8 +284,33 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
   const notes = [
     `Formula 124 divides by $n$ and is biased: $M s^2 = \\dfrac{n-1}{n}\\sigma^2$, so the bias is $-\\sigma^2/n = ${fmt(-s2 / n)}$ at $n = ${n}$. Formula 126 divides by $n - 1$ and is unbiased.`,
     'Unbiased does not mean more accurate: for normal data the divisor-$n$ estimator has the smaller MSE, $\\dfrac{(2n-1)\\sigma^4}{n^2}$ against $\\dfrac{2\\sigma^4}{n-1}$.',
+    'The divisor $n + 1$ is biased still more, yet for normal data its MSE $\\dfrac{2\\sigma^4}{n+1}$ is the smallest of the three. The stacked bars split each MSE into bias$^2$ and variance: $\\mathrm{MSE} = b^2 + D$.',
     'Consistency: both MSEs fall to 0 as $n$ grows (view 2). Efficiency: for normal data the mean beats the median, whose variance is about $\\pi/2$ times larger.',
     law === 1 ? 'The skewed law has excess kurtosis $\\kappa = 6$, so $D s^2 = \\sigma^4\\left(\\dfrac{2}{n-1} + \\dfrac{\\kappa}{n}\\right)$ is far larger than for normal data.' : '$D s^2 = \\dfrac{2\\sigma^4}{n-1}$ for normal data, since $\\dfrac{(n-1)s^2}{\\sigma^2} \\sim \\chi^2(n-1)$.',
+  ];
+  // #260: the MSE breakdown, one stacked bar per divisor: the observed bias² at the bottom and the observed variance of
+  // the R estimates on top (divisor R, so the bar ends exactly at the observed MSE); the open circle is the theory MSE.
+  const obs = [sn1, sn, snp1], xs3 = [1, 2, 3];
+  const linked = {
+    series: [
+      { id: 'mse-bias2', kind: 'bar', tone: 'accent', label: 'bias$^2$, observed', x: xs3, y: [0, 0, 0], y2: obs.map((s) => s.bias ** 2) },
+      { id: 'mse-variance', kind: 'bar', tone: 'default', label: 'variance, observed', x: xs3, y: obs.map((s) => s.bias ** 2), y2: obs.map((s) => s.bias ** 2 + s.spread) },
+      { id: 'mse-theory', kind: 'points', tone: 'signal', marker: 'open', label: 'MSE, theory', x: xs3, y: DIVISORS.map((d) => th[d.key].mse) },
+    ],
+    axes: {
+      x: 'divisor $d$ of $\\sum (x_i - \\bar{x})^2$', y: '$\\mathrm{MSE} = b^2 + D$',
+      xTicks: DIVISORS.map((d, i) => ({ at: i + 1, label: `$${d.tex}$` })),
+      caption: `Each bar is the observed MSE over $R = ${R}$ samples: bias$^2$ below, variance above.`,
+    },
+    domain: { x: [0.4, 3.6] },
+  };
+  // #260: each divisor's breakdown written out, with the theory values at this n.
+  const formula = [
+    '\\mathrm{MSE}(\\hat\\sigma_d^2) = M(\\hat\\sigma_d^2 - \\sigma^2)^2 = b^2 + D\\hat\\sigma_d^2, \\qquad \\hat\\sigma_d^2 = \\dfrac{1}{d}\\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\dfrac{n - 1}{d}\\, s^2',
+    ...DIVISORS.map((d) => {
+      const t = th[d.key];
+      return `d = ${d.tex}:\\quad b = \\left(\\dfrac{n - 1}{${d.tex}} - 1\\right)\\sigma^2 = ${tex4(t.bias)}, \\quad D = \\left(\\dfrac{n - 1}{${d.tex}}\\right)^2 D s^2 = ${tex4(t.variance)}, \\quad \\mathrm{MSE} = ${tex4(t.bias ** 2)} + ${tex4(t.variance)} = ${tex4(t.mse)}`;
+    }),
   ];
   let series, axes;
   if (view === 0) {
@@ -268,33 +329,45 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
     ];
     axes = { x: 'estimate of $\\sigma^2$', y: 'density' };
   } else {
-    const grid = [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50];
+    const grid = view === 1 ? [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50] : [...CONSISTENCY_GRID];
     const Rg = Math.min(R, 2000);
-    const obs = grid.map((k) => {
+    const pts = grid.map((k) => {
       const g = estimatorsAt(k, Rg, law, sigma, seed);
-      return { n: k, a: summary(g.vn, s2), b: summary(g.vn1, s2) };
+      return { n: k, a: summary(g.vn, s2), b: summary(g.vn1, s2), c: summary(g.vnp1, s2) };
     });
-    const fine = Array.from({ length: 49 }, (_, i) => i + 2);
     if (view === 1) {
+      const fine = Array.from({ length: 49 }, (_, i) => i + 2);
       series = [
         { id: 'theory-n', kind: 'line', tone: 'signal', label: 'theory $-\\sigma^2/n$', x: fine, y: fine.map((k) => -s2 / k) },
+        { id: 'theory-np1', kind: 'line', tone: 'divisor-n', label: 'theory $-2\\sigma^2/(n+1)$', x: fine, y: fine.map((k) => -2 * s2 / (k + 1)) },
         { id: 'zero', kind: 'line', tone: 'muted', label: 'unbiased (0)', x: [2, 50], y: [0, 0] },
-        { id: 'obs-n', kind: 'points', tone: 'accent', label: 'observed bias, divisor $n$', x: grid, y: obs.map((o) => o.a.bias) },
-        { id: 'obs-n1', kind: 'points', tone: 'default', label: 'observed bias, divisor $n - 1$', x: grid, y: obs.map((o) => o.b.bias) },
+        { id: 'obs-n', kind: 'points', tone: 'accent', label: 'observed bias, divisor $n$', x: grid, y: pts.map((o) => o.a.bias) },
+        { id: 'obs-n1', kind: 'points', tone: 'default', label: 'observed bias, divisor $n - 1$', x: grid, y: pts.map((o) => o.b.bias) },
+        { id: 'obs-np1', kind: 'points', tone: 'muted', label: 'observed bias, divisor $n + 1$', x: grid, y: pts.map((o) => o.c.bias) },
       ];
       axes = { x: 'sample size $n$', y: 'bias of $s^2$' };
     } else {
+      // #260: consistency on log-log axes: lg MSE against lg n, so a power law n⁻¹ is a straight line of slope −1.
+      const lo = grid[0], top = grid.at(-1);
+      const fine = Array.from({ length: 61 }, (_, i) => lo * (top / lo) ** (i / 60));
+      const theory = (key) => fine.map((k) => lg(divisorMoments(k, key === 'var-n-1' ? k - 1 : key === 'var-n' ? k : k + 1, s2, kappa).mse));
       series = [
-        { id: 'theory-mse-n', kind: 'line', tone: 'signal', label: 'theory MSE, divisor $n$', x: fine, y: fine.map((k) => oracles(k, s2, kappa)['var-n'].mse) },
-        { id: 'theory-mse-n1', kind: 'line', tone: 'muted', label: 'theory MSE, divisor $n - 1$', x: fine, y: fine.map((k) => oracles(k, s2, kappa)['var-n-1'].mse) },
-        { id: 'obs-mse-n', kind: 'points', tone: 'accent', label: 'observed, divisor $n$', x: grid, y: obs.map((o) => o.a.mse) },
-        { id: 'obs-mse-n1', kind: 'points', tone: 'default', label: 'observed, divisor $n - 1$', x: grid, y: obs.map((o) => o.b.mse) },
+        { id: 'theory-mse-n', kind: 'line', tone: 'signal', label: 'theory MSE, divisor $n$', x: fine.map(lg), y: theory('var-n') },
+        { id: 'theory-mse-n1', kind: 'line', tone: 'muted', label: 'theory MSE, divisor $n - 1$', x: fine.map(lg), y: theory('var-n-1') },
+        { id: 'theory-mse-np1', kind: 'line', tone: 'divisor-n', label: 'theory MSE, divisor $n + 1$', x: fine.map(lg), y: theory('var-n+1') },
+        { id: 'obs-mse-n', kind: 'points', tone: 'accent', label: 'simulated, divisor $n$', x: grid.map(lg), y: pts.map((o) => lg(o.a.mse)) },
+        { id: 'obs-mse-n1', kind: 'points', tone: 'default', label: 'simulated, divisor $n - 1$', x: grid.map(lg), y: pts.map((o) => lg(o.b.mse)) },
+        { id: 'obs-mse-np1', kind: 'points', tone: 'muted', label: 'simulated, divisor $n + 1$', x: grid.map(lg), y: pts.map((o) => lg(o.c.mse)) },
       ];
-      axes = { x: 'sample size $n$', y: 'mean squared error of $s^2$' };
+      axes = {
+        x: 'sample size $n$ (log scale)', y: 'MSE of the variance estimate (log scale)', log: { x: true, y: true },
+        caption: 'The simulation illustrates consistency, $\\mathrm{MSE} \\to 0$ as $n \\to \\infty$; it does not prove it.',
+      };
+      notes.unshift(`Both axes are logarithmic. The simulated points follow the theory lines down to $n = ${top}$, which illustrates consistency; it does not prove it: a proof needs the formula, $\\mathrm{MSE} = b^2 + D \\to 0$ for every law with a finite fourth moment.`);
     }
     notes.push(`Each point uses $R = ${Rg}$ replicates of its own stream, so a point does not change when $n$ moves.`);
   }
-  return { readouts, series, notes, axes };
+  return { readouts, series, notes, axes, linked, formula };
 }
 
 // ---------------------------------------------------------------- Confidence station

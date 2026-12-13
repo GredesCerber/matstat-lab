@@ -18,7 +18,8 @@ export type TextParam = { key: string; label: string; default: string; presets?:
 export type TextCheck = { message: string; template: string; values: string[] } | null;
 export type KernelMeta = { id: string; lectures: string[]; title: string; params: KernelParam[] };
 export type Readout = { key: string; label: string; observed?: number | string | null; theory?: number | string | null; unit?: string; convention?: string };
-export type SeriesKind = 'pmf' | 'pdf' | 'cdf' | 'hist' | 'ecdf' | 'line' | 'points' | 'band' | 'rule';
+/** `bar` (#260): one bar per x, from y to y2 (from 0 to y without y2); two bar series on the same x stack into one bar. */
+export type SeriesKind = 'pmf' | 'pdf' | 'cdf' | 'hist' | 'ecdf' | 'line' | 'points' | 'band' | 'rule' | 'bar';
 /** `tone`: default (observed), signal (theory / reference), muted (context), accent (critical region, highlight), divisor-n1 and divisor-n (the two variance estimators of the Estimation station, #424: each has its own hue, and its legend swatch matches); ghost-a…d are drawn by the station for snapshots (#114), never by a kernel. */
 /** `thin` (lines only): a faint hairline, for bundles of many paths (#116). */
 /** `marker` (points only): a larger filled `dot` or an `open` circle, as for the ends of the steps of a right-continuous CDF. */
@@ -73,7 +74,12 @@ export type Beam = { x: number[]; p: number[]; mean: number; sampleMean: number;
  */
 export type Outcomes = { values: number[]; picks: number[]; support: number[]; pmf: number[]; counts: number[]; n: number; x: number };
 /** A second chart under the main one, sharing its x axis (for example $F(x)$ under $f(x)$). */
-export type LinkedChart = { series: Series[]; axes?: { x?: string; y?: string }; domain?: { x?: [number, number]; y?: [number, number] } };
+/**
+ * Chart axes (#260): their titles; `log` when the kernel plots log₁₀ values on an axis (its ticks then read as 10^v);
+ * `xTicks` to name the ticks of a categorical x axis; `caption` a sentence under the chart's legend.
+ */
+export type ChartAxes = { x?: string; y?: string; log?: { x?: boolean; y?: boolean }; xTicks?: { at: number; label: string }[]; caption?: string };
+export type LinkedChart = { series: Series[]; axes?: ChartAxes; domain?: { x?: [number, number]; y?: [number, number] } };
 /**
  * The outcome space of L1 (#129): `parts[i]` describes outcome i (two dice: [ω₁, ω₂]; three coins: 1 heads, 0 tails;
  * cards: [rank 6…14, suit 1…4]); its membership in A, B and the event shown (`event`, TeX); `flashes` are the
@@ -144,7 +150,7 @@ export type KernelResult = {
   readouts: Readout[];
   series: Series[];
   notes: string[];
-  axes?: { x?: string; y?: string };
+  axes?: ChartAxes;
   surface?: Surface;
   /** A live formula above the chart: display-style TeX lines that carry the current numbers (#136). */
   formula?: string[];
