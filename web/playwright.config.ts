@@ -22,6 +22,8 @@ export const cpuThrottledTests = [
   'AC3 reduced motion and 4x CPU throttling show the same readouts and record time to first readout',
   // #94: the frame budget (tests/e2e/performance-budget.spec.mjs).
   '#94 budget: Earth turning and the Distribution Explorer autoplaying for 10 s under CPU 4x',
+  // #293: the frame report with the responsible renderer (tests/e2e/motion-budget.spec.mjs).
+  '#293 frame report: the scene and the Distribution Explorer under CPU 4x against the #94 budgets',
 ];
 // Not CPU-throttled, but fails under parallel load and passes alone (#269, #524).
 export const otherTimingSensitiveTests = [
