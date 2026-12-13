@@ -56,7 +56,7 @@ Until the secrets exist, releases still work: the workflow builds unsigned insta
    git push origin v1.2.3
    ```
 
-   For longer notes, write them in a file and use `git tag -a v1.2.3 -F notes.md`. The message is used as is (Markdown and Russian are fine) for the release page and for `notes` in `latest.json`. The desktop app's update dialog shows the **first 3 non-empty lines**, so put the most important changes first. A signed tag's signature block is left out. A lightweight tag (`git tag v1.2.3`) or an empty message gives the notes `Statum Lab v1.2.3`, and the release still publishes.
+   For longer notes, write them in a file and use `git tag -a --cleanup=whitespace v1.2.3 -F notes.md`. Without `--cleanup=whitespace`, git deletes every line that starts with `#`, so Markdown headings would disappear. The message is used as is (Markdown and Russian are fine) for the release page and for `notes` in `latest.json`. The desktop app's update dialog shows the **first 3 non-empty lines**, so put the most important changes first. A signed tag's signature block is left out. A lightweight tag (`git tag v1.2.3`) or an empty message gives `latest.json` the notes `Statum Lab v1.2.3`; a new release page then gets GitHub's generated notes, and an existing release page keeps the notes it has. The release still publishes.
 
 3. Watch Actions → release. The `verify` job fails at once, naming both versions, if the tag and the config disagree; fix the config or the tag (`git tag -d v1.2.3 && git push origin :refs/tags/v1.2.3`) and push again.
 4. When it is green, the release `v1.2.3` has the four installers, the updater files and `latest.json`, and the links above serve it.

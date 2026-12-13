@@ -96,10 +96,14 @@ jobs:
             if (signature && text.includes(signature)) text = text.slice(0, text.lastIndexOf(signature));
             text = text.replace(/\r\n/g, "\n").trim();
             fs.writeFileSync(out, (text || `Statum Lab ${tag}`) + "\n");
+            // Tell the release step whether the notes came from the tag, so a fallback never replaces existing notes.
+            fs.appendFileSync(process.env.GITHUB_ENV, `RELEASE_NOTES_FROM_TAG=${text ? 1 : 0}\n`);
           ' "$notes.raw" "$notes.sig" "$notes" "$TAG"
           rm -f "$notes.raw" "$notes.sig"
           echo "RELEASE_NOTES_FILE=$notes" >> "$GITHUB_ENV"
-          echo "Release notes:"; cat "$notes"
+          # The notes are the tagger's text: print them with workflow commands switched off.
+          stop="notes-$(date +%s%N)"
+          echo "Release notes:"; echo "::stop-commands::${stop}"; cat "$notes"; echo "::${stop}::"
 
       - uses: actions/download-artifact@v4
         with:
@@ -142,10 +146,12 @@ jobs:
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
             # A re-run takes the notes from the tag again, so the release page and latest.json stay the same text.
-            gh release edit "$TAG" --notes-file "$RELEASE_NOTES_FILE"
+            # Without a tag message the release keeps the notes it already has.
+            if [ "$RELEASE_NOTES_FROM_TAG" = 1 ]; then gh release edit "$TAG" --notes-file "$RELEASE_NOTES_FILE"; fi
             gh release upload "$TAG" ./* --clobber
           else
             pre=()
             case "$TAG" in *-*) pre=(--prerelease) ;; esac
-            gh release create "$TAG" ./* --title "$TAG" --verify-tag --notes-file "$RELEASE_NOTES_FILE" "${pre[@]}"
+            if [ "$RELEASE_NOTES_FROM_TAG" = 1 ]; then notes=(--notes-file "$RELEASE_NOTES_FILE"); else notes=(--generate-notes); fi
+            gh release create "$TAG" ./* --title "$TAG" --verify-tag "${notes[@]}" "${pre[@]}"
           fi
