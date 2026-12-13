@@ -194,7 +194,8 @@ const stationParams = {
     { key: 'target', label: 'Parameter (0 mean $M$, 1 variance $D$)', min: 0, max: 1, step: 1, default: 0 },
     LAW,
     { key: 'R', label: 'Replicates $R$', min: 200, max: 4000, step: 200, default: 1000 },
-    { key: 'view', label: 'View (0 coverage vs $n$, 1 first 40 intervals)', min: 0, max: 1, step: 1, default: 0 },
+    { key: 'view', label: 'View (0 coverage vs $n$, 1 ladder of 100 intervals)', min: 0, max: 1, step: 1, default: 0 },
+    { key: 'method', label: 'Ladder method (0 normal approximation, 1 exact)', min: 0, max: 1, step: 1, default: 1, when: { view: [1] } },
   ],
   homogeneity: [
     { key: 'n1', label: 'Trials in series 1, $n_1$', min: 50, max: 2000, step: 50, default: 1000 },
@@ -378,8 +379,36 @@ export const ASSUMPTIONS = Object.freeze({
   'approx-variance': 'Needs $s^2$ to be nearly normal with $\\sigma_{s^2} = \\sqrt{2/(n-1)}\\,s^2$, true for normal data at large $n$; it ignores the skew of $s^2$.',
   'chi2-variance': 'Needs independent normal data; exact for every $n \\ge 2$ then, and it loses coverage for a skewed law (kurtosis $\\neq 0$).',
 });
+const VIOLATION = Object.freeze({
+  normality: 'normality (the law is skewed)',
+  size: 'a large sample ($n > 20$)',
+});
+/**
+ * #262: the assumptions of a method that the current settings break: normality for every method when the law is the
+ * skewed one, and the lecture's $n > 20$ for the two normal approximations (formulas 129 and 130).
+ */
+export function violatedAssumptions(methodId, { law, n }) {
+  const out = [];
+  if (law === 1) out.push(VIOLATION.normality);
+  if ((methodId === 'approx-mean' || methodId === 'approx-variance') && n <= 20) out.push(VIOLATION.size);
+  return out;
+}
+const flagViolated = (methodId, q) => {
+  const v = violatedAssumptions(methodId, q);
+  return v.length ? `; assumption violated: ${v.join(' and ')}` : '';
+};
+/** The 95% Wilson score interval of a binomial proportion hits/R. */
+export function wilsonInterval(hits, R, z = 1.959963984540054) {
+  const p = hits / R, z2 = z * z, d = 1 + z2 / R;
+  const centre = (p + z2 / (2 * R)) / d, half = (z * Math.sqrt(p * (1 - p) / R + z2 / (4 * R * R))) / d;
+  return { lower: Math.max(0, centre - half), upper: Math.min(1, centre + half) };
+}
+/** #262: the Monte Carlo standard error of an observed coverage hits/R. */
+export const coverageSE = (hits, R) => Math.sqrt((hits / R) * (1 - hits / R) / R);
+/** #262: the ladder shows the first LADDER intervals of the study. */
+export const LADDER = 100;
 export const COVERAGE_GRID = Object.freeze([3, 5, 8, 12, 20, 30, 50, 80, 100]);
-function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
+function runConfidence({ n, gamma, target: t, law, R, view, method }, seed) {
   const target = t === 1 ? 'variance' : 'mean', sigma = 1, truth = target === 'variance' ? 1 : MU;
   const { lo, hi } = acceptanceBand(R, gamma, BAND_LEVEL);
   const here = coverageAt({ n, R, gamma, law, mu: MU, sigma, target, seed });
@@ -387,7 +416,8 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
   const readouts = [
     ...here.map((c) => ({
       key: `coverage-${c.id}`, label: `Coverage at $n = ${n}$: ${c.label}`, observed: c.coverage, theory: gamma,
-      convention: `nominal $\\gamma = ${gamma}$; ${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
+      convention: `nominal $\\gamma = ${gamma}$; ${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`
+        + `; Monte Carlo error ± ${fmt(coverageSE(c.hits, R), 3)}${flagViolated(c.id, { law, n })}`,
     })),
     ...here.map((c) => ({ key: `assumptions-${c.id}`, label: `Assumptions: ${c.label}`, observed: ASSUMPTIONS[c.id], theory: null })),
     ...here.map((c) => ({ key: `width-${c.id}`, label: `Mean width: ${c.label}`, observed: c.meanWidth, theory: null })),
@@ -407,7 +437,7 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
       : 'The approximate interval (130) treats $s^2$ as normal; $\\chi^2$ (138) is exact for normal data. Neither is robust to a skewed law: switch the law to 1 and watch both fall.',
     'Quantiles are computed, not read from tables. The lecture example $s^2 = 0.0303$ does not match its own 22 values; the lab uses 0.02799.',
   ];
-  let series, axes;
+  let series, axes, linked, domain;
   if (view === 0) {
     const grid = [...new Set([...COVERAGE_GRID, n])].filter((k) => k >= 2).sort((a, b) => a - b);
     const rows = grid.map((k) => (k === n ? here : coverageAt({ n: k, R, gamma, law, mu: MU, sigma, target, seed })));
@@ -419,22 +449,61 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
     ];
     axes = { x: 'sample size $n$', y: 'coverage, hits $/\\,R$' };
   } else {
-    const K = Math.min(40, R), m = METHODS[target][1], xs = [], lower = [], upper = [], est = [], missX = [], missY = [];
-    for (let r = 0; r < K; r++) {
+    // #262: the interval ladder. The first 100 intervals of the study, one horizontal segment per replicate, against a
+    // vertical line at the true value; the misses are drawn in the signal colour and counted. Under it, the running
+    // coverage hits/r of all R replicates against the nominal γ and its binomial band.
+    const m = METHODS[target][method === 0 ? 0 : 1], K = Math.min(LADDER, R);
+    const hit = { x: [], x2: [], y: [] }, miss = { x: [], x2: [], y: [] }, est = { x: [], y: [] };
+    const runX = [], runY = [], every = Math.max(1, Math.floor(R / 400));
+    const reaches = [];
+    let hits = 0;
+    for (let r = 0; r < R; r++) {
       const ci = m.build(sampleOf({ law, mu: MU, sigma, n, seed, stream: 100 + n, r }), gamma);
-      xs.push(r + 1); lower.push(ci.lower); upper.push(ci.upper); est.push(ci.estimate);
-      if (!(ci.lower <= truth && truth <= ci.upper)) { missX.push(r + 1); missY.push(ci.estimate); }
+      const covers = ci.lower <= truth && truth <= ci.upper;
+      if (covers) hits++;
+      if (r < K) {
+        const row = covers ? hit : miss;
+        row.x.push(ci.lower); row.x2.push(ci.upper); row.y.push(r + 1);
+        est.x.push(ci.estimate); est.y.push(r + 1);
+        reaches.push(Math.max(Math.abs(ci.lower - truth), Math.abs(ci.upper - truth)));
+      }
+      if ((r + 1) % every === 0 || r + 1 === R || r < 20) { runX.push(r + 1); runY.push(hits / (r + 1)); }
     }
+    const missed = miss.y.length, truthLabel = target === 'mean' ? 'true $M$' : 'true $D$';
+    // A few intervals at tiny n are enormous (Student t with one degree of freedom): the x range follows the
+    // 90th percentile of the reach, and longer intervals run off the edge.
+    reaches.sort((a, b) => a - b);
+    const span = 1.15 * (reaches[Math.floor(0.9 * (reaches.length - 1))] || reaches.at(-1) || 1);
     series = [
-      { id: 'truth', kind: 'line', tone: 'signal', label: target === 'mean' ? 'true $M$' : 'true $D$', x: [1, K], y: [truth, truth] },
-      { id: 'lower', kind: 'points', tone: 'muted', label: `${m.label}: lower end`, x: xs, y: lower },
-      { id: 'upper', kind: 'points', tone: 'muted', label: 'upper end', x: xs, y: upper },
-      { id: 'estimate', kind: 'points', tone: 'default', label: 'estimate', x: xs, y: est },
-      { id: 'missed', kind: 'points', tone: 'accent', label: `misses (${missX.length} of ${K})`, x: missX, y: missY },
+      { id: 'hits', kind: 'segment', tone: 'muted', label: `${m.label}: covers`, ...hit },
+      { id: 'missed', kind: 'segment', tone: 'accent', label: `misses (${missed} of ${K})`, ...miss },
+      { id: 'estimate', kind: 'points', tone: 'default', label: 'estimate', x: est.x, y: est.y },
+      { id: 'truth', kind: 'rule', tone: 'default', label: truthLabel, x: [truth], y: [0] },
     ];
-    axes = { x: 'replicate', y: target === 'mean' ? 'interval for $M$' : 'interval for $D$' };
+    axes = { x: target === 'mean' ? 'interval for $M$' : 'interval for $D$', y: 'replicate' };
+    domain = { x: [truth - span, truth + span], y: [0, K + 1] };
+    const bandAt = [...new Set(Array.from({ length: 41 }, (_, i) => Math.max(1, Math.round(R ** (i / 40)))))];
+    const bands = bandAt.map((r) => acceptanceBand(r, gamma, BAND_LEVEL));
+    // The y range starts just under the lowest running coverage or band edge once r ≥ 10 (the first few are 0 or 1).
+    const low = Math.min(...runY.filter((_, i) => runX[i] >= 10), ...bandAt.map((r, i) => (r >= 10 ? bands[i].lo / r : 1)));
+    linked = {
+      series: [
+        { id: 'run-band', kind: 'band', tone: 'signal', label: `$\\gamma = ${gamma}$ with its 99.9% binomial band`, x: bandAt, y: bands.map((b, i) => b.lo / bandAt[i]), y2: bands.map((b, i) => b.hi / bandAt[i]) },
+        { id: 'run-nominal', kind: 'line', tone: 'signal', x: [1, R], y: [gamma, gamma] },
+        { id: 'running', kind: 'line', tone: 'default', label: 'running coverage, hits $/\\,r$', x: runX, y: runY },
+      ],
+      axes: { x: 'replicates $r$', y: 'coverage so far' },
+      domain: { x: [1, R], y: [Math.max(0, Math.floor((low - 0.03) * 100) / 100), 1.005] },
+    };
+    const w = wilsonInterval(hits, R), flag = flagViolated(m.id, { law, n });
+    readouts.unshift({
+      key: 'coverage-ladder', label: `Coverage, hits $/\\,R$: ${m.label}`, observed: hits / R, theory: gamma,
+      convention: `${hits}/${R} hits ± ${fmt(coverageSE(hits, R), 3)} (Monte Carlo SE); Wilson 95% interval ${fmt(w.lower, 3)}–${fmt(w.upper, 3)}; ${missed} of the first ${K} missed${flag}`,
+    });
+    notes.unshift(`The ladder shows the first ${K} of the $R = ${R}$ intervals. Each is one replicate: it either covers the true value or misses it, and about $(1 - \\gamma)\\cdot ${K} = ${fmt((1 - gamma) * K, 1)}$ misses are expected. The ${Math.round(gamma * 100)}% belongs to the procedure, not to any one interval.`);
+    if (flag) notes.unshift(`This method's assumption is violated here: ${violatedAssumptions(m.id, { law, n }).join(' and ')}. Its coverage need not reach $\\gamma$.`);
   }
-  return { readouts, series, notes, axes };
+  return { readouts, series, notes, axes, ...(linked ? { linked } : {}), ...(domain ? { domain } : {}) };
 }
 
 // ---------------------------------------------------------------- Homogeneity station

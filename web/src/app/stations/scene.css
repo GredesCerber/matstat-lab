@@ -796,6 +796,14 @@ html:has(.orbital-lab) body {
   color: #a8a8a8;
   font: 14px var(--mono);
 }
+/* #262: the interval ladder: covering intervals are thin and grey, misses thicker in the signal colour. */
+.chart-series--segment line {
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.chart-series--segment.tone-accent line {
+  stroke-width: 2.5;
+}
 .chart-empty {
   color: var(--quiet);
   font: 12px var(--mono);

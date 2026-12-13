@@ -60,7 +60,7 @@ const CLOUD_PATHS = 12;
 /** Axis extents [x0, x1, y0, y1] for a series list, honouring fixed domains; null when there is nothing to plot. */
 function extents(series: Series[], dx?: [number, number], dy?: [number, number]): Frame['ext'] {
   const finite = (v: number) => Number.isFinite(v);
-  const xs = series.flatMap((s) => s.x).filter(finite);
+  const xs = series.flatMap((s) => (s.x2 ? [...s.x, ...s.x2] : s.x)).filter(finite);
   const ys = series.filter((s) => s.kind !== 'rule').flatMap((s) => [...s.y, ...(s.y2 ?? [])]).filter(finite);
   if (!xs.length) return null;
   const min = (a: number[], d: number) => a.reduce((m, v) => (v < m ? v : m), a.length ? a[0] : d);
@@ -81,7 +81,8 @@ const glide = (a: number[], b: number[], t: number) => {
 };
 
 const sameShape = (a: Series, b: Series) =>
-  a.id === b.id && a.kind === b.kind && (a.x?.length ?? 0) === (b.x?.length ?? 0) && (a.y?.length ?? 0) === (b.y?.length ?? 0) && (a.y2?.length ?? -1) === (b.y2?.length ?? -1);
+  a.id === b.id && a.kind === b.kind && (a.x?.length ?? 0) === (b.x?.length ?? 0) && (a.y?.length ?? 0) === (b.y?.length ?? 0) && (a.y2?.length ?? -1) === (b.y2?.length ?? -1)
+  && (a.x2?.length ?? -1) === (b.x2?.length ?? -1);
 
 /** Series whose id and array lengths match the previous frame glide; the rest snap. Null when nothing can glide. */
 function mixFrame(from: Frame, to: Frame, t: number): Frame | null {
@@ -91,7 +92,7 @@ function mixFrame(from: Frame, to: Frame, t: number): Frame | null {
     const prev = from.series[i];
     if (!prev || !sameShape(prev, s)) return s;
     any = true;
-    return { ...s, x: glide(prev.x, s.x, t), y: glide(prev.y, s.y, t), ...(s.y2 && prev.y2 ? { y2: glide(prev.y2, s.y2, t) } : {}) };
+    return { ...s, x: glide(prev.x, s.x, t), y: glide(prev.y, s.y, t), ...(s.y2 && prev.y2 ? { y2: glide(prev.y2, s.y2, t) } : {}), ...(s.x2 && prev.x2 ? { x2: glide(prev.x2, s.x2, t) } : {}) };
   });
   if (!any) return null;
   const f = from.ext, g = to.ext;
@@ -286,6 +287,14 @@ export function Chart({
                 if (!finite(x) || !finite(lo) || !finite(hi)) return null;
                 const top = sy(Math.max(lo, hi)), bottom = sy(Math.min(lo, hi));
                 return <rect key={i} x={sx(x) - w / 2} y={top} width={w} height={Math.max(0.5, bottom - top)} />;
+              })}</g>;
+            }
+            if (s.kind === 'segment') {
+              // #262: one line per i, from (x, y) to (x2, y2), as the intervals of a confidence ladder.
+              return <g key={s.id + si} className={cls}>{s.x.map((x, i) => {
+                const xb = s.x2?.[i] ?? x, ya = s.y[i], yb = s.y2?.[i] ?? ya;
+                if (!finite(x) || !finite(xb) || !finite(ya) || !finite(yb)) return null;
+                return <line key={i} x1={sx(x)} x2={sx(xb)} y1={sy(ya)} y2={sy(yb)} />;
               })}</g>;
             }
             if (s.kind === 'rule') return <g key={s.id + si} className={cls}>{s.x.filter(finite).map((x, i) => <line key={i} x1={sx(x)} x2={sx(x)} y1={T} y2={H - B} />)}</g>;

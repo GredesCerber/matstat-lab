@@ -333,3 +333,96 @@ test('#260 AC3: the table gives each estimator observed and theoretical bias, va
   const s = k.summary(vals, 1);
   close(Number((4 * s.varSE).toPrecision(2)), err(by['var-np1']), 1e-12);
 });
+
+// ---------------------------------------------------------------- #262: the interval ladder and the running coverage
+import { runIntervalStudy } from '../../../functional/inference/interval-study.mjs';
+
+const ladder = (q, seed) => k.run({ ...defaults('confidence'), view: 1, ...q }, { seed, station: 'confidence' });
+
+test('#262 AC1: 100 intervals against a vertical line at the true value; every miss in the signal colour, and counted', () => {
+  for (const [target, method] of [[0, 1], [0, 0], [1, 1]]) {
+    const seed = 262, q = { n: 8, gamma: 0.9, target, law: 0, R: 1000, method };
+    const out = ladder(q, seed);
+    const hits = out.series.find((s) => s.id === 'hits'), missed = out.series.find((s) => s.id === 'missed'), truth = out.series.find((s) => s.id === 'truth');
+    const value = target === 1 ? 1 : 0;
+    assert.equal(truth.kind, 'rule', 'the true value is a vertical line');
+    assert.deepEqual(truth.x, [value]);
+    for (const s of [hits, missed]) { assert.equal(s.kind, 'segment'); assert.equal(s.x2.length, s.x.length); }
+    assert.equal(hits.x.length + missed.x.length, k.LADDER);
+    assert.equal(k.LADDER, 100);
+    assert.equal(missed.tone, 'accent');
+    assert.notEqual(hits.tone, 'accent');
+    assert.equal(missed.label, `misses (${missed.x.length} of 100)`);
+    // The same 100 intervals, recomputed independently: replicate r is row r + 1; misses are exactly those that leave out the truth
+    const m = k.METHODS[target === 1 ? 'variance' : 'mean'][method];
+    const rows = new Map();
+    for (const s of [hits, missed]) s.y.forEach((y, i) => rows.set(y, { lower: s.x[i], upper: s.x2[i], miss: s === missed }));
+    assert.deepEqual([...rows.keys()].sort((a, b) => a - b), Array.from({ length: 100 }, (_, i) => i + 1));
+    for (let r = 0; r < 100; r++) {
+      const ci = m.build(k.sampleOf({ law: 0, mu: 0, sigma: 1, n: 8, seed, stream: 108, r }), 0.9), row = rows.get(r + 1);
+      assert.equal(row.lower, ci.lower);
+      assert.equal(row.upper, ci.upper);
+      assert.equal(row.miss, !(ci.lower <= value && value <= ci.upper), `replicate ${r + 1}`);
+    }
+    assert.match(out.readouts[0].convention, new RegExp(`; ${missed.x.length} of the first 100 missed`));
+    // The picture is horizontal intervals: the x axis is the value, the y axis the replicate
+    assert.equal(out.axes.y, 'replicate');
+    assert.deepEqual(out.domain.y, [0, 101]);
+  }
+});
+
+test('#262 AC2: running coverage against the nominal level and its binomial band; coverage reads hits/R with its error', () => {
+  const seed = 2620, R = 2000, gamma = 0.95, q = { n: 10, gamma, target: 0, law: 0, R, method: 1 };
+  const out = ladder(q, seed);
+  const [band, nominal, running] = ['run-band', 'run-nominal', 'running'].map((id) => out.linked.series.find((s) => s.id === id));
+  assert.deepEqual(nominal.y, [gamma, gamma]);
+  assert.equal(band.kind, 'band');
+  band.x.forEach((r, i) => {
+    const b = k.acceptanceBand(r, gamma, 0.001);
+    assert.equal(band.y[i], b.lo / r);
+    assert.equal(band.y2[i], b.hi / r);
+  });
+  assert.equal(band.x.at(-1), R);
+  // The running coverage ends at hits/R, the same count the coverage study gives for this method
+  const [, exact] = k.coverageAt({ n: 10, R, gamma, law: 0, mu: 0, sigma: 1, target: 'mean', seed });
+  assert.equal(running.x.at(-1), R);
+  assert.equal(running.y.at(-1), exact.hits / R);
+  assert.ok(running.x.every((r, i) => i === 0 || r > running.x[i - 1]));
+  const lad = out.readouts.find((r) => r.key === 'coverage-ladder');
+  assert.equal(lad.observed, exact.hits / R);
+  assert.equal(lad.theory, gamma);
+  const se = Math.sqrt(exact.coverage * (1 - exact.coverage) / R);
+  assert.ok(lad.convention.startsWith(`${exact.hits}/${R} hits ± ${se.toFixed(3)} (Monte Carlo SE)`), lad.convention);
+  const w = k.wilsonInterval(exact.hits, R);
+  assert.match(lad.convention, new RegExp(`Wilson 95% interval ${w.lower.toFixed(3)}–${w.upper.toFixed(3)}`));
+  assert.ok(w.lower < lad.observed && lad.observed < w.upper);
+  // The coverage rows of both methods carry their Monte Carlo error too
+  for (const r of out.readouts.filter((x) => x.key.startsWith('coverage-') && x.key !== 'coverage-ladder')) assert.match(r.convention, /Monte Carlo error ± 0\.\d{3}/);
+});
+
+test('#262 AC2: the Wilson interval agrees with the one the interval-study module reports', () => {
+  const study = runIntervalStudy({ distribution: { family: 'normal', params: { mu: 0, sigma: 1 } }, n: 6, repetitions: 400, seed: 7 });
+  for (const method of study.methods) for (const level of method.levels) {
+    const ref = level.observedCoverageWilsonInterval, w = k.wilsonInterval(ref.successes, ref.trials);
+    close(w.lower, ref.lower, 1e-12, `${method.id} ${level.level} lower`);
+    close(w.upper, ref.upper, 1e-12, `${method.id} ${level.level} upper`);
+  }
+});
+
+test('#262 AC3: a method with a violated assumption says so next to its result', () => {
+  // The skewed law breaks normality for every method
+  const skew = ladder({ n: 30, gamma: 0.95, target: 1, law: 1, R: 1000, method: 1 }, 262);
+  assert.match(skew.readouts.find((r) => r.key === 'coverage-ladder').convention, /assumption violated: normality \(the law is skewed\)$/);
+  for (const r of skew.readouts.filter((x) => x.key.startsWith('coverage-'))) assert.match(r.convention, /assumption violated: normality/);
+  assert.match(skew.notes[0], /assumption is violated here: normality/);
+  // A small sample breaks the n > 20 of the normal approximation, not the exact method's
+  const small = k.run({ ...defaults('confidence'), n: 8, law: 0, view: 0 }, { seed: 262, station: 'confidence' });
+  assert.match(small.readouts.find((r) => r.key === 'coverage-approx-mean').convention, /assumption violated: a large sample/);
+  assert.doesNotMatch(small.readouts.find((r) => r.key === 'coverage-t-mean').convention, /assumption violated/);
+  // Normal data and n > 20: nothing to flag
+  const fine = ladder({ n: 30, gamma: 0.95, target: 0, law: 0, R: 1000, method: 0 }, 262);
+  for (const r of fine.readouts.filter((x) => x.key.startsWith('coverage-'))) assert.doesNotMatch(r.convention, /assumption violated/);
+  assert.deepEqual(k.violatedAssumptions('chi2-variance', { law: 1, n: 50 }), ['normality (the law is skewed)']);
+  assert.deepEqual(k.violatedAssumptions('approx-variance', { law: 1, n: 10 }), ['normality (the law is skewed)', 'a large sample ($n > 20$)']);
+  assert.deepEqual(k.violatedAssumptions('t-mean', { law: 0, n: 3 }), []);
+});

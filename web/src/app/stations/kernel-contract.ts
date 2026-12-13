@@ -19,11 +19,12 @@ export type TextCheck = { message: string; template: string; values: string[] } 
 export type KernelMeta = { id: string; lectures: string[]; title: string; params: KernelParam[] };
 export type Readout = { key: string; label: string; observed?: number | string | null; theory?: number | string | null; unit?: string; convention?: string };
 /** `bar` (#260): one bar per x, from y to y2 (from 0 to y without y2); two bar series on the same x stack into one bar. */
-export type SeriesKind = 'pmf' | 'pdf' | 'cdf' | 'hist' | 'ecdf' | 'line' | 'points' | 'band' | 'rule' | 'bar';
+/** `segment` (#262): one line per i, from (x[i], y[i]) to (x2[i], y2[i]); without y2 it is level at y[i]. */
+export type SeriesKind = 'pmf' | 'pdf' | 'cdf' | 'hist' | 'ecdf' | 'line' | 'points' | 'band' | 'rule' | 'bar' | 'segment';
 /** `tone`: default (observed), signal (theory / reference), muted (context), accent (critical region, highlight), divisor-n1 and divisor-n (the two variance estimators of the Estimation station, #424: each has its own hue, and its legend swatch matches); ghost-a…d are drawn by the station for snapshots (#114), never by a kernel. */
 /** `thin` (lines only): a faint hairline, for bundles of many paths (#116). */
 /** `marker` (points only): a larger filled `dot` or an `open` circle, as for the ends of the steps of a right-continuous CDF. */
-export type Series = { id: string; kind: SeriesKind; x: number[]; y: number[]; y2?: number[]; unit?: string; label?: string; tone?: 'default' | 'signal' | 'muted' | 'accent' | 'divisor-n1' | 'divisor-n' | `ghost-${'a' | 'b' | 'c' | 'd'}`; marker?: 'dot' | 'open'; thin?: boolean };
+export type Series = { id: string; kind: SeriesKind; x: number[]; y: number[]; y2?: number[]; x2?: number[]; unit?: string; label?: string; tone?: 'default' | 'signal' | 'muted' | 'accent' | 'divisor-n1' | 'divisor-n' | `ghost-${'a' | 'b' | 'c' | 'd'}`; marker?: 'dot' | 'open'; thin?: boolean };
 /**
  * A 3D surface over a regular grid (up to ~41x41). `z[j][i]` is the theoretical density at (x[i], y[j]);
  * `zSample[j][i]` is the sample's 2D-histogram density on the same grid (cell centred at the grid node).
