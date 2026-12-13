@@ -47,9 +47,11 @@ import presetRu from '../content/i18n/ru/scenarios/distribution.json';
 import { JournalPanel } from './journal-panel';
 import { KeysHelp, labKeys } from './keys-help';
 import { stepOnScale } from './hotkeys-math.mjs';
-import { runRecord } from './run-replay.mjs';
+import { runExportFile, runRecord } from './run-replay.mjs';
+import { markStationOpened, reloadedAt } from './reload-resume.mjs';
+import { parseRoute } from './route';
 import type { NewRun } from '../../functional/research-data/journal.mjs';
-import { journalChanged, journalErrorText, runJournal } from './run-journal';
+import { download, journalChanged, journalErrorText, runJournal } from './run-journal';
 import { buildSnapshot, createPreviewWriter } from './preview-snapshot.mjs';
 import { savePreview } from './preview-store';
 
@@ -322,7 +324,11 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     }, 80);
     return () => clearTimeout(timer);
   }, [snaps, ghostRuns, kernel, station.id]);
-  const playback = usePlayback();
+  // A reload reopens the station that was on screen stopped on the run its address holds (#231): the same last result,
+  // not a fresh sample growing under autoplay. Read once, on the first render; later stations play as usual.
+  const [reloaded] = useState(() => reloadedAt(station.id, (hash) => parseRoute(hash).station));
+  useEffect(() => markStationOpened(), []);
+  const playback = usePlayback(reloaded);
   const { playing, setPlaying, speed } = playback;
   // Growth: a fresh experiment starts small and grows to the chosen size, frame by frame.
   const [grow, setGrow] = useState(() => (playing && size ? growFrom(size, params[size.key], 0) : GROWTH.length));
@@ -530,6 +536,13 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       setJournalNote({ kind: 'error', error: e });
     }
   };
+  /** The run on screen as a run file (#231), without saving it to the journal first: the same JSON the journal exports. */
+  const exportRun = () => {
+    const run = currentRun();
+    if (!run) return;
+    const file = runExportFile(run);
+    download(file.name, file.json, 'application/json');
+  };
 
   // ---- snapshots (#114)
   const canTake = Boolean(outcome?.ok && result && !('error' in result));
@@ -607,6 +620,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const journalTools = (
     <div className="journal-tools" role="group" aria-label={t('Run journal', 'Журнал прогонов')}>
       <button type="button" onClick={saveRun} disabled={!canSave}>{t('Save to journal', 'Сохранить в журнал')}</button>
+      <button type="button" onClick={exportRun} disabled={!canSave}>{t('Export this run (JSON)', 'Экспорт прогона (JSON)')}</button>
       <button type="button" onClick={() => setJournal({ compare: false, current: null })}>{t('Open the journal', 'Открыть журнал')}</button>
       <button type="button" onClick={() => openCompare.current()} aria-keyshortcuts="B">{t('Compare with the last saved run', 'Сравнить с последним сохранённым')} <kbd aria-hidden>B</kbd></button>
       <button type="button" onClick={() => setKeysOpen(true)} aria-keyshortcuts="Shift+?" aria-label={t('Keyboard keys', 'Клавиши')}>{t('Keys', 'Клавиши')} <kbd aria-hidden>?</kbd></button>

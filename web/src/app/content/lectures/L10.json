@@ -63,7 +63,16 @@
           "lecture": 11,
           "step": 2
         }
-      ]
+      ],
+      "experiment": {
+        "station": "distribution",
+        "seed": 7,
+        "params": {
+          "law": 0,
+          "n": 20
+        },
+        "label": "Draw a sample of $n = 20$ from the population"
+      }
     },
     {
       "title": "The variation series",
