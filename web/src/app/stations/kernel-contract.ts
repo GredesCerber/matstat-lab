@@ -115,6 +115,8 @@ export type Board =
   | { kind: 'segment'; intervals: number[][]; darts: number[][]; hits: boolean[] }
   /** #119: points [x, y, z] in the unit cube, `hits[i]` whether each is in the region. */
   | { kind: 'cube'; darts: number[][]; hits: boolean[] }
+  /** #553: the first darts of a Darts preset, `sine` ([x, y] as on its chart) or `disc` (unit square); `m` hits of all `n` throws. */
+  | { kind: 'preset'; preset: 'sine' | 'disc'; darts: number[][]; hits: boolean[]; m: number; n: number }
   /** #124: Bertrand's three circles; `chords[i]` = [x1, y1, x2, y2] on the unit circle, `long[i]` longer than √3. */
   | { kind: 'chords'; circles: { id: string; label: string; exact: number; share: number; chords: number[][]; long: boolean[] }[] };
 /**

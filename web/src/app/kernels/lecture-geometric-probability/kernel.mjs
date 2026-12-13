@@ -67,6 +67,8 @@ function runFrequency({ p, N }, seed) {
 
 // ---------------------------------------------------------------- Darts station (L1, L4: geometric method)
 const SHOW = 1500; // points drawn on the picture; the counts use all N
+/** #553: darts drawn on the hit/miss board of the two presets (the first ones of the same loop); `m`, `n` count all N. */
+export const PRESET_DARTS = 400;
 /** L1 example 1: x ~ U(0, π); y = √(0.5 − sin²x) exists when sin²x ≤ 1/2, i.e. x ∈ [0, π/4] ∪ [3π/4, π]: P = 1/2. */
 export const sinHit = (x) => Math.sin(x) ** 2 <= 0.5;
 /** A region in [0, 1]²: the quarter disc x² + y² ≤ 1, measure π/4. */
@@ -140,7 +142,7 @@ function runDarts({ view, N, l, d, dim = 2, region, region1, region3 }, seed) {
       ],
     };
   }
-  const hitX = [], hitY = [], missX = [], missY = [];
+  const hitX = [], hitY = [], missX = [], missY = [], boardDarts = [], boardHits = [];
   let hits = 0;
   const exact = view === 0 ? 0.5 : Math.PI / 4;
   for (let i = 0; i < N; i++) {
@@ -150,6 +152,7 @@ function runDarts({ view, N, l, d, dim = 2, region, region1, region3 }, seed) {
     else { px = u; py = v; hit = discHit(u, v); }
     if (hit) hits++;
     if (i < SHOW) (hit ? (hitX.push(px), hitY.push(py)) : (missX.push(px), missY.push(py)));
+    if (i < PRESET_DARTS) { boardDarts.push([r6(px), r6(py)]); boardHits.push(hit); }
   }
   const half = band3(exact, N);
   const freq = hits / N;
@@ -169,6 +172,9 @@ function runDarts({ view, N, l, d, dim = 2, region, region1, region3 }, seed) {
   return {
     readouts,
     meet,
+    // #553: the hit/miss board of the preset: the first darts of this very loop, already classified, and the counts
+    // m of n that the share and the estimate of π are made of.
+    board: { kind: 'preset', preset: view === 0 ? 'sine' : 'disc', darts: boardDarts, hits: boardHits, m: hits, n: N },
     series: view === 0 ? [
       { id: 'curve', kind: 'line', tone: 'signal', label: '$y = 0.5 - \\sin^2 x$ ($\\sqrt{y}$ exists where $y \\ge 0$)', x: fine, y: fine.map((x) => 0.5 - Math.sin(x) ** 2) },
       { id: 'zero', kind: 'line', tone: 'muted', x: [0, Math.PI], y: [0, 0] },

@@ -5,6 +5,7 @@ import { project } from './surface-math.mjs';
 import { useStationReducedMotion } from '../motion-preference';
 import type { Board as Data } from './kernel-contract';
 import { BoardOutcome } from './outcome-icon';
+import { PresetBoard } from './board-preset';
 
 /**
  * #90: the throws themselves. Buffon's needles fall onto ruled lines `d` apart and light up when they cross one;
@@ -20,6 +21,7 @@ export function Board({ board, drawKey, playing, onFocusLine }: { board: Data; d
   if (board.kind === 'chords') return <Chords board={board} drawKey={drawKey} reduced={reduced} onFocusLine={onFocusLine} />;
   if (board.kind === 'segment') return <Segment board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
   if (board.kind === 'cube') return <Cube board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
+  if (board.kind === 'preset') return <PresetBoard board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
   return board.kind === 'needles' ? <Needles board={board} drawKey={drawKey} reduced={reduced} /> : <Darts board={board} drawKey={drawKey} reduced={reduced} playing={playing} />;
 }
 
