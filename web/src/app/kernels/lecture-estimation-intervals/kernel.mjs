@@ -58,8 +58,24 @@ export function oracles(n, sigma2, kappa = 0) {
     mean: { bias: 0, variance: sigma2 / n, mse: sigma2 / n },
     'var-n-1': { bias: 0, variance: varS2, mse: varS2 },
     'var-n': { bias: -sigma2 / n, variance: c * c * varS2, mse: c * c * varS2 + (sigma2 / n) ** 2 },
+    'var-n+1': divisorMoments(n, n + 1, sigma2, kappa),
   };
 }
+/**
+ * #260: bias, variance and MSE of Σ(xᵢ − x̄)²/d = ((n − 1)/d)·s² for any divisor d:
+ * bias = σ²((n − 1)/d − 1), variance = ((n − 1)/d)²·D s², MSE = bias² + variance.
+ */
+export function divisorMoments(n, d, sigma2, kappa = 0) {
+  const c = (n - 1) / d, varS2 = sigma2 ** 2 * (2 / (n - 1) + kappa / n);
+  const bias = sigma2 * (c - 1), variance = c * c * varS2;
+  return { bias, variance, mse: variance + bias * bias };
+}
+/** The three divisors of the Estimation station (#260): n − 1 (formula 126), n (formula 124) and n + 1. */
+export const DIVISORS = Object.freeze([
+  { id: 'n1', key: 'var-n-1', tex: 'n - 1', of: (n) => n - 1 },
+  { id: 'n', key: 'var-n', tex: 'n', of: (n) => n },
+  { id: 'np1', key: 'var-n+1', tex: 'n + 1', of: (n) => n + 1 },
+]);
 
 // ---------------------------------------------------------------- intervals (L11 formulas 128–138)
 const zOf = (gamma) => normalQuantile((1 + gamma) / 2);
@@ -178,7 +194,8 @@ const stationParams = {
     { key: 'target', label: 'Parameter (0 mean $M$, 1 variance $D$)', min: 0, max: 1, step: 1, default: 0 },
     LAW,
     { key: 'R', label: 'Replicates $R$', min: 200, max: 4000, step: 200, default: 1000 },
-    { key: 'view', label: 'View (0 coverage vs $n$, 1 first 40 intervals)', min: 0, max: 1, step: 1, default: 0 },
+    { key: 'view', label: 'View (0 coverage vs $n$, 1 ladder of 100 intervals)', min: 0, max: 1, step: 1, default: 0 },
+    { key: 'method', label: 'Ladder method (0 normal approximation, 1 exact)', min: 0, max: 1, step: 1, default: 1, when: { view: [1] } },
   ],
   homogeneity: [
     { key: 'n1', label: 'Trials in series 1, $n_1$', min: 50, max: 2000, step: 50, default: 1000 },
@@ -208,37 +225,57 @@ const MU = 0; // the true mean; it only shifts the picture
 
 // ---------------------------------------------------------------- Estimation station
 function estimatorsAt(n, R, law, sigma, seed) {
-  const vn = new Float64Array(R), vn1 = new Float64Array(R), means = new Float64Array(R), meds = new Float64Array(R);
+  const vn = new Float64Array(R), vn1 = new Float64Array(R), vnp1 = new Float64Array(R), means = new Float64Array(R), meds = new Float64Array(R);
   for (let r = 0; r < R; r++) {
     const x = sampleOf({ law, mu: MU, sigma, n, seed, stream: 1000 + n, r });
     const ss = sumSquares(x);
-    vn[r] = ss / n; vn1[r] = ss / (n - 1); means[r] = mean(x); meds[r] = median(x);
+    vn[r] = ss / n; vn1[r] = ss / (n - 1); vnp1[r] = ss / (n + 1); means[r] = mean(x); meds[r] = median(x);
   }
-  return { vn, vn1, means, meds };
+  return { vn, vn1, vnp1, means, meds };
 }
-function summary(values, truth) {
+/**
+ * Monte Carlo summary of R estimates of `truth`: bias, variance (divisor R − 1), MSE, and their Monte Carlo standard
+ * errors (#260: the variance's from the fourth central moment, as in src/functional/inference/variance-estimators.mjs).
+ * `spread` is the variance with divisor R, so that bias² + spread = MSE exactly (the stacked bars).
+ */
+export function summary(values, truth) {
   const R = values.length;
   let m = 0;
   for (const v of values) m += v;
   m /= R;
-  let v2 = 0, mse = 0, mse2 = 0;
-  for (const v of values) { v2 += (v - m) ** 2; const e = (v - truth) ** 2; mse += e; mse2 += e * e; }
-  const variance = v2 / (R - 1);
+  let v2 = 0, v4 = 0, mse = 0, mse2 = 0;
+  for (const v of values) { const d2 = (v - m) ** 2; v2 += d2; v4 += d2 * d2; const e = (v - truth) ** 2; mse += e; mse2 += e * e; }
+  const variance = v2 / (R - 1), m4 = v4 / R;
   mse /= R;
-  return { mean: m, bias: m - truth, variance, mse, biasSE: Math.sqrt(variance / R), mseSE: Math.sqrt(Math.max(0, mse2 / R - mse * mse) / R) };
+  return {
+    mean: m, bias: m - truth, variance, spread: v2 / R, mse,
+    biasSE: Math.sqrt(variance / R),
+    varSE: Math.sqrt(Math.max(0, (m4 - ((R - 3) / (R - 1)) * variance * variance) / R)),
+    mseSE: Math.sqrt(Math.max(0, mse2 / R - mse * mse) / R),
+  };
 }
+const sig = (v, d = 2) => String(Number(Number(v).toPrecision(d)));
+const tex4 = (v) => String(Number(Number(v).toPrecision(4)));
+/** #260: log₁₀ for the consistency chart, whose axes are logarithmic. */
+const lg = (v) => Number(Math.log10(v).toPrecision(10));
+export const CONSISTENCY_GRID = Object.freeze([2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 200]);
 function runEstimation({ n, sigma, law, R, view }, seed) {
   const s2 = sigma ** 2, kappa = LAWS[law].kurtosis, th = oracles(n, s2, kappa);
   const e = estimatorsAt(n, R, law, sigma, seed);
-  const sn = summary(e.vn, s2), sn1 = summary(e.vn1, s2), sm = summary(e.means, MU), smed = summary(e.meds, MU);
+  const sn = summary(e.vn, s2), sn1 = summary(e.vn1, s2), snp1 = summary(e.vnp1, s2), sm = summary(e.means, MU), smed = summary(e.meds, MU);
   const band = (s) => `observed ± ${fmt(4 * s.biasSE)} (4 Monte Carlo SE, $R = ${R}$)`;
+  const se = (v) => `± ${sig(4 * v)} (4 SE)`;
+  // #260: the table gives every divisor its observed and theoretical bias, variance and MSE, each with its Monte Carlo error.
   const readouts = [
     { key: 'bias-n', label: 'Bias of $s^2$ with divisor $n$ (124)', observed: sn.bias, theory: th['var-n'].bias, convention: band(sn) },
     { key: 'bias-n1', label: 'Bias of $s^2$ with divisor $n - 1$ (126)', observed: sn1.bias, theory: 0, convention: band(sn1) },
-    { key: 'var-n', label: 'Variance of $s^2$, divisor $n$', observed: sn.variance, theory: th['var-n'].variance },
-    { key: 'var-n1', label: 'Variance of $s^2$, divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance },
-    { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: `± ${fmt(4 * sn.mseSE)} (4 SE)` },
-    { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: `± ${fmt(4 * sn1.mseSE)} (4 SE)` },
+    { key: 'bias-np1', label: 'Bias of $s^2$ with divisor $n + 1$', observed: snp1.bias, theory: th['var-n+1'].bias, convention: band(snp1) },
+    { key: 'var-n', label: 'Variance of $s^2$, divisor $n$', observed: sn.variance, theory: th['var-n'].variance, convention: se(sn.varSE) },
+    { key: 'var-n1', label: 'Variance of $s^2$, divisor $n - 1$', observed: sn1.variance, theory: th['var-n-1'].variance, convention: se(sn1.varSE) },
+    { key: 'var-np1', label: 'Variance of $s^2$, divisor $n + 1$', observed: snp1.variance, theory: th['var-n+1'].variance, convention: se(snp1.varSE) },
+    { key: 'mse-n', label: 'MSE of $s^2$, divisor $n$', observed: sn.mse, theory: th['var-n'].mse, convention: se(sn.mseSE) },
+    { key: 'mse-n1', label: 'MSE of $s^2$, divisor $n - 1$', observed: sn1.mse, theory: th['var-n-1'].mse, convention: se(sn1.mseSE) },
+    { key: 'mse-np1', label: 'MSE of $s^2$, divisor $n + 1$', observed: snp1.mse, theory: th['var-n+1'].mse, convention: se(snp1.mseSE) },
     { key: 'var-mean', label: '$D\\bar{x}$, variance of the mean (123)', observed: sm.variance, theory: s2 / n },
     { key: 'var-median', label: 'Variance of the median', observed: smed.variance, theory: law === 0 ? Math.PI * s2 / (2 * n) : null,
       convention: law === 0 ? 'theory is the large-$n$ value $\\dfrac{\\pi\\sigma^2}{2n}$' : 'no simple closed form for this law' },
@@ -248,8 +285,33 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
   const notes = [
     `Formula 124 divides by $n$ and is biased: $M s^2 = \\dfrac{n-1}{n}\\sigma^2$, so the bias is $-\\sigma^2/n = ${fmt(-s2 / n)}$ at $n = ${n}$. Formula 126 divides by $n - 1$ and is unbiased.`,
     'Unbiased does not mean more accurate: for normal data the divisor-$n$ estimator has the smaller MSE, $\\dfrac{(2n-1)\\sigma^4}{n^2}$ against $\\dfrac{2\\sigma^4}{n-1}$.',
+    'The divisor $n + 1$ is biased still more, yet for normal data its MSE $\\dfrac{2\\sigma^4}{n+1}$ is the smallest of the three. The stacked bars split each MSE into bias$^2$ and variance: $\\mathrm{MSE} = b^2 + D$.',
     'Consistency: both MSEs fall to 0 as $n$ grows (view 2). Efficiency: for normal data the mean beats the median, whose variance is about $\\pi/2$ times larger.',
     law === 1 ? 'The skewed law has excess kurtosis $\\kappa = 6$, so $D s^2 = \\sigma^4\\left(\\dfrac{2}{n-1} + \\dfrac{\\kappa}{n}\\right)$ is far larger than for normal data.' : '$D s^2 = \\dfrac{2\\sigma^4}{n-1}$ for normal data, since $\\dfrac{(n-1)s^2}{\\sigma^2} \\sim \\chi^2(n-1)$.',
+  ];
+  // #260: the MSE breakdown, one stacked bar per divisor: the observed bias² at the bottom and the observed variance of
+  // the R estimates on top (divisor R, so the bar ends exactly at the observed MSE); the open circle is the theory MSE.
+  const obs = [sn1, sn, snp1], xs3 = [1, 2, 3];
+  const linked = {
+    series: [
+      { id: 'mse-bias2', kind: 'bar', tone: 'accent', label: 'bias$^2$, observed', x: xs3, y: [0, 0, 0], y2: obs.map((s) => s.bias ** 2) },
+      { id: 'mse-variance', kind: 'bar', tone: 'default', label: 'variance, observed', x: xs3, y: obs.map((s) => s.bias ** 2), y2: obs.map((s) => s.bias ** 2 + s.spread) },
+      { id: 'mse-theory', kind: 'points', tone: 'signal', marker: 'open', label: 'MSE, theory', x: xs3, y: DIVISORS.map((d) => th[d.key].mse) },
+    ],
+    axes: {
+      x: 'divisor $d$ of $\\sum (x_i - \\bar{x})^2$', y: '$\\mathrm{MSE} = b^2 + D$',
+      xTicks: DIVISORS.map((d, i) => ({ at: i + 1, label: `$${d.tex}$` })),
+      caption: `Each bar is the observed MSE over $R = ${R}$ samples: bias$^2$ below, variance above.`,
+    },
+    domain: { x: [0.4, 3.6] },
+  };
+  // #260: each divisor's breakdown written out, with the theory values at this n.
+  const formula = [
+    '\\mathrm{MSE}(\\hat\\sigma_d^2) = M(\\hat\\sigma_d^2 - \\sigma^2)^2 = b^2 + D\\hat\\sigma_d^2, \\qquad \\hat\\sigma_d^2 = \\dfrac{1}{d}\\sum_{i=1}^{n} (x_i - \\bar{x})^2 = \\dfrac{n - 1}{d}\\, s^2',
+    ...DIVISORS.map((d) => {
+      const t = th[d.key];
+      return `d = ${d.tex}:\\quad b = \\left(\\dfrac{n - 1}{${d.tex}} - 1\\right)\\sigma^2 = ${tex4(t.bias)}, \\quad D = \\left(\\dfrac{n - 1}{${d.tex}}\\right)^2 D s^2 = ${tex4(t.variance)}, \\quad \\mathrm{MSE} = ${tex4(t.bias ** 2)} + ${tex4(t.variance)} = ${tex4(t.mse)}`;
+    }),
   ];
   let series, axes;
   if (view === 0) {
@@ -268,33 +330,45 @@ function runEstimation({ n, sigma, law, R, view }, seed) {
     ];
     axes = { x: 'estimate of $\\sigma^2$', y: 'density' };
   } else {
-    const grid = [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50];
+    const grid = view === 1 ? [2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50] : [...CONSISTENCY_GRID];
     const Rg = Math.min(R, 2000);
-    const obs = grid.map((k) => {
+    const pts = grid.map((k) => {
       const g = estimatorsAt(k, Rg, law, sigma, seed);
-      return { n: k, a: summary(g.vn, s2), b: summary(g.vn1, s2) };
+      return { n: k, a: summary(g.vn, s2), b: summary(g.vn1, s2), c: summary(g.vnp1, s2) };
     });
-    const fine = Array.from({ length: 49 }, (_, i) => i + 2);
     if (view === 1) {
+      const fine = Array.from({ length: 49 }, (_, i) => i + 2);
       series = [
         { id: 'theory-n', kind: 'line', tone: 'signal', label: 'theory $-\\sigma^2/n$', x: fine, y: fine.map((k) => -s2 / k) },
+        { id: 'theory-np1', kind: 'line', tone: 'divisor-n', label: 'theory $-2\\sigma^2/(n+1)$', x: fine, y: fine.map((k) => -2 * s2 / (k + 1)) },
         { id: 'zero', kind: 'line', tone: 'muted', label: 'unbiased (0)', x: [2, 50], y: [0, 0] },
-        { id: 'obs-n', kind: 'points', tone: 'accent', label: 'observed bias, divisor $n$', x: grid, y: obs.map((o) => o.a.bias) },
-        { id: 'obs-n1', kind: 'points', tone: 'default', label: 'observed bias, divisor $n - 1$', x: grid, y: obs.map((o) => o.b.bias) },
+        { id: 'obs-n', kind: 'points', tone: 'accent', label: 'observed bias, divisor $n$', x: grid, y: pts.map((o) => o.a.bias) },
+        { id: 'obs-n1', kind: 'points', tone: 'default', label: 'observed bias, divisor $n - 1$', x: grid, y: pts.map((o) => o.b.bias) },
+        { id: 'obs-np1', kind: 'points', tone: 'muted', label: 'observed bias, divisor $n + 1$', x: grid, y: pts.map((o) => o.c.bias) },
       ];
       axes = { x: 'sample size $n$', y: 'bias of $s^2$' };
     } else {
+      // #260: consistency on log-log axes: lg MSE against lg n, so a power law n⁻¹ is a straight line of slope −1.
+      const lo = grid[0], top = grid.at(-1);
+      const fine = Array.from({ length: 61 }, (_, i) => lo * (top / lo) ** (i / 60));
+      const theory = (key) => fine.map((k) => lg(divisorMoments(k, key === 'var-n-1' ? k - 1 : key === 'var-n' ? k : k + 1, s2, kappa).mse));
       series = [
-        { id: 'theory-mse-n', kind: 'line', tone: 'signal', label: 'theory MSE, divisor $n$', x: fine, y: fine.map((k) => oracles(k, s2, kappa)['var-n'].mse) },
-        { id: 'theory-mse-n1', kind: 'line', tone: 'muted', label: 'theory MSE, divisor $n - 1$', x: fine, y: fine.map((k) => oracles(k, s2, kappa)['var-n-1'].mse) },
-        { id: 'obs-mse-n', kind: 'points', tone: 'accent', label: 'observed, divisor $n$', x: grid, y: obs.map((o) => o.a.mse) },
-        { id: 'obs-mse-n1', kind: 'points', tone: 'default', label: 'observed, divisor $n - 1$', x: grid, y: obs.map((o) => o.b.mse) },
+        { id: 'theory-mse-n', kind: 'line', tone: 'signal', label: 'theory MSE, divisor $n$', x: fine.map(lg), y: theory('var-n') },
+        { id: 'theory-mse-n1', kind: 'line', tone: 'muted', label: 'theory MSE, divisor $n - 1$', x: fine.map(lg), y: theory('var-n-1') },
+        { id: 'theory-mse-np1', kind: 'line', tone: 'divisor-n', label: 'theory MSE, divisor $n + 1$', x: fine.map(lg), y: theory('var-n+1') },
+        { id: 'obs-mse-n', kind: 'points', tone: 'accent', label: 'simulated, divisor $n$', x: grid.map(lg), y: pts.map((o) => lg(o.a.mse)) },
+        { id: 'obs-mse-n1', kind: 'points', tone: 'default', label: 'simulated, divisor $n - 1$', x: grid.map(lg), y: pts.map((o) => lg(o.b.mse)) },
+        { id: 'obs-mse-np1', kind: 'points', tone: 'muted', label: 'simulated, divisor $n + 1$', x: grid.map(lg), y: pts.map((o) => lg(o.c.mse)) },
       ];
-      axes = { x: 'sample size $n$', y: 'mean squared error of $s^2$' };
+      axes = {
+        x: 'sample size $n$ (log scale)', y: 'MSE of the variance estimate (log scale)', log: { x: true, y: true },
+        caption: 'The simulation illustrates consistency, $\\mathrm{MSE} \\to 0$ as $n \\to \\infty$; it does not prove it.',
+      };
+      notes.unshift(`Both axes are logarithmic. The simulated points follow the theory lines down to $n = ${top}$, which illustrates consistency; it does not prove it: a proof needs the formula, $\\mathrm{MSE} = b^2 + D \\to 0$ for every law with a finite fourth moment.`);
     }
     notes.push(`Each point uses $R = ${Rg}$ replicates of its own stream, so a point does not change when $n$ moves.`);
   }
-  return { readouts, series, notes, axes };
+  return { readouts, series, notes, axes, linked, formula };
 }
 
 // ---------------------------------------------------------------- Confidence station
@@ -305,8 +379,36 @@ export const ASSUMPTIONS = Object.freeze({
   'approx-variance': 'Needs $s^2$ to be nearly normal with $\\sigma_{s^2} = \\sqrt{2/(n-1)}\\,s^2$, true for normal data at large $n$; it ignores the skew of $s^2$.',
   'chi2-variance': 'Needs independent normal data; exact for every $n \\ge 2$ then, and it loses coverage for a skewed law (kurtosis $\\neq 0$).',
 });
+const VIOLATION = Object.freeze({
+  normality: 'normality (the law is skewed)',
+  size: 'a large sample ($n > 20$)',
+});
+/**
+ * #262: the assumptions of a method that the current settings break: normality for every method when the law is the
+ * skewed one, and the lecture's $n > 20$ for the two normal approximations (formulas 129 and 130).
+ */
+export function violatedAssumptions(methodId, { law, n }) {
+  const out = [];
+  if (law === 1) out.push(VIOLATION.normality);
+  if ((methodId === 'approx-mean' || methodId === 'approx-variance') && n <= 20) out.push(VIOLATION.size);
+  return out;
+}
+const flagViolated = (methodId, q) => {
+  const v = violatedAssumptions(methodId, q);
+  return v.length ? `; assumption violated: ${v.join(' and ')}` : '';
+};
+/** The 95% Wilson score interval of a binomial proportion hits/R. */
+export function wilsonInterval(hits, R, z = 1.959963984540054) {
+  const p = hits / R, z2 = z * z, d = 1 + z2 / R;
+  const centre = (p + z2 / (2 * R)) / d, half = (z * Math.sqrt(p * (1 - p) / R + z2 / (4 * R * R))) / d;
+  return { lower: Math.max(0, centre - half), upper: Math.min(1, centre + half) };
+}
+/** #262: the Monte Carlo standard error of an observed coverage hits/R. */
+export const coverageSE = (hits, R) => Math.sqrt((hits / R) * (1 - hits / R) / R);
+/** #262: the ladder shows the first LADDER intervals of the study. */
+export const LADDER = 100;
 export const COVERAGE_GRID = Object.freeze([3, 5, 8, 12, 20, 30, 50, 80, 100]);
-function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
+function runConfidence({ n, gamma, target: t, law, R, view, method }, seed) {
   const target = t === 1 ? 'variance' : 'mean', sigma = 1, truth = target === 'variance' ? 1 : MU;
   const { lo, hi } = acceptanceBand(R, gamma, BAND_LEVEL);
   const here = coverageAt({ n, R, gamma, law, mu: MU, sigma, target, seed });
@@ -314,7 +416,8 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
   const readouts = [
     ...here.map((c) => ({
       key: `coverage-${c.id}`, label: `Coverage at $n = ${n}$: ${c.label}`, observed: c.coverage, theory: gamma,
-      convention: `nominal $\\gamma = ${gamma}$; ${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`,
+      convention: `nominal $\\gamma = ${gamma}$; ${c.hits}/${R} hits; 99.9% Monte Carlo band ${fmt(lo / R, 3)}–${fmt(hi / R, 3)}${c.hits < lo ? ' — below the band' : c.hits > hi ? ' — above the band' : ''}`
+        + `; Monte Carlo error ± ${fmt(coverageSE(c.hits, R), 3)}${flagViolated(c.id, { law, n })}`,
     })),
     ...here.map((c) => ({ key: `assumptions-${c.id}`, label: `Assumptions: ${c.label}`, observed: ASSUMPTIONS[c.id], theory: null })),
     ...here.map((c) => ({ key: `width-${c.id}`, label: `Mean width: ${c.label}`, observed: c.meanWidth, theory: null })),
@@ -334,7 +437,7 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
       : 'The approximate interval (130) treats $s^2$ as normal; $\\chi^2$ (138) is exact for normal data. Neither is robust to a skewed law: switch the law to 1 and watch both fall.',
     'Quantiles are computed, not read from tables. The lecture example $s^2 = 0.0303$ does not match its own 22 values; the lab uses 0.02799.',
   ];
-  let series, axes;
+  let series, axes, linked, domain;
   if (view === 0) {
     const grid = [...new Set([...COVERAGE_GRID, n])].filter((k) => k >= 2).sort((a, b) => a - b);
     const rows = grid.map((k) => (k === n ? here : coverageAt({ n: k, R, gamma, law, mu: MU, sigma, target, seed })));
@@ -346,22 +449,61 @@ function runConfidence({ n, gamma, target: t, law, R, view }, seed) {
     ];
     axes = { x: 'sample size $n$', y: 'coverage, hits $/\\,R$' };
   } else {
-    const K = Math.min(40, R), m = METHODS[target][1], xs = [], lower = [], upper = [], est = [], missX = [], missY = [];
-    for (let r = 0; r < K; r++) {
+    // #262: the interval ladder. The first 100 intervals of the study, one horizontal segment per replicate, against a
+    // vertical line at the true value; the misses are drawn in the signal colour and counted. Under it, the running
+    // coverage hits/r of all R replicates against the nominal γ and its binomial band.
+    const m = METHODS[target][method === 0 ? 0 : 1], K = Math.min(LADDER, R);
+    const hit = { x: [], x2: [], y: [] }, miss = { x: [], x2: [], y: [] }, est = { x: [], y: [] };
+    const runX = [], runY = [], every = Math.max(1, Math.floor(R / 400));
+    const reaches = [];
+    let hits = 0;
+    for (let r = 0; r < R; r++) {
       const ci = m.build(sampleOf({ law, mu: MU, sigma, n, seed, stream: 100 + n, r }), gamma);
-      xs.push(r + 1); lower.push(ci.lower); upper.push(ci.upper); est.push(ci.estimate);
-      if (!(ci.lower <= truth && truth <= ci.upper)) { missX.push(r + 1); missY.push(ci.estimate); }
+      const covers = ci.lower <= truth && truth <= ci.upper;
+      if (covers) hits++;
+      if (r < K) {
+        const row = covers ? hit : miss;
+        row.x.push(ci.lower); row.x2.push(ci.upper); row.y.push(r + 1);
+        est.x.push(ci.estimate); est.y.push(r + 1);
+        reaches.push(Math.max(Math.abs(ci.lower - truth), Math.abs(ci.upper - truth)));
+      }
+      if ((r + 1) % every === 0 || r + 1 === R || r < 20) { runX.push(r + 1); runY.push(hits / (r + 1)); }
     }
+    const missed = miss.y.length, truthLabel = target === 'mean' ? 'true $M$' : 'true $D$';
+    // A few intervals at tiny n are enormous (Student t with one degree of freedom): the x range follows the
+    // 90th percentile of the reach, and longer intervals run off the edge.
+    reaches.sort((a, b) => a - b);
+    const span = 1.15 * (reaches[Math.floor(0.9 * (reaches.length - 1))] || reaches.at(-1) || 1);
     series = [
-      { id: 'truth', kind: 'line', tone: 'signal', label: target === 'mean' ? 'true $M$' : 'true $D$', x: [1, K], y: [truth, truth] },
-      { id: 'lower', kind: 'points', tone: 'muted', label: `${m.label}: lower end`, x: xs, y: lower },
-      { id: 'upper', kind: 'points', tone: 'muted', label: 'upper end', x: xs, y: upper },
-      { id: 'estimate', kind: 'points', tone: 'default', label: 'estimate', x: xs, y: est },
-      { id: 'missed', kind: 'points', tone: 'accent', label: `misses (${missX.length} of ${K})`, x: missX, y: missY },
+      { id: 'hits', kind: 'segment', tone: 'muted', label: `${m.label}: covers`, ...hit },
+      { id: 'missed', kind: 'segment', tone: 'accent', label: `misses (${missed} of ${K})`, ...miss },
+      { id: 'estimate', kind: 'points', tone: 'default', label: 'estimate', x: est.x, y: est.y },
+      { id: 'truth', kind: 'rule', tone: 'default', label: truthLabel, x: [truth], y: [0] },
     ];
-    axes = { x: 'replicate', y: target === 'mean' ? 'interval for $M$' : 'interval for $D$' };
+    axes = { x: target === 'mean' ? 'interval for $M$' : 'interval for $D$', y: 'replicate' };
+    domain = { x: [truth - span, truth + span], y: [0, K + 1] };
+    const bandAt = [...new Set(Array.from({ length: 41 }, (_, i) => Math.max(1, Math.round(R ** (i / 40)))))];
+    const bands = bandAt.map((r) => acceptanceBand(r, gamma, BAND_LEVEL));
+    // The y range starts just under the lowest running coverage or band edge once r ≥ 10 (the first few are 0 or 1).
+    const low = Math.min(...runY.filter((_, i) => runX[i] >= 10), ...bandAt.map((r, i) => (r >= 10 ? bands[i].lo / r : 1)));
+    linked = {
+      series: [
+        { id: 'run-band', kind: 'band', tone: 'signal', label: `$\\gamma = ${gamma}$ with its 99.9% binomial band`, x: bandAt, y: bands.map((b, i) => b.lo / bandAt[i]), y2: bands.map((b, i) => b.hi / bandAt[i]) },
+        { id: 'run-nominal', kind: 'line', tone: 'signal', x: [1, R], y: [gamma, gamma] },
+        { id: 'running', kind: 'line', tone: 'default', label: 'running coverage, hits $/\\,r$', x: runX, y: runY },
+      ],
+      axes: { x: 'replicates $r$', y: 'coverage so far' },
+      domain: { x: [1, R], y: [Math.max(0, Math.floor((low - 0.03) * 100) / 100), 1.005] },
+    };
+    const w = wilsonInterval(hits, R), flag = flagViolated(m.id, { law, n });
+    readouts.unshift({
+      key: 'coverage-ladder', label: `Coverage, hits $/\\,R$: ${m.label}`, observed: hits / R, theory: gamma,
+      convention: `${hits}/${R} hits ± ${fmt(coverageSE(hits, R), 3)} (Monte Carlo SE); Wilson 95% interval ${fmt(w.lower, 3)}–${fmt(w.upper, 3)}; ${missed} of the first ${K} missed${flag}`,
+    });
+    notes.unshift(`The ladder shows the first ${K} of the $R = ${R}$ intervals. Each is one replicate: it either covers the true value or misses it, and about $(1 - \\gamma)\\cdot ${K} = ${fmt((1 - gamma) * K, 1)}$ misses are expected. The ${Math.round(gamma * 100)}% belongs to the procedure, not to any one interval.`);
+    if (flag) notes.unshift(`This method's assumption is violated here: ${violatedAssumptions(m.id, { law, n }).join(' and ')}. Its coverage need not reach $\\gamma$.`);
   }
-  return { readouts, series, notes, axes };
+  return { readouts, series, notes, axes, ...(linked ? { linked } : {}), ...(domain ? { domain } : {}) };
 }
 
 // ---------------------------------------------------------------- Homogeneity station

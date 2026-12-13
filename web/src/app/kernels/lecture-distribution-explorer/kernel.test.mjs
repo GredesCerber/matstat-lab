@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { run, lawFor, kolmogorovDistance, kolmogorovArgmax, binCount, checkText, stations, TYPED } from './kernel.mjs';
+import { run, lawFor, kolmogorovDistance, kolmogorovArgmax, binCount, checkText, stations, TYPED, BERNOULLI } from './kernel.mjs';
+import { choicesOf } from '../../stations/autoplay-math.mjs';
 
 const mean = (xs) => xs.reduce((s, v) => s + v, 0) / xs.length;
 const readout = (r, key) => r.readouts.find((x) => x.key === key);
@@ -111,4 +112,95 @@ test('the formula shows x̄ next to MX and s² next to DX; a bad n is refused', 
   assert.throws(() => run({ n: 1 }), /n must be/);
   assert.throws(() => run({ law: 1, lo: 1, hi: 1 }), /right end/);
   assert.ok(mean([1, 2, 3]) === 2);
+});
+
+// ---------------------------------------------------------------- #253: the six laws, P(X = k), both variance divisors
+/** Whether a parameter shows under the current parameters (the host's `applies`, kernel-contract.ts). */
+const holds = (when, q) => !when || (Array.isArray(when) ? when.some((w) => holds(w, q)) : Object.entries(when).every(([k, vs]) => vs.includes(q[k])));
+const controlsFor = (law) => stations.distribution.params.filter((p) => p.key !== 'law' && holds(p.when, { law }))
+  .map((p) => `${p.key}:${p.min}..${p.max}`);
+
+test('#253 AC1: the picker offers the six laws (and the typed law) without moving the saved indices', () => {
+  const choice = choicesOf(stations.distribution.params.find((p) => p.key === 'law'));
+  assert.deepEqual(choice.options.map((o) => `${o.value} ${o.label}`),
+    ['0 normal', '1 uniform', '2 exponential', '3 binomial', '4 Poisson', '5 typed', '6 Bernoulli']);
+  assert.equal(TYPED, 5);
+  assert.equal(BERNOULLI, 6);
+});
+
+test('#253 AC1: each law shows exactly its own parameters, with their allowed ranges', () => {
+  const common = ['n:10..20000'];
+  assert.deepEqual(controlsFor(0), ['a:-10..10', 'sigma:0.1..10', ...common, 'bins:0..60']);
+  assert.deepEqual(controlsFor(1), ['lo:-10..10', 'hi:-10..10', ...common, 'bins:0..60']);
+  assert.deepEqual(controlsFor(2), ['lambda:0.1..20', ...common, 'bins:0..60']);
+  assert.deepEqual(controlsFor(3), ['m:1..100', 'p:0.01..0.99', ...common]);
+  assert.deepEqual(controlsFor(4), ['lambda:0.1..20', ...common]);
+  assert.deepEqual(controlsFor(BERNOULLI), ['p:0.01..0.99', ...common]);
+  // The typed law takes its text instead of numeric parameters
+  assert.deepEqual(controlsFor(TYPED), [...common, 'bins:0..60']);
+  assert.ok(holds(stations.distribution.texts[0].when, { law: TYPED }) && !holds(stations.distribution.texts[0].when, { law: BERNOULLI }));
+});
+
+test('#253 AC1: Bernoulli(p) is a law of its own: values 0 and 1, MX = p, DX = p(1 − p)', () => {
+  const L = lawFor({ law: BERNOULLI, p: 0.3 });
+  assert.equal(L.kind, 'discrete');
+  assert.deepEqual(L.values, [0, 1]);
+  assert.deepEqual(L.probs.map((v) => Number(v.toFixed(12))), [0.7, 0.3]);
+  assert.equal(L.mean, 0.3);
+  assert.ok(Math.abs(L.variance - 0.21) < 1e-15);
+  const r = run({ law: BERNOULLI, p: 0.3, n: 20000 }, { seed: 4 });
+  const freq = r.series.find((s) => s.id === 'hist');
+  assert.equal(freq.y.length, 2);
+  assert.ok(Math.abs(readout(r, 'mean').observed - 0.3) < 4 * Math.sqrt(0.21 / 20000));
+  assert.match(r.formula[0], /P\(X = 1\) = p/);
+});
+
+test('#253 AC2: Poisson(3): observed frequencies next to P(X = k), labelled as a probability, not a density', () => {
+  const r = run({ law: 4, lambda: 3, n: 2000 }, { seed: 12 });
+  const freq = r.series.find((s) => s.id === 'hist'), theory = r.series.find((s) => s.id === 'pdf');
+  assert.equal(freq.kind, 'hist');
+  assert.match(freq.label, /frequencies/);
+  assert.match(theory.label, /^probability \$P\(X = k\)\$ of the Poisson law/);
+  assert.doesNotMatch(theory.label, /density|mass/);
+  // The bars sit on the same k as P(X = k), and P(X = k) is e^{-3} 3^k / k!
+  assert.deepEqual(theory.x, freq.x.map((x) => x + 0.5));
+  theory.x.forEach((k, j) => {
+    let f = 1; for (let i = 2; i <= k; i++) f *= i;
+    assert.ok(Math.abs(theory.y[j] - Math.exp(-3) * 3 ** k / f) < 1e-6, `P(X = ${k})`);
+  });
+  assert.equal(r.axes.y, 'probability');
+  const caption = r.notes[0];
+  assert.match(caption, /probability/);
+  assert.match(caption, /not a density/);
+  // Every discrete law says probability; a continuous one says density
+  for (const law of [3, BERNOULLI]) assert.match(run({ law, n: 300 }, { seed: 1 }).series.find((s) => s.id === 'pdf').label, /^probability \$P\(X = k\)\$/);
+  assert.match(run({ law: TYPED, n: 300, custom: '0.5 1.5 | 0.4 0.6' }, { seed: 1 }).series.find((s) => s.id === 'pdf').label, /^probability \$P\(X = x_k\)\$/);
+  const c = run({ law: 0, n: 300 }, { seed: 1 });
+  assert.equal(c.axes.y, 'density');
+  assert.match(c.series.find((s) => s.id === 'pdf').label, /^density/);
+});
+
+test('#253 AC3: every row of the moments table is marked sample or theory; the variance appears with both divisors', () => {
+  for (const q of [{ law: 0, a: 1, sigma: 2 }, { law: 4, lambda: 3 }, { law: BERNOULLI, p: 0.4 }]) {
+    const n = 50, r = run({ ...q, n }, { seed: 3 });
+    for (const row of r.readouts) {
+      assert.match(row.label, /\(sample\)/, `${row.key} marks its sample value`);
+      if (row.theory != null) assert.match(row.label, /\(theory\)/, `${row.key} marks its theory value`);
+    }
+    // The two divisors, recomputed from the same draws
+    const L = lawFor({ a: 0, sigma: 1, lambda: 1, p: 0.3, ...q });
+    const x = Array.from({ length: n }, (_, i) => L.draw(3, i)), m = mean(x), ss = x.reduce((s, v) => s + (v - m) ** 2, 0);
+    const v1 = readout(r, 'var'), vn = readout(r, 'var-n');
+    assert.match(v1.label, /divisor \$n - 1\$/);
+    assert.match(vn.label, /divisor \$n\$/);
+    assert.equal(v1.observed, Number((ss / (n - 1)).toPrecision(6)));
+    assert.equal(vn.observed, Number((ss / n).toPrecision(6)));
+    assert.equal(v1.theory, Number(L.variance.toPrecision(6)));
+    assert.equal(vn.theory, v1.theory);
+    assert.match(v1.convention, /unbiased/);
+    assert.match(vn.convention, /biased.*\\frac\{n - 1\}\{n\} DX/);
+    // Both divisors are written out in the live formula
+    assert.ok(r.formula.some((l) => l.startsWith('s^2 = \\dfrac{1}{n - 1}')));
+    assert.ok(r.formula.some((l) => l.startsWith('s_n^2 = \\dfrac{1}{n}')));
+  }
 });

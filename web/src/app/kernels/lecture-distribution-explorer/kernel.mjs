@@ -13,7 +13,9 @@ const SQRT2PI = Math.sqrt(2 * Math.PI);
 const logFact = (k) => { let s = 0; for (let j = 2; j <= k; j++) s += Math.log(j); return s; };
 
 export const TYPED = 5;
-const LAW_CHOICES = 'Law (0 normal, 1 uniform, 2 exponential, 3 binomial, 4 Poisson, 5 typed)';
+/** #253: Bernoulli is appended after the typed law, so the indices in saved links and scenarios (0–5) keep their meaning. */
+export const BERNOULLI = 6;
+const LAW_CHOICES = 'Law (0 normal, 1 uniform, 2 exponential, 3 binomial, 4 Poisson, 5 typed, 6 Bernoulli)';
 
 /** A discrete law on given values with given masses: CDF, left limit and inverse CDF. */
 function discrete(values, probs) {
@@ -90,6 +92,14 @@ export function lawFor(q) {
         tex: `P(X = k) = \\dfrac{\\lambda^k}{k!}\\, e^{-\\lambda}, \\quad k = 0, 1, 2, \\dots, \\qquad \\lambda = ${d4(l)}`,
       };
     }
+    case BERNOULLI: {
+      const { p } = q, d = discrete([0, 1], [1 - p, p]);
+      return {
+        kind: 'discrete', unit: true, name: `Bernoulli law, $p = ${d4(p)}$`, mean: p, variance: p * (1 - p), ...d,
+        draw: (seed, i) => d.quantile(uni(seed, 1, i)),
+        tex: `P(X = 1) = p, \\quad P(X = 0) = 1 - p, \\qquad p = ${d4(p)}`,
+      };
+    }
     default: {
       const t = lawOf(q.custom ?? DEFAULT_LAW);
       const base = { name: 'typed law', mean: t.mean, variance: t.variance, tex: t.tex, draw: (seed, i) => t.quantile(uni(seed, 1, i)) };
@@ -139,7 +149,7 @@ function run1(q, seed) {
   mean /= n;
   let ss = 0;
   for (const v of x) ss += (v - mean) ** 2;
-  const s2 = n > 1 ? ss / (n - 1) : NaN;
+  const s2 = n > 1 ? ss / (n - 1) : NaN, s2n = ss / n;
   const { d: D, at: Dat } = kolmogorovArgmax(sorted, L.cdf);
   const band = kolmogorovQuantile(0.999) / Math.sqrt(n);
   const series = [], linked = [];
@@ -173,7 +183,8 @@ function run1(q, seed) {
       L.unit
         ? { id: 'hist', kind: 'hist', tone: 'default', label: 'relative frequencies $m_k/n$', x: shown.map((v) => v - 0.5), y: freq }
         : { id: 'hist', kind: 'pmf', tone: 'default', label: 'relative frequencies $m_k/n$', x: shown, y: freq },
-      { id: 'pdf', kind: 'points', tone: 'signal', marker: 'dot', label: `masses $p_k$ of the ${L.name}`, x: shown, y: shown.map((v) => r6(L.probs[L.values.indexOf(v)])) },
+      // #253: a discrete law has probabilities P(X = k), not a density: the legend and the y axis say so.
+      { id: 'pdf', kind: 'points', tone: 'signal', marker: 'dot', label: `probability ${L.unit ? '$P(X = k)$' : '$P(X = x_k)$'} of the ${L.name}`, x: shown, y: shown.map((v) => r6(L.probs[L.values.indexOf(v)])) },
     );
     linked.push(
       { id: 'cdf', kind: 'ecdf', tone: 'signal', label: '$F(x)$', x: shown, y: shown.map((v) => r6(L.cdf(v))) },
@@ -185,14 +196,19 @@ function run1(q, seed) {
   linked.push({ id: 'ks', kind: 'rule', tone: 'accent', x: [r6(Dat)], y: [0] });
   const sd = Math.sqrt(L.variance);
   return {
+    // #253: every row sets the sample's value (Observed) against the law's (Theory), and its label says which is which;
+    // the variance comes with both divisors, n − 1 (unbiased) and n (biased by −DX/n).
     readouts: [
-      { key: 'mean', label: 'Sample mean $\\bar{x}$ against $MX$', observed: r6(mean), theory: r6(L.mean), convention: `± ${d4(4 * sd / Math.sqrt(n))} (4 standard errors)` },
-      { key: 'var', label: 'Sample variance $s^2$ against $DX$', observed: r6(s2), theory: r6(L.variance), convention: 'divisor $n - 1$: unbiased' },
-      { key: 'sd', label: 'Standard deviation $s$ against $\\sigma = \\sqrt{DX}$', observed: r6(Math.sqrt(s2)), theory: r6(sd) },
-      { key: 'ks', label: 'Kolmogorov distance $D_n = \\sup_x |F_n(x) - F(x)|$', observed: r6(D), theory: `below $${d4(band)}$ in 99.9% of samples`,
+      { key: 'mean', label: 'Sample mean $\\bar{x}$ (sample) against $MX$ (theory)', observed: r6(mean), theory: r6(L.mean), convention: `± ${d4(4 * sd / Math.sqrt(n))} (4 standard errors)` },
+      { key: 'var', label: 'Sample variance $s^2$, divisor $n - 1$ (sample) against $DX$ (theory)', observed: r6(s2), theory: r6(L.variance),
+        convention: 'unbiased: $s^2 = \\frac{1}{n - 1}\\sum_{i=1}^{n} (x_i - \\bar{x})^2$, $M s^2 = DX$' },
+      { key: 'var-n', label: 'Sample variance $s_n^2$, divisor $n$ (sample) against $DX$ (theory)', observed: r6(s2n), theory: r6(L.variance),
+        convention: `biased: $s_n^2 = \\frac{1}{n}\\sum_{i=1}^{n} (x_i - \\bar{x})^2$, $M s_n^2 = \\frac{n - 1}{n} DX = ${d4(((n - 1) / n) * L.variance)}$` },
+      { key: 'sd', label: 'Standard deviation $s$ (sample) against $\\sigma = \\sqrt{DX}$ (theory)', observed: r6(Math.sqrt(s2)), theory: r6(sd) },
+      { key: 'ks', label: 'Kolmogorov distance $D_n = \\sup_x |F_n(x) - F(x)|$ (sample) against its band (theory)', observed: r6(D), theory: `below $${d4(band)}$ in 99.9% of samples`,
         convention: L.kind === 'discrete' ? `reached at $x = ${d4(Dat)}$; for a discrete law the distance is smaller still`
           : `reached at $x = ${d4(Dat)}$; $\\lambda_{0.999}/\\sqrt{n}$, $n = ${n}$` },
-      { key: 'range', label: 'Smallest and largest values', observed: `${d4(sorted[0])} … ${d4(sorted[n - 1])}`, theory: null },
+      { key: 'range', label: 'Smallest and largest values (sample)', observed: `${d4(sorted[0])} … ${d4(sorted[n - 1])}`, theory: null },
     ],
     series,
     axes: { x: '$x$', y: L.kind === 'continuous' ? 'density' : 'probability' },
@@ -202,12 +218,14 @@ function run1(q, seed) {
       L.tex,
       `\\bar{x} = \\dfrac{1}{n}\\sum_{i=1}^{n} x_i = ${d4(mean)} \\qquad MX = ${d4(L.mean)}`,
       `s^2 = \\dfrac{1}{n - 1}\\sum_{i=1}^{n} (x_i - \\bar{x})^2 = ${d4(s2)} \\qquad DX = ${d4(L.variance)}`,
+      `s_n^2 = \\dfrac{1}{n}\\sum_{i=1}^{n} (x_i - \\bar{x})^2 = ${d4(s2n)} \\qquad M s_n^2 = \\dfrac{n - 1}{n}\\, DX = ${d4(((n - 1) / n) * L.variance)}`,
     ],
     notes: [
       L.kind === 'continuous'
         ? `L5: the histogram (heights $m_r/(nh)$, total area 1) estimates the density $f(x)$; the empirical CDF $F_n(x) = \\#\\{x_i \\le x\\}/n$ (lower chart) estimates $F(x)$. Both come from the same $n = ${n}$ seeded draws.`
-        : `L5: the share $m_k/n$ of each value estimates its mass $p_k$; the empirical CDF $F_n(x)$ (lower chart) climbs in the same steps as $F(x)$. Both come from the same $n = ${n}$ seeded draws.`,
+        : `L5: the bars are the observed frequencies $m_k/n$; each estimates the probability $P(X = x_k)$ of its value, a probability and not a density (the bars add up to 1). The empirical CDF $F_n(x)$ (lower chart) climbs in the same steps as $F(x)$. Both come from the same $n = ${n}$ seeded draws.`,
       'L6: $\\bar{x}$ and $s^2$ estimate $MX$ and $DX$; their errors shrink like $1/\\sqrt{n}$. Type a larger $n$ to see the histogram settle on the law.',
+      'Each row of the table sets the sample value (Observed) against the law (Theory). The variance appears twice: divided by $n - 1$ it is unbiased; divided by $n$ it is smaller by the factor $(n - 1)/n$.',
       ...(L.kind === 'continuous' ? [`L10's rule of thumb gives $k \\approx 5 \\lg n = ${binCount(n)}$ intervals; type your own $k$ to see how the picture depends on it.`] : []),
     ],
   };
@@ -220,14 +238,14 @@ const ecdfSeries = (sorted) => {
 };
 
 const params = [
-  { key: 'law', label: LAW_CHOICES, min: 0, max: 5, step: 1, default: 0 },
+  { key: 'law', label: LAW_CHOICES, min: 0, max: 6, step: 1, default: 0 },
   { key: 'a', label: 'Mean $a$', min: -10, max: 10, step: 0.1, default: 0, when: { law: [0] } },
   { key: 'sigma', label: 'Standard deviation $\\sigma$', min: 0.1, max: 10, step: 0.1, default: 1, when: { law: [0] } },
   { key: 'lo', label: 'Left end $a$', min: -10, max: 10, step: 0.1, default: 0, when: { law: [1] } },
   { key: 'hi', label: 'Right end $b$', min: -10, max: 10, step: 0.1, default: 1, when: { law: [1] } },
   { key: 'lambda', label: 'Rate $\\lambda$', min: 0.1, max: 20, step: 0.1, default: 1, when: { law: [2, 4] } },
   { key: 'm', label: 'Trials $m$', min: 1, max: 100, step: 1, default: 10, when: { law: [3] } },
-  { key: 'p', label: 'Success probability $p$', min: 0.01, max: 0.99, step: 0.01, default: 0.3, when: { law: [3] } },
+  { key: 'p', label: 'Success probability $p$', min: 0.01, max: 0.99, step: 0.01, default: 0.3, when: { law: [3, BERNOULLI] } },
   { key: 'n', label: 'Sample size $n$', min: 10, max: 20000, step: 1, default: 500 },
   { key: 'bins', label: 'Intervals $k$ ($0 = 5 \\lg n$)', min: 0, max: 60, step: 1, default: 0, when: { law: [0, 1, 2, 5] } },
 ];

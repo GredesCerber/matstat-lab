@@ -1,6 +1,6 @@
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MathText, SvgMathText, mathToPlain } from '../math';
-import type { Series } from './kernel-contract';
+import type { ChartAxes, Series } from './kernel-contract';
 import { lerp, lerpArray } from './surface-math.mjs';
 import { useTween } from './use-tween';
 import { locale, t, useLang } from '../i18n-core';
@@ -41,6 +41,11 @@ const tickText = (v: number, step: number) => {
   }
   return out;
 };
+/** #260: a tick on a log₁₀ axis reads as the value 10^v itself, to two significant digits (lg n = 1.5 reads 32). */
+const logTickText = (v: number) => {
+  const value = 10 ** v;
+  return Number(value.toPrecision(2)).toLocaleString(locale(), { maximumSignificantDigits: 2, useGrouping: locale() === 'en-US' }).replace('-', '−');
+};
 
 /**
  * One honest chart for contract series: nice ticks, labelled axes, light grid, no smoothing.
@@ -55,7 +60,7 @@ const CLOUD_PATHS = 12;
 /** Axis extents [x0, x1, y0, y1] for a series list, honouring fixed domains; null when there is nothing to plot. */
 function extents(series: Series[], dx?: [number, number], dy?: [number, number]): Frame['ext'] {
   const finite = (v: number) => Number.isFinite(v);
-  const xs = series.flatMap((s) => s.x).filter(finite);
+  const xs = series.flatMap((s) => (s.x2 ? [...s.x, ...s.x2] : s.x)).filter(finite);
   const ys = series.filter((s) => s.kind !== 'rule').flatMap((s) => [...s.y, ...(s.y2 ?? [])]).filter(finite);
   if (!xs.length) return null;
   const min = (a: number[], d: number) => a.reduce((m, v) => (v < m ? v : m), a.length ? a[0] : d);
@@ -76,7 +81,8 @@ const glide = (a: number[], b: number[], t: number) => {
 };
 
 const sameShape = (a: Series, b: Series) =>
-  a.id === b.id && a.kind === b.kind && (a.x?.length ?? 0) === (b.x?.length ?? 0) && (a.y?.length ?? 0) === (b.y?.length ?? 0) && (a.y2?.length ?? -1) === (b.y2?.length ?? -1);
+  a.id === b.id && a.kind === b.kind && (a.x?.length ?? 0) === (b.x?.length ?? 0) && (a.y?.length ?? 0) === (b.y?.length ?? 0) && (a.y2?.length ?? -1) === (b.y2?.length ?? -1)
+  && (a.x2?.length ?? -1) === (b.x2?.length ?? -1);
 
 /** Series whose id and array lengths match the previous frame glide; the rest snap. Null when nothing can glide. */
 function mixFrame(from: Frame, to: Frame, t: number): Frame | null {
@@ -86,7 +92,7 @@ function mixFrame(from: Frame, to: Frame, t: number): Frame | null {
     const prev = from.series[i];
     if (!prev || !sameShape(prev, s)) return s;
     any = true;
-    return { ...s, x: glide(prev.x, s.x, t), y: glide(prev.y, s.y, t), ...(s.y2 && prev.y2 ? { y2: glide(prev.y2, s.y2, t) } : {}) };
+    return { ...s, x: glide(prev.x, s.x, t), y: glide(prev.y, s.y, t), ...(s.y2 && prev.y2 ? { y2: glide(prev.y2, s.y2, t) } : {}), ...(s.x2 && prev.x2 ? { x2: glide(prev.x2, s.x2, t) } : {}) };
   });
   if (!any) return null;
   const f = from.ext, g = to.ext;
@@ -110,7 +116,8 @@ const Grid = memo(function Grid({ x0, x1, y0, y1, W, H, L, R, T, B }: Box) {
   );
 }, sameBox);
 
-const Axes = memo(function Axes({ x0, x1, y0, y1, W, H, L, R, T, B, xLabel, yLabel }: Box & { xLabel?: string; yLabel?: string }) {
+type AxesExtra = { xLabel?: string; yLabel?: string; logX?: boolean; logY?: boolean; xTicks?: ChartAxes['xTicks'] };
+const Axes = memo(function Axes({ x0, x1, y0, y1, W, H, L, R, T, B, xLabel, yLabel, logX, logY, xTicks }: Box & AxesExtra) {
   useLang(); // tick numbers use the current locale: re-render on a switch
   const xt = ticks(x0, x1, 6), yt = ticks(y0, y1, 4);
   const xs_ = xt.length > 1 ? xt[1] - xt[0] : 1, ys_ = yt.length > 1 ? yt[1] - yt[0] : 1;
@@ -119,13 +126,16 @@ const Axes = memo(function Axes({ x0, x1, y0, y1, W, H, L, R, T, B, xLabel, yLab
   return (
     <g className="chart-axis" aria-hidden="true">
       <path d={`M${L},${T}V${H - B}H${W - R}`} />
-      {yt.map((v) => <text key={'ty' + v} x={L - 7} y={sy(v) + 3.5} textAnchor="end">{tickText(v, ys_)}</text>)}
-      {xt.map((v) => <text key={'tx' + v} x={sx(v)} y={H - B + 15} textAnchor="middle">{tickText(v, xs_)}</text>)}
+      {yt.map((v) => <text key={'ty' + v} x={L - 7} y={sy(v) + 3.5} textAnchor="end">{logY ? logTickText(v) : tickText(v, ys_)}</text>)}
+      {xTicks
+        ? xTicks.filter((tk) => tk.at >= x0 && tk.at <= x1).map((tk) => <text key={'tx' + tk.at} x={sx(tk.at)} y={H - B + 15} textAnchor="middle">{plain(tk.label)}</text>)
+        : xt.map((v) => <text key={'tx' + v} x={sx(v)} y={H - B + 15} textAnchor="middle">{logX ? logTickText(v) : tickText(v, xs_)}</text>)}
       {xLabel && <SvgMathText className="chart-title" x={(L + W - R) / 2} y={H - 6} anchor="middle" text={xLabel} />}
       {yLabel && <SvgMathText className="chart-title" x={L - 44} y={12} anchor="start" text={yLabel} />}
     </g>
   );
-}, (a, b) => sameBox(a, b) && a.xLabel === b.xLabel && a.yLabel === b.yLabel);
+}, (a, b) => sameBox(a, b) && a.xLabel === b.xLabel && a.yLabel === b.yLabel && a.logX === b.logX && a.logY === b.logY
+  && (a.xTicks === b.xTicks || JSON.stringify(a.xTicks) === JSON.stringify(b.xTicks)));
 
 /** The legend names the series, not their numbers: a glide step or a new draw of the same series keeps it as it is. */
 const Legend = memo(function Legend({ series }: { series: Series[] }) {
@@ -147,10 +157,19 @@ export function Chart({
   width = 680,
   domain,
   focus,
+  log,
+  xTicks,
+  caption,
 }: {
   series: Series[];
   xLabel?: string;
   yLabel?: string;
+  /** #260: the kernel plots log₁₀ values on these axes; their ticks read as 10^v. */
+  log?: ChartAxes['log'];
+  /** #260: names for the ticks of a categorical x axis (one bar per category). */
+  xTicks?: ChartAxes['xTicks'];
+  /** #260: a sentence under the legend, such as what a simulation does and does not show. */
+  caption?: string;
   height?: number;
   /** Maximum drawing width in SVG units; a chart uses the available width up to this limit so labels keep their size. */
   width?: number;
@@ -257,13 +276,35 @@ export function Chart({
               }
               return <g key={s.id + si} className={`${cls}${s.marker ? ` chart-marker--${s.marker}` : ''}`}>{p.map(([x, y], i) => <circle key={i} cx={sx(x)} cy={sy(y)} r={s.marker ? 3.6 : 1.8} />)}</g>;
             }
+            if (s.kind === 'bar') {
+              // #260: one bar per x, from y to y2 (or from 0 to y); bars of several series on the same x stack.
+              const xs = s.x.filter(finite);
+              let gap = Infinity;
+              for (let i = 1; i < xs.length; i++) gap = Math.min(gap, Math.abs(sx(xs[i]) - sx(xs[i - 1])));
+              const w = Math.min(64, Number.isFinite(gap) ? gap * 0.55 : (W - L - R) * 0.2);
+              return <g key={s.id + si} className={cls}>{s.x.map((x, i) => {
+                const lo = s.y2 ? s.y[i] : 0, hi = s.y2 ? s.y2[i] : s.y[i];
+                if (!finite(x) || !finite(lo) || !finite(hi)) return null;
+                const top = sy(Math.max(lo, hi)), bottom = sy(Math.min(lo, hi));
+                return <rect key={i} x={sx(x) - w / 2} y={top} width={w} height={Math.max(0.5, bottom - top)} />;
+              })}</g>;
+            }
+            if (s.kind === 'segment') {
+              // #262: one line per i, from (x, y) to (x2, y2), as the intervals of a confidence ladder.
+              return <g key={s.id + si} className={cls}>{s.x.map((x, i) => {
+                const xb = s.x2?.[i] ?? x, ya = s.y[i], yb = s.y2?.[i] ?? ya;
+                if (!finite(x) || !finite(xb) || !finite(ya) || !finite(yb)) return null;
+                return <line key={i} x1={sx(x)} x2={sx(xb)} y1={sy(ya)} y2={sy(yb)} />;
+              })}</g>;
+            }
             if (s.kind === 'rule') return <g key={s.id + si} className={cls}>{s.x.filter(finite).map((x, i) => <line key={i} x1={sx(x)} x2={sx(x)} y1={T} y2={H - B} />)}</g>;
             return <path key={s.id + si} className={cls} d={s.kind === 'ecdf' ? steps(s) : poly(s)} />;
           })}
         </g>
-        <Axes x0={x0} x1={x1} y0={y0} y1={y1} W={W} H={H} L={L} R={R} T={T} B={B} xLabel={xLabel} yLabel={yLabel} />
+        <Axes x0={x0} x1={x1} y0={y0} y1={y1} W={W} H={H} L={L} R={R} T={T} B={B} xLabel={xLabel} yLabel={yLabel} logX={log?.x} logY={log?.y} xTicks={xTicks} />
       </svg>
       <Legend series={series} />
+      {caption && <p className="chart-caption"><MathText text={caption} /></p>}
     </figure>
   );
 }

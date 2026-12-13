@@ -4,7 +4,7 @@ import type { Descriptor } from './carried-sample.mjs';
 import { memo, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
-import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series } from './kernel-contract';
+import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series, type ChartAxes } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
 import { choicesOf, grownSize, growFrom, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
@@ -46,6 +46,10 @@ const format = (v: number) => {
 const show = (v: number | string | null | undefined) =>
   v == null ? '—' : typeof v === 'number' ? (Number.isFinite(v) ? format(v) : String(v)) : v;
 
+/** Axes in the current language: titles, tick names and the caption; the log flags pass through (#260). */
+const localAxes = (k: (s: string | undefined) => string | undefined, a: ChartAxes): ChartAxes => ({
+  ...a, x: k(a.x), y: k(a.y), ...(a.caption ? { caption: k(a.caption) } : {}), ...(a.xTicks ? { xTicks: a.xTicks.map((t) => ({ ...t, label: k(t.label) ?? t.label })) } : {}),
+});
 /** A kernel's output with every text in the current language (numbers stay numbers). */
 function localizeResult(kernel: string, r: KernelResult): KernelResult {
   const k = <T extends string | undefined>(s: T) => kernelText(kernel, s) as T;
@@ -54,7 +58,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     readouts: r.readouts.map((x) => ({ ...x, label: k(x.label), convention: k(x.convention), unit: k(x.unit), observed: v(x.observed), theory: v(x.theory) })),
     series: r.series.map((s) => (s.label ? { ...s, label: k(s.label) } : s)),
     notes: r.notes.map((n) => k(n)),
-    axes: r.axes && { x: k(r.axes.x), y: k(r.axes.y) },
+    axes: r.axes && localAxes(k, r.axes),
     surface: r.surface && { ...r.surface, title: k(r.surface.title), sampleLabel: k(r.surface.sampleLabel), ...(r.surface.wall ? { wall: { ...r.surface.wall, label: k(r.surface.wall.label) } } : {}), ...(r.surface.overlayLabel ? { overlayLabel: k(r.surface.overlayLabel) } : {}), ...(r.surface.keyLabel ? { keyLabel: k(r.surface.keyLabel) } : {}), labels: { x: k(r.surface.labels.x), y: k(r.surface.labels.y), z: k(r.surface.labels.z) } },
     formula: r.formula?.map((line) => texDec(k(line))),
     decisions: r.decisions,
@@ -74,7 +78,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
       label: k(r.meet.label),
       ...(['exact', 'approx', 'sim'] as const).reduce((o, key) => (r.meet![key] ? { ...o, [key]: { ...r.meet![key]!, label: k(r.meet![key]!.label) } } : o), {}),
     },
-    linked: r.linked && { ...r.linked, series: r.linked.series.map((s) => (s.label ? { ...s, label: k(s.label) } : s)), axes: r.linked.axes && { x: k(r.linked.axes.x), y: k(r.linked.axes.y) } },
+    linked: r.linked && { ...r.linked, series: r.linked.series.map((s) => (s.label ? { ...s, label: k(s.label) } : s)), axes: r.linked.axes && localAxes(k, r.linked.axes) },
   };
 }
 /** Text with `$…$` formulas or emphasis is typeset; plain text is the string itself (what MathText would return, without an element). */
@@ -557,8 +561,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.surface && <Surface3D surface={view.surface} />}
           {view.series.length > 0 && (
             <div className="chart-stage">
-              <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} domain={view.domain} focus={seriesFocus} width={paired ? 460 : undefined} />
-              {view.linked && <Chart series={view.linked.series} xLabel={view.linked.axes?.x} yLabel={view.linked.axes?.y} domain={view.linked.domain} height={paired ? 260 : LINKED_STACKED_HEIGHT} width={paired ? 460 : undefined} focus={seriesFocus} />}
+              <Chart series={chartSeries} xLabel={view.axes?.x} yLabel={view.axes?.y} log={view.axes?.log} xTicks={view.axes?.xTicks} caption={view.axes?.caption} domain={view.domain} focus={seriesFocus} width={paired ? 460 : undefined} />
+              {view.linked && <Chart series={view.linked.series} xLabel={view.linked.axes?.x} yLabel={view.linked.axes?.y} log={view.linked.axes?.log} xTicks={view.linked.axes?.xTicks} caption={view.linked.axes?.caption} domain={view.linked.domain} height={paired ? 260 : LINKED_STACKED_HEIGHT} width={paired ? 460 : undefined} focus={seriesFocus} />}
               <RidgeToggle draws={past} on={ridgeOn} onToggle={() => setRidgeOn((v) => !v)} />
             </div>
           )}
