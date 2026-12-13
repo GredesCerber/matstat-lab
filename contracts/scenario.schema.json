@@ -277,7 +277,7 @@
           "params": {
             "type": "object",
             "properties": {
-              "law": { "type": "integer", "minimum": 0, "maximum": 5 },
+              "law": { "type": "integer", "minimum": 0, "maximum": 6 },
               "a": { "type": "number", "minimum": -10, "maximum": 10 },
               "sigma": { "type": "number", "minimum": 0.1, "maximum": 10 },
               "lo": { "type": "number", "minimum": -10, "maximum": 10 },
@@ -639,7 +639,8 @@
               "gamma": { "type": "number", "minimum": 0.8, "maximum": 0.99 },
               "target": { "type": "integer", "minimum": 0, "maximum": 1 },
               "law": { "type": "integer", "minimum": 0, "maximum": 1 },
-              "view": { "type": "integer", "minimum": 0, "maximum": 1 }
+              "view": { "type": "integer", "minimum": 0, "maximum": 1 },
+              "method": { "type": "integer", "minimum": 0, "maximum": 1 }
             },
             "additionalProperties": false
           },

@@ -70,7 +70,7 @@ Only visible kernel stations of the catalog are labs. The schema has one `if`/`t
 | `sample` | `lecture-sampling-goodness-of-fit` | 10–1000 | null | `law`, `bins`, `digits`, `view`, `lo`, `hi`, `reps` |
 | `fit` | `lecture-sampling-goodness-of-fit` | 10–1000 | null | `view`, `law`, `h0`, `alpha`, `cells`, `estimate`, `merge`, `reps` |
 | `estimation` | `lecture-estimation-intervals` | 2–50 | 500–5000 | `sigma`, `law`, `view` |
-| `confidence` | `lecture-estimation-intervals` | 2–100 | 200–4000 | `gamma`, `target`, `law`, `view` |
+| `confidence` | `lecture-estimation-intervals` | 2–100 | 200–4000 | `gamma`, `target`, `law`, `view`, `method` |
 | `testing` | `lecture-hypothesis-tests` | 2–200 | 200–4000 | `sigmaKnown`, `a0`, `mu`, `sigma`, `alpha`, `tail`, `view`, `truth` |
 | `homogeneity` | `lecture-estimation-intervals` | null | 200–2000 | `n1`, `p1`, `n2`, `p2`, `alpha` |
 
