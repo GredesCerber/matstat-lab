@@ -989,12 +989,22 @@
       "lecture": 10,
       "title": "Samples and goodness of fit",
       "status": "draft",
-      "sha256": "b53c1aa51b9e48d9081e1567c0da8c2a0e36b80be62c84a7c1c1438eff56e449",
+      "sha256": "9cd2a092c0e7f06752c4b6c513df80ac3a3ecb421a2ed252561445fd231743f9",
       "steps": [
         {
           "step": 1,
           "title": "Population and sample",
-          "href": "#lecture/10/1"
+          "href": "#lecture/10/1",
+          "experiment": {
+            "station": "distribution",
+            "seed": 7,
+            "params": {
+              "law": 0,
+              "n": 20
+            },
+            "label": "Draw a sample of $n = 20$ from the population"
+          },
+          "stationHref": "#station/distribution?seed=7&law=0&n=20"
         },
         {
           "step": 2,
