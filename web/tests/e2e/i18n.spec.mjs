@@ -51,14 +51,14 @@ test('switching the language keeps an open station and its run', async ({ page }
 
 const views = [
   '#orbit/probability', '#orbit/variables', '#orbit/limits', '#orbit/statistics',
-  '#station/distribution', '#station/convergence', '#station/estimation', '#station/confidence', '#station/testing',
+  '#station/distribution', '#station/convergence', '#station/convergence-lab', '#station/estimation', '#station/confidence', '#station/testing',
   '#station/homogeneity', '#station/urn', '#station/frequency', '#station/darts', '#station/bayes', '#station/moments',
   '#station/transform', '#station/scatter', '#station/convolution', '#station/lln', '#station/clt', '#station/sample',
   '#station/fit', '#notes', '#record', '#lectures', '#lecture/1/2', '#lecture/7/1', '#lecture/12/1',
 ];
 
 test('every Russian view fits 1280×720 and shows no English words', async ({ page }) => {
-  // #432: one test walks all 28 views (about 10 s alone); the full parallel run needs more than the default 30 s.
+  // #432: one test walks all 29 views (about 10 s alone); the full parallel run needs more than the default 30 s.
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: 'reduce' });

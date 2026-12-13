@@ -149,6 +149,23 @@ const designs = {
     }
     return [{ d: bars(v, Math.max(...v) * 1.1), fill: true, tone: 'quiet' }, { d: curve((x) => pdf(x), -3, 3, 1.1), tone: 'signal' }];
   },
+  // #258: running means settling on the left, the bell of many means on the right.
+  'convergence-lab': () => {
+    const half = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${f1(+x / 2)},${y}`);
+    const r = rng(258), k = 9, v = new Array(k).fill(0);
+    for (let i = 0; i < 400; i++) {
+      const z = (r() + r() + r() + r() - 2) / Math.sqrt(4 / 12);
+      const b = Math.floor((z + 3) / (6 / k));
+      if (b >= 0 && b < k) v[b]++;
+    }
+    const shift = (d) => d.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => `${f1(64 + (+x * 56) / W)},${y}`).replace(/H(-?[\d.]+)/g, (_, x) => `H${f1(64 + (+x * 56) / W)}`);
+    return [
+      { d: 'M0,18H56', tone: 'signal' },
+      ...runningMeans(3, 9, (r) => r(), 0.5, 0.6).map((d) => ({ d: half(d), tone: 'quiet' })),
+      { d: shift(bars(v, Math.max(...v) * 1.1)), fill: true, tone: 'quiet' },
+      { d: shift(curve((x) => pdf(x), -3, 3, 1.1)), tone: 'signal' },
+    ];
+  },
   charfn: () => {
     const pts = Array.from({ length: 60 }, (_, i) => {
       const t = i / 6, rho = Math.exp(-(t * t) / 18);

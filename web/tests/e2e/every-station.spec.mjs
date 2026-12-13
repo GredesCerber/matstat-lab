@@ -4,8 +4,9 @@ import { stations } from '../../src/app/stations/catalog.ts';
 // #273: every station in the catalog opens from its own URL (#station/<id>, default seed, no seed in the URL),
 // shows its main readout and logs no console or page error. The ids come from the catalog, hidden stations included:
 // route.ts opens any id that findStation knows, hidden or not.
-// Kernel stations show the "Readouts" table (kernel-station.tsx). Legacy prototype stations (method-preview.tsx)
-// have no table; their main output is the value of the result section (.method-value strong).
+// Kernel stations (kernel-station.tsx) and the Convergence Laboratory (#258, convergence-lab.tsx) show the "Readouts"
+// table. Legacy prototype stations (method-preview.tsx) have no table; their main output is the value of the result
+// section (.method-value strong).
 test.describe('every station', () => {
   for (const station of stations) {
     test(`station ${station.id} opens and shows a readout`, async ({ page }) => {
@@ -20,7 +21,7 @@ test.describe('every station', () => {
       // StationBoundary renders role="alert" when the station throws while rendering.
       await expect(dock.getByRole('alert'), `station ${station.id} threw on open`).toHaveCount(0);
 
-      if (station.kind === 'kernel') {
+      if (station.kind !== 'legacy') {
         const readouts = dock.getByRole('table', { name: /Readouts|Показания/ });
         await expect(readouts, `station ${station.id} shows no readouts table`).toBeVisible({ timeout: 15_000 });
         await expect(readouts.locator('tbody tr').first(), `station ${station.id} has no readout rows`).toBeVisible({ timeout: 15_000 });

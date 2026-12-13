@@ -20,6 +20,8 @@ import { findLecture, loadLectures } from './lectures/catalog';
 // The Russian dictionaries they print with are lazy chunks too, fetched before the component first renders.
 const KernelStation = lazy(() => import('./stations/kernel-station').then(async (m) => { await loadKernelTexts(); return { default: m.KernelStation }; }));
 const MethodPreview = lazy(() => import('./method-preview').then(async (m) => { await loadKernelTexts(); return { default: m.MethodPreview }; }));
+// #258: the Convergence Laboratory has its own screen on the shared LLN and CLT modules (no kernel, no worker).
+const ConvergenceLab = lazy(() => import('./stations/convergence-lab').then((m) => ({ default: m.ConvergenceLab })));
 const LecturePlayer = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LecturePlayer }; }));
 const LectureList = lazy(() => import('./lectures/player').then(async (m) => { await loadLectureData(); return { default: m.LectureList }; }));
 // #534: the desktop app asks to update on start. The dialog and the Tauri updater code are a lazy chunk that only the
@@ -203,6 +205,15 @@ function StationApp() {
               // lazily loaded station was still running) must not pull the address back to the station.
               if (!isStationOpen(window.location.hash, station.id)) return;
               const baseHash = stationHash(station.id, seed, params, back, texts, snaps, preset);
+              const hash = carriedRef.current ? baseHash + (baseHash.includes('?') ? '&' : '?') + 'carried=' + encodeURIComponent(encodeDescriptor(carriedRef.current)) : baseHash;
+              if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
+            }} />
+        ) : station.kind === 'lab' ? (
+          <ConvergenceLab seed={route.seed} params={route.params} scenario={route.scenario}
+            onState={(seed, params, scenario) => {
+              // As for kernel stations: replace, not push, and never pull the address back once it has moved on.
+              if (!isStationOpen(window.location.hash, station.id)) return;
+              const baseHash = stationHash(station.id, seed, params, back, {}, [], { scenario });
               const hash = carriedRef.current ? baseHash + (baseHash.includes('?') ? '&' : '?') + 'carried=' + encodeURIComponent(encodeDescriptor(carriedRef.current)) : baseHash;
               if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
             }} />
