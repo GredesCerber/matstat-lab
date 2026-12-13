@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { PALETTE } from './specs.mjs';
 import { int, plural, t, texDec } from '../../i18n-core';
 import { ksToNormal, phi, replicate, sourceOf, SOURCES, zSample, type Source } from './clt-model.mjs';
-import { clamp01, ease, easeInOut, Label, lerp, rgba, useCanvasLoop, useSteadyState, useThrottledReport, type FigureProps, type Frame } from './kit';
+import { clamp01, ease, easeInOut, Label, lerp, rgba, shownCount, useCanvasLoop, useSteadyState, useThrottledReport, type FigureProps, type Frame } from './kit';
 
 /**
  * The normal distribution factory (#111, L8). Terms fall from the source law into the machine, merge into a sum,
@@ -279,8 +279,9 @@ function drawSource(ctx: CanvasRenderingContext2D, L: Layout, o: Live, s: Sim) {
     ctx.stroke();
   }
   // single draws raining onto the axis
-  for (const d of s.rug) {
-    const age = s.clock - d.born, f = ease(age / 0.6);
+  // #197: at a lower quality level only the newest share of the raindrops is drawn.
+  for (let i = s.rug.length - shownCount(s.rug.length); i < s.rug.length; i++) {
+    const d = s.rug[i], age = s.clock - d.born, f = ease(age / 0.6);
     const x = L.srcX(d.x) + (src.discrete ? ((d.born * 997) % 1 - 0.5) * 22 : 0);
     const y = lerp(L.srcTop - 10, L.srcBase - 3, f);
     ctx.fillStyle = rgba(PALETTE.cyan, f < 1 ? 0.95 : Math.max(0.18, 0.9 - (age - 0.6) * 0.08));

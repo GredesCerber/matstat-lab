@@ -6,6 +6,14 @@
 html {
   color-scheme: dark;
 }
+/* #197: the low quality level (quality.ts sets data-quality on <html>) draws no live blurs: a backdrop-filter
+   re-blurs whatever moves under it on every frame. The panels keep their own opaque backgrounds. */
+html[data-quality='low'] *,
+html[data-quality='low'] *::before,
+html[data-quality='low'] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 body {
   margin: 0;
   min-width: 320px;

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { t } from './i18n';
 import { touchDragDirection } from './touch-drag';
+import { onQualityChange, qualityProfile, reportFrame } from './quality';
 
 export type Frame = {
   width: number;
@@ -140,12 +141,16 @@ export function PlateCanvas({
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', label);
     box.append(canvas);
-    const small = navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+    // #197: the frame gap and the DPR cap come from the device quality profile (quality.ts), not from a core count here.
+    let profile = qualityProfile(),
+      onCpu = false;
+    // The CPU fallback after a lost WebGL context draws at most every 55 ms whatever the level.
+    const baseInterval = () => Math.max(profile.frameMs, onCpu ? 55 : 0);
     const frame: Frame = { width: 0, height: 0, dpr: 1, time: 0, yaw: 0, mesh: false, cue };
     let raf = 0,
       last = 0,
       visible = true;
-    const rate = frameGovernor(small ? 33 : 16);
+    const rate = frameGovernor(baseInterval());
     let pointer: { id: number; start: number; startY: number; yaw: number; x: number; t: number; active: boolean } | null = null;
     // A released drag keeps a little spin that eases out, so a nudge feels physical.
     let spin = 0;
@@ -161,6 +166,7 @@ export function PlateCanvas({
       return performance.now() - start;
     }
     function loop(now: number) {
+      reportFrame(now);
       const cap = state.current.maxFps ? 1000 / state.current.maxFps : 0;
       // A few ms of slack: rAF ticks land on display frames, so a 100 ms cap must accept a 99.8 ms gap.
       if (now - last >= Math.max(rate.interval, cap - 4) || !last) {
@@ -194,7 +200,7 @@ export function PlateCanvas({
       frame.width = rect.width;
       frame.height = rect.height;
       // #195: the backing store is capped at MAX_PIXELS whatever the viewport; the DPR gives way first.
-      const wanted = Math.min(devicePixelRatio || 1, small ? 1.25 : 1.75);
+      const wanted = Math.min(devicePixelRatio || 1, profile.dprCap);
       frame.dpr = Math.max(0.5, Math.min(wanted, Math.sqrt(MAX_PIXELS / Math.max(1, rect.width * rect.height)) * 0.999));
       canvas.width = Math.max(1, Math.round(rect.width * frame.dpr));
       canvas.height = Math.max(1, Math.round(rect.height * frame.dpr));
@@ -255,7 +261,8 @@ export function PlateCanvas({
       engine.dispose?.();
       engine = cpu;
       canvas = replacement;
-      rate.setBase(55);
+      onCpu = true;
+      rate.setBase(baseInterval());
       resize();
     }
     canvas.addEventListener('webglcontextlost', contextLost);
@@ -273,9 +280,15 @@ export function PlateCanvas({
     box.addEventListener('pointercancel', up);
     box.addEventListener('lostpointercapture', up);
     box.addEventListener('keydown', key);
+    const unquality = onQualityChange(() => {
+      profile = qualityProfile();
+      rate.setBase(baseInterval());
+      resize();
+    });
     restart.current = refresh;
     resize();
     return () => {
+      unquality();
       restart.current = () => {};
       cancelAnimationFrame(raf);
       resizeObserver.disconnect();

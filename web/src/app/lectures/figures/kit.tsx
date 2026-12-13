@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { MathText } from '../../math';
+import { onQualityChange, qualityProfile, reportFrame, scaledCount } from '../../quality';
 
 /** What every live lecture figure receives from the story player. */
 export type FigureProps = {
@@ -28,6 +29,8 @@ type CountedCanvas = HTMLCanvasElement & { __frames?: number };
  * latest props through a ref, so the loop never restarts on a re-render. While stopped, a resize or a re-render
  * (a param change, a highlight, a "what if" chip) draws exactly one fresh frame with dt = 0, so the still image
  * stays correct. On resume the first frame has dt = 0, so the simulation goes on from where it stood.
+ * #197: the DPR cap and the shortest gap between two drawn frames come from the device quality profile; the loop
+ * still ticks on every animation frame (and feeds the step-down monitor) but draws only once `frameMs` has passed.
  */
 export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -39,23 +42,33 @@ export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
   useEffect(() => {
     const el = canvas.current! as CountedCanvas;
     const ctx = el.getContext('2d')!;
-    let raf = 0, last = 0, w = 0, h = 0, inView = true;
+    let raf = 0, last = 0, w = 0, h = 0, inView = true, dirty = false, profile = qualityProfile();
     el.__frames = 0;
     const live = () => run.current && !document.hidden && inView;
     const size = () => {
       const r = el.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(profile.dprCap, window.devicePixelRatio || 1);
       w = r.width;
       h = r.height;
       el.width = Math.max(1, Math.round(w * dpr));
       el.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dirty = true; // resizing cleared the canvas: the next tick draws even inside the frame interval
     };
     const tick = (now: number) => {
       raf = 0;
       const moving = live();
+      if (moving) {
+        reportFrame(now);
+        // No slack, as in PlateCanvas: the drawn frame gap is never below frameMs (33 ms at low, #197).
+        if (!dirty && last && now - last < profile.frameMs) {
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+      }
       const dt = moving && last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = moving ? now : 0;
+      dirty = false;
       ctx.clearRect(0, 0, w, h);
       if (w > 0 && h > 0) draw.current({ ctx, w, h, dt, now });
       el.__frames = (el.__frames ?? 0) + 1;
@@ -77,8 +90,14 @@ export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
     io.observe(el);
     const vis = () => (document.hidden ? still() : wake());
     document.addEventListener('visibilitychange', vis);
+    const unquality = onQualityChange(() => {
+      profile = qualityProfile();
+      size();
+      wake();
+    });
     wake();
     return () => {
+      unquality();
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
@@ -94,6 +113,15 @@ export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
     else { c.still(); c.wake(); }
   });
   return canvas;
+}
+
+/**
+ * #197: how many of `n` particles (darts, needles, raindrops) a figure draws at the current quality level: all of
+ * them at high, `particleScale` of them below, never fewer than `min`. Only the drawing thins out; the simulation,
+ * its counts and every readout still use all `n`.
+ */
+export function shownCount(n: number, min = 1) {
+  return scaledCount(n, qualityProfile().particleScale, min);
 }
 
 /** True when two shown-value records hold the same numbers (arrays and plain objects compared one level deep). */
