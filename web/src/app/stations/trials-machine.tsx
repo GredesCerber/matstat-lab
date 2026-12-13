@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { t, useLang } from '../i18n';
 import { useStationReducedMotion } from '../motion-preference';
 import type { TrialsMachine as Data } from './kernel-contract';
+import { machineRuns, machineTick } from './trials-machine-math.mjs';
+import { useOnScreen } from './use-on-screen';
 
 /**
  * #115: the independent-trials machine. Rows of n trials (success lit, failure dark) arrive one after another; each
@@ -22,6 +24,11 @@ export function TrialsMachine({ machine, drawKey }: { machine: Data; drawKey: nu
   const nextId = useRef(0);
   const [shown, setShown] = useState<Row[]>([]);
   const [pile, setPile] = useState<{ key: string; counts: Map<number, number>; total: number }>({ key, counts: new Map(), total: 0 });
+  // #293: the timer runs only while rows wait or fly, on screen, in a visible tab: a stopped experiment, a figure
+  // scrolled away or a hidden tab leave no interval behind. A new draw makes the machine busy again.
+  const host = useRef<HTMLElement>(null);
+  const onScreen = useOnScreen(host);
+  const [busy, setBusy] = useState(false);
 
   // Each new draw feeds its rows to the machine; a new n or p empties the pile.
   useEffect(() => {
@@ -41,29 +48,27 @@ export function TrialsMachine({ machine, drawKey }: { machine: Data; drawKey: nu
       setPile({ key, counts: new Map(), total: 0 });
     }
     queue.current = [...queue.current, ...rows].slice(-3 * rows.length);
+    if (queue.current.length) setBusy(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawKey, key, reduced]);
 
   useEffect(() => {
-    if (reduced) return;
+    if (!machineRuns({ reduced, onScreen, busy })) return;
     const timer = setInterval(() => {
-      const row = queue.current.shift();
-      if (row) {
-        setShown((s) => [row, ...s].slice(0, VISIBLE + 1));
-        landing.current.push(row);
-      }
       // A count joins the pile when its ball lands, about four rows later.
-      if (landing.current.length > (row ? LANDING_ROWS : 0)) {
-        const landed = landing.current.shift()!;
+      const { row, landed, idle } = machineTick(queue.current, landing.current, LANDING_ROWS);
+      if (row) setShown((s) => [row, ...s].slice(0, VISIBLE + 1));
+      if (landed) {
         setPile((p) => {
           const counts = new Map(p.counts);
           counts.set(landed.k, (counts.get(landed.k) ?? 0) + 1);
           return { ...p, counts, total: p.total + 1 };
         });
       }
+      if (idle) setBusy(false);
     }, ROW_MS);
     return () => clearInterval(timer);
-  }, [reduced]);
+  }, [reduced, onScreen, busy]);
 
   const [a, b] = machine.window;
   const span = b - a + 1;
@@ -84,7 +89,7 @@ export function TrialsMachine({ machine, drawKey }: { machine: Data; drawKey: nu
   const tickEvery = Math.max(1, Math.ceil(span / 6));
 
   return (
-    <section className="trials-machine" aria-label={t('Trials machine', 'Машина испытаний')} data-reduced={reduced || undefined}>
+    <section ref={host} className="trials-machine" aria-label={t('Trials machine', 'Машина испытаний')} data-reduced={reduced || undefined}>
       <div className="tm-head">
         <span>{t(`each row: ${machine.n} trials with p = ${machine.p} → one count k`, `каждая строка: ${machine.n} испытаний с p = ${String(machine.p).replace('.', ',')} → одно число k`)}</span>
         {machine.n > cells && <span className="tm-fold">{t(`1 cell = ${Number((machine.n / cells).toFixed(1))} trials`, `1 клетка = ${String(Number((machine.n / cells).toFixed(1))).replace('.', ',')} испытаний`)}</span>}
