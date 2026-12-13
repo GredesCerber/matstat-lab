@@ -27,6 +27,7 @@ import { trialMark } from './urn-trial-math.mjs';
 import { Tetrahedron } from './tetrahedron';
 import { BayesOutcomeView } from './bayes-outcome';
 import { SampleDraws } from './sample-draws';
+import { PairedValues } from './paired-values';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
 import { BernoulliSeries } from './bernoulli-series';
@@ -90,6 +91,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     machine: r.machine,
     bernoulliSeries: r.bernoulliSeries,
     sampleDraws: r.sampleDraws,
+    pairedValues: r.pairedValues,
     meet: r.meet && {
       label: k(r.meet.label),
       ...(['exact', 'approx', 'sim'] as const).reduce((o, key) => (r.meet![key] ? { ...o, [key]: { ...r.meet![key]!, label: k(r.meet![key]!.label) } } : o), {}),
@@ -374,7 +376,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
       domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, urnTrial: out.urnTrial, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet, bernoulliSeries: out.bernoulliSeries, bayesOutcome: out.bayesOutcome };
       domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet,
-      sampleDraws: out.sampleDraws };
+      sampleDraws: out.sampleDraws, pairedValues: out.pairedValues };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -636,6 +638,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.tetrahedron && outcome?.ok && <Tetrahedron result={view.tetrahedron} drawKey={outcome.job.seed} playing={playing} />}
           {view.bayesOutcome && outcome?.ok && <BayesOutcomeView outcome={view.bayesOutcome} readouts={view.readouts} drawKey={outcome.job.seed} playing={playing} />}
           {view.sampleDraws && outcome?.ok && <SampleDraws model={view.sampleDraws} drawKey={outcome.job.seed} playing={playing} />}
+          {view.pairedValues && outcome?.ok && <PairedValues model={view.pairedValues} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}

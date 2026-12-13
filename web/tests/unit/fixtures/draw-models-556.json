@@ -1,0 +1,836 @@
+[
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 0,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 7,
+  "hash": "37720857e389e8cb6e13",
+  "readouts": [
+   [
+    "mean",
+    0.979008,
+    1
+   ],
+   [
+    "ks",
+    0.0135558,
+    0.019205
+   ],
+   [
+    "bins",
+    2.12256,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 0,
+   "alpha": -1.5,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 7,
+  "hash": "5557b4ba6b53e9f23bb8",
+  "readouts": [
+   [
+    "mean",
+    1.01574,
+    1
+   ],
+   [
+    "ks",
+    0.0135558,
+    0.019205
+   ],
+   [
+    "bins",
+    1.42501,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 0,
+   "alpha": 0,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 7,
+  "hash": "d2e4c9bc9fa91d34156b",
+  "readouts": [
+   [
+    "mean",
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 1,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 7,
+  "hash": "6a2d25c2d624ef016299",
+  "readouts": [
+   [
+    "mean",
+    1.12046,
+    1.13315
+   ],
+   [
+    "ks",
+    0.0135558,
+    0.019205
+   ],
+   [
+    "bins",
+    1.77875,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    0.999831
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 2,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 7,
+  "hash": "403af4d117254132e698",
+  "readouts": [
+   [
+    "mean",
+    0.66416,
+    0.666667
+   ],
+   [
+    "ks",
+    0.0122713,
+    0.019205
+   ],
+   [
+    "bins",
+    2.44454,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    1
+   ],
+   [
+    "F05",
+    0.2544,
+    0.25
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 3,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 7,
+  "hash": "f5ce6f1cf1014d1e5172",
+  "readouts": [
+   [
+    "mean",
+    0.499835,
+    0.5
+   ],
+   [
+    "ks",
+    0.0122713,
+    0.019205
+   ],
+   [
+    "bins",
+    1.92189,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    0.9936,
+    0.992546
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 0,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 7,
+  "hash": "4c5ecfee494005a95815",
+  "readouts": [
+   [
+    "r",
+    0.607228,
+    0.6
+   ],
+   [
+    "line",
+    "$y = 0.609829\\,x + 0.0304556$",
+    "$y = 0.6\\,x$"
+   ],
+   [
+    "cov",
+    0.61155,
+    0.6
+   ],
+   [
+    "slope63",
+    0.609829,
+    0.6
+   ],
+   [
+    "slope64",
+    0.604638,
+    0.6
+   ],
+   [
+    "angle",
+    27.4652,
+    28.0725
+   ],
+   [
+    "ellipse",
+    0.86,
+    0.864665
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 1,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 7,
+  "hash": "8645e667d89e044baeb8",
+  "readouts": [
+   [
+    "cov",
+    0.00679148,
+    0
+   ],
+   [
+    "r",
+    0.0276208,
+    0
+   ],
+   [
+    "r2",
+    -0.341486,
+    -0.333333
+   ],
+   [
+    "joint",
+    0,
+    0
+   ],
+   [
+    "product",
+    0.0172673,
+    0.0208206
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 2,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 7,
+  "hash": "309c1d4e2e638fef0543",
+  "readouts": [
+   [
+    "mean",
+    1.02025,
+    1
+   ],
+   [
+    "variance",
+    1.0316,
+    1
+   ],
+   [
+    "p0",
+    0.3595,
+    0.368056
+   ],
+   [
+    "draws",
+    4000,
+    null
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 3,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 7,
+  "hash": "6e98648348bcb9030312",
+  "readouts": [
+   [
+    "r",
+    -0.0159376,
+    0
+   ],
+   [
+    "cov",
+    -0.0227895,
+    0
+   ],
+   [
+    "dep",
+    0.987228,
+    0.986227
+   ],
+   [
+    "slope63",
+    -0.0165215,
+    0
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 4,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 7,
+  "hash": "ce3956c7a6d77923fe27",
+  "readouts": [
+   [
+    "r",
+    -0.00443131,
+    0
+   ],
+   [
+    "cov",
+    -0.00222209,
+    0
+   ],
+   [
+    "dep",
+    -0.904841,
+    -0.905745
+   ],
+   [
+    "slope63",
+    -0.00436865,
+    0
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 0,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 12345,
+  "hash": "c2a41c8f807e39151b90",
+  "readouts": [
+   [
+    "mean",
+    0.995264,
+    1
+   ],
+   [
+    "ks",
+    0.0102024,
+    0.019205
+   ],
+   [
+    "bins",
+    1.37085,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 0,
+   "alpha": -1.5,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 12345,
+  "hash": "4c7bae478627d20029bd",
+  "readouts": [
+   [
+    "mean",
+    1.00355,
+    1
+   ],
+   [
+    "ks",
+    0.0102024,
+    0.019205
+   ],
+   [
+    "bins",
+    1.65294,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 0,
+   "alpha": 0,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 12345,
+  "hash": "d2e4c9bc9fa91d34156b",
+  "readouts": [
+   [
+    "mean",
+    1,
+    1
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 1,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 12345,
+  "hash": "1fae568d898b84b81511",
+  "readouts": [
+   [
+    "mean",
+    1.12762,
+    1.13315
+   ],
+   [
+    "ks",
+    0.0102024,
+    0.019205
+   ],
+   [
+    "bins",
+    2.07953,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    0.9998,
+    0.999831
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 2,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 12345,
+  "hash": "6b581b066b17c38b37dc",
+  "readouts": [
+   [
+    "mean",
+    0.668011,
+    0.666667
+   ],
+   [
+    "ks",
+    0.0110066,
+    0.019205
+   ],
+   [
+    "bins",
+    2.24435,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    1,
+    1
+   ],
+   [
+    "F05",
+    0.247,
+    0.25
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "transform",
+  "params": {
+   "phi": 3,
+   "alpha": 2,
+   "b": 1,
+   "beta": 1,
+   "lambda": 2,
+   "sigma": 0.5,
+   "n": 5000
+  },
+  "seed": 12345,
+  "hash": "cda81af502b61b24e58a",
+  "readouts": [
+   [
+    "mean",
+    0.513065,
+    0.5
+   ],
+   [
+    "ks",
+    0.0110066,
+    0.019205
+   ],
+   [
+    "bins",
+    3.46981,
+    "$\\le 4.0$ in 99 % of runs"
+   ],
+   [
+    "mass",
+    0.992,
+    0.992546
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 0,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 12345,
+  "hash": "fe7e738cd9dccd74494a",
+  "readouts": [
+   [
+    "r",
+    0.603833,
+    0.6
+   ],
+   [
+    "line",
+    "$y = 0.607842\\,x - 0.0172531$",
+    "$y = 0.6\\,x$"
+   ],
+   [
+    "cov",
+    0.612116,
+    0.6
+   ],
+   [
+    "slope63",
+    0.607842,
+    0.6
+   ],
+   [
+    "slope64",
+    0.599851,
+    0.6
+   ],
+   [
+    "angle",
+    27.7495,
+    28.0725
+   ],
+   [
+    "ellipse",
+    0.8685,
+    0.864665
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 1,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 12345,
+  "hash": "f8102000081017e3f9d9",
+  "readouts": [
+   [
+    "cov",
+    -0.0102005,
+    0
+   ],
+   [
+    "r",
+    -0.0403628,
+    0
+   ],
+   [
+    "r2",
+    -0.332117,
+    -0.333333
+   ],
+   [
+    "joint",
+    0,
+    0
+   ],
+   [
+    "product",
+    0.0229825,
+    0.0208206
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 2,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 12345,
+  "hash": "e24c67eebc00c98af3a7",
+  "readouts": [
+   [
+    "mean",
+    0.9955,
+    1
+   ],
+   [
+    "variance",
+    0.925711,
+    1
+   ],
+   [
+    "p0",
+    0.3585,
+    0.368056
+   ],
+   [
+    "draws",
+    4000,
+    null
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 3,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 12345,
+  "hash": "3f4b5918e76cdfe7077f",
+  "readouts": [
+   [
+    "r",
+    0.0266775,
+    0
+   ],
+   [
+    "cov",
+    0.0381406,
+    0
+   ],
+   [
+    "dep",
+    0.986304,
+    0.986227
+   ],
+   [
+    "slope63",
+    0.0283346,
+    0
+   ]
+  ]
+ },
+ {
+  "kernel": "lecture-random-vectors",
+  "station": "scatter",
+  "params": {
+   "mode": 4,
+   "rho": 0.6,
+   "sigma1": 1,
+   "sigma2": 1,
+   "n": 2000,
+   "players": 6,
+   "reps": 4000
+  },
+  "seed": 12345,
+  "hash": "eac64d2a8ce6d98a18b4",
+  "readouts": [
+   [
+    "r",
+    -0.00575923,
+    0
+   ],
+   [
+    "cov",
+    -0.0028875,
+    0
+   ],
+   [
+    "dep",
+    -0.902681,
+    -0.905745
+   ],
+   [
+    "slope63",
+    -0.00582925,
+    0
+   ]
+  ]
+ }
+]

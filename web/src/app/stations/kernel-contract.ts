@@ -185,6 +185,18 @@ export type SampleDraws =
   | { kind: 'cells'; values: number[]; n: number; cells: number[]; counts: number[]; probs: number[] }
   | { kind: 'cutoff'; values: number[]; n: number; x: number; below: number; theory: number }
   | { kind: 'deviations'; values: number[]; n: number; mean: number; sumSq: number; divisor: number; variance: number };
+/**
+ * #556: paired values on their way into the readouts. `map`: the first inputs `xs` of the Transform station and their
+ * outputs `ys` = φ(x) for φ chosen by `phi` (`alpha`, `b`, `beta`), with the histogram of all `n` outputs on [`lo`, `hi`]
+ * in `counts`; `atom`: slope 0, every output is `b`; `pairs`: the first points of a scatter cloud with the cloud's
+ * sample means `mx`, `my` and covariance `cov`; `matching`: lottery draw `trial` as `perm` (the card at each place) with
+ * the count of the `reps` draws per number of matches `ks`.
+ */
+export type PairedValues =
+  | { kind: 'map'; phi: number; alpha: number; b: number; beta: number; xs: number[]; ys: number[]; n: number; lo: number; hi: number; counts: number[] }
+  | { kind: 'atom'; b: number; xs: number[]; ys: number[]; n: number }
+  | { kind: 'pairs'; xs: number[]; ys: number[]; n: number; mx: number; my: number; cov: number }
+  | { kind: 'matching'; perm: number[]; trial: number; reps: number; ks: number[]; counts: number[] };
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -213,6 +225,7 @@ export type KernelResult = {
   machine?: TrialsMachine;
   bernoulliSeries?: BernoulliSeries;
   sampleDraws?: SampleDraws;
+  pairedValues?: PairedValues;
 };
 export type Kernel = {
   meta: KernelMeta;
