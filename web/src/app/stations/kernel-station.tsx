@@ -381,12 +381,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, urnTrial: out.urnTrial, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet, bernoulliSeries: out.bernoulliSeries, bayesOutcome: out.bayesOutcome };
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet,
-      sampleDraws: out.sampleDraws, pairedValues: out.pairedValues };
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, terms: out.terms, phasor: out.phasor, machine: out.machine, meet: out.meet };
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, sampleFit: out.sampleFit, phasor: out.phasor, machine: out.machine, meet: out.meet };
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, replicate: out.replicate, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, urnTrial: out.urnTrial, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet, bernoulliSeries: out.bernoulliSeries, bayesOutcome: out.bayesOutcome, sampleDraws: out.sampleDraws, pairedValues: out.pairedValues, terms: out.terms, sampleFit: out.sampleFit, replicate: out.replicate };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -553,15 +548,13 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     return ghostSeries(r, s.slot, `${s.slot} · ${s.desc}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }), [ghostKey]);
-  const liveSeries = view && !('error' in view) ? view.series : null;
   // #551: the bar of the urn trial on show, drawn again in ink over the exact law.
   const urnMark = useMemo(() => (view && !('error' in view) && view.urnTrial ? trialMark(view.urnTrial, view.series, t('this trial', 'этот опыт')) : null), [view, lang]);
-  const chartSeries = useMemo(() => [...(liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), ...(urnMark ? [urnMark] : [])], [liveSeries, ghosts, urnMark]);
   // #559: the replicate model's marks (both estimates of one replicate, the traced intervals) join the kernel's series.
   const liveSeries = useMemo(() => (view && !('error' in view) ? (view.replicate ? [...view.series, ...replicateSeries(view.replicate, view.series, {
     varN: t('this replicate, divisor $n$', 'этот повтор, делитель $n$'), varN1: t('this replicate, divisor $n - 1$', 'этот повтор, делитель $n - 1$'),
     trace: t('ends of the traced intervals', 'концы прослеженных интервалов'), coverage: t('coverage of the traced method', 'покрытие прослеженного метода') })] : view.series) : null), [view]);
-  const chartSeries = useMemo(() => (liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), [liveSeries, ghosts]);
+  const chartSeries = useMemo(() => [...(liveSeries && ghosts.length ? [...ghosts, ...liveSeries] : liveSeries ?? []), ...(urnMark ? [urnMark] : [])], [liveSeries, ghosts, urnMark]);
 
   const sizeName = size ? mathToPlain(kernelText(station.kernel, size.label)).replace(/\s*\(.*\)$/, '') : '';
   const status = holding ? t('Waiting for the prediction', 'Ждём прогноз')

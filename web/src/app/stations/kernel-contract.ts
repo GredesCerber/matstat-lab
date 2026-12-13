@@ -170,16 +170,20 @@ export type BernoulliSeries =
   | { kind: 'path'; p: number; N: number; trials: boolean[] }
   | { kind: 'series'; p: number; eps: number; n: number; R: number; inside: number; counts: number[] }
   | { kind: 'cell'; n: number; k: number; approx: 0 | 1 };
+/**
  * #554: the last trial of the batch behind the Bayes station's aggregate views (events, product-only Ω, guessing).
+ */
 export type BayesOutcome = { trial: number; total: number } & (
   | { kind: 'point'; x: number; y: number; inA: boolean; inB: boolean; inC: boolean; rects: { A: number[]; B: number[]; C: number[] } }
   | { kind: 'element'; element: number; sets: string[][] }
   | { kind: 'answer'; knows: boolean; correct: boolean; option: number | null; m: number }
 );
+/**
  * #555: the first draws of the sample (`values`, in draw order, out of `n`) and where each feeds a readout: a histogram
  * bin from `lo` of `width` with the sample's `counts` (`bins`, density), a support cell `cells[k]` with its count and
  * exact probability `probs[k]` (`cells`), the bound `x` with `below` draws of all n under it and the exact F(x) `theory`
  * (`cutoff`), or the sample mean with Σ (xᵢ − x̄)² over all n (`sumSq`) and the readout's `divisor` (`deviations`).
+ */
 export type SampleDraws =
   | { kind: 'bins'; values: number[]; n: number; lo: number; width: number; counts: number[] }
   | { kind: 'cells'; values: number[]; n: number; cells: number[]; counts: number[]; probs: number[] }
@@ -197,11 +201,13 @@ export type PairedValues =
   | { kind: 'atom'; b: number; xs: number[]; ys: number[]; n: number }
   | { kind: 'pairs'; xs: number[]; ys: number[]; n: number; mx: number; my: number; cov: number }
   | { kind: 'matching'; perm: number[]; trial: number; reps: number; ks: number[]; counts: number[] };
+/**
  * #557: one existing replicate traced from its terms to what a limit-theorem chart collects (see contracts/kernel.md).
  * `sum`: the `values` of replicate `replicate` of `total` add up to `value`, in bin `bin` ([`edges`]) of series `series`.
  * `standardized`: the same with the sample `mean` of `n` terms standardized as (mean − `mu`)·√n/`sigma` into `value`.
  * `mean`: running-mean `steps` of path `path` (and, in the corridor view, the `corridor` link to the outside share).
  * `distance`: the Kolmogorov `distance` at the chosen `n`.
+ */
 export type TermsTrace =
   | { kind: 'sum'; series: string; replicate: number; total: number; values: number[]; value: number; bin: number | null; edges: [number, number] | null }
   | { kind: 'standardized'; series: string; replicate: number; total: number; values: number[]; n: number; mean: number; mu: number; sigma: number; value: number; bin: number | null; edges: [number, number] | null }
@@ -212,10 +218,12 @@ export type TermsCorridor = {
   centre: number; eps: number; outside: number; paths: number; share: number;
   leaver: { path: number; lgn: number[]; means: number[]; final: number; leftAt: number | null } | null;
 };
+/**
  * #558: the single observations behind the Sample and Fit stations, taken from the very result the readouts describe.
  * `hist`/`ecdf`: the first values drawn, with the interval or the step of Fₙ each one makes; `biased`: the first members
  * of the random and of the biased sample and whether the region includes them; `gap`: the two ends of Kolmogorov's
  * largest gap; `pearson`: the tested (merged) cells with their terms.
+ */
 export type SampleFitModel =
   | { kind: 'hist'; n: number; mean: number; edges: number[]; counts: number[]; picks: { i: number; x: number; bin: number }[] }
   | { kind: 'ecdf'; n: number; mean: number; picks: { i: number; x: number; rank: number; below: number; at: number }[] }
@@ -230,9 +238,11 @@ export type SampleFitModel =
   };
 /** #559: one traced confidence interval: its 1-based replicate `index`, the sample's mean and corrected variance, the estimate, the endpoints, and whether it covers the truth. */
 export type IntervalTrace = { index: number; mean: number; s2: number; estimate: number; lower: number; upper: number; covers: boolean };
+/**
  * #559: one replicate behind an inference station, from the same seeded draws as its readouts: the Estimation station's
  * first sample and both variance estimates, the Confidence station's traced intervals with the method's critical
  * values, or the Homogeneity station's first trial with the batch's rejection count kept apart.
+ */
 export type Replicate =
   | { kind: 'estimation'; index: number; total: number; view: number; sample: number[]; varN: number; varN1: number; truth: number }
   | { kind: 'interval'; total: number; view: number; target: 'mean' | 'variance'; method: string; n: number; gamma: number; critical: number[]; df: number | null; truth: number; hits: number; traces: IntervalTrace[] }
