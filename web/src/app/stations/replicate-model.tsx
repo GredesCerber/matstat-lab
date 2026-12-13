@@ -4,6 +4,7 @@ import { useStationReducedMotion } from '../motion-preference';
 import type { Replicate } from './kernel-contract';
 import { estimationTrace, homogeneityTrace, intervalTrace, stagesOf } from './replicate-model-math.mjs';
 import './replicate-model.css';
+import { formatNumber } from '../number-format.mjs';
 
 /**
  * #559: one replicate behind an inference station, shown step by step: how the Estimation station's first sample gives
@@ -15,15 +16,12 @@ import './replicate-model.css';
 const STEP_MS = 190;
 type Of<K extends Replicate['kind']> = Extract<Replicate, { kind: K }>;
 
-const formats = new Map<string, Intl.NumberFormat>();
 /** Numbers as the readouts show them (five significant digits), so the two can be read against each other. */
 const num = (v: number | null | undefined) => {
   if (v == null || !Number.isFinite(v)) return '—';
-  let f = formats.get(locale());
-  if (!f) formats.set(locale(), (f = new Intl.NumberFormat(locale(), { maximumSignificantDigits: 5 })));
-  return f.format(v).replace(/ /g, ' ');
+  return formatNumber(v, locale(), { maximumSignificantDigits: 5 }).replace(/ /g, ' ');
 };
-const int = (v: number) => new Intl.NumberFormat(locale()).format(v).replace(/ /g, ' ');
+const int = (v: number) => formatNumber(v, locale()).replace(/ /g, ' ');
 
 export function ReplicateModel({ rep, drawKey, playing }: { rep: Replicate; drawKey: number; playing: boolean }) {
   useLang();

@@ -4,6 +4,7 @@ import { useStationReducedMotion } from '../motion-preference';
 import type { BernoulliSeries as Data, Surface } from './kernel-contract';
 import { clampCell, fieldCell, insideShare, pathSteps, seriesVerdict } from './bernoulli-series-math.mjs';
 import './bernoulli-series.css';
+import { formatNumber } from '../number-format.mjs';
 
 /**
  * #552: the success/failure series behind a frequency. On the Frequency station the first trials of the first plotted
@@ -13,7 +14,7 @@ import './bernoulli-series.css';
  * Each outcome is a shape and a word, not only a colour; under reduced motion or while stopped the final state shows
  * at once, and a new result, a pause or closing the station cancels the reveal under way.
  */
-const num = (v: number, digits = 4) => new Intl.NumberFormat(locale(), { maximumSignificantDigits: digits }).format(v).replace(/ /g, ' ');
+const num = (v: number, digits = 4) => formatNumber(v, locale(), { maximumSignificantDigits: digits }).replace(/ /g, ' ');
 
 export function BernoulliSeries({ data, surface, drawKey, playing }: { data: Data; surface?: Surface; drawKey: number; playing: boolean }) {
   useLang();

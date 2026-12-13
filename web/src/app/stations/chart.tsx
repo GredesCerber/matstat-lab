@@ -45,7 +45,7 @@ const tickText = (v: number, step: number) => {
 /** #260: a tick on a log₁₀ axis reads as the value 10^v itself, to two significant digits (lg n = 1.5 reads 32). */
 const logTickText = (v: number) => {
   const value = 10 ** v;
-  return Number(value.toPrecision(2)).toLocaleString(locale(), { maximumSignificantDigits: 2, useGrouping: locale() === 'en-US' }).replace('-', '−');
+  return formatNumber(Number(value.toPrecision(2)), locale(), { maximumSignificantDigits: 2, useGrouping: locale() === 'en-US' }).replace('-', '−');
 };
 
 /**
