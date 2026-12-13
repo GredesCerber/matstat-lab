@@ -1,0 +1,226 @@
+/* ---- dialogs over a station (#269 run journal, #271 key list): opaque, like the dock they sit in (#334) */
+.lab-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 0.72);
+}
+.lab-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(520px, 100%);
+  max-height: calc(100dvh - 32px);
+  background: rgb(10 10 10);
+  border: 1px solid #5a5a5a;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.6);
+  color: #e6e6e6;
+}
+.lab-dialog--wide {
+  width: min(920px, 100%);
+}
+.lab-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #333;
+}
+.lab-dialog-head h2 {
+  margin: 0;
+  font: 500 18px/1.3 var(--serif, serif);
+}
+.lab-dialog-head h2:focus {
+  outline: none;
+}
+.lab-dialog-close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid #444;
+  background: transparent;
+  color: #d6d6d6;
+  cursor: pointer;
+}
+.lab-dialog-body {
+  overflow: auto;
+  padding: 12px 16px 16px;
+  font: 13px/1.5 var(--mono, monospace);
+}
+.lab-dialog button,
+.lab-dialog a,
+.journal-tools button {
+  border: 1px solid #4a4a4a;
+  background: transparent;
+  color: #d8d8d8;
+  font: 13px/1.4 var(--mono, monospace);
+  padding: 5px 10px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.lab-dialog button:disabled,
+.journal-tools button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.lab-dialog :is(button, a, input, summary):focus-visible,
+.journal-tools button:focus-visible {
+  outline: 2px solid #e0e0e0;
+  outline-offset: 2px;
+}
+
+/* ---- the run journal */
+.journal-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+}
+.journal-tools kbd,
+.keys-list kbd {
+  padding: 0 5px;
+  border: 1px solid #555;
+  font: 12px var(--mono, monospace);
+}
+.journal-tools p {
+  flex-basis: 100%;
+  margin: 0;
+  font: 13px var(--mono, monospace);
+  color: #c8c8c8;
+}
+.journal-import {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.journal-import input {
+  color: #d8d8d8;
+  font: 13px var(--mono, monospace);
+}
+.journal-message {
+  margin: 8px 0;
+  color: #d6d6d6;
+}
+.journal-message--error {
+  color: #ffb4a2;
+}
+.journal-empty {
+  color: #bdbdbd;
+}
+.journal-list {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.journal-run {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #333;
+}
+.journal-run-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+.journal-station {
+  font-weight: 600;
+  color: #f0f0f0;
+}
+.journal-run time {
+  color: #bdbdbd;
+}
+.journal-badge {
+  padding: 0 6px;
+  border: 1px solid #555;
+  color: #d0d0d0;
+}
+.journal-badge--other {
+  border-color: #c98b72;
+  color: #ffc2ae;
+}
+.journal-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.journal-prediction,
+.journal-replay,
+.journal-bins {
+  margin: 0;
+  color: #cfcfcf;
+}
+.journal-replay--same {
+  color: #a8e0b8;
+}
+.journal-replay--differs,
+.journal-replay--other,
+.journal-replay--error {
+  color: #ffc2ae;
+}
+.journal-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.journal-note input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid #4a4a4a;
+  background: #111;
+  color: #ececec;
+  font: 13px var(--mono, monospace);
+}
+.journal-actions,
+.journal-compare-bar,
+.journal-compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.journal-reason {
+  color: #d8c09a;
+}
+.journal-compare {
+  margin: 8px 0 14px;
+  padding: 10px 0;
+  border-block: 1px solid #444;
+}
+.journal-compare-head {
+  justify-content: space-between;
+}
+.journal-compare-head h3 {
+  margin: 0;
+  font: 500 15px/1.3 var(--mono, monospace);
+}
+.journal-compare-table {
+  width: 100%;
+}
+
+/* ---- the key list (#271) */
+.keys-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+.keys-list dt {
+  white-space: nowrap;
+}
+.keys-list dd {
+  margin: 0;
+  color: #d6d6d6;
+}

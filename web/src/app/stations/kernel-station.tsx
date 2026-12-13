@@ -33,6 +33,12 @@ import { kernelText, locale, plural, t, texDec, useLang } from '../i18n';
 import { findScenario, restorePrediction, scenarioSettings } from './scenario-math.mjs';
 import presetFiles from '../content/scenarios/distribution.json';
 import presetRu from '../content/i18n/ru/scenarios/distribution.json';
+import { JournalPanel } from './journal-panel';
+import { KeysHelp, labKeys } from './keys-help';
+import { stepOnScale } from './hotkeys-math.mjs';
+import { runRecord } from './run-replay.mjs';
+import type { NewRun } from '../../functional/research-data/journal.mjs';
+import { journalChanged, journalErrorText, runJournal } from './run-journal';
 
 /** Every kernel spike that exists in the repository, loaded lazily: `spikes/<id>/kernel.mjs`. */
 import { kernelAvailable, keyFor, sources } from './kernel-sources';
@@ -402,7 +408,21 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     setSeed(seedAtDraw(origin, target));
     setDraws(target - 1);
   }, [origin, setPlaying, holding]);
-  useAutoplayKeys(() => setPlaying((p) => !p), step, (d) => { if (!playing) goTo(draws + 1 + d); }, () => takeSnap.current());
+  // Projector keys (#271): R starts over, ↑ ↓ move the size one step on its 1-2-5 scale, B compares, ? lists the keys.
+  const [keysOpen, setKeysOpen] = useState(false);
+  const labRoot = useRef<HTMLDivElement>(null);
+  useAutoplayKeys(() => setPlaying((p) => !p), step, (d) => { if (!playing) goTo(draws + 1 + d); }, () => takeSnap.current(), {
+    root: labRoot,
+    onReset: restart,
+    onSize: (d) => {
+      if (!size || holding) return false;
+      const next = stepOnScale(size, params[size.key], d);
+      if (next !== params[size.key]) setParams({ ...params, [size.key]: next });
+      return true;
+    },
+    onCompare: () => openCompare.current(),
+    onHelp: () => setKeysOpen(true),
+  });
   useTicker(playing && done && !failed && !holding, tickDelay(speed, outcome?.ms ?? 0, growing), job, advance);
 
   // History of draws of this exact experiment: the trace of one readout and the 3D ridge.
@@ -438,6 +458,36 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const trackable = shown?.readouts.filter((r) => numeric(r.observed)) ?? [];
   const trackKey = tracked && trackable.some((r) => r.key === tracked) ? tracked
     : (trackable.find((r) => numeric(r.theory)) ?? trackable[0])?.key ?? null;
+
+  // ---- the run journal (#268, #269): save the run on screen with its prediction; the panel lists, exports and imports
+  const [journal, setJournal] = useState<null | { compare: boolean; current: NewRun | null }>(null);
+  /** What the last save did, kept as facts and worded at render, so a language switch rewords it. */
+  const [journalNote, setJournalNote] = useState<{ kind: 'saved'; seed: number } | { kind: 'error'; error: unknown } | null>(null);
+  const journalNoteText = (n: NonNullable<typeof journalNote>) =>
+    n.kind === 'saved' ? t(`Saved to the journal: seed ${n.seed}.`, `Сохранено в журнал: зерно ${n.seed}.`) : journalErrorText(n.error);
+  const canSave = Boolean(!holding && outcome?.ok && outcome.job.tag !== 'grow' && result && !('error' in result));
+  /** The run on screen as the journal keeps it, or null while it is held, growing or failed. */
+  const currentRun = (): NewRun | null => {
+    if (!canSave || !outcome?.ok || !result || 'error' in result) return null;
+    const answer = preset?.prediction && prediction && prediction.state !== 'open'
+      ? { scenario: preset.id, answer: prediction.state === 'answered' ? prediction.index : 'skip' as const, question: preset.prediction.question,
+          ...(prediction.state === 'answered' ? { choice: preset.prediction.answers[prediction.index] } : {}) }
+      : null;
+    return runRecord(kernel, station.id, outcome.job, result, { prediction: answer });
+  };
+  const openCompare = useRef(() => {});
+  openCompare.current = () => setJournal({ compare: true, current: currentRun() });
+  const saveRun = () => {
+    const run = currentRun();
+    if (!run) return;
+    try {
+      const saved = runJournal().save(run);
+      setJournalNote({ kind: 'saved', seed: saved.seed });
+      journalChanged();
+    } catch (e) {
+      setJournalNote({ kind: 'error', error: e });
+    }
+  };
 
   // ---- snapshots (#114)
   const canTake = Boolean(outcome?.ok && result && !('error' in result));
@@ -506,6 +556,15 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     <SnapshotStrip snaps={snapViews} canTake={canTake} full={!freeSlot(snaps)} onTake={() => takeSnap.current()}
       onToggle={(slot) => setSnaps((list) => list.map((x) => (x.slot === slot ? { ...x, hidden: !x.hidden } : x)))}
       onRestore={restoreSnap} onRemove={(slot) => setSnaps((list) => list.filter((x) => x.slot !== slot))} />
+  );
+  const journalTools = (
+    <div className="journal-tools" role="group" aria-label={t('Run journal', 'Журнал прогонов')}>
+      <button type="button" onClick={saveRun} disabled={!canSave}>{t('Save to journal', 'Сохранить в журнал')}</button>
+      <button type="button" onClick={() => setJournal({ compare: false, current: null })}>{t('Open the journal', 'Открыть журнал')}</button>
+      <button type="button" onClick={() => openCompare.current()} aria-keyshortcuts="B">{t('Compare with the last saved run', 'Сравнить с последним сохранённым')} <kbd aria-hidden>B</kbd></button>
+      <button type="button" onClick={() => setKeysOpen(true)} aria-keyshortcuts="Shift+?" aria-label={t('Keyboard keys', 'Клавиши')}>{t('Keys', 'Клавиши')} <kbd aria-hidden>?</kbd></button>
+      {journalNote && <p role={journalNote.kind === 'error' ? 'alert' : 'status'}>{journalNoteText(journalNote)}</p>}
+    </div>
   );
     const formula = onView?.formula && onView.formula.length > 0 && (
     <div className="live-formula" aria-label={t('Live formula', 'Живая формула')} role="group" tabIndex={0}>
@@ -586,7 +645,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     </Panel>
   );
   return (
-    <div className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
+    <div ref={labRoot} className={instrument ? 'station-grid station-grid--instrument' : 'station-grid'}>
       {station.id === 'sample' && <button data-testid="carry-sample" disabled={holding || !outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
       {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
@@ -608,12 +667,20 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               {seedField}
               <AutoplayTools playback={playback} timeline={timeline} />
               {snapshotStrip}
+              {journalTools}
             </Disclosure>
             {notes && <Disclosure title={t('Why this happens', 'Почему так происходит')}>{notes}</Disclosure>}
           </>
         )}
       </Panel>
       {!instrument && outputs}
+      {journal && <JournalPanel station={station.id} current={journal.current} compareCurrent={journal.compare} onClose={() => setJournal(null)} />}
+      {keysOpen && (
+        <KeysHelp onClose={() => setKeysOpen(false)} rows={[
+          labKeys.space(), labKeys.step(), labKeys.arrows(), ...(size ? [labKeys.size(sizeName || size.key)] : []),
+          labKeys.reset(), labKeys.snap(), labKeys.compare(), labKeys.help(), labKeys.escape(),
+        ]} />
+      )}
     </div>
   );
 }

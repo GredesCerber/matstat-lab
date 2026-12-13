@@ -21,7 +21,7 @@ The following inventory covers every exported type in `kernel-contract.ts`. Opti
 | `KernelParam` | `key`, `label`, `min`, `max`, `step`, `default` (numeric; bounds/grid are kernel-declared); optional `when`. |
 | `TextParam` | `key`, `label`, `default` strings; optional `presets` string list, `when`, `hint`. |
 | `TextCheck` | null or `message`, `template`, `values` (translation strings; `[[n]]` holes index values). |
-| `KernelMeta` | `id`, `title` strings; `lectures` string list; `params` list. |
+| `KernelMeta` | `id`, `title` strings; `lectures` string list; `params` list; optional `version` positive integer (1 when absent, #268): raised whenever the same parameters and seed give other readouts, so a saved or exported run of an older version is marked as recorded on another version, not replayed. The run journal saves it as `<id>@<version>`. |
 | `Readout` | `key`, `label`; optional `observed`, `theory` number/string/null; optional `unit`, `convention`. |
 | `SeriesKind` | `pmf`, `pdf`, `cdf`, `hist`, `ecdf`, `line`, `points`, `band`, `rule`, `bar` (one bar per x from `y` to `y2`, or from 0 to `y`; two bar series on the same x stack, #260) or `segment` (one line per i from (`x`, `y`) to (`x2`, `y2`), level at `y` without `y2`, #262). |
 | `Series` | `id`, `kind`, numeric arrays `x`, `y`; optional `y2`, `x2` (segment ends, #262), `unit`, `label`, `tone` (`default`, `signal`, `muted`, `accent`, `divisor-n1`, `divisor-n`, `ghost-a`, `ghost-b`, `ghost-c`, `ghost-d`), `marker` (`dot`/`open`), `thin`. Coordinates and units depend on the named series. |
