@@ -3,6 +3,7 @@ import { getLang, t, useLang } from '../i18n';
 import type { PairedValues as Model } from './kernel-contract';
 import { matchingOutcome, placePairs, signOf } from './paired-values-math.mjs';
 import { num } from './sample-draws';
+import { Reserve } from './draw-reserve';
 import { useDrawSteps } from './use-draw-steps';
 import './draw-models.css';
 
@@ -45,7 +46,7 @@ function axis(values: number[]) {
 }
 
 function MapPairs({ model, step, identity }: { model: Extract<Model, { kind: 'map' | 'atom' }>; step: number; identity: string }) {
-  const rows = placePairs(model).slice(0, step);
+  const all = placePairs(model), rows = all.slice(0, step);
   const g = formulaOf(model), atom = model.kind === 'atom';
   const inAxis = axis(model.xs);
   const outAxis = atom ? { lo: model.b - 1, hi: model.b + 1 } : { lo: model.lo, hi: model.hi };
@@ -53,6 +54,14 @@ function MapPairs({ model, step, identity }: { model: Extract<Model, { kind: 'ma
   const topY = 26, botY = 132, bins = atom ? 0 : model.counts.length;
   const peak = atom ? 1 : Math.max(1, ...model.counts);
   const hit = new Set(rows.map((r) => r.bin));
+  const text = (r: (typeof all)[number]) => (
+    atom
+              ? t(`Pair ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, the point mass`, `Пара ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, точечная масса`)
+              : r.bin == null
+                ? t(`Pair ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, outside the shown range`, `Пара ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, вне показанного диапазона`)
+                : t(`Pair ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, bin ${r.bin + 1} ${interval(r.from!, r.to!)}; its bar holds ${r.count} of ${model.n}`,
+                  `Пара ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, интервал ${r.bin + 1} ${interval(r.from!, r.to!)}; в его столбце ${r.count} из ${model.n}`)
+  );
   return (
     <>
       <p className="draw-model-head"><b>{t(`The first ${model.xs.length} inputs ξ carried through y = ${g}`, `Первые ${model.xs.length} значений ξ через y = ${g}`)}</b> · {atom
@@ -82,18 +91,13 @@ function MapPairs({ model, step, identity }: { model: Extract<Model, { kind: 'ma
         <text className="dm-tick" x={14} y={botY + 16}>{num(outAxis.lo)}</text>
         <text className="dm-tick" x={W - 14} y={botY + 16} textAnchor="end">{num(outAxis.hi)}</text>
       </svg>
-      <ol className="dm-list">
-        {rows.map((r) => (
-          <li key={r.pair} data-pair={r.pair} data-x={r.x} data-y={r.y} data-bin={r.bin ?? (atom ? undefined : 'outside')}>
-            {atom
-              ? t(`Pair ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, the point mass`, `Пара ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, точечная масса`)
-              : r.bin == null
-                ? t(`Pair ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, outside the shown range`, `Пара ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, вне показанного диапазона`)
-                : t(`Pair ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, bin ${r.bin + 1} ${interval(r.from!, r.to!)}; its bar holds ${r.count} of ${model.n}`,
-                  `Пара ${r.pair}: x = ${num(r.x)} → y = ${num(r.y)}, интервал ${r.bin + 1} ${interval(r.from!, r.to!)}; в его столбце ${r.count} из ${model.n}`)}
-          </li>
-        ))}
-      </ol>
+      <Reserve ghost={<ol className="dm-ghost-list">{all.map((r) => <li key={r.pair}>{text(r)}</li>)}</ol>}>
+        <ol className="dm-list">
+          {rows.map((r) => (
+            <li key={r.pair} data-pair={r.pair} data-x={r.x} data-y={r.y} data-bin={r.bin ?? (atom ? undefined : 'outside')}>{text(r)}</li>
+          ))}
+        </ol>
+      </Reserve>
       {atom && <p className="dm-sum" data-testid="point-mass-text">{t(`All ${model.n} outputs equal ${num(model.b)}: η has no density, only the mass P(η = ${num(model.b)}) = 1.`, `Все ${model.n} значений η равны ${num(model.b)}: у η нет плотности, только масса P(η = ${num(model.b)}) = 1.`)}</p>}
     </>
   );
@@ -112,6 +116,10 @@ function CloudPair({ model, step, identity }: { model: Extract<Model, { kind: 'p
   const sign = chosen ? signOf(chosen.product!) : 0;
   const word = sign > 0 ? t('positive: it pulls the covariance up', 'положительный: тянет ковариацию вверх')
     : sign < 0 ? t('negative: it pulls the covariance down', 'отрицательный: тянет ковариацию вниз') : t('zero: it does not move the covariance', 'ноль: не меняет ковариацию');
+  const contribution = chosen && t(`Pair ${chosen.pair}: (x, y) = (${num(chosen.x)}, ${num(chosen.y)}); x − x̄ = ${num(chosen.dx!)}, y − ȳ = ${num(chosen.dy!)}; (x − x̄)(y − ȳ) = ${num(chosen.product!)}, ${word}.`,
+    `Пара ${chosen.pair}: (x, y) = (${num(chosen.x)}; ${num(chosen.y)}); x − x̄ = ${num(chosen.dx!)}, y − ȳ = ${num(chosen.dy!)}; (x − x̄)(y − ȳ) = ${num(chosen.product!)}, ${word}.`);
+  const sizeBar = chosen && <span className="dm-size" aria-hidden><i style={{ width: `${(Math.abs(chosen.product!) / maxAbs) * 100}%` }} data-sign={sign} /></span>;
+  const productText = (r: (typeof all)[number]) => t(`Pair ${r.pair}: (x − x̄)(y − ȳ) = ${num(r.product!)}`, `Пара ${r.pair}: (x − x̄)(y − ȳ) = ${num(r.product!)}`);
   return (
     <>
       <p className="draw-model-head"><b>{t('One pair and its share of the covariance', 'Одна пара и её вклад в ковариацию')}</b> · {t(`means of this cloud: x̄ = ${num(model.mx)}, ȳ = ${num(model.my)}`, `средние этого облака: x̄ = ${num(model.mx)}, ȳ = ${num(model.my)}`)}</p>
@@ -131,16 +139,19 @@ function CloudPair({ model, step, identity }: { model: Extract<Model, { kind: 'p
         <text className="dm-tick" x={X(model.mx) + 4} y={18}>x̄</text>
         <text className="dm-tick" x={W - 14} y={Y(model.my) - 4} textAnchor="end">ȳ</text>
       </svg>
-      {show && (
-        <p className="dm-sum" data-testid="pair-contribution" data-pair={chosen.pair} data-product={chosen.product} data-sign={sign}>
-          {t(`Pair ${chosen.pair}: (x, y) = (${num(chosen.x)}, ${num(chosen.y)}); x − x̄ = ${num(chosen.dx!)}, y − ȳ = ${num(chosen.dy!)}; (x − x̄)(y − ȳ) = ${num(chosen.product!)}, ${word}.`,
-            `Пара ${chosen.pair}: (x, y) = (${num(chosen.x)}; ${num(chosen.y)}); x − x̄ = ${num(chosen.dx!)}, y − ȳ = ${num(chosen.dy!)}; (x − x̄)(y − ȳ) = ${num(chosen.product!)}, ${word}.`)}
-          <span className="dm-size" aria-hidden><i style={{ width: `${(Math.abs(chosen.product!) / maxAbs) * 100}%` }} data-sign={sign} /></span>
-        </p>
-      )}
-      <ol className="dm-list">
-        {rows.map((r) => <li key={r.pair} data-pair={r.pair} data-product={r.product}>{t(`Pair ${r.pair}: (x − x̄)(y − ȳ) = ${num(r.product!)}`, `Пара ${r.pair}: (x − x̄)(y − ȳ) = ${num(r.product!)}`)}</li>)}
-      </ol>
+      <Reserve ghost={<p className="dm-sum">{contribution}{sizeBar}</p>}>
+        {show && (
+          <p className="dm-sum" data-testid="pair-contribution" data-pair={chosen.pair} data-product={chosen.product} data-sign={sign}>
+            {contribution}
+            {sizeBar}
+          </p>
+        )}
+      </Reserve>
+      <Reserve ghost={<ol className="dm-ghost-list">{all.map((r) => <li key={r.pair}>{productText(r)}</li>)}</ol>}>
+        <ol className="dm-list">
+          {rows.map((r) => <li key={r.pair} data-pair={r.pair} data-product={r.product}>{productText(r)}</li>)}
+        </ol>
+      </Reserve>
       <p className="dm-sum" data-testid="pair-covariance" data-cov={model.cov}>
         {t(`Cov = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1) over all n = ${model.n} pairs = ${num(model.cov, 6)}: positive and negative products ${Math.abs(model.cov) < 0.05 * maxAbs ? 'nearly cancel' : 'do not cancel'}.`,
           `Cov = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1) по всем n = ${model.n} парам = ${num(model.cov, 6)}: положительные и отрицательные произведения ${Math.abs(model.cov) < 0.05 * maxAbs ? 'почти гасят друг друга' : 'не гасят друг друга'}.`)}
@@ -154,24 +165,27 @@ function Matching({ model, step, identity }: { model: Extract<Model, { kind: 'ma
   const fixedSoFar = out.fixed.filter((i) => i < step).length;
   const peak = Math.max(1, ...model.counts), barW = (W - 28) / Math.max(1, model.ks.length);
   const players = out.fixed.map((i) => i + 1).join(', ');
+  const finalText = out.count === 0
+            ? t(`No player drew their own ticket: 0 matches. Its bar k = 0 counts ${out.draws} of ${model.reps} draws.`, `Никто не вытянул свой билет: 0 совпадений. Столбец k = 0 — ${out.draws} тиражей из ${model.reps}.`)
+            : t(`${out.count} ${out.count === 1 ? 'match' : 'matches'} (player${out.count === 1 ? '' : 's'} ${players}). Its bar k = ${out.count} counts ${out.draws} of ${model.reps} draws.`,
+              `Совпадений: ${out.count} (игрок${out.count === 1 ? '' : 'и'} ${players}). Столбец k = ${out.count} — ${out.draws} тиражей из ${model.reps}.`);
+  const liveText = done ? finalText : t(`Counting matches: ${fixedSoFar} so far…`, `Считаем совпадения: пока ${fixedSoFar}…`);
+  const cardView = (card: number, i: number, ghost = false) => (
+    <li key={i} {...(ghost ? {} : { 'data-place': i + 1, 'data-card': card + 1 })} data-fixed={card === i || undefined}>
+      <span>{i + 1}</span><b>{card + 1}</b><span className="sr-only">{card === i ? t(' own ticket', ' свой билет') : ''}</span>
+    </li>
+  );
   return (
     <>
       <p className="draw-model-head"><b>{t(`Lottery draw ${model.trial} of ${model.reps}: ${n} players, each draws a ticket`, `Тираж ${model.trial} из ${model.reps}: ${n} игроков тянут билеты`)}</b> · {t('a match: a player draws their own ticket', 'совпадение: игрок вытянул свой билет')}</p>
-      <ol className="dm-cards" key={identity} aria-label={t('Places and the tickets drawn', 'Места и вытянутые билеты')}>
-        {model.perm.slice(0, step).map((card, i) => (
-          <li key={i} data-place={i + 1} data-card={card + 1} data-fixed={card === i || undefined}>
-            <span>{i + 1}</span><b>{card + 1}</b><span className="sr-only">{card === i ? t(' own ticket', ' свой билет') : ''}</span>
-          </li>
-        ))}
-      </ol>
-      <p className="dm-sum" data-testid="matching-count" data-count={done ? out.count : fixedSoFar} data-done={String(done)}>
-        {done
-          ? out.count === 0
-            ? t(`No player drew their own ticket: 0 matches. Its bar k = 0 counts ${out.draws} of ${model.reps} draws.`, `Никто не вытянул свой билет: 0 совпадений. Столбец k = 0 — ${out.draws} тиражей из ${model.reps}.`)
-            : t(`${out.count} ${out.count === 1 ? 'match' : 'matches'} (player${out.count === 1 ? '' : 's'} ${players}). Its bar k = ${out.count} counts ${out.draws} of ${model.reps} draws.`,
-              `Совпадений: ${out.count} (игрок${out.count === 1 ? '' : 'и'} ${players}). Столбец k = ${out.count} — ${out.draws} тиражей из ${model.reps}.`)
-          : t(`Counting matches: ${fixedSoFar} so far…`, `Считаем совпадения: пока ${fixedSoFar}…`)}
-      </p>
+      <Reserve ghost={<ol className="dm-ghost-cards">{model.perm.map((card, i) => cardView(card, i, true))}</ol>}>
+        <ol className="dm-cards" key={identity} aria-label={t('Places and the tickets drawn', 'Места и вытянутые билеты')}>
+          {model.perm.slice(0, step).map((card, i) => cardView(card, i))}
+        </ol>
+      </Reserve>
+      <Reserve ghost={<p className="dm-sum">{finalText}</p>}>
+        <p className="dm-sum" data-testid="matching-count" data-count={done ? out.count : fixedSoFar} data-done={String(done)}>{liveText}</p>
+      </Reserve>
       <svg viewBox={`0 0 ${W} 96`} role="img" aria-label={t(`Draws per number of matches; highlighted: k = ${out.count}`, `Тиражи по числу совпадений; выделено k = ${out.count}`)}>
         <line className="dm-axis" x1={14} x2={W - 14} y1={76} y2={76} />
         {model.counts.map((c, j) => {

@@ -1,0 +1,118 @@
+import { expect, test } from '@playwright/test';
+
+// #578: a draw model that reveals its rows one by one keeps the height of the finished model, so the charts below it
+// do not jump on every step or on every new draw; the rows not shown yet are reserved but hidden from sight and from
+// assistive technology; the model caption is not covered by the station header.
+const MODELS = '[data-testid="sample-draws"], [data-testid="paired-values"]';
+
+/** Records the model's height and the top of the element right below it at every change of its step. */
+const recordSteps = (page) => page.addInitScript((selector) => {
+  window.__dm = [];
+  const take = () => {
+    const el = document.querySelector(selector);
+    const below = el?.nextElementSibling;
+    const dock = document.querySelector('[data-testid="station-dock"]');
+    if (!el || !below) return;
+    window.__dm.push({ step: Number(el.getAttribute('data-step')), total: Number(el.getAttribute('data-total')), height: el.getBoundingClientRect().height,
+      below: below.getBoundingClientRect().top, top: el.getBoundingClientRect().top, seed: document.querySelector('#station-seed')?.value ?? null, scroll: window.scrollY, dockTop: dock?.getBoundingClientRect().top ?? 0, dockScroll: dock?.scrollTop ?? 0 });
+  };
+  new MutationObserver(take).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-step'] });
+}, MODELS);
+
+const stations = [
+  ['distribution explorer, bins', '/#station/distribution?seed=7&law=0&n=500', 'sample-draws'],
+  ['distribution explorer, cells', '/#station/distribution?seed=7&law=3&n=500', 'sample-draws'],
+  ['distribution function', '/#station/cdf?seed=5&source=1&x=0.4&n=600', 'sample-draws'],
+  ['moments', '/#station/moments?seed=3&law=0', 'sample-draws'],
+  ['transform', '/#station/transform?seed=7&phi=0&alpha=2&b=1', 'paired-values'],
+  ['scatter pairs', '/#station/scatter?seed=7&mode=0', 'paired-values'],
+  ['scatter lottery', '/#station/scatter?seed=7&mode=2&players=12', 'paired-values'],
+];
+
+for (const width of [1440, 390]) {
+  for (const [name, url, id] of stations) {
+    test(`${name}: the height is the same at every step and across new draws (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: width > 600 ? 900 : 844 });
+      await recordSteps(page);
+      await page.goto(url);
+      const model = page.getByTestId('station-dock').getByTestId(id);
+      await expect(model).toBeVisible();
+      // Wait for the first run to reach its last step and for a second draw (a new seed) to start.
+      await page.waitForFunction(() => {
+        const seeds = new Set(window.__dm.map((s) => s.seed));
+        return window.__dm.some((s) => s.step === s.total && s.total > 0) && seeds.size >= 2 && window.__dm.length > 0;
+      }, null, { timeout: 40000 });
+      const samples = await page.evaluate(() => window.__dm);
+      const total = samples[0].total;
+      const steps = new Set(samples.map((s) => s.step));
+      expect(steps.has(0) && steps.has(total) && steps.size > 2, `steps seen: ${[...steps].join(',')}`).toBe(true);
+      // One run = the samples from a step 0 up to its last step: the wrapped sums of another draw may differ in
+      // length, but within a run nothing moves.
+      const runs = [];
+      for (const s of samples) {
+        if (s.step === 0 || !runs.length) runs.push([]);
+        runs[runs.length - 1].push(s);
+      }
+      let compared = 0;
+      for (const run of runs) {
+        if (!run.some((s) => s.step === 0) || !run.some((s) => s.step === s.total)) continue;
+        compared++;
+        for (const s of run) {
+          expect(Math.abs(s.height - run[0].height), `height at step ${s.step}`).toBeLessThanOrEqual(1);
+          if (s.scroll === run[0].scroll) expect(Math.abs((s.below - s.dockTop + s.dockScroll) - (run[0].below - run[0].dockTop + run[0].dockScroll)), `top below at step ${s.step}`).toBeLessThanOrEqual(1);
+        }
+      }
+      expect(compared, 'complete runs compared').toBeGreaterThan(0);
+    });
+  }
+}
+
+test('reserved rows are hidden from sight and from assistive technology; revealed rows read as before', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#station/distribution?seed=7&law=0&n=500');
+  const model = page.getByTestId('station-dock').getByTestId('sample-draws');
+  await expect(model).toBeVisible();
+  const ghost = model.locator('.dm-ghost').first();
+  await expect(ghost).toHaveAttribute('aria-hidden', 'true');
+  await expect(ghost).toHaveCSS('visibility', 'hidden');
+  expect(await ghost.evaluate((el) => el.hasAttribute('inert') || el.inert)).toBe(true);
+  // Nothing in the accessibility tree comes from the reserved copy.
+  await expect(model.getByRole('listitem')).toHaveCount(await model.locator('.dm-list li').count());
+  await expect(model.locator('.dm-ghost [data-testid], .dm-ghost [data-draw]')).toHaveCount(0);
+});
+
+test('reduced motion shows the final state at once with the same height as the reserved space', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#station/distribution?seed=7&law=0&n=500');
+  const model = page.getByTestId('station-dock').getByTestId('sample-draws');
+  await expect(model).toHaveAttribute('data-step', '12');
+  await expect(model).toHaveAttribute('data-reduced', 'true');
+  await expect(model.locator('.dm-list li')).toHaveCount(12);
+  const live = (await model.locator('.dm-list').boundingBox()).height, reserved = (await model.locator('.dm-ghost-list').boundingBox()).height;
+  expect(Math.abs(live - reserved)).toBeLessThanOrEqual(1);
+});
+
+for (const [width, height] of [[1440, 900], [390, 844]]) {
+  test(`the model caption is fully visible, not under the station header (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/#station/distribution?seed=7&law=0&n=500');
+    const dock = page.getByTestId('station-dock');
+    const model = dock.getByTestId('sample-draws');
+    await expect(model).toBeVisible();
+    await model.scrollIntoViewIfNeeded();
+    const caption = model.locator('.draw-model-head');
+    const box = await caption.boundingBox();
+    // The topmost element at the middle of the caption's first line is the caption itself, not a header over it.
+    const covered = await caption.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + 8, r.top + 6);
+      return !!hit && !el.contains(hit);
+    });
+    expect(covered, 'something covers the caption').toBe(false);
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    const header = await dock.locator('header').first().boundingBox().catch(() => null);
+    if (header) expect(box.y).toBeGreaterThanOrEqual(header.y + header.height - 1);
+  });
+}

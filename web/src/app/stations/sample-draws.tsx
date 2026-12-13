@@ -1,6 +1,7 @@
 import { getLang, t, useLang } from '../i18n';
 import type { SampleDraws as Model } from './kernel-contract';
 import { cutoffShare, deviationTotals, placeDraws } from './sample-draw-math.mjs';
+import { Reserve } from './draw-reserve';
 import { useDrawSteps } from './use-draw-steps';
 import './draw-models.css';
 
@@ -30,16 +31,16 @@ export function SampleDraws({ model, drawKey, playing }: { model: Model; drawKey
   return (
     <section className="draw-model" data-testid="sample-draws" data-kind={model.kind} data-step={step} data-total={total} data-n={model.n}
       data-reduced={String(reduced)} data-animating={String(animating)} aria-label={t('Single draws of the sample', 'Отдельные значения выборки')}>
-      {model.kind === 'bins' || model.kind === 'cells' ? <Bars model={model} rows={shown} identity={identity} />
-        : model.kind === 'cutoff' ? <Cutoff model={model} rows={shown} identity={identity} />
-          : <Deviations model={model} rows={shown} identity={identity} />}
+      {model.kind === 'bins' || model.kind === 'cells' ? <Bars model={model} rows={shown} all={rows} identity={identity} />
+        : model.kind === 'cutoff' ? <Cutoff model={model} rows={shown} all={rows} identity={identity} />
+          : <Deviations model={model} rows={shown} all={rows} identity={identity} />}
     </section>
   );
 }
 
 type Rows = ReturnType<typeof placeDraws>;
 
-function Bars({ model, rows, identity }: { model: Extract<Model, { kind: 'bins' | 'cells' }>; rows: Rows; identity: string }) {
+function Bars({ model, rows, all, identity }: { model: Extract<Model, { kind: 'bins' | 'cells' }>; rows: Rows; all: Rows; identity: string }) {
   const density = model.kind === 'bins';
   const m = model.counts.length, base = 128, top = 34, barW = (W - 20) / Math.max(1, m);
   const heights = model.counts.map((c) => c / model.n); // proportional to the drawn bars: density c/(n·h) or share c/n
@@ -53,6 +54,13 @@ function Bars({ model, rows, identity }: { model: Extract<Model, { kind: 'bins' 
   const head = density
     ? t(`Bars are densities: height = count / (n·h), bin width h = ${num(model.width)}`, `Столбцы — плотность: высота = число / (n·h), ширина интервала h = ${num(model.width)}`)
     : t('Bars are point probabilities: height = count / n; the tick is the exact P(X = x)', 'Столбцы — вероятности точек: высота = число / n; штрих — точная P(X = x)');
+  const text = (r: Rows[number]) => (
+    density
+              ? t(`Draw ${r.draw}: x = ${num(r.value)} → bin ${r.bin! + 1} ${interval(r.from!, r.to!)}; its bar holds ${r.count} of ${model.n} draws, density ${num(r.density!)}`,
+                `Значение ${r.draw}: x = ${num(r.value)} → интервал ${r.bin! + 1} ${interval(r.from!, r.to!)}; в его столбце ${r.count} значений из ${model.n}, плотность ${num(r.density!)}`)
+              : t(`Draw ${r.draw}: x = ${num(r.value)} → the bar of the value ${num(r.value)}: ${r.count} of ${model.n} draws, share ${num(r.share!)}; probability P(X = ${num(r.value)}) = ${num(r.prob!)}`,
+                `Значение ${r.draw}: x = ${num(r.value)} → столбец значения ${num(r.value)}: ${r.count} из ${model.n}, доля ${num(r.share!)}; вероятность P(X = ${num(r.value)}) = ${num(r.prob!)}`)
+  );
   return (
     <>
       <p className="draw-model-head" data-scale={density ? 'density' : 'probability'}>
@@ -77,17 +85,13 @@ function Bars({ model, rows, identity }: { model: Extract<Model, { kind: 'bins' 
         <text className="dm-tick" x={W - 10} y={146} textAnchor="end">{num(ends[1])}</text>
         {!density && m <= 21 && model.cells.map((v, j) => j > 0 && j < m - 1 && <text key={j} className="dm-tick" x={at(j)} y={146} textAnchor="middle">{num(label(j))}</text>)}
       </svg>
-      <ol className="dm-list">
-        {rows.map((r) => (
-          <li key={r.draw} data-draw={r.draw} data-value={r.value} {...(density ? { 'data-bin': r.bin } : { 'data-cell': r.cell })}>
-            {density
-              ? t(`Draw ${r.draw}: x = ${num(r.value)} → bin ${r.bin! + 1} ${interval(r.from!, r.to!)}; its bar holds ${r.count} of ${model.n} draws, density ${num(r.density!)}`,
-                `Значение ${r.draw}: x = ${num(r.value)} → интервал ${r.bin! + 1} ${interval(r.from!, r.to!)}; в его столбце ${r.count} значений из ${model.n}, плотность ${num(r.density!)}`)
-              : t(`Draw ${r.draw}: x = ${num(r.value)} → the bar of the value ${num(r.value)}: ${r.count} of ${model.n} draws, share ${num(r.share!)}; probability P(X = ${num(r.value)}) = ${num(r.prob!)}`,
-                `Значение ${r.draw}: x = ${num(r.value)} → столбец значения ${num(r.value)}: ${r.count} из ${model.n}, доля ${num(r.share!)}; вероятность P(X = ${num(r.value)}) = ${num(r.prob!)}`)}
-          </li>
-        ))}
-      </ol>
+      <Reserve ghost={<ol className="dm-ghost-list">{all.map((r) => <li key={r.draw}>{text(r)}</li>)}</ol>}>
+        <ol className="dm-list">
+          {rows.map((r) => (
+            <li key={r.draw} data-draw={r.draw} data-value={r.value} {...(density ? { 'data-bin': r.bin } : { 'data-cell': r.cell })}>{text(r)}</li>
+          ))}
+        </ol>
+      </Reserve>
     </>
   );
 }
@@ -103,9 +107,12 @@ function lanes(values: number[], marks: number[]) {
   return { height, px: (v: number) => 12 + ((v - lo) / (hi - lo)) * (W - 24), lane: (i: number) => 18 + i * 10, base: height - 8, lo, hi };
 }
 
-function Cutoff({ model, rows, identity }: { model: Extract<Model, { kind: 'cutoff' }>; rows: Rows; identity: string }) {
+function Cutoff({ model, rows, all, identity }: { model: Extract<Model, { kind: 'cutoff' }>; rows: Rows; all: Rows; identity: string }) {
   const L = lanes(model.values, [model.x]);
   const share = cutoffShare(model), shownBelow = rows.filter((r) => r.below).length;
+  const text = (r: Rows[number]) => (r.below
+    ? t(`Draw ${r.draw}: ${num(r.value)} < ${num(model.x)}, below the bound`, `Значение ${r.draw}: ${num(r.value)} < ${num(model.x)}, левее границы`)
+    : t(`Draw ${r.draw}: ${num(r.value)} ≥ ${num(model.x)}, not below the bound`, `Значение ${r.draw}: ${num(r.value)} ≥ ${num(model.x)}, не левее границы`));
   return (
     <>
       <p className="draw-model-head"><b>{t(`The first ${model.values.length} draws against the bound x = ${num(model.x)}`, `Первые ${model.values.length} значений и граница x = ${num(model.x)}`)}</b></p>
@@ -117,15 +124,11 @@ function Cutoff({ model, rows, identity }: { model: Extract<Model, { kind: 'cuto
           {rows.map((r, i) => <circle key={r.draw} className="dm-dot" data-draw={r.draw} data-side={r.below ? 'below' : 'above'} cx={L.px(r.value)} cy={L.lane(i)} r={3.5}><title>{`x = ${num(r.value)}`}</title></circle>)}
         </g>
       </svg>
-      <ol className="dm-list">
-        {rows.map((r) => (
-          <li key={r.draw} data-draw={r.draw} data-value={r.value} data-side={r.below ? 'below' : 'above'}>
-            {r.below
-              ? t(`Draw ${r.draw}: ${num(r.value)} < ${num(model.x)}, below the bound`, `Значение ${r.draw}: ${num(r.value)} < ${num(model.x)}, левее границы`)
-              : t(`Draw ${r.draw}: ${num(r.value)} ≥ ${num(model.x)}, not below the bound`, `Значение ${r.draw}: ${num(r.value)} ≥ ${num(model.x)}, не левее границы`)}
-          </li>
-        ))}
-      </ol>
+      <Reserve ghost={<ol className="dm-ghost-list">{all.map((r) => <li key={r.draw}>{text(r)}</li>)}</ol>}>
+        <ol className="dm-list">
+          {rows.map((r) => <li key={r.draw} data-draw={r.draw} data-value={r.value} data-side={r.below ? 'below' : 'above'}>{text(r)}</li>)}
+        </ol>
+      </Reserve>
       <p className="dm-sum" data-testid="cutoff-empirical" data-below={share.below} data-share={share.share}>
         {t(`Shown: ${shownBelow} of ${rows.length} below x. Whole sample: ${share.below} of ${share.n} draws below x, so the empirical share Fₙ(x) = ${share.below} / ${share.n} = ${num(share.share, 6)}.`,
           `Среди показанных левее x: ${shownBelow} из ${rows.length}. Во всей выборке левее x ${share.below} значений из ${share.n}, эмпирическая доля Fₙ(x) = ${share.below} / ${share.n} = ${num(share.share, 6)}.`)}
@@ -138,10 +141,12 @@ function Cutoff({ model, rows, identity }: { model: Extract<Model, { kind: 'cuto
   );
 }
 
-function Deviations({ model, rows, identity }: { model: Extract<Model, { kind: 'deviations' }>; rows: Rows; identity: string }) {
+function Deviations({ model, rows, all, identity }: { model: Extract<Model, { kind: 'deviations' }>; rows: Rows; all: Rows; identity: string }) {
   const L = lanes(model.values, [model.mean]);
   const tot = deviationTotals(model);
   const done = rows.length === model.values.length;
+  const totalText = t(`Sum of (xᵢ − x̄)² over the ${model.values.length} shown draws: ${num(tot.shownSum, 6)}; over the other ${tot.rest}: ${num(tot.restSum, 6)}; over all n = ${model.n}: ${num(tot.total, 6)}. Divided by the station's divisor n − 1 = ${tot.divisor}: s² = ${num(tot.variance, 6)}, the variance readout.`,
+            `Сумма (xᵢ − x̄)² по ${model.values.length} показанным значениям: ${num(tot.shownSum, 6)}; по остальным ${tot.rest}: ${num(tot.restSum, 6)}; по всем n = ${model.n}: ${num(tot.total, 6)}. Делим на делитель станции n − 1 = ${tot.divisor}: s² = ${num(tot.variance, 6)} — показание дисперсии.`);
   return (
     <>
       <p className="draw-model-head"><b>{t('Each draw\'s distance from the sample mean', 'Отклонение каждого значения от выборочного среднего')}</b> · x̄ = {num(model.mean, 6)}</p>
@@ -157,18 +162,17 @@ function Deviations({ model, rows, identity }: { model: Extract<Model, { kind: '
           ))}
         </g>
       </svg>
-      <table className="dm-table" aria-label={t('Distances from the sample mean', 'Отклонения от выборочного среднего')}>
-        <thead><tr><th scope="col">{t('Draw', 'Значение')}</th><th scope="col">xᵢ</th><th scope="col">xᵢ − x̄</th><th scope="col">(xᵢ − x̄)²</th></tr></thead>
-        <tbody>
-          {rows.map((r) => <tr key={r.draw} data-draw={r.draw} data-d2={r.d2}><th scope="row">{r.draw}</th><td>{num(r.value)}</td><td>{num(r.d!)}</td><td>{num(r.d2!)}</td></tr>)}
-        </tbody>
-      </table>
-      {done && (
-        <p className="dm-sum" data-testid="deviation-total" data-sum={tot.total} data-divisor={tot.divisor} data-variance={tot.variance}>
-          {t(`Sum of (xᵢ − x̄)² over the ${model.values.length} shown draws: ${num(tot.shownSum, 6)}; over the other ${tot.rest}: ${num(tot.restSum, 6)}; over all n = ${model.n}: ${num(tot.total, 6)}. Divided by the station's divisor n − 1 = ${tot.divisor}: s² = ${num(tot.variance, 6)}, the variance readout.`,
-            `Сумма (xᵢ − x̄)² по ${model.values.length} показанным значениям: ${num(tot.shownSum, 6)}; по остальным ${tot.rest}: ${num(tot.restSum, 6)}; по всем n = ${model.n}: ${num(tot.total, 6)}. Делим на делитель станции n − 1 = ${tot.divisor}: s² = ${num(tot.variance, 6)} — показание дисперсии.`)}
-        </p>
-      )}
+      <Reserve ghost={<table className="dm-ghost-table"><thead><tr><th scope="col">{t('Draw', 'Значение')}</th><th scope="col">xᵢ</th><th scope="col">xᵢ − x̄</th><th scope="col">(xᵢ − x̄)²</th></tr></thead><tbody>{all.map((r) => <tr key={r.draw}><th scope="row">{r.draw}</th><td>{num(r.value)}</td><td>{num(r.d!)}</td><td>{num(r.d2!)}</td></tr>)}</tbody></table>}>
+        <table className="dm-table" aria-label={t('Distances from the sample mean', 'Отклонения от выборочного среднего')}>
+          <thead><tr><th scope="col">{t('Draw', 'Значение')}</th><th scope="col">xᵢ</th><th scope="col">xᵢ − x̄</th><th scope="col">(xᵢ − x̄)²</th></tr></thead>
+          <tbody>
+            {rows.map((r) => <tr key={r.draw} data-draw={r.draw} data-d2={r.d2}><th scope="row">{r.draw}</th><td>{num(r.value)}</td><td>{num(r.d!)}</td><td>{num(r.d2!)}</td></tr>)}
+          </tbody>
+        </table>
+      </Reserve>
+      <Reserve ghost={<p className="dm-sum">{totalText}</p>}>
+        {done && <p className="dm-sum" data-testid="deviation-total" data-sum={tot.total} data-divisor={tot.divisor} data-variance={tot.variance}>{totalText}</p>}
+      </Reserve>
     </>
   );
 }
