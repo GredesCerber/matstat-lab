@@ -35,7 +35,7 @@ jobs:
       # checkout without ref → main (base). We do not take the PR branch: its code is not needed here and must not be executed.
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with: { node-version: 26 }
       - name: Install agent-crew (npm, pinned version)
         run: npm install -g "${{ vars.CREW_HARNESS }}"
       - name: crew guard
