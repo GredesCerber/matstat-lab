@@ -17,27 +17,34 @@ export const band3 = (p, n) => 3 * Math.sqrt((p * (1 - p)) / n);
 
 // ---------------------------------------------------------------- Frequency station (L1, statistical definition)
 const PATHS = 5;
+/** #552: at most this many first trials of the first path are shown one by one, each a checkpoint of the chart. */
+export const STRIP_TRIALS = 12;
 /**
  * `paths` independent sequences of N trials of an event with probability p. Trial i of path j is a hit when
- * uni(seed, 10 + j, i) < p. Returns, per path, the running hit counts at the checkpoints.
+ * uni(seed, 10 + j, i) < p. Returns, per path, the running hit counts at the checkpoints, and (#552) `first`, the
+ * outcomes of the first trials of path 0 recorded on the way, as long as every one of them is a checkpoint.
  */
 export function frequencyRuns(p, N, seed, paths = PATHS) {
   const ns = checkpoints(N);
-  const counts = [];
+  let strip = 0;
+  while (strip < STRIP_TRIALS && ns[strip] === strip + 1) strip++;
+  const counts = [], first = [];
   for (let j = 0; j < paths; j++) {
     let c = 0, k = 0;
     const row = [];
     for (let i = 1; i <= N; i++) {
-      if (uni(seed, 10 + j, i) < p) c++;
+      const hit = uni(seed, 10 + j, i) < p;
+      if (hit) c++;
+      if (j === 0 && i <= strip) first.push(hit);
       if (i === ns[k]) { row.push(c); k++; }
     }
     counts.push(row);
   }
-  return { ns, counts };
+  return { ns, counts, first };
 }
 
 function runFrequency({ p, N }, seed) {
-  const { ns, counts } = frequencyRuns(p, N, seed);
+  const { ns, counts, first } = frequencyRuns(p, N, seed);
   const lx = ns.map((n) => Math.log10(n)), lN = Math.log10(N);
   const finals = counts.map((row) => row.at(-1) / N);
   const half = band3(p, N);
@@ -58,6 +65,8 @@ function runFrequency({ p, N }, seed) {
         label: j === 0 ? `relative frequency $m/n$, ${PATHS} sequences` : undefined, x: lx, y: row.map((c, k) => c / ns[k]) })),
     ],
     axes: { x: '$\\lg n$ ($n = 10, 100, 1000$ at 1, 2, 3)', y: 'relative frequency $m/n$' },
+    // #552: the first trials of the first plotted path, success or failure, in order.
+    bernoulliSeries: { kind: 'path', p, N, trials: first },
     notes: [
       'Statistical definition (L1): the probability of an event is the number near which its relative frequency $m/n$ settles in long series of trials.',
       'Early on the frequency swings widely; its typical distance from $p$ shrinks like $1/\\sqrt{n}$, which is why the band narrows. Bernoulli\'s theorem (L7) proves this.',

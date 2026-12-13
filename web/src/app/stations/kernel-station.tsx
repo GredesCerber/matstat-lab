@@ -27,6 +27,7 @@ import { trialMark } from './urn-trial-math.mjs';
 import { Tetrahedron } from './tetrahedron';
 import { Phasor } from './phasor';
 import { TrialsMachine } from './trials-machine';
+import { BernoulliSeries } from './bernoulli-series';
 import { MeetStrip } from './meet-strip';
 import { TextField } from './text-field';
 import { TheoryCompanion, type LiveReadout } from './theory-companion';
@@ -84,6 +85,7 @@ function localizeResult(kernel: string, r: KernelResult): KernelResult {
     tetrahedron: r.tetrahedron,
     phasor: r.phasor,
     machine: r.machine,
+    bernoulliSeries: r.bernoulliSeries,
     meet: r.meet && {
       label: k(r.meet.label),
       ...(['exact', 'approx', 'sim'] as const).reduce((o, key) => (r.meet![key] ? { ...o, [key]: { ...r.meet![key]!, label: k(r.meet![key]!.label) } } : o), {}),
@@ -366,7 +368,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     if (!out || !Array.isArray(out.readouts) || !Array.isArray(out.series)) return { error: t('The kernel returned no readouts or series.', 'Ядро не вернуло ни показаний, ни графиков.') };
     return { readouts: out.readouts, series: out.series, notes: Array.isArray(out.notes) ? out.notes : [], axes: out.axes, surface: out.surface,
       formula: Array.isArray(out.formula) ? out.formula.filter((l) => typeof l === 'string') : undefined, decisions: out.decisions, beam: out.beam,
-      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, urnTrial: out.urnTrial, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet };
+      domain: out.domain, linked: out.linked && Array.isArray(out.linked.series) ? out.linked : undefined, outcomes: out.outcomes, space: out.space, constructions: out.constructions, board: out.board, square: out.square, tree: out.tree, urn: out.urn, urnTrial: out.urnTrial, tetrahedron: out.tetrahedron, phasor: out.phasor, machine: out.machine, meet: out.meet, bernoulliSeries: out.bernoulliSeries };
   }, [outcome]);
   /** What is on screen: the same result with its texts in the current language. */
   const view = useMemo(() => (result && !('error' in result) ? localizeResult(station.kernel, result) : result), [result, station.kernel, lang]);
@@ -620,6 +622,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.constructions && outcome?.ok && <Constructions data={view.constructions} drawKey={outcome.job.seed} />}
           {view.board && outcome?.ok && <Board board={view.board} drawKey={outcome.job.seed} playing={playing} onFocusLine={setLineFocus} />}
           {view.machine && outcome?.ok && <TrialsMachine machine={view.machine} drawKey={outcome.job.seed} />}
+          {view.bernoulliSeries && outcome?.ok && <BernoulliSeries data={view.bernoulliSeries} surface={view.surface} drawKey={outcome.job.seed} playing={playing} />}
           {view.phasor && outcome?.ok && <Phasor phasor={view.phasor} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.tree && outcome?.ok && <BayesTree tree={view.tree} drawKey={outcome.job.seed} />}
           {view.urn && outcome?.ok && <UrnDraw urn={view.urn} drawKey={outcome.job.seed} />}

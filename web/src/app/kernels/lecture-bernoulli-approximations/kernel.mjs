@@ -258,6 +258,8 @@ function runLaw({ n, p, k, lo, hi, R }, seed) {
   };
 }
 
+/** #552: the first series of view 1 shown one by one with their counts and verdicts. */
+export const SERIES_SHOWN = 8;
 function runFrequency({ n, p, eps, gamma, R }, seed) {
   const size = frequencySize(p, eps, gamma);
   const N = Math.min(size.normal, MAX_DESIGN); // the simulated design: the normal size (capped for speed)
@@ -296,6 +298,8 @@ function runFrequency({ n, p, eps, gamma, R }, seed) {
       { id: 'p', kind: 'rule', tone: 'muted', label: '$p$', x: [p], y: [0] },
     ],
     axes: { x: 'frequency $k/n$', y: 'probability' },
+    // #552: the first of the very series the readout counts, and how many of all R fell within ε.
+    bernoulliSeries: { kind: 'series', p, eps, n: N, R, inside, counts: Array.from(counts.subarray(0, SERIES_SHOWN)) },
     domain: { x: [(ks[0] - 0.5) / N, (ks[ks.length - 1] + 0.5) / N] },
     formula: [
       `P\\!\\left(\\left|\\dfrac{k}{n} - p\\right| \\le \\varepsilon\\right) \\approx 2\\Phi\\!\\left(\\varepsilon\\sqrt{\\dfrac{n}{pq}}\\right) - 1 = \\gamma \\;\\Rightarrow\\; n = \\dfrac{z^2 pq}{\\varepsilon^2} = \\dfrac{${d4(size.z)}^2 \\cdot ${d4(p * (1 - p))}}{${d4(eps)}^2} \\approx ${size.normal}`,
@@ -369,6 +373,8 @@ function runField({ pf: p, N, approx }) {
       { id: 'err-other', kind: 'line', tone: 'muted', thin: true, label: `${name[1 - approx]}, for comparison`, x: ns, y: other },
     ],
     axes: { x: 'trials $n$', y: 'largest error over $k$' },
+    // #552: the cell lit first: the most probable number of successes at the largest n (exact values in `surface`).
+    bernoulliSeries: { kind: 'cell', n: N, k: Math.min(mostProbable(N, p)[0], K), approx },
     surface: {
       x: ks, y: ns, z, bars: true,
       labels: { x: '$k$', y: '$n$', z: '$P_n(k)$' },

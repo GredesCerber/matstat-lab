@@ -162,6 +162,14 @@ export type Phasor = {
  * and its trials folded into `cells` (share of successes per cell); the k `window` drawn and the exact law on it.
  */
 export type TrialsMachine = { n: number; p: number; rows: { k: number; cells: number[] }[]; window: [number, number]; exact: (number | null)[] };
+/**
+ * #552: the success/failure series behind a frequency. `path`: the first `trials` (true = success) of the first plotted
+ * path; `series`: the first `counts` of the R series, `inside` of all R within ε; `cell`: the (n, k) cell lit first.
+ */
+export type BernoulliSeries =
+  | { kind: 'path'; p: number; N: number; trials: boolean[] }
+  | { kind: 'series'; p: number; eps: number; n: number; R: number; inside: number; counts: number[] }
+  | { kind: 'cell'; n: number; k: number; approx: 0 | 1 };
 export type KernelResult = {
   readouts: Readout[];
   series: Series[];
@@ -187,6 +195,7 @@ export type KernelResult = {
   tetrahedron?: { face: 'A' | 'B' | 'C' | 'ABC'; trial: number; total: number };
   phasor?: Phasor;
   machine?: TrialsMachine;
+  bernoulliSeries?: BernoulliSeries;
 };
 export type Kernel = {
   meta: KernelMeta;
