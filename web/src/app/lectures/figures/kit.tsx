@@ -42,7 +42,7 @@ export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
   useEffect(() => {
     const el = canvas.current! as CountedCanvas;
     const ctx = el.getContext('2d')!;
-    let raf = 0, last = 0, w = 0, h = 0, inView = true, profile = qualityProfile();
+    let raf = 0, last = 0, w = 0, h = 0, inView = true, dirty = false, profile = qualityProfile();
     el.__frames = 0;
     const live = () => run.current && !document.hidden && inView;
     const size = () => {
@@ -53,6 +53,7 @@ export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
       el.width = Math.max(1, Math.round(w * dpr));
       el.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dirty = true; // resizing cleared the canvas: the next tick draws even inside the frame interval
     };
     const tick = (now: number) => {
       raf = 0;
@@ -60,13 +61,14 @@ export function useCanvasLoop(frame: (f: Frame) => void, running: boolean) {
       if (moving) {
         reportFrame(now);
         // No slack, as in PlateCanvas: the drawn frame gap is never below frameMs (33 ms at low, #197).
-        if (last && now - last < profile.frameMs) {
+        if (!dirty && last && now - last < profile.frameMs) {
           raf = requestAnimationFrame(tick);
           return;
         }
       }
       const dt = moving && last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = moving ? now : 0;
+      dirty = false;
       ctx.clearRect(0, 0, w, h);
       if (w > 0 && h > 0) draw.current({ ctx, w, h, dt, now });
       el.__frames = (el.__frames ?? 0) + 1;
