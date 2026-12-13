@@ -423,6 +423,10 @@ html:has(.orbital-lab) body {
   color: var(--quiet);
   font-size: 12px;
 }
+/* #583: a formula in the small convention line keeps its sub- and superscripts at 11px or more (KaTeX sets them at 0.7em) */
+.readouts tbody th small .tex .katex {
+  font-size: 1.4em;
+}
 .station-notes p {
   color: #bdbdbd;
   font-size: 13px;

@@ -33,13 +33,15 @@ function render(tex: string, display: boolean) {
 }
 
 /** One formula typeset as in a textbook. `display` centres it on its own line at a larger size. */
-export const Tex = memo(function Tex({ tex, display = false, className }: { tex: string; display?: boolean; className?: string }) {
+/** `scrollLabel` (display only, #583): a formula that can scroll sideways is a named, keyboard-focusable region. */
+export const Tex = memo(function Tex({ tex, display = false, className, scrollLabel }: { tex: string; display?: boolean; className?: string; scrollLabel?: string }) {
   const ready = useSyncExternalStore(subscribe, isReady, isReady);
   const html = useMemo(() => (ready ? render(tex, display) : null), [ready, tex, display]);
   const Tag = display ? 'div' : 'span';
   const cls = `tex${display ? ' tex-display' : ''}${className ? ' ' + className : ''}`;
-  if (html == null) return <Tag className={cls}>{texToPlain(tex)}</Tag>;
-  return <Tag className={cls} dangerouslySetInnerHTML={{ __html: html }} />;
+  const region = display && scrollLabel ? { tabIndex: 0, role: 'group', 'aria-label': scrollLabel } : {};
+  if (html == null) return <Tag className={cls} {...region}>{texToPlain(tex)}</Tag>;
+  return <Tag className={cls} {...region} dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
 /** Plain text with inline formulas between `$…$` (write `\$` for a dollar sign), and `**bold**` / `*italic*` emphasis (#379).

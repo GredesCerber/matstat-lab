@@ -62,7 +62,7 @@ export function TheoryCompanion({ station, params, seed, draw, live, liveFormula
     <section className="theory-companion" aria-label={t('Theory beside the experiment', 'Теория рядом с опытом')}>
       <p className="companion-idea"><MathText text={tx(entry.brief)} /></p>
       <div className="companion-formula" data-off={onView ? undefined : true}>
-        <Tex tex={entry.primaryFormula} display />
+        <Tex tex={entry.primaryFormula} display scrollLabel={t('Formula of the station', 'Формула станции')} />
         <p className="companion-qualifier">
           {!onView && <b>{liveFormula
             ? t('This view uses its own formula; the live formula above applies. ', 'Этот режим использует свою формулу; действует живая формула выше. ')

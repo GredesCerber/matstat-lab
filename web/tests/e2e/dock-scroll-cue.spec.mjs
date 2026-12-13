@@ -67,7 +67,9 @@ test('the Homogeneity decision row is whole at 1440x900, or a scroll cue shows t
   const cue = dock.getByTestId('scene-dock-cue');
   await expect(cue).toBeVisible();
   await expect(async () => {
-    await body.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    // #583: the single-draw model of #559 now closes the output, so the row is no longer within one screen of the body's end;
+    // the cue promises the row is reachable by scrolling, so scroll to the row itself.
+    await row.evaluate((el) => el.scrollIntoView({ block: 'nearest' }));
     await expect(row).toBeInViewport({ timeout: 500 });
   }).toPass();
 });

@@ -684,11 +684,6 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.urnTrial && outcome?.ok && <UrnTrialModel trial={view.urnTrial} drawKey={outcome.job.seed} playing={playing} />}
           {view.tetrahedron && outcome?.ok && <Tetrahedron result={view.tetrahedron} drawKey={outcome.job.seed} playing={playing} />}
           {view.bayesOutcome && outcome?.ok && <BayesOutcomeView outcome={view.bayesOutcome} readouts={view.readouts} drawKey={outcome.job.seed} playing={playing} />}
-          {view.sampleDraws && outcome?.ok && <SampleDraws model={view.sampleDraws} drawKey={outcome.job.seed} playing={playing} />}
-          {view.pairedValues && outcome?.ok && <PairedValues model={view.pairedValues} drawKey={outcome.job.seed} playing={playing} />}
-          {view.terms && outcome?.ok && <TermsModel terms={view.terms} source={view.series.find((x) => x.id === view.terms?.series)} drawKey={outcome.job.seed} playing={playing} />}
-          {view.sampleFit && outcome?.ok && <SampleFitObservations model={view.sampleFit} drawKey={outcome.job.seed} playing={playing} />}
-          {view.replicate && outcome?.ok && <ReplicateModel rep={view.replicate} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && drawFirst && formula}
           {view.square && outcome?.ok && <EventSquare square={view.square} drawKey={outcome.job.seed} onParam={(key, v) => setParams((p) => ({ ...p, [key]: v }))} />}
           {view.surface && <Surface3D surface={view.surface} />}
@@ -714,6 +709,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {instrument && formula}
           {companion}
           {trackKey && <Trace draws={past} readoutKey={trackKey} kernel={station.kernel} />}
+          {/* #583: the single-draw models of #555-#559 close the output, after the readouts and the theory, so the chart and the table stay on the first screen of the dock */}
+          {view.sampleDraws && outcome?.ok && <SampleDraws model={view.sampleDraws} drawKey={outcome.job.seed} playing={playing} />}
+          {view.pairedValues && outcome?.ok && <PairedValues model={view.pairedValues} drawKey={outcome.job.seed} playing={playing} />}
+          {view.terms && outcome?.ok && <TermsModel terms={view.terms} source={view.series.find((x) => x.id === view.terms?.series)} drawKey={outcome.job.seed} playing={playing} />}
+          {view.sampleFit && outcome?.ok && <SampleFitObservations model={view.sampleFit} drawKey={outcome.job.seed} playing={playing} />}
+          {view.replicate && outcome?.ok && <ReplicateModel rep={view.replicate} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && notes}
         </>
       ))}
