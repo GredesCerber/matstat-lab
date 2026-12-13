@@ -46,7 +46,7 @@ export const mimeTypeOf = (file) => MIME_TYPES[extname(file).toLowerCase()] ?? '
 
 const inside = (root, path) => {
   const rel = relative(root, path);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel));
 };
 
 /**

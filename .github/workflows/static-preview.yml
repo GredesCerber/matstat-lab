@@ -87,6 +87,8 @@ jobs:
           path: ${{ env.APP_DIR }}/dist
           if-no-files-found: error
           retention-days: 14
+          # A re-run of a failed run uploads the same name again within the run.
+          overwrite: true
 
       - name: Install the Playwright browser
         if: steps.meta.outputs.skip != 'true'
