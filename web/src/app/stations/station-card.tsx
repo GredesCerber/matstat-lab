@@ -1,14 +1,14 @@
 import { ArrowUpRight } from 'lucide-react';
-import type { KernelStation } from './catalog';
+import type { KernelStation, LabStation } from './catalog';
 import { kernelAvailable } from './kernel-sources';
 import { stationHash } from './route';
 import { MathText } from '../math';
 import { StationMiniature } from './miniature';
 import { t } from '../i18n';
 
-/** The orbit card for a lecture station; same frame as the prototype's instrument previews. */
-export function StationCard({ station, active }: { station: KernelStation; active: boolean }) {
-  const ready = kernelAvailable(station.kernel);
+/** The orbit card for a lecture station; same frame as the prototype's instrument previews. A lab (#258) is always ready. */
+export function StationCard({ station, active }: { station: KernelStation | LabStation; active: boolean }) {
+  const ready = station.kind === 'lab' || kernelAvailable(station.kernel);
   return (
     <a
       href={stationHash(station.id)}

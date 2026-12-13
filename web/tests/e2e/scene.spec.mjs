@@ -8,6 +8,7 @@ const views = [
   '#orbit/statistics',
   '#station/distribution',
   '#station/convergence',
+  '#station/convergence-lab',
   '#station/estimation',
   '#station/confidence',
   '#station/testing',

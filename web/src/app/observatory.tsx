@@ -179,7 +179,7 @@ export function Observatory({
                         visited={lastVisited === station.id}
                       />
                     ) : (
-                      station.kind === 'kernel' && <StationCard station={station} active={active === station.id} />
+                      station.kind !== 'legacy' && <StationCard station={station} active={active === station.id} />
                     )}
                   </div>
                 );

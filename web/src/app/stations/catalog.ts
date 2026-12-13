@@ -32,7 +32,9 @@ type Base = { id: string; name: string; orbit: OrbitId; lectures: string; summar
 export type LegacyStation = Base & { kind: 'legacy'; module: ModuleId };
 /** A station whose kernel follows the shared contract (`spikes/<kernel>/kernel.mjs`). */
 export type KernelStation = Base & { kind: 'kernel'; kernel: string; issue: number };
-export type Station = LegacyStation | KernelStation;
+/** A station with its own screen built on the shared simulation modules, not on a kernel (#258: the Convergence Laboratory). */
+export type LabStation = Base & { kind: 'lab'; lab: 'convergence'; issue: number };
+export type Station = LegacyStation | KernelStation | LabStation;
 
 export const stations: readonly Station[] = [
   { kind: 'kernel', id: 'urn', name: 'Urn', orbit: 'probability', lectures: 'L1', kernel: 'lecture-combinatorics', issue: 38,
@@ -77,6 +79,9 @@ export const stations: readonly Station[] = [
     summary: 'Standardise sums of independent draws and compare them with the normal law.' },
   { kind: 'kernel', id: 'charfn', name: 'Characteristic function', orbit: 'limits', lectures: 'L9', kernel: 'lecture-limit-theorems', issue: 121,
     summary: 'Every value $x_j$ turns into a unit vector $e^{itx_j}$; their mean is $\\hat\\varphi(t)$, and it settles on $\\varphi(t) = M e^{itX}$.' },
+  // #258: one model, two panels: the LLN panel (where one mean goes) beside the CLT panel (what shape many means have).
+  { kind: 'lab', id: 'convergence-lab', name: 'Convergence Laboratory', orbit: 'limits', lectures: 'L7 · L8', lab: 'convergence', issue: 258,
+    summary: 'One model, two questions: where does one running mean go (LLN), and what shape do many sample means have (CLT)?' },
 
   { kind: 'kernel', id: 'sample', name: 'Sample', orbit: 'statistics', lectures: 'L10', kernel: 'lecture-sampling-goodness-of-fit', issue: 45,
     summary: 'Build the variation series, frequency table, histogram and empirical CDF.' },
@@ -117,6 +122,7 @@ const ru: Record<string, { name: string; summary: string }> = {
   convolution: { name: 'Композиция', summary: 'Сложите равномерные величины и сравните точную кусочную плотность с моделью суммы.' },
   convergence: { name: 'Сходимость', summary: 'Следите за скользящим выборочным средним по мере роста числа наблюдений.' },
   lln: { name: 'Закон больших чисел (ЗБЧ)', summary: 'Граница Чебышёва $1/k^2$ против настоящих хвостов; средние стабилизируются — кроме закона Коши.' },
+  'convergence-lab': { name: 'Лаборатория сходимости', summary: 'Одна модель, два вопроса: куда идёт одно скользящее среднее (ЗБЧ) и какую форму имеют многие выборочные средние (ЦПТ)?' },
   charfn: { name: 'Характеристическая функция', summary: 'Каждое значение $x_j$ превращается в единичный вектор $e^{itx_j}$; их среднее — $\\hat\\varphi(t)$, и оно садится на $\\varphi(t) = M e^{itX}$.' },
   clt: { name: 'Центральная предельная теорема (ЦПТ)', summary: 'Стандартизуйте суммы независимых величин и сравните их с нормальным законом.' },
   sample: { name: 'Выборка', summary: 'Постройте вариационный ряд, таблицу частот, гистограмму и эмпирическую функцию распределения.' },
