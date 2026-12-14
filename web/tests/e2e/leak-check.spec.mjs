@@ -51,7 +51,8 @@ async function openAndClose(page, station) {
   await go(page, `#station/${station.id}`);
   const dock = page.getByTestId('station-dock');
   await expect(dock, `station ${station.id} did not open`).toBeVisible();
-  if (station.kind === 'kernel') {
+  // #258: the convergence laboratory ('lab') has no main value; like a kernel station it shows a readouts table.
+  if (station.kind === 'kernel' || station.kind === 'lab') {
     const readouts = dock.getByRole('table', { name: /Readouts|Показания/ });
     await expect(readouts.locator('tbody tr').first(), `station ${station.id} shows no readout`).toBeVisible({ timeout: 30_000 });
   } else {

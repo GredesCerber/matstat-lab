@@ -59,7 +59,7 @@ test('all six orbital windows are direct entry links and preserve the last opene
     ['III Limit theorems', 'Convergence'],
   ]) {
     await page.getByRole('navigation', { name: 'Lecture orbits' }).getByRole('link', { name: orbit }).click();
-    const node = page.locator('.orbital-nodes').getByRole('link', { name: new RegExp('^' + name) });
+    const node = page.locator('.orbital-nodes').getByRole('link', { name: new RegExp('^' + name + '(?! Laboratory)') });
     await node.focus();
     await expect(node).toHaveAttribute('data-active', 'true');
     await node.press('Enter');

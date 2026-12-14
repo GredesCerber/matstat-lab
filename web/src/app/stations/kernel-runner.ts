@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import type { Kernel } from './kernel-contract';
 import type { RunReply, RunRequest } from './kernel-worker';
 
-export type Job = { params: Record<string, number>; seed: number; tag?: unknown; texts?: Record<string, string> };
+export type Job = {
+  params: Record<string, number>; seed: number; tag?: unknown; texts?: Record<string, string>;
+  /** An autoplay draw: its result lands as a transition, drawn in slices that yield to the frames in between (#579). A person's own change always lands at once. */
+  soft?: boolean;
+};
 export type Outcome = { job: Job; ok: true; result: unknown; ms: number } | { job: Job; ok: false; error: string; ms: number };
 
 /**
@@ -41,11 +45,15 @@ export function useKernelRunner(kernelId: string, station: string, kernel: Kerne
           const out: Outcome = e.data.ok
             ? { job: flight.job, ok: true, result: e.data.result, ms: e.data.ms }
             : { job: flight.job, ok: false, error: e.data.error, ms: e.data.ms };
-          setOutcome(out);
           const next = pending.current;
           pending.current = null;
+          const land = () => {
+            setOutcome(out);
+            if (!next) setSettled(flight.job);
+          };
+          if (flight.job.soft) startTransition(land);
+          else land();
           if (next) send.current(next);
-          else setSettled(flight.job);
         };
         worker.current.onerror = () => {
           // The worker could not start (old browser, blocked module workers): run here instead.

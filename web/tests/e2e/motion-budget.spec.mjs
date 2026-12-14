@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { stations } from '../../src/app/stations/catalog.ts';
 import { advance, advanceUntil, installClock, shown } from './frame-clock.mjs';
+import { autoplayTicks } from './support/autoplay-draws.mjs';
 import { sampleFrames } from './support/frame-sampler.mjs';
 import { installLeakProbe, leftOver } from './support/leak-probe.mjs';
 import { installRendererProbe } from './support/renderer-probe.mjs';
@@ -14,8 +15,8 @@ import { frameReport } from './support/renderer-report.mjs';
 //    intervals, and repeated open/close cycles come back to the baseline, counted by the #199 leak probe
 //    (support/leak-probe.mjs).
 // 3. Reduced motion: no station runs a loop, the readouts are the same as in full motion, a step responds at once.
-// 4. A chart glide re-renders the chart, never the whole station, frame by frame; legends, axis titles and number
-//    formatters are reused.
+// 4. A chart glide re-renders the chart, never the whole station, frame by frame; a draw step of the single-draw model
+//    re-renders the model only (#579); legends, axis titles and number formatters are reused.
 // Owner preference (#94): the Earth always turns and experiments autoplay, so the turning globe is part of every
 // baseline below.
 
@@ -80,6 +81,9 @@ async function sceneAtRest(page, orbit = 'limits') {
   return counts(page);
 }
 
+/** Ticks autoplay must make in the 10 s sample under CPU 4x. */
+const MIN_TICKS = 2; // measured 3-4 on a quiet machine under CPU 4x with the 3 s hold cap
+
 test.describe('#293 frame report', () => {
   test('#293 frame report: the scene and the Distribution Explorer under CPU 4x against the #94 budgets', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
@@ -95,11 +99,15 @@ test.describe('#293 frame report', () => {
     const cdp = await page.context().newCDPSession(page);
     let sample;
     let recorded;
+    let ticksBefore = 0;
+    let ticksMade = 0;
     try {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       await page.waitForTimeout(1000); // warm-up under the throttle, never part of the sample
       await page.evaluate(() => window.__rendererProbe.start());
+      ticksBefore = await autoplayTicks(page);
       sample = await sampleFrames(page, 10_000);
+      ticksMade = (await autoplayTicks(page)) - ticksBefore;
       recorded = await page.evaluate(() => window.__rendererProbe.stop());
     } finally {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -116,6 +124,8 @@ test.describe('#293 frame report', () => {
     });
     expect(sample.hidden, 'frame report: the page must stay visible while it is measured').toBe(false);
     expect(sample.elapsedMs, 'frame report: the sample must cover 10 s').toBeGreaterThanOrEqual(10_000);
+    console.log(`#293 autoplay ticks (growth steps and draws) in the 10 s sample: ${ticksMade}`);
+    expect(ticksMade, 'frame report: autoplay must keep ticking (a budget met by not drawing is no budget)').toBeGreaterThanOrEqual(MIN_TICKS);
     expect(report.renderers.length, 'frame report: the probe must attribute the work it saw').toBeGreaterThan(0);
     await expect(autoplay, 'frame report: the station must still autoplay').toHaveAttribute('data-playing', 'true');
     expect(report.failures.map((f) => f.message), report.message).toEqual([]);
@@ -239,7 +249,8 @@ test.describe('#293 reduced motion', () => {
       await go(page, `#station/${s.id}`);
       const dock = dockOf(page);
       await expect(dock, `station ${s.id} did not open`).toBeVisible();
-      if (s.kind === 'kernel') await expect(readouts(dock).locator('tbody tr').first(), `station ${s.id} shows no readout`).toBeVisible({ timeout: 30_000 });
+      // #258: the convergence laboratory ('lab') shows a readouts table, not a main value.
+      if (s.kind === 'kernel' || s.kind === 'lab') await expect(readouts(dock).locator('tbody tr').first(), `station ${s.id} shows no readout`).toBeVisible({ timeout: 30_000 });
       else await expect(dock.locator('.method-value strong'), `station ${s.id} shows no main value`).toBeVisible({ timeout: 30_000 });
       await page.waitForTimeout(800);
       const now = await counts(page);
@@ -347,6 +358,32 @@ test.describe('#293 React and formatters', () => {
     expect(kept, 'the legend and the axis titles are kept, not rebuilt').toEqual({ sameFigure: true, sameLegend: true, sameTitles: true, legendChanges: 0 });
     expect(recorded.formats.toLocaleString, 'the app formats numbers with reused formatters, not toLocaleString').toEqual([]);
     expect(recorded.formats.numberFormat.length, `few new formatters while it runs: ${recorded.formats.numberFormat.join(', ')}`).toBeLessThanOrEqual(4);
+  });
+
+  test('#579 a draw step of the single-draw model re-renders the model, not the whole station', async ({ page }) => {
+    await page.addInitScript(installRendererProbe);
+    await installClock(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`/#station/${station}?seed=94`);
+    const dock = dockOf(page);
+    await shown(page, readouts(dock));
+    expect(await page.evaluate(() => window.__rendererProbe.reactConnected()), 'the renderer probe reaches React').toBe(true);
+    const model = dock.getByTestId('sample-draws');
+    await shown(page, model);
+    // The steady run, not the fresh sample growing: every draw shows its first values one by one (#555).
+    await advanceUntil(page, async () => (await dock.locator('.autoplay-progress').count()) === 0, { timeout: 60_000 });
+    await advance(page, 1000, 16);
+    await page.evaluate(() => window.__rendererProbe.start());
+    const frames = 240;
+    await advance(page, frames * 16, 16); // one animation frame at a time, so every step can commit
+    const recorded = await page.evaluate(() => window.__rendererProbe.stop());
+    const stationRenders = recorded.commits.filter((c) => c.rendered.includes('ReadyStation')).length;
+    const steps = recorded.commits.filter((c) => c.triggers.includes('SampleDraws') && !c.rendered.includes('ReadyStation')).length;
+    const summary = `${frames} frames: ${recorded.commits.length} commits, ${stationRenders} of the station, ${steps} draw steps on their own`;
+    console.log(`#579 React renders during autoplay: ${summary}`);
+    expect(steps, `the draw model steps by re-rendering itself (${summary})`).toBeGreaterThan(0);
+    // A draw is a few station renders (the draw, its result); the steps between them are the model's own.
+    expect(stationRenders, `the station is not re-rendered at every step (${summary})`).toBeLessThan(steps);
   });
 
   test('#293 the turning scene renders nothing through React frame by frame', async ({ page }) => {

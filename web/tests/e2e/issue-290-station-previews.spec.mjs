@@ -38,7 +38,7 @@ test('(ru) the demo label and the picture description are in Russian', async ({ 
   await page.addInitScript(() => localStorage.setItem('statum-lab:lang', 'ru'));
   await page.goto('/#orbit/variables');
   const explorer = card(page, 'distribution');
-  await expect(explorer.locator('.station-card-status')).toHaveText(/^Демо\b/);
+  await expect(explorer.locator('.station-card-status')).toHaveText(/^Демо(?![\p{L}\d_])/u);
   await expect(explorer).toHaveAttribute('data-provenance', 'demo', { timeout: 20_000 });
   await expect(explorer.locator('.station-card-status')).toHaveText('Демо · зерно 2048');
   await expect(explorer.getByRole('img')).toHaveAccessibleName(/^Демо\. Гистограмма /);

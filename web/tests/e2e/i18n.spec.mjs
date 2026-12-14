@@ -11,8 +11,9 @@ async function englishOnScreen(page) {
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode())
       if (!n.parentElement?.closest(skip)) for (const w of n.textContent.match(/[A-Za-z]{3,}/g) ?? []) words.add(w);
-    // Roman numerals name the orbits (I–IV).
-    return [...words].filter((w) => !/^[IVX]+$/.test(w) && !['STATUM', 'LAB', 'ASCII', 'CSV', 'Esc', 'Enter', 'Shift', 'Natural', 'Earth'].includes(w));
+    // Roman numerals name the orbits (I–IV). JSON is a file format name, like CSV: the run export and import controls
+    // (#231, #268) say "(JSON)" in Russian on purpose.
+    return [...words].filter((w) => !/^[IVX]+$/.test(w) && !['STATUM', 'LAB', 'ASCII', 'CSV', 'JSON', 'Esc', 'Enter', 'Shift', 'Tab', 'Natural', 'Earth'].includes(w));
   });
 }
 

@@ -37,7 +37,7 @@ test('the consistency chart has logarithmic axes and says it illustrates, not pr
   await expect(chart.locator('.chart-caption')).toContainText('does not prove it');
   await expect(chart).toContainText('(log scale)');
   // Log ticks read as values: the x axis passes n = 10 and n = 100
-  const ticks = await chart.locator('.chart-axis text').allInnerTexts();
+  const ticks = await chart.locator('.chart-axis text').allTextContents();
   expect(ticks).toContain('10');
   expect(ticks).toContain('100');
 });

@@ -145,20 +145,21 @@ html:has(.orbital-lab) body {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-/* #290: the provenance line of a station card stays one line: the status and seed on the left, the key value and the
-   sizes on the right, cut with an ellipsis (the full text is in the card's accessible name). */
+/* #290: the provenance line of a station card keeps the status and seed on the left and the key value and the sizes
+   on the right. The value is never cut (#95, #580): when both do not fit on one line the value drops to a second line,
+   right-aligned, and wraps there between its parts if it must. */
 .station-card .orbit-preview-provenance {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 .station-card .station-card-status {
   flex: none;
   white-space: nowrap;
 }
 .station-card .station-card-value {
+  flex: 1 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 .station-card[data-provenance='pending'] .station-preview .station-miniature-axis {
@@ -421,6 +422,10 @@ html:has(.orbital-lab) body {
   display: block;
   color: var(--quiet);
   font-size: 12px;
+}
+/* #583: a formula in the small convention line keeps its sub- and superscripts at 11px or more (KaTeX sets them at 0.7em) */
+.readouts tbody th small .tex .katex {
+  font-size: 1.4em;
 }
 .station-notes p {
   color: #bdbdbd;

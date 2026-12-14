@@ -130,7 +130,7 @@ test('the lab is on orbit III, speaks Russian by default and fits the screen', a
     for (let n = walker.nextNode(); n; n = walker.nextNode())
       if (!n.parentElement?.closest(skip)) for (const w of n.textContent.match(/[A-Za-z]{3,}/g) ?? []) words.add(w);
     // The same allowances as i18n.spec.mjs: orbit numerals and names that stay in Latin letters.
-    return [...words].filter((w) => !/^[IVX]+$/.test(w) && !['STATUM', 'LAB', 'ASCII', 'CSV', 'Esc', 'Enter', 'Shift'].includes(w));
+    return [...words].filter((w) => !/^[IVX]+$/.test(w) && !['STATUM', 'LAB', 'ASCII', 'CSV', 'Esc', 'Enter', 'Shift', 'Tab'].includes(w));
   });
   expect(english).toEqual([]);
   expect(await page.evaluate(() => document.scrollingElement.scrollHeight <= window.innerHeight)).toBe(true);

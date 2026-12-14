@@ -48,3 +48,17 @@
 .dm-cards li[data-fixed] b { color: var(--signal); }
 .draw-model[data-animating="true"] .dm-cards li { animation: dm-drop .32s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .draw-model .dm-dot, .draw-model .dm-gap, .draw-model .dm-cards li { animation: none !important; } }
+/* #578: the finished model's height is reserved while rows arrive; the ghost copy is neither seen nor announced. */
+.dm-reserve { display: grid; }
+.dm-reserve > * { grid-area: 1 / 1; min-width: 0; }
+.dm-reserve-live { align-self: start; }
+.dm-ghost { visibility: hidden; pointer-events: none; user-select: none; }
+.dm-ghost-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 2px 16px; margin: 6px 0 0; padding: 0 0 0 1.6em; font: 12px/1.45 var(--mono); }
+.dm-ghost-list li { min-width: 0; overflow-wrap: anywhere; }
+.dm-ghost-table { border-collapse: collapse; margin: 6px 0 0; font: 12px var(--mono); }
+.dm-ghost-table th, .dm-ghost-table td { padding: 1px 10px 1px 0; text-align: right; font-weight: 400; }
+.dm-ghost-cards { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; font: 12px var(--mono); }
+.dm-ghost-cards li { display: grid; min-width: 30px; padding: 2px 4px; border: 1px solid #444; text-align: center; }
+/* #578: on a phone the status line wraps by the length of its numbers ("draw 9" to "draw 10"); two lines are kept so the
+   charts under the model do not move by one line while draws arrive. */
+@media (max-width: 600px) { .autoplay-status { min-height: 34px; align-items: flex-start; } }

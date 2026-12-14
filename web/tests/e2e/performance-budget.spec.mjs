@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
 import { build, preview } from 'vite';
+import { autoplayTicks } from './support/autoplay-draws.mjs';
 import { sampleFrames } from './support/frame-sampler.mjs';
 import { measureInitialJs } from './support/initial-js.mjs';
 import { BUDGETS, evaluateBudgets, formatFailures, frameGaps, frameStats, longTaskStats } from './support/perf-budget.mjs';
@@ -35,6 +36,9 @@ const freePort = () => new Promise((resolve, reject) => {
   });
 });
 
+/** Ticks autoplay must make in the 10 s sample under CPU 4x. */
+const MIN_TICKS = 2; // measured 3-4 on a quiet machine under CPU 4x with the 3 s hold cap
+
 test('#94 budget: Earth turning and the Distribution Explorer autoplaying for 10 s under CPU 4x', async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -48,12 +52,16 @@ test('#94 budget: Earth turning and the Distribution Explorer autoplaying for 10
   const cdp = await page.context().newCDPSession(page);
   let sample;
   let turned;
+  let ticksBefore = 0;
+  let ticksMade = 0;
   try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     await page.waitForTimeout(1000); // warm-up under the throttle, never part of the sample
     const globeBefore = await globeFrames(page);
+    ticksBefore = await autoplayTicks(page);
     sample = await sampleFrames(page, 10_000);
     turned = (await globeFrames(page)) - globeBefore;
+    ticksMade = (await autoplayTicks(page)) - ticksBefore;
   } finally {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await cdp.detach();
@@ -62,7 +70,7 @@ test('#94 budget: Earth turning and the Distribution Explorer autoplaying for 10
   const tasks = longTaskStats(sample.longTasks);
   const failures = evaluateBudgets({ frameMedianMs: stats.frameMedianMs, frameP95Ms: stats.frameP95Ms });
   await evidence(testInfo, 'frame-budget', {
-    station, cpuRate: 4, elapsedMs: sample.elapsedMs, globeFramesDrawn: turned, ...stats, ...tasks,
+    station, cpuRate: 4, elapsedMs: sample.elapsedMs, globeFramesDrawn: turned, autoplayTicks: ticksMade, ...stats, ...tasks,
     budgets: { frameMedian: BUDGETS.frameMedian, frameP95: BUDGETS.frameP95 }, failures: failures.map((f) => f.message),
     longTaskEntries: sample.longTasks, gaps: frameGaps(sample.timestamps),
   });
@@ -72,6 +80,8 @@ test('#94 budget: Earth turning and the Distribution Explorer autoplaying for 10
   expect(sample.elapsedMs, 'frame budget: the sample must cover 10 s').toBeGreaterThanOrEqual(10_000);
   expect(stats.frames, 'frame budget: the sample must hold real frames').toBeGreaterThan(1);
   expect(turned, 'frame budget: the Earth must turn during the measurement').toBeGreaterThan(0);
+  console.log(`#94 autoplay ticks (growth steps and draws) in the 10 s sample: ${ticksMade}`);
+  expect(ticksMade, 'frame budget: autoplay must keep ticking (a budget met by not drawing is no budget)').toBeGreaterThanOrEqual(MIN_TICKS);
   await expect(autoplay, 'frame budget: the station must still autoplay after the measurement').toHaveAttribute('data-playing', 'true');
   expect(failures.map((f) => f.message), formatFailures(failures)).toEqual([]);
 });

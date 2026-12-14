@@ -175,7 +175,7 @@ test('a clamped home-card summary is not clipped text: its clamp and full plain 
     cls: 'orbit-preview station-card', attrs: { 'data-station-id': id }, rect: box(20, 180, 200, 120),
   }, [summary(lines, clamp, display)]);
   const m = measure(el('body', { rect: box(0, 0, W, H) }, [scene([
-    card('events', 2, '2'), card('urn', 3, 'none'), card('fit', 3, '3'), card('sample', 3, '2', 'block'),
+    card('events', 2, '2'), card('urn', 3, 'none'), card('fit', 3, '3'), card('sample', 3, '2', 'block'), card('modern', 2, '2', 'flow-root'),
   ])]));
   assert.deepEqual(m.clipped, []);
   assert.deepEqual(m.summaries[0], {
