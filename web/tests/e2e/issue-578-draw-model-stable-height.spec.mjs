@@ -14,7 +14,7 @@ const recordSteps = (page) => page.addInitScript((selector) => {
     const dock = document.querySelector('[data-testid="station-dock"]');
     if (!el) return;
     // #583 moved the models to the end of the output: with nothing below, only the model's own height can be checked (what sits above it may legitimately change)
-    window.__dm.push({ step: Number(el.getAttribute('data-step')), total: Number(el.getAttribute('data-total')), height: el.getBoundingClientRect().height,
+    window.__dm.push({ skipped: el.getAttribute('data-skipped') === 'true', step: Number(el.getAttribute('data-step')), total: Number(el.getAttribute('data-total')), height: el.getBoundingClientRect().height,
       below: below ? below.getBoundingClientRect().top : null, top: el.getBoundingClientRect().top, seed: document.querySelector('#station-seed')?.value ?? null, scroll: window.scrollY, dockTop: dock?.getBoundingClientRect().top ?? 0, dockScroll: dock?.scrollTop ?? 0 });
   };
   new MutationObserver(take).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-step'] });
@@ -45,8 +45,11 @@ for (const width of [1440, 390]) {
       }, null, { timeout: 40000 });
       const samples = await page.evaluate(() => window.__dm);
       const total = samples[0].total;
+      // #579: while the page is slow (a dev server still compiling, a loaded machine) a draw jumps to its last step
+      // and the model says so with data-skipped; that run shows no intermediate steps by design, only its height
+      // is checked. A run the page paced step by step must show them.
       const steps = new Set(samples.map((s) => s.step));
-      expect(steps.has(0) && steps.has(total) && steps.size > 2, `steps seen: ${[...steps].join(',')}`).toBe(true);
+      expect(steps.has(0) && steps.has(total), `steps seen: ${[...steps].join(',')}`).toBe(true);
       // One run = the samples from a step 0 up to its last step: the wrapped sums of another draw may differ in
       // length, but within a run nothing moves.
       const runs = [];
@@ -58,6 +61,11 @@ for (const width of [1440, 390]) {
       for (const run of runs) {
         if (!run.some((s) => s.step === 0) || !run.some((s) => s.step === s.total)) continue;
         compared++;
+        const skipped = run.some((s) => s.skipped);
+        if (!skipped) {
+          const seen = new Set(run.map((s) => s.step));
+          expect(seen.size, `steps seen in a paced run: ${[...seen].join(',')}`).toBeGreaterThan(2);
+        }
         for (const s of run) {
           expect(Math.abs(s.height - run[0].height), `height at step ${s.step}`).toBeLessThanOrEqual(1);
           if (s.below !== null && s.scroll === run[0].scroll) expect(Math.abs((s.below - s.dockTop + s.dockScroll) - (run[0].below - run[0].dockTop + run[0].dockScroll)), `top below at step ${s.step}`).toBeLessThanOrEqual(1);

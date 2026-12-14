@@ -25,12 +25,12 @@ export function SampleDraws({ model, drawKey, playing }: { model: Model; drawKey
   useLang();
   const total = model.values.length;
   const identity = `${drawKey}|${model.kind}|${model.n}|${model.values.join(',')}`;
-  const { step, reduced, animating } = useDrawSteps(total, identity, playing);
+  const { step, reduced, animating, skipped } = useDrawSteps(total, identity, playing);
   const rows = placeDraws(model);
   const shown = rows.slice(0, step);
   return (
     <section className="draw-model" data-testid="sample-draws" data-kind={model.kind} data-step={step} data-total={total} data-n={model.n}
-      data-reduced={String(reduced)} data-animating={String(animating)} aria-label={t('Single draws of the sample', 'Отдельные значения выборки')}>
+      data-reduced={String(reduced)} data-animating={String(animating)} data-skipped={String(skipped)} aria-label={t('Single draws of the sample', 'Отдельные значения выборки')}>
       {model.kind === 'bins' || model.kind === 'cells' ? <Bars model={model} rows={shown} all={rows} identity={identity} />
         : model.kind === 'cutoff' ? <Cutoff model={model} rows={shown} all={rows} identity={identity} />
           : <Deviations model={model} rows={shown} all={rows} identity={identity} />}

@@ -18,10 +18,10 @@ export function PairedValues({ model, drawKey, playing }: { model: Model; drawKe
   useLang();
   const total = model.kind === 'matching' ? model.perm.length : model.xs.length;
   const identity = `${drawKey}|${model.kind}|${model.kind === 'matching' ? model.perm.join(',') : `${model.xs.join(',')}|${model.ys.join(',')}`}`;
-  const { step, reduced, animating } = useDrawSteps(total, identity, playing);
+  const { step, reduced, animating, skipped } = useDrawSteps(total, identity, playing);
   return (
     <section className="draw-model" data-testid="paired-values" data-kind={model.kind} data-step={step} data-total={total}
-      data-reduced={String(reduced)} data-animating={String(animating)} aria-label={t('Paired values', 'Пары значений')}>
+      data-reduced={String(reduced)} data-animating={String(animating)} data-skipped={String(skipped)} aria-label={t('Paired values', 'Пары значений')}>
       {model.kind === 'map' || model.kind === 'atom' ? <MapPairs model={model} step={step} identity={identity} />
         : model.kind === 'pairs' ? <CloudPair model={model} step={step} identity={identity} />
           : <Matching model={model} step={step} identity={identity} />}
