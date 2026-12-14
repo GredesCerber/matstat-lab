@@ -32,7 +32,7 @@ export const SUMMARY_LINES = 2;
  *   edge of the viewport is cut by the viewport (text wholly off screen, like the unfocused skip link, is not).
  *   Text that runs out of a visible control (a button, tab or link with a border or background) spills from it.
  *   Hidden text is skipped: display/visibility/opacity, `hidden`, `inert` (the background behind an open dock), and
- *   visually-hidden boxes (1x1 px with clipping, the sr-only pattern).
+ *   visually-hidden boxes (1x1 CSS px with clipping, the sr-only pattern).
  * - `summaries`: the clamped home-card summaries (`options.clamped` is their class), which are left out of `clipped`:
  *   their station id, line clamp, display, overflow, height and full plain text (formulas as their MathML reading).
  */
@@ -124,7 +124,10 @@ export function measureFullscreen(options, win = globalThis) {
       const r = el.getBoundingClientRect();
       const clipping = /^(hidden|clip)$/.test(s.overflowX) || /^(hidden|clip)$/.test(s.overflowY)
         || (s.clip && s.clip !== 'auto') || (s.clipPath && s.clipPath !== 'none');
-      if (r.width <= 1 && r.height <= 1 && clipping) why = 'visually-hidden';
+      // KaTeX's hidden MathML copy is 1x1 CSS px (clip-path: inset(50%)); a scaled ancestor (the dock) makes its box a bit larger.
+      // The size KaTeX sets is in CSS px: the dock and the 4K zoom scale the box, so the computed size counts too.
+      const tiny = (r.width <= 2 && r.height <= 2) || (num(s.width) <= 1 && num(s.height) <= 1 && s.position === 'absolute');
+      if (tiny && clipping) why = 'visually-hidden';
     }
     why ||= hiddenWhy(el.parentElement);
     hiddenMemo.set(el, why);
@@ -280,7 +283,7 @@ export function fullscreenProblems(m, { summaryLines = SUMMARY_LINES } = {}) {
  */
 export function summaryNamePattern(text) {
   const gap = '[\\s\\u200b\\u2061-\\u2064]*';
-  const chars = [...text.replace(/[\s​⁡-⁤]+/g, '')].map((c) => c.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&'));
+  const chars = [...text.replace(/[\s​⁡-⁤]+/g, '')].map((c) => c.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'));
   return new RegExp(chars.join(gap), 'u');
 }
 

@@ -131,7 +131,7 @@ const Axes = memo(function Axes({ x0, x1, y0, y1, W, H, L, R, T, B, xLabel, yLab
       {xTicks
         ? xTicks.filter((tk) => tk.at >= x0 && tk.at <= x1).map((tk) => <text key={'tx' + tk.at} x={sx(tk.at)} y={H - B + 15} textAnchor="middle">{plain(tk.label)}</text>)
         : xt.map((v) => <text key={'tx' + v} x={sx(v)} y={H - B + 15} textAnchor="middle">{logX ? logTickText(v) : tickText(v, xs_)}</text>)}
-      {xLabel && <SvgMathText className="chart-title" x={(L + W - R) / 2} y={H - 6} anchor="middle" text={xLabel} />}
+      {xLabel && <SvgMathText className="chart-title" x={(L + W - R) / 2} y={H - 11} anchor="middle" text={xLabel} />}
       {yLabel && <SvgMathText className="chart-title" x={L - 44} y={16} anchor="start" text={yLabel} />}
     </g>
   );
@@ -205,7 +205,7 @@ export function Chart({
     observer.observe(figure);
     return () => observer.disconnect();
   }, [hasData, width]);
-  const W = drawingWidth, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 42 : 28;
+  const W = drawingWidth, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 48 : 34;
   const finite = (v: number) => Number.isFinite(v);
   if (!shown.ext) return <p className="chart-empty">{t('No data to plot yet.', 'Данных для графика пока нет.')}</p>;
   const [x0, x1, y0, y1] = shown.ext;

@@ -20,8 +20,8 @@
   text-align: left;
   font-size: 1.32em;
   /* #497: a \dfrac denominator reaches up to 0.3em below the KaTeX box; the extra bottom padding keeps it inside
-     the formula row, whose overflow-y is hidden so that only the horizontal scroll shows. #580: the top padding does the same for a fraction's numerator. */
-  padding: 0.3em 0 0.45em;
+     the formula row, whose overflow-y is hidden so that only the horizontal scroll shows. #580: the top padding does the same for a fraction's numerator and for the limits above a big operator (#587). */
+  padding: 0.5em 0 0.45em;
 }
 /* Inline formulas inside small mono UI labels: keep them readable without breaking the line height. */
 .tex:not(.tex-display) {
