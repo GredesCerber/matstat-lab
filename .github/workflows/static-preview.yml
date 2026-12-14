@@ -66,7 +66,7 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.meta.outputs.skip != 'true'
         with:
-          node-version: 26
+          node-version: 22
           cache: npm
           cache-dependency-path: ${{ env.APP_DIR }}/package-lock.json
 
