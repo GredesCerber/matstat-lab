@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { stations } from '../../src/app/stations/catalog.ts';
 import { advance, advanceUntil, installClock, shown } from './frame-clock.mjs';
+import { autoplayTicks } from './support/autoplay-draws.mjs';
 import { sampleFrames } from './support/frame-sampler.mjs';
 import { installLeakProbe, leftOver } from './support/leak-probe.mjs';
 import { installRendererProbe } from './support/renderer-probe.mjs';
@@ -80,6 +81,9 @@ async function sceneAtRest(page, orbit = 'limits') {
   return counts(page);
 }
 
+/** Ticks autoplay must make in the 10 s sample under CPU 4x. */
+const MIN_TICKS = 2; // measured 3-4 on a quiet machine under CPU 4x with the 3 s hold cap
+
 test.describe('#293 frame report', () => {
   test('#293 frame report: the scene and the Distribution Explorer under CPU 4x against the #94 budgets', async ({ page }, testInfo) => {
     test.setTimeout(120_000);
@@ -95,11 +99,15 @@ test.describe('#293 frame report', () => {
     const cdp = await page.context().newCDPSession(page);
     let sample;
     let recorded;
+    let ticksBefore = 0;
+    let ticksMade = 0;
     try {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       await page.waitForTimeout(1000); // warm-up under the throttle, never part of the sample
       await page.evaluate(() => window.__rendererProbe.start());
+      ticksBefore = await autoplayTicks(page);
       sample = await sampleFrames(page, 10_000);
+      ticksMade = (await autoplayTicks(page)) - ticksBefore;
       recorded = await page.evaluate(() => window.__rendererProbe.stop());
     } finally {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -116,6 +124,8 @@ test.describe('#293 frame report', () => {
     });
     expect(sample.hidden, 'frame report: the page must stay visible while it is measured').toBe(false);
     expect(sample.elapsedMs, 'frame report: the sample must cover 10 s').toBeGreaterThanOrEqual(10_000);
+    console.log(`#293 autoplay ticks (growth steps and draws) in the 10 s sample: ${ticksMade}`);
+    expect(ticksMade, 'frame report: autoplay must keep ticking (a budget met by not drawing is no budget)').toBeGreaterThanOrEqual(MIN_TICKS);
     expect(report.renderers.length, 'frame report: the probe must attribute the work it saw').toBeGreaterThan(0);
     await expect(autoplay, 'frame report: the station must still autoplay').toHaveAttribute('data-playing', 'true');
     expect(report.failures.map((f) => f.message), report.message).toEqual([]);

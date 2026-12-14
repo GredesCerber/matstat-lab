@@ -45,7 +45,7 @@ export function usePlayback(startStopped = false): Playback {
 }
 
 /** The longest a tick is held back for a page that keeps being slow: autoplay slows down on a slow device, it never stops. */
-const MAX_HOLD_MS = 8000;
+const MAX_HOLD_MS = 3000;
 /**
  * Calls `tick` once after `delay` ms whenever `armed` is true; re-arms when `armed`/`token` change. Skips hidden tabs.
  * A page that is slow (frames held up by the last draw, see frame-health.ts) gets the next draw only after a smooth

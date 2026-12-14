@@ -33,30 +33,46 @@ const stations = [
 for (const width of [1440, 390]) {
   for (const [name, url, id] of stations) {
     test(`${name}: the height is the same at every step and across new draws (${width}px)`, async ({ page }) => {
+      test.setTimeout(170_000); // a loaded machine may need a while before the page paces a run step by step
       await page.setViewportSize({ width, height: width > 600 ? 900 : 844 });
       await recordSteps(page);
-      await page.goto(url);
-      const model = page.getByTestId('station-dock').getByTestId(id);
-      await expect(model).toBeVisible();
-      // Wait for the first run to reach its last step and for a second draw (a new seed) to start.
-      await page.waitForFunction(() => {
-        const seeds = new Set(window.__dm.map((s) => s.seed));
-        return window.__dm.some((s) => s.step === s.total && s.total > 0) && seeds.size >= 2 && window.__dm.length > 0;
-      }, null, { timeout: 40000 });
-      const samples = await page.evaluate(() => window.__dm);
-      const total = samples[0].total;
       // #579: while the page is slow (a dev server still compiling, a loaded machine) a draw jumps to its last step
       // and the model says so with data-skipped; that run shows no intermediate steps by design, only its height
-      // is checked. A run the page paced step by step must show them.
-      const steps = new Set(samples.map((s) => s.step));
-      expect(steps.has(0) && steps.has(total), `steps seen: ${[...steps].join(',')}`).toBe(true);
-      // One run = the samples from a step 0 up to its last step: the wrapped sums of another draw may differ in
-      // length, but within a run nothing moves.
+      // is checked. A run the page paced step by step must show them, and at least one such run has to exist: keep
+      // watching the autoplay until a complete run is not skipped, and fail if none appears in time.
+      await page.goto(url);
+      await expect(page.getByTestId('station-dock').getByTestId(id)).toBeVisible();
+      const pacedRun = (dm) => {
+        const runs = [];
+        for (const s of dm) {
+          if (s.step === 0 || !runs.length) runs.push([]);
+          runs[runs.length - 1].push(s);
+        }
+        return runs.find((run) => run.some((s) => s.step === 0) && run.some((s) => s.step === s.total && s.total > 0) && !run.some((s) => s.skipped)) ?? null;
+      };
+      let paced = null, samples = [];
+      try {
+        // The first run to reach its last step, a second draw (a new seed), and one run the page paced step by step.
+        await page.waitForFunction((src) => {
+          const pacedRun = new Function(`return (${src})`)();
+          return new Set(window.__dm.map((s) => s.seed)).size >= 2 && pacedRun(window.__dm) !== null;
+        }, pacedRun.toString(), { timeout: 120000 });
+      } catch {
+        // reported below with what was seen
+      }
+      samples = await page.evaluate(() => window.__dm);
+      paced = pacedRun(samples);
+      expect(paced, `no complete run was paced step by step (every one was skipped); runs seen: ${samples.map((s) => s.step + (s.skipped ? 's' : '')).join(',')}`).not.toBeNull();
       const runs = [];
       for (const s of samples) {
         if (s.step === 0 || !runs.length) runs.push([]);
         runs[runs.length - 1].push(s);
       }
+      const pacedSteps = new Set(paced.map((s) => s.step));
+      expect(pacedSteps.size, `steps seen in a paced run: ${[...pacedSteps].join(',')}`).toBeGreaterThan(2);
+      const total = samples[0].total;
+      const steps = new Set(samples.map((s) => s.step));
+      expect(steps.has(0) && steps.has(total), `steps seen: ${[...steps].join(',')}`).toBe(true);
       let compared = 0;
       for (const run of runs) {
         if (!run.some((s) => s.step === 0) || !run.some((s) => s.step === s.total)) continue;

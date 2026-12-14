@@ -17,9 +17,9 @@ const kernelDicts = new Map<string, Dict>();
 let kernelLoad: Promise<void> | null = null;
 /** Fetches the Russian kernel dictionaries once (every call returns the same promise). */
 export function loadKernelTexts(): Promise<void> {
-  kernelLoad ??= Promise.all(Object.entries(kernelFiles).map(async ([path, load]) => {
-    kernelSources.set(path, await load());
-  })).then(() => undefined, (error) => { kernelLoad = null; throw error; });
+  // Publish the files only once all of them are in: a half-loaded set would compile (and cache) a partial dictionary.
+  kernelLoad ??= Promise.all(Object.entries(kernelFiles).map(async ([path, load]) => [path, await load()] as const))
+    .then((loaded) => { for (const [path, dict] of loaded) kernelSources.set(path, dict); }, (error) => { kernelLoad = null; throw error; });
   return kernelLoad;
 }
 /** Text a station kernel computed, in the current language. */

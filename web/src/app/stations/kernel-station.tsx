@@ -7,6 +7,7 @@ import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series, type ChartAxes } from './kernel-contract';
 import { AutoplayBar, AutoplayTools, useAutoplayKeys, usePlayback, useTicker } from './autoplay';
 import { choicesOf, grownSize, growFrom, GROWTH, isAutoZero, ridgeOf, sizeParamOf, tickDelay, traceSummary, seedAtDraw, drawOfSeed, timelineAppend } from './autoplay-math.mjs';
+import { createTickGuard } from './tick-guard.mjs';
 const originSeed = (seed: number, draws: number) => (seed - draws) >>> 0;
 import { useKernelRunner, type Job } from './kernel-runner';
 import type { KernelStation as KernelStationInfo } from './catalog';
@@ -352,6 +353,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   }, [station.id, scenarioProp, predictionProp]);
   const pickPreset = (s: Preset) => {
     const { params: p, seed: sd } = scenarioSettings(s);
+    cancelTick();
     setPreset(s);
     setParams(resolveParams(declared, p));
     setTexts({});
@@ -374,12 +376,21 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const holding = prediction?.state === 'open';
   const shownPreset = preset && localPreset(preset, english);
 
-  /** The experiment the last autoplay tick asked for: its result is drawn in slices that yield to the frames (#579). */
-  const tickJob = useRef<{ seed: number; grow: number; params: Record<string, number>; texts: Record<string, string> } | null>(null);
+  /**
+   * The experiment the last autoplay tick asked for: its result is drawn in slices that yield to the frames (#579).
+   * Generation of the autoplay tick: a tick is applied only while the generation it was made in is still current.
+   * Every person-driven change (a step, a jump, a restart, a pause, a parameter) calls `cancelTick`, which also forgets
+   * the tick job, so a pending tick transition neither commits an extra draw nor makes the person's own draw soft.
+   */
+  const guard = useRef(createTickGuard()).current;
+  const cancelTick = guard.cancel;
+  // Pausing (any control) or editing a parameter supersedes a tick that is still pending.
+  useEffect(() => { if (!playing) cancelTick(); }, [playing, cancelTick]);
+  useEffect(() => { cancelTick(); }, [params, texts, cancelTick]);
   const job = useMemo<Job | null>(() => {
     if (holding) return null;
     const p = growing && size ? { ...params, [size.key]: grownSize(size, params[size.key], grow) } : params;
-    const t = tickJob.current;
+    const t = guard.job;
     return { params: p, seed, tag: growing ? 'grow' : 'draw', texts, soft: t != null && t.seed === seed && t.grow === grow && t.params === params && t.texts === texts };
   }, [params, seed, grow, growing, size, texts, holding]);
   const { outcome, done } = useKernelRunner(station.kernel, station.id, kernel, job);
@@ -409,48 +420,56 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
 
   const advance = useCallback(() => {
     const next = growing && size ? { seed, grow: growFrom(size, params[size.key], grow + 1) } : { seed: (seed + 1) >>> 0, grow };
-    tickJob.current = { ...next, params, texts };
+    const gen = guard.begin({ ...next, params, texts });
+    const live = () => guard.live(gen);
+    // The updaters run when React renders the transition, possibly after the person acted: a superseded tick is a no-op.
     startTransition(() => {
-      setGrow(next.grow);
+      setGrow((g) => (live() ? next.grow : g));
       if (next.seed !== seed) {
-        setSeed(next.seed);
-        setDraws((d) => d + 1);
+        setSeed((s) => (live() ? next.seed : s));
+        setDraws((d) => (live() ? d + 1 : d));
       }
     });
   }, [growing, size, params, texts, seed, grow]);
   const step = useCallback(() => {
     if (holding) return;
+    cancelTick();
     setPlaying(false);
     setGrow(GROWTH.length);
     setSeed((s) => (s + 1) >>> 0);
     setDraws((d) => d + 1);
-  }, [setPlaying, holding]);
+  }, [setPlaying, holding, cancelTick]);
   const restart = useCallback(() => {
     if (holding) return;
+    cancelTick();
     setSeed((s) => (s + 1) >>> 0);
     setDraws(0);
     setGrow(size ? growFrom(size, params[size.key], 0) : GROWTH.length);
     setPlaying(true);
-  }, [size, params, setPlaying, holding]);
+  }, [size, params, setPlaying, holding, cancelTick]);
   /** Jump to draw d of this experiment: the same seed a fresh run would use there, already grown. */
   const goTo = useCallback((d: number) => {
     if (holding) return;
     const target = Math.max(1, Math.floor(d));
+    cancelTick();
     setPlaying(false);
     setGrow(GROWTH.length);
     setSeed(seedAtDraw(origin, target));
     setDraws(target - 1);
-  }, [origin, setPlaying, holding]);
+  }, [origin, setPlaying, holding, cancelTick]);
   // Projector keys (#271): R starts over, ↑ ↓ move the size one step on its 1-2-5 scale, B compares, ? lists the keys.
   const [keysOpen, setKeysOpen] = useState(false);
   const labRoot = useRef<HTMLDivElement>(null);
-  useAutoplayKeys(() => setPlaying((p) => !p), step, (d) => { if (!playing) goTo(draws + 1 + d); }, () => takeSnap.current(), {
+  useAutoplayKeys(() => { cancelTick(); setPlaying((p) => !p); }, step, (d) => { if (!playing) goTo(draws + 1 + d); }, () => takeSnap.current(), {
     root: labRoot,
     onReset: restart,
     onSize: (d) => {
       if (!size || holding) return false;
       const next = stepOnScale(size, params[size.key], d);
-      if (next !== params[size.key]) setParams({ ...params, [size.key]: next });
+      if (next !== params[size.key]) {
+        cancelTick();
+        setParams({ ...params, [size.key]: next });
+      }
       return true;
     },
     onCompare: () => openCompare.current(),
@@ -566,6 +585,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const restoreSnap = (slot: string) => {
     const s = snaps.find((x) => x.slot === slot);
     if (!s) return;
+    cancelTick();
     setPlaying(false);
     setGrow(GROWTH.length);
     setParams(s.params);
@@ -617,7 +637,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const drawFirst = Boolean(onView?.urn || onView?.tree?.observe?.seq.length);
   // the density and the distribution function side by side (see scene.css): narrower drawings keep their labels legible
   const paired = instrument && wide && !!onView?.linked;
-  const seedField = <SeedField seed={seed} onSeed={(v) => { setSeed(v); setDraws(0); }} />;
+  const seedField = <SeedField seed={seed} onSeed={(v) => { cancelTick(); setSeed(v); setDraws(0); }} />;
   const timeline = { draw: draws + 1, reach, onDraw: goTo };
   const snapshotStrip = (
     <SnapshotStrip snaps={snapViews} canTake={canTake} full={!freeSlot(snaps)} onTake={() => takeSnap.current()}

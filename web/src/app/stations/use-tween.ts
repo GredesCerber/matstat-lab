@@ -33,7 +33,8 @@ export function useTween<T>(target: T, mix: (from: T, to: T, t: number) => T | n
     };
     const from = shown.current;
     if (snapped.current && from !== target) {
-      shown.current = target;
+      // Keep the returned value in step with `shown`, or a later recovery could show the stale pre-snap value for a frame.
+      commit(target);
       return;
     }
     if (reduced || from === target || !mixRef.current(from, target, 0)) {

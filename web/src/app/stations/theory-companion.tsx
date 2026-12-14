@@ -56,6 +56,17 @@ export function TheoryCompanion({ station, params, seed, draw, live, liveFormula
 }
 
 /**
+ * Loads the Russian lecture dictionaries when the language is Russian and re-renders the caller once they are in.
+ * Each memoized part that shows lecture text calls it itself: a memoized sibling would not draw again otherwise.
+ */
+function useLecturesReady(lang: string) {
+  const [, setLoaded] = useState(false);
+  useEffect(() => {
+    if (lang === 'ru') void loadLectureTexts().then(() => setLoaded(true), () => undefined);
+  }, [lang]);
+}
+
+/**
  * The companion's own text: the same on every draw of an experiment, so a draw does not rebuild it (it is the larger
  * part of the companion; only the live readouts between the two folds change per draw).
  */
@@ -63,10 +74,7 @@ const CompanionText = memo(function CompanionText({ station, onView, liveFormula
   const lang = useLang();
   // The source titles below are lecture step titles: their Russian dictionaries are a lazy chunk that a station screen
   // does not otherwise load, so fetch it here and draw again once it is in (#581).
-  const [, setLecturesLoaded] = useState(false);
-  useEffect(() => {
-    if (lang === 'ru') void loadLectureTexts().then(() => setLecturesLoaded(true), () => undefined);
-  }, [lang]);
+  useLecturesReady(lang);
   const entry = companionFor(station);
   if (!entry) return null;
   const tx = companionTranslate(lang);
@@ -99,6 +107,7 @@ const CompanionText = memo(function CompanionText({ station, onView, liveFormula
 /** The fold with details, sources and fixed-input examples: it depends on the station and the language only. */
 const CompanionFold = memo(function CompanionFold({ station }: { station: string }) {
   const lang = useLang();
+  useLecturesReady(lang); // the source titles come from the lecture dictionaries: draw again when they arrive
   const entry = companionFor(station);
   if (!entry) return null;
   const tx = companionTranslate(lang);
