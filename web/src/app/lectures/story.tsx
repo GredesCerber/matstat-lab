@@ -47,6 +47,12 @@ export function StoryPlayer({ lecture, step, present }: { lecture: Lecture; step
   const col = useRef<HTMLDivElement>(null);
   const sections = useRef<(HTMLElement | null)[]>([]);
   const synced = useRef(active);
+  // A programmatic scroll to step k in flight (#585): while it runs, scrolling must not move the active step off k.
+  const flight = useRef<{ k: number; top: number; timer: number } | null>(null);
+  const release = useCallback(() => {
+    if (flight.current) window.clearTimeout(flight.current.timer);
+    flight.current = null;
+  }, []);
 
   const ref = refs[active - 1];
   const overrides = over.at === active ? over.p : {};
@@ -68,11 +74,18 @@ export function StoryPlayer({ lecture, step, present }: { lecture: Lecture; step
     (i: number, smooth = !reduced) => {
       const el = sections.current[Math.min(Math.max(i, 1), total) - 1], c = col.current;
       if (!el || !c) return;
-      c.scrollTo({ top: Math.max(0, el.offsetTop - c.clientHeight * 0.12), behavior: smooth ? 'smooth' : 'auto' });
-      setActive(Math.min(Math.max(i, 1), total));
+      const k = Math.min(Math.max(i, 1), total);
+      const top = Math.min(Math.max(0, el.offsetTop - c.clientHeight * 0.12), Math.max(0, c.scrollHeight - c.clientHeight));
+      release();
+      // The scroll event of a jump, and the ones along a smooth scroll, must not set the step: the target is k.
+      // The lock lets go when the column arrives, when the reader takes over (wheel, touch, pointer), or after a timeout.
+      flight.current = { k, top, timer: window.setTimeout(release, smooth ? 1500 : 150) };
+      c.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+      setActive(k);
     },
-    [reduced, total],
+    [reduced, total, release],
   );
+  useEffect(() => release, [release]);
   useLayoutEffect(() => {
     scrollToStep(active, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -97,6 +110,11 @@ export function StoryPlayer({ lecture, step, present }: { lecture: Lecture; step
     onScroll.current = requestAnimationFrame(() => {
       const c = col.current;
       if (!c) return;
+      const f = flight.current;
+      if (f) {
+        if (Math.abs(c.scrollTop - f.top) <= 2) release();
+        return;
+      }
       const line = c.scrollTop + c.clientHeight * 0.38;
       let k = 1;
       sections.current.forEach((el, i) => {
@@ -158,7 +176,7 @@ export function StoryPlayer({ lecture, step, present }: { lecture: Lecture; step
   const Figure = figure?.Component;
   return (
     <div className="story" data-testid="lecture-player" data-mode={mode} data-present={present || undefined}>
-      <div className="story-text" ref={col} onScroll={measure} data-testid="story-text">
+      <div className="story-text" ref={col} onScroll={measure} onWheel={release} onTouchStart={release} onPointerDown={release} data-testid="story-text">
         {lecture.steps.map((s, i) => (
           <StorySection
             key={i}
