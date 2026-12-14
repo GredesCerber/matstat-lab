@@ -12,9 +12,10 @@ const recordSteps = (page) => page.addInitScript((selector) => {
     const el = document.querySelector(selector);
     const below = el?.nextElementSibling;
     const dock = document.querySelector('[data-testid="station-dock"]');
-    if (!el || !below) return;
+    if (!el) return;
+    // #583 moved the models to the end of the output: with nothing below, only the model's own height can be checked (what sits above it may legitimately change)
     window.__dm.push({ step: Number(el.getAttribute('data-step')), total: Number(el.getAttribute('data-total')), height: el.getBoundingClientRect().height,
-      below: below.getBoundingClientRect().top, top: el.getBoundingClientRect().top, seed: document.querySelector('#station-seed')?.value ?? null, scroll: window.scrollY, dockTop: dock?.getBoundingClientRect().top ?? 0, dockScroll: dock?.scrollTop ?? 0 });
+      below: below ? below.getBoundingClientRect().top : null, top: el.getBoundingClientRect().top, seed: document.querySelector('#station-seed')?.value ?? null, scroll: window.scrollY, dockTop: dock?.getBoundingClientRect().top ?? 0, dockScroll: dock?.scrollTop ?? 0 });
   };
   new MutationObserver(take).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-step'] });
 }, MODELS);
@@ -59,7 +60,7 @@ for (const width of [1440, 390]) {
         compared++;
         for (const s of run) {
           expect(Math.abs(s.height - run[0].height), `height at step ${s.step}`).toBeLessThanOrEqual(1);
-          if (s.scroll === run[0].scroll) expect(Math.abs((s.below - s.dockTop + s.dockScroll) - (run[0].below - run[0].dockTop + run[0].dockScroll)), `top below at step ${s.step}`).toBeLessThanOrEqual(1);
+          if (s.below !== null && s.scroll === run[0].scroll) expect(Math.abs((s.below - s.dockTop + s.dockScroll) - (run[0].below - run[0].dockTop + run[0].dockScroll)), `top below at step ${s.step}`).toBeLessThanOrEqual(1);
         }
       }
       expect(compared, 'complete runs compared').toBeGreaterThan(0);
