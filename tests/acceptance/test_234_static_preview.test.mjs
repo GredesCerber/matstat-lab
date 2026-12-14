@@ -63,7 +63,7 @@ async function serve(dir) {
 
 test('AC1: a push to main builds web/ and attaches statum-lab-web-<short-sha> for 14 days, then smoke-tests it', () => {
   assert.ok(existsSync(WORKFLOW), '.github/workflows/static-preview.yml exists');
-  const yaml = readFileSync(WORKFLOW, 'utf8');
+  const yaml = readFileSync(WORKFLOW, 'utf8').replace(/\r\n/g, '\n');
   // Triggers: push to main, and by hand.
   const on = /^on:\n((?: .*\n|\n)*)/m.exec(yaml);
   assert.ok(on, 'workflow has an `on:` block');

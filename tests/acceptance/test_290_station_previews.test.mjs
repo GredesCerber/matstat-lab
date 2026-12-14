@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   buildSnapshot, checkSnapshot, createPreviewWriter, demoParams, describePreview, DEMO_SEED, labSnapshot, parsePreviewCache,
   PREVIEW_KERNEL_VERSIONS, PREVIEW_LIMITS, PREVIEW_STORAGE_KEY, previewPaths, serializePreviewCache, STATION_PREVIEWS,
@@ -20,7 +20,7 @@ const stations = [...source('stations/catalog.ts').matchAll(/\{ kind: 'kernel', 
 
 const loaded = new Map();
 async function kernelOf(id) {
-  if (!loaded.has(id)) loaded.set(id, await import(`${kernelsDir}${id}/kernel.mjs`).then((m) => m.default ?? m));
+  if (!loaded.has(id)) loaded.set(id, await import(pathToFileURL(`${kernelsDir}${id}/kernel.mjs`).href).then((m) => m.default ?? m));
   return loaded.get(id);
 }
 async function snapshotOf({ id, kernel: kid }, { seed, override = {}, provenance, at = 1 }) {
