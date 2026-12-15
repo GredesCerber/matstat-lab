@@ -1,8 +1,33 @@
+**English** | [Русский](README.ru.md)
+
 # STATUM LAB
 
-STATUM LAB is an interactive Monte Carlo laboratory for students and instructors of probability and mathematical statistics. Its central question: how do sample size and the shape of a distribution affect estimator accuracy and the reliability of statistical conclusions? Students pick a distribution, predict, run a seeded experiment, and compare theory with the simulated result; instructors use the same experiments on a projector.
+**An interactive Monte Carlo laboratory for probability and mathematical statistics: students run seeded experiments and compare theory with simulation, instructors show the same experiments on a projector.**
 
-**Status:** the app lives in [`web/`](web/) and is published on GitHub Pages: https://gredescerber.github.io/matstat-lab/. The earlier prototype stays in [`spikes/visual-foundation/`](spikes/visual-foundation/) for reference.
+**Open in the browser:** https://gredescerber.github.io/matstat-lab/ · **Desktop app:** [Windows, macOS, Linux](#download)
+
+![A lecture on the three sigma rule: the step-by-step script on the left, a live histogram of 2,000 normal draws with the one, two and three sigma bands on the right](.crew/shots/412/lecture-desktop-after.png)
+
+Its central question: how do sample size and the shape of a distribution affect estimator accuracy and the reliability of statistical conclusions? Students pick a distribution, predict, run a seeded experiment, and compare theory with the simulated result; instructors use the same experiments on a projector.
+
+## What it does
+
+- **An orbital map of the course.** Four orbits (probability, random variables, limit theorems, statistics) hold the experiment stations; opening a station starts its experiment.
+- **Twelve lectures with live figures.** The **Lectures** drawer plays the course step by step: formulas rendered with KaTeX, "what if" variations, intuition, definition and proof blocks, worked examples, and a presenter mode for the classroom.
+- **Reproducible experiments.** Every run has a seed, so the same seed gives the same draws. Simulations run in a Web Worker, so the page stays responsive on large samples.
+- **One shared sample.** The active sample (model, size, seed) at the bottom of the screen feeds the sample record and the convergence station; other stations draw their own.
+- **Two languages.** The interface and the lectures switch between Russian and English.
+- **Web and desktop.** The same app is published on GitHub Pages and packaged with Tauri for Windows, macOS and Linux; the desktop version works offline and updates itself.
+
+## Tech stack
+
+- **App:** React 19, TypeScript, Vite 7, KaTeX, Motion, Radix UI
+- **Desktop:** Tauri 2 with the updater plugin
+- **Tests:** `node --test` unit tests for the statistics kernels, Playwright end-to-end tests on desktop, phone and tablet viewports, axe accessibility checks
+- **CI/CD:** GitHub Actions (checks, GitHub Pages, desktop builds and releases)
+- **Process:** people and AI coding agents working through GitHub issues and reviewed PRs with [agent-crew](https://github.com/GredesCerber/agent-crew)
+
+The earlier prototype stays in [`spikes/visual-foundation/`](spikes/visual-foundation/) for reference.
 
 ## Download
 
