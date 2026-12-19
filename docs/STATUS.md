@@ -25,6 +25,6 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - None.
 
 ## Gotchas
-- With `crew` disabled, nothing runs lint, types or tests on PRs: run `crew check` (or `npm test` and `npm run e2e` in `web/`) locally before merging code.
+- With `crew` disabled, nothing runs lint, types or tests on PRs: run `crew check` (or `npm run build`, `npm test` and `npm run e2e` in `web/`) locally before merging code.
 - Pin Node 22 (`.nvmrc`, `web/package.json` engines): kernel hash fixtures differ across Node versions and operating systems on Node 26.
 - Timing-sensitive Playwright tests (#94 budgets, AC3) fail on a busy machine; see #590 for the full list.
