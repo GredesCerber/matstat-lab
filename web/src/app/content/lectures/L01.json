@@ -256,7 +256,7 @@
       "formula": [
         "P_n(n_1, \\ldots, n_k) = \\dfrac{n!}{n_1!\\, n_2! \\cdots n_k!}, \\qquad n_1 + \\dots + n_k = n"
       ],
-      "example": "Example. How many different «words» can be made from the letters of the word ДЕД?\nSolution. $n = 3$, $k = 2$, $n_1 = 2$ (Д), $n_2 = 1$ (Е): $\\dfrac{3!}{2!\\,1!} = 3$ (ДЕД, ДДЕ, ЕДД).\nAnswer: 3 words.\n\n5 balls into boxes with filling $(2, 1, 1, 1, 0)$: $\\dfrac{5!}{2!} = 60$ placements."
+      "example": "Example. How many different «words» can be made from the letters of the word DAD?\nSolution. $n = 3$, $k = 2$, $n_1 = 2$ (D), $n_2 = 1$ (A): $\\dfrac{3!}{2!\\,1!} = 3$ (DAD, DDA, ADD).\nAnswer: 3 words.\n\n5 balls into boxes with filling $(2, 1, 1, 1, 0)$: $\\dfrac{5!}{2!} = 60$ placements."
     },
     {
       "title": "Balls in boxes: how many stay empty",
@@ -280,7 +280,7 @@
     },
     {
       "title": "Statistical definition of probability",
-      "idea": "**Relative frequency** (частость) of $A$ in a series of $n$ trials is the ratio of the number $m$ of trials in which $A$ occurred to $n$. Experience shows that for large $n$ the frequencies in different series are almost the same: they group around a number $p(A)$, which is taken as the probability. This definition came from processing observations and gave rise to mathematical statistics.",
+      "idea": "**Relative frequency** of $A$ in a series of $n$ trials is the ratio of the number $m$ of trials in which $A$ occurred to $n$. Experience shows that for large $n$ the frequencies in different series are almost the same: they group around a number $p(A)$, which is taken as the probability. This definition came from processing observations and gave rise to mathematical statistics.",
       "formula": [
         "W(A) = \\dfrac{m}{n}, \\qquad W(A) \\approx P(A) \\ \\text{for large } n"
       ],

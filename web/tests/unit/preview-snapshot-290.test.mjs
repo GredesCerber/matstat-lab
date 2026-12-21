@@ -240,3 +240,15 @@ test('#290: completed runs are written at most once per gap, the latest only, bu
   advance(10_000);
   assert.notEqual(written.at(-1).seed, 600, 'a cancelled run is not written');
 });
+
+test('a Russian description leaves out a kernel text it cannot translate (the home loads no kernel dictionary)', async () => {
+  const none = () => null;
+  const flow = { family: 'flow', model: 'exact law', marks: { bars: [0.2, 0.5, 0.3], names: ['$A$', '$A \\cup B$', '$B$'], observed: [0.2, 0.5, 0.3] } };
+  const ru = describePreview(flow, 'ru', none);
+  assert.match(ru, /наибольший, 0,5, — #2\./);
+  assert.doesNotMatch(ru, /null|A ∪ B/);
+  const lab = await labDemo();
+  const text = describePreview(lab, 'ru', none);
+  assert.match(text, /на фоне: кривая модели/);
+  assert.doesNotMatch(text, /[A-Za-z]{3,}/, text);
+});

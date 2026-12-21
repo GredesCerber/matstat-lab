@@ -711,7 +711,8 @@ const axisEnd = (v, log, lang) => fmt(log ? Number((10 ** v).toPrecision(3)) : v
 export function describePreview(snap, lang = 'en', text = (s) => s) {
   const m = snap.marks;
   const ru = lang === 'ru';
-  const say = (s) => plain(text(s));
+  // `text` returns null for a text it cannot give in the reader's language: the description then leaves it out.
+  const say = (s) => { const r = text(s); return r == null ? null : plain(r); };
   const model = snap.model ? say(snap.model) : null;
   const f = (v) => fmt(v, lang);
   switch (snap.family) {
@@ -741,7 +742,7 @@ export function describePreview(snap, lang = 'en', text = (s) => s) {
       const top = argmax(m.bars);
       const total = m.bars.reduce((a, b) => a + b, 0);
       const law = m.bars.every((b) => b >= 0 && b <= 1) && (m.names || total <= 1.0001);
-      const name = m.names ? say(m.names[top]) : m.at ? `x = ${f(m.at[top])}` : `#${top + 1}`;
+      const name = (m.names ? say(m.names[top]) : null) ?? (m.at ? `x = ${f(m.at[top])}` : `#${top + 1}`);
       return ru
         ? `${law ? 'Столбцы вероятностей' : 'Столбцы'}: ${m.bars.length}${m.observed ? ', поверх них — смоделированные доли' : ''}; наибольший, ${f(m.bars[top])}, — ${name}.`
         : `${m.bars.length} ${law ? 'probability bars' : 'bars'}${m.observed ? ' with the simulated shares over them' : ''}; the largest, ${f(m.bars[top])}, at ${name}.`;

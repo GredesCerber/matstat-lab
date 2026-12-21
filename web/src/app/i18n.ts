@@ -22,6 +22,8 @@ export function loadKernelTexts(): Promise<void> {
     .then((loaded) => { for (const [path, dict] of loaded) kernelSources.set(path, dict); }, (error) => { kernelLoad = null; throw error; });
   return kernelLoad;
 }
+/** Whether the Russian kernel dictionaries are in (reads state only: it never starts the fetch). */
+export const kernelTextsReady = () => kernelSources.has('./content/i18n/ru/kernels/_common.json');
 /** Text a station kernel computed, in the current language. */
 export function kernelText(kernel: string, text: string): string;
 export function kernelText(kernel: string, text: string | undefined): string | undefined;

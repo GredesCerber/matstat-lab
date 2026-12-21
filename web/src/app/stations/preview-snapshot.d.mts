@@ -68,4 +68,4 @@ export declare function createPreviewWriter(
   options?: { delay?: number; minGap?: number; now?: () => number; setTimer?: (fn: () => void, ms: number) => unknown; clearTimer?: (id: unknown) => void },
 ): PreviewWriter;
 export declare function previewPaths(snap: PreviewSnapshot): PreviewMark[];
-export declare function describePreview(snap: PreviewSnapshot, lang?: 'en' | 'ru', text?: (s: string) => string): string;
+export declare function describePreview(snap: PreviewSnapshot, lang?: 'en' | 'ru', text?: (s: string) => string | null): string;
