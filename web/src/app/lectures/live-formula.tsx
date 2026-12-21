@@ -6,7 +6,7 @@ import { expandLiveTex, LIVE_KATEX, snapValue } from './live-tex.mjs';
 import { fitScale } from './live-fit.mjs';
 import type { ParamSpec, VarSpec } from './figures/specs.mjs';
 import { STORY_TEXT as T } from './story-text';
-import { texDec } from '../i18n-core';
+import { dec, texDec } from '../i18n-core';
 
 export type LiveFormulaProps = {
   tex: string;
@@ -60,9 +60,12 @@ export function LiveFormula({ tex, values, results, params, vars, hot, onHot, on
       if (el.dataset.role === 'edit' && params[key]) {
         el.tabIndex = 0;
         el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', `${mathToPlain(params[key].label)}: ${values[key]}. ${T.editHint}`);
+        el.setAttribute('aria-label', `${mathToPlain(params[key].label)}: ${dec(String(values[key]))}. ${T.editHint}`);
       } else if (el.dataset.role === 'res') {
-        el.setAttribute('aria-label', `${key} = ${el.textContent}`);
+        // The variable's hint names it in the reader's language ("Sums made so far: 12"), not its internal key;
+        // only the hint's first clause, so the label stays short.
+        const name = vars[key]?.hint ? mathToPlain(vars[key].hint).split(/[:.;](?:\s|$)/)[0].trim() || key : key;
+        el.setAttribute('aria-label', `${name}: ${el.textContent}`);
       } else if (!el.closest('[data-v][data-role]')) {
         el.tabIndex = el.parentElement?.closest('[data-v]') ? -1 : 0;
       }

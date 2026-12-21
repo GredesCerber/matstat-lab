@@ -39,7 +39,7 @@ const SYMBOLS = {
   to: '→', rightarrow: '→', Rightarrow: '⇒', iff: '⇔', Leftrightarrow: '⇔', pm: '±', mp: '∓', cdot: '·', times: '×', ldots: '…', dots: '…',
   cdots: '⋯', cup: '∪', cap: '∩', bigcup: '∪', bigcap: '∩', in: '∈', subset: '⊂', mid: '|', lvert: '|', rvert: '|', vert: '|',
   partial: '∂', prime: '′', emptyset: '∅', varnothing: '∅', quad: ' ', qquad: '  ', ',': ' ', ';': ' ', ':': ' ', '!': '',
-  ell: 'ℓ', sup: 'sup', inf: 'inf', lim: 'lim', max: 'max', min: 'min', exp: 'exp', ln: 'ln', lg: 'lg', log: 'log', sin: 'sin', cos: 'cos',
+  ell: 'ℓ', colon: ':', sup: 'sup', inf: 'inf', lim: 'lim', max: 'max', min: 'min', exp: 'exp', ln: 'ln', lg: 'lg', log: 'log', sin: 'sin', cos: 'cos',
   arctg: 'arctg', operatorname: '', mathrm: '', mathbf: '', mathit: '', text: '', textrm: '', displaystyle: '', left: '', right: '',
   big: '', Big: '', bigl: '', bigr: '', Bigl: '', Bigr: '', limits: '', '{': '{', '}': '}', '%': '%', '#': '#', '&': '&', _: '_',
 };

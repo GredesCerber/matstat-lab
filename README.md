@@ -6,7 +6,7 @@
 
 **Open in the browser:** https://gredescerber.github.io/matstat-lab/ · **Desktop app:** [Windows, macOS, Linux](#download)
 
-![A lecture on the three sigma rule: the step-by-step script on the left, a live histogram of 2,000 normal draws with the one, two and three sigma bands on the right](.crew/shots/412/lecture-desktop-after.png)
+![The orbital laboratory: the Earth with the experiment stations of the probability orbit around it, and the shared active sample at the bottom](docs/screenshots/en/home.png)
 
 Its central question: how do sample size and the shape of a distribution affect estimator accuracy and the reliability of statistical conclusions? Students pick a distribution, predict, run a seeded experiment, and compare theory with the simulated result; instructors use the same experiments on a projector.
 
@@ -16,8 +16,15 @@ Its central question: how do sample size and the shape of a distribution affect 
 - **Twelve lectures with live figures.** The **Lectures** drawer plays the course step by step: formulas rendered with KaTeX, "what if" variations, intuition, definition and proof blocks, worked examples, and a presenter mode for the classroom.
 - **Reproducible experiments.** Every run has a seed, so the same seed gives the same draws. Simulations run in a Web Worker, so the page stays responsive on large samples.
 - **One shared sample.** The active sample (model, size, seed) at the bottom of the screen feeds the sample record and the convergence station; other stations draw their own.
-- **Two languages.** The interface and the lectures switch between Russian and English.
+- **Two languages.** The interface, the experiments and all twelve lectures are in English and Russian; the EN/RU switch in the top bar changes the language at once and keeps the running experiment.
 - **Web and desktop.** The same app is published on GitHub Pages and packaged with Tauri for Windows, macOS and Linux; the desktop version works offline and updates itself.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Lecture 6, the three sigma rule: the step-by-step script on the left, a live histogram of 2,000 normal draws with the one, two and three sigma bands on the right](docs/screenshots/en/lecture-three-sigma.png) | ![Lecture 7, the law of large numbers: 200 running means inside the corridor and the share of paths outside it](docs/screenshots/en/lecture-law-of-large-numbers.png) |
+| ![The central limit theorem station: standardized sums against the normal law, with the exact value, the approximation and the simulation](docs/screenshots/en/experiment-clt.png) | The same screens in Russian: [docs/screenshots/ru/](docs/screenshots/ru/) |
 
 ## Tech stack
 

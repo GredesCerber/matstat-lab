@@ -7,7 +7,7 @@ import { MathText, mathToPlain } from '../math';
 import { describePreview, previewPaths, PREVIEW_BOX, type PreviewSnapshot } from './preview-snapshot.mjs';
 import { usePreview } from './preview-store';
 import { requestDemo } from './preview-demo';
-import { int, kernelText, locale, t, useLang } from '../i18n';
+import { int, kernelText, kernelTextsReady, locale, t, useLang } from '../i18n';
 import { formatNumber as sharedFormat } from '../number-format.mjs';
 
 /** Numbers as the station's readout table prints them (five significant digits, the reader's locale). */
@@ -44,21 +44,29 @@ export function StationCard({ station, active }: { station: KernelStation | LabS
   useEffect(() => {
     if (ready && !snap) requestDemo(station.id, kernel);
   }, [ready, snap, station.id, kernel]);
-  // Kernel labels in the reader's language once the dictionaries are in (the home itself never loads them).
-  const text = (s: string) => (station.kind === 'kernel' ? kernelText(station.kernel, s) : s);
+  // Kernel labels in the reader's language once the dictionaries are in (the home itself never loads them). Until
+  // then a Russian card leaves the English kernel text out: `say` gives null, and the card falls back to the short
+  // symbol, a generic word or nothing. A lab's (#258) labels are English only, so they are left out in Russian too.
+  const say = (s: string): string | null => {
+    if (lang === 'en') return s;
+    return station.kind === 'kernel' && kernelTextsReady() ? kernelText(station.kernel, s) : null;
+  };
   const own = snap?.provenance === 'run';
   const status = !ready ? t('In preparation', 'В подготовке') : own ? t('Your last run', 'Ваш последний прогон') : t('Demo', 'Демо');
   const value = snap?.value ?? null;
-  const symbol = value ? (value.short ? t(value.short.en, value.short.ru) : mathToPlain(text(value.label))) : null;
-  const shown = value ? (typeof value.observed === 'number' ? formatNumber(value.observed) : mathToPlain(text(value.observed))) : null;
+  const label = value ? say(value.label) : null;
+  const symbol = value ? (value.short ? t(value.short.en, value.short.ru) : label != null ? mathToPlain(label) : null) : null;
+  const observed = value && typeof value.observed !== 'number' ? say(value.observed) : null;
+  const shown = value ? (typeof value.observed === 'number' ? formatNumber(value.observed) : observed != null ? mathToPlain(observed) : null) : null;
   const theory = value && value.theory !== null ? formatNumber(value.theory) : null;
   const sizes = snap?.sizes.map((z) => `${z.key === 'reps' ? t('reps', 'повторов') : z.key} ${int(z.value)}`).join(' · ') ?? '';
-  const model = snap?.model ? mathToPlain(text(snap.model)) : null;
+  const modelText = snap?.model ? say(snap.model) : null;
+  const model = modelText != null ? mathToPlain(modelText) : null;
   const seed = snap ? `${t('seed', 'зерно')} ${snap.seed}` : '';
   const picture = !ready
     ? t('No preview yet: the kernel is in preparation.', 'Превью пока нет: ядро в подготовке.')
     : snap
-      ? `${status}. ${describePreview(snap, lang, text)}`
+      ? `${status}. ${describePreview(snap, lang, say)}`
       : t("Demo: the station's seeded kernel is being run for this preview.", 'Демо: для превью запускается ядро станции с фиксированным зерном.');
   const lecture = t(`Lecture ${station.lectures}`, station.lectures);
   const spoken = !ready
@@ -66,7 +74,7 @@ export function StationCard({ station, active }: { station: KernelStation | LabS
     : snap
       ? [
           `${status}, ${seed}${sizes ? `, ${sizes}` : ''}.`,
-          value ? `${mathToPlain(text(value.label))}: ${shown}${theory ? t(`, theory ${theory}`, `, теория ${theory}`) : ''}.` : '',
+          value && shown ? `${label != null ? mathToPlain(label) : symbol ?? t('Readout', 'Показание')}: ${shown}${theory ? t(`, theory ${theory}`, `, теория ${theory}`) : ''}.` : '',
           model ? t(`Model: ${model}.`, `Модель: ${model}.`) : '',
           `${lecture}.`,
         ].filter(Boolean).join(' ')

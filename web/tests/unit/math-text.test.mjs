@@ -20,3 +20,7 @@ test('texToPlain gives readable Unicode', () => {
   assert.equal(mathToPlain('Rate $\\lambda$'), 'Rate λ');
   assert.equal(mathToPlain(42), 42);
 });
+
+test('texToPlain reads \\colon as a colon', () => {
+  assert.equal(texToPlain('H_0\\colon a = a_0'), 'H₀: a = a₀');
+});

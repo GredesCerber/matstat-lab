@@ -68,5 +68,7 @@
  "largest error over $k$": "наибольшая погрешность по $k$",
  "Exact $P_n(k)$ for $n \\le [[1]]$, $p = [[2]]$": "Точные $P_n(k)$ при $n \\le [[1]]$, $p = [[2]]$",
  "exact $P_n(k) = C_n^k p^k q^{n-k}$": "точно, $P_n(k) = C_n^k p^k q^{n-k}$",
- "local normal $\\dfrac{\\varphi(x)}{\\sqrt{npq}}$": "локальная нормальная $\\dfrac{\\varphi(x)}{\\sqrt{npq}}$"
+ "local normal $\\dfrac{\\varphi(x)}{\\sqrt{npq}}$": "локальная нормальная $\\dfrac{\\varphi(x)}{\\sqrt{npq}}$",
+ "$\\max_k |P_n(k) - \\text{local normal}|$": "$\\max_k |P_n(k) - \\text{локальная нормальная}|$",
+ "$\\max_k |P_n(k) - \\text{Poisson}|$": "$\\max_k |P_n(k) - \\text{Пуассон}|$"
 }

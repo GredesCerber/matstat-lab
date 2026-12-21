@@ -1,14 +1,15 @@
 # Status
 
-Updated: 2026-12-19, Claude
+Updated: 2026-12-21, Claude
 
 ## Goal
 The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- Nothing. No open issues or pull requests.
+- Branch `docs/bilingual-screenshots`: bilingual check and fixes, `i18n-completeness` unit test, English and Russian README screenshots in `docs/screenshots/{en,ru}/`. Waits for the owner's "yes" to merge (a merge to `main` republishes GitHub Pages).
 
 ## Done recently
+- 2026-12-21 Bilingual check: every view (orbits, 28 stations, 105 lecture steps) scanned in both languages with Playwright; fixed Russian letters in English lecture 1, untranslated formula text on the Bernoulli station, English kernel text in Russian station cards, internal keys in live-formula screen-reader labels, `\colon` in plain-text formulas.
 - 2026-12-19 GitHub repository settings: description, homepage (the GitHub Pages site) and topics (statistics, probability, monte-carlo, education, react, typescript, tauri, katex) filled in.
 - 2026-12-19 PR #591 merged: README in English and Russian with a language switch, a screenshot, a feature list and the stack.
 - 2026-12-14 Project wrap-up: PR #588 merged; leftovers recorded in #590 (not planned).
@@ -25,6 +26,8 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - None.
 
 ## Gotchas
+- The home page never loads the Russian kernel dictionaries (#281, `tests/e2e/lazy-loading.spec.mjs`): a Russian station card leaves English kernel text out until a station has been opened.
+- README screenshots: 1440x900 shots of the built site (`?lang=en|ru`), in `docs/screenshots/en/` and `docs/screenshots/ru/`; retake both sets together.
 - With `crew` disabled, nothing runs lint, types or tests on PRs: run `crew check` (or `npm run build`, `npm test` and `npm run e2e` in `web/`) locally before merging code.
 - Pin Node 22 (`.nvmrc`, `web/package.json` engines): kernel hash fixtures differ across Node versions and operating systems on Node 26.
 - Timing-sensitive Playwright tests (#94 budgets, AC3) fail on a busy machine; see #590 for the full list.
