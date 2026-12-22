@@ -6,9 +6,10 @@ Updated: 2026-12-22, Claude
 The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- Branch `docs/shorter-agents-md`: `AGENTS.md` cut from 14.3 KB to about 9 KB, details moved to `docs/playbooks/agent-rules.md`. `crew-guard` fails it on purpose (`AGENTS.md` is a protected file), so the owner reviews and merges it.
+- Nothing. No open issues or pull requests.
 
 ## Done recently
+- 2026-12-22 PR #595: `AGENTS.md` cut from 14.3 KB to about 9 KB, details moved to `docs/playbooks/agent-rules.md`. `crew-guard` fails such a PR on purpose (`AGENTS.md` is a protected file); it was merged past that check with the owner's explicit approval.
 - 2026-12-21 PR #593 merged (bilingual check): every view (orbits, 28 stations, 105 lecture steps) scanned in both languages with Playwright; fixed Russian letters in English lecture 1, untranslated formula text on the Bernoulli station, English kernel text in Russian station cards, internal keys in live-formula screen-reader labels, `\colon` in plain-text formulas.
 - 2026-12-19 GitHub repository settings: description, homepage (the GitHub Pages site) and topics (statistics, probability, monte-carlo, education, react, typescript, tauri, katex) filled in.
 - 2026-12-19 PR #591 merged: README in English and Russian with a language switch, a screenshot, a feature list and the stack.
