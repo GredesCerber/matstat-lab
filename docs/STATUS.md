@@ -9,7 +9,7 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - Nothing. No open issues or pull requests.
 
 ## Done recently
-- 2026-12-22 PR #597: KaTeX 0.16.47 -> 0.18.2 in `web/` and the visual spike (Dependabot alerts 1 and 2); formulas compared with the live site, full `crew check` not run.
+- 2026-12-22 PR #597: KaTeX 0.16.47 -> 0.18.2 in `web/` and the visual spike (Dependabot alerts 1 and 2); formulas compared with the live site, full `crew check` not run. `crew-guard` fails it (`spike_in_build`); merged past that check with the owner's explicit approval.
 - 2026-12-22 PR #595: `AGENTS.md` cut from 14.3 KB to about 9 KB, details moved to `docs/playbooks/agent-rules.md`. `crew-guard` fails such a PR on purpose (`AGENTS.md` is a protected file); it was merged past that check with the owner's explicit approval.
 - 2026-12-21 PR #593 merged (bilingual check): every view (orbits, 28 stations, 105 lecture steps) scanned in both languages with Playwright; fixed Russian letters in English lecture 1, untranslated formula text on the Bernoulli station, English kernel text in Russian station cards, internal keys in live-formula screen-reader labels, `\colon` in plain-text formulas.
 - 2026-12-19 GitHub repository settings: description, homepage (the GitHub Pages site) and topics (statistics, probability, monte-carlo, education, react, typescript, tauri, katex) filled in.
