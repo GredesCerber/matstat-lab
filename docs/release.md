@@ -35,13 +35,22 @@ npx --prefix desktop tauri signer generate -w ~/.tauri/statum-lab.key
 
 It asks for a password and writes two files: `~/.tauri/statum-lab.key` (private) and `~/.tauri/statum-lab.key.pub` (public).
 
-1. **Private key → repo secrets.** GitHub → Settings → Secrets and variables → Actions → New repository secret:
+1. **Private key → the `release-signing` environment.** GitHub → Settings → Environments → `release-signing` → Environment secrets (not repository secrets, which a workflow on any branch can read):
    - `TAURI_SIGNING_PRIVATE_KEY`: the whole content of `statum-lab.key`.
    - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`: the password you typed.
 2. **Public key → config.** Put the content of `statum-lab.key.pub` into `desktop/src-tauri/tauri.conf.json` → `plugins.updater.pubkey`, replacing the `REPLACE_WITH_TAURI_UPDATER_PUBLIC_KEY …` placeholder, and merge that change.
 3. Keep the private key and password in a password manager. Never commit them. If the key is lost, installed apps can no longer be updated in place: users have to download the installer again.
 
-Until the secrets exist, releases still work: the workflow builds unsigned installers without updater files and `latest.json`, and warns about it in the run.
+Set the environment up with:
+
+- **Required reviewers:** the owner, with "Prevent self-review" off. Every signed build then waits for the owner's approval. Approve only runs you started yourself.
+- **Deployment branches and tags:** the tag pattern `v*`, and the branch `main` for publishing a tag again.
+
+Put the key into the environment first, then delete the repository secrets of the same name. While a repository secret exists, a signed build still works without the environment's key and approval, and workflows on other branches can read it.
+
+A tag ruleset on `v*` (creation, update and deletion restricted, bypass for the admin role only) keeps release tags to the owner.
+
+A release without the key fails and publishes nothing. So does a release signed with a key other than the one in `tauri.conf.json`.
 
 ## Cutting a release
 
@@ -58,10 +67,10 @@ Until the secrets exist, releases still work: the workflow builds unsigned insta
 
    For longer notes, write them in a file and use `git tag -a --cleanup=whitespace v1.2.3 -F notes.md`. Without `--cleanup=whitespace`, git deletes every line that starts with `#`, so Markdown headings would disappear. The message is used as is (Markdown and Russian are fine) for the release page and for `notes` in `latest.json`. The desktop app's update dialog shows the **first 3 non-empty lines**, so put the most important changes first. A signed tag's signature block is left out. A lightweight tag (`git tag v1.2.3`) or an empty message gives `latest.json` the notes `Statum Lab v1.2.3`; a new release page then gets GitHub's generated notes, and an existing release page keeps the notes it has. The release still publishes.
 
-3. Watch Actions → release. The `verify` job fails at once, naming both versions, if the tag and the config disagree; fix the config or the tag (`git tag -d v1.2.3 && git push origin :refs/tags/v1.2.3`) and push again.
+3. Watch Actions → release and approve the waiting `release-signing` jobs ("Review deployments"). Signed builds compile without the Rust cache, so they take longer than a pull request build. The `verify` job fails at once, naming both versions, if the tag and the config disagree; fix the config or the tag (`git tag -d v1.2.3 && git push origin :refs/tags/v1.2.3`) and push again.
 4. When it is green, the release `v1.2.3` has the four installers, the updater files and `latest.json`, and the links above serve it.
 
-Re-running the workflow for the same tag (Actions → release → Run workflow → tag `v1.2.3`) replaces the files of that release and takes the notes from the tag message again.
+Re-running the workflow for the same tag (Actions → release → Run workflow → **Use workflow from: main** → tag `v1.2.3`) replaces the files of that release and takes the notes from the tag message again. Do not pick an old tag under "Use workflow from": the tag `v1.0.0` carries the old workflow, which does not use the environment and would replace signed installers with unsigned ones.
 
 ## What users see: the app is not code-signed
 

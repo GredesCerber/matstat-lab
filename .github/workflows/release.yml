@@ -117,8 +117,8 @@ jobs:
           set -euo pipefail
           ls -l
           if ! ls ./*.sig >/dev/null 2>&1; then
-            echo "::warning::No signing key in repo secrets: the release has unsigned installers and no latest.json, so the in-app updater will not see it. See docs/release.md."
-            exit 0
+            echo "::error::The build produced no signatures, so installed apps would not see this release. See docs/release.md."
+            exit 1
           fi
           node - <<'EOF'
           const fs = require('fs');

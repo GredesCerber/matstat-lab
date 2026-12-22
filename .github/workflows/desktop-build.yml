@@ -3,9 +3,12 @@
 #
 # - On a pull request that touches desktop/ or the desktop workflows it is a build check:
 #   unsigned, read-only, nothing is published.
-# - release.yml calls it with sign: true. When the repo secrets TAURI_SIGNING_PRIVATE_KEY and
-#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD exist, it also emits signed updater artifacts (*.sig);
-#   while they are missing it builds unsigned installers without updater files.
+# - release.yml calls it with sign: true. The build then runs in the release-signing environment,
+#   which holds TAURI_SIGNING_PRIVATE_KEY (and _PASSWORD) and can require the owner's approval, and
+#   emits signed updater artifacts (*.sig). It fails if the key is missing or is not the key in
+#   tauri.conf.json.
+#
+# Actions from outside actions/ are pinned to a commit: a moved tag must not reach the signing key.
 #
 # Fixed names (see docs/release.md): StatumLab-windows-x64-setup.exe, StatumLab-macos-universal.dmg,
 # StatumLab-linux-x86_64.AppImage, StatumLab-linux-amd64.deb, updater: StatumLab-macos-universal.app.tar.gz.
@@ -25,7 +28,7 @@ on:
         type: string
         default: ''
       sign:
-        description: Sign updater artifacts when the signing secrets exist.
+        description: Sign updater artifacts; fails without the signing key.
         type: boolean
         default: false
     secrets:
@@ -57,6 +60,8 @@ jobs:
             rust_targets: ''
             args: ''
     runs-on: ${{ matrix.os }}
+    # Unsigned builds (pull requests, manual runs) use no environment.
+    environment: ${{ inputs.sign && 'release-signing' || '' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -76,11 +81,14 @@ jobs:
             desktop/package-lock.json
             web/package-lock.json
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
         with:
+          toolchain: stable
           targets: ${{ matrix.rust_targets }}
 
-      - uses: swatinem/rust-cache@v2
+      # A signed build compiles from scratch: nothing restored from a cache goes into a release.
+      - if: ${{ !inputs.sign }}
+        uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: desktop/src-tauri -> target
           key: ${{ matrix.platform }}
@@ -91,21 +99,27 @@ jobs:
       - name: Decide signing
         shell: bash
         env:
+          SIGN: ${{ inputs.sign }}
           HAS_KEY: ${{ inputs.sign && secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
         run: |
+          # signing-decision:begin
           if [ "$HAS_KEY" = "true" ]; then
             echo "SIGNED=true" >> "$GITHUB_ENV"
             echo "Signing updater artifacts with TAURI_SIGNING_PRIVATE_KEY."
+          elif [ "$SIGN" = "true" ]; then
+            echo "::error::This is a signed build, but TAURI_SIGNING_PRIVATE_KEY is empty. Add it to the release-signing environment (docs/release.md)."
+            exit 1
           else
             echo "SIGNED=false" >> "$GITHUB_ENV"
             # Updater artifacts need the private key; without it build plain installers.
             # This edits the CI checkout only, nothing is committed.
             node -e "const f='desktop/src-tauri/tauri.conf.json';const fs=require('fs');const c=JSON.parse(fs.readFileSync(f,'utf8'));c.bundle.createUpdaterArtifacts=false;fs.writeFileSync(f,JSON.stringify(c,null,2))"
-            echo "::warning::Building unsigned installers without updater artifacts (no signing key for this run)."
+            echo "::warning::Building unsigned installers without updater artifacts (this run does not sign)."
           fi
+          # signing-decision:end
 
       - name: Build with tauri-action
-        uses: tauri-apps/tauri-action@v0
+        uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ inputs.sign && secrets.TAURI_SIGNING_PRIVATE_KEY || '' }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ inputs.sign && secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
@@ -154,6 +168,32 @@ jobs:
               ;;
           esac
           ls -l out
+
+      # A key other than the app's would sign without any error, and installed apps would reject the update.
+      - name: Signatures come from the key the app trusts
+        if: ${{ inputs.sign }}
+        shell: bash
+        run: |
+          # key-check:begin
+          node - <<'EOF'
+          const fs = require('fs');
+          // Tauri writes minisign files base64-encoded; after a 2-byte algorithm come the 8 bytes of the key id.
+          const keyId = (file) => {
+            const line = Buffer.from(file, 'base64').toString('utf8').split('\n')[1] || '';
+            const id = Buffer.from(line, 'base64').subarray(2, 10).toString('hex');
+            return id.length === 16 ? id : '';
+          };
+          const conf = JSON.parse(fs.readFileSync('desktop/src-tauri/tauri.conf.json', 'utf8'));
+          const want = keyId(conf.plugins.updater.pubkey);
+          const sigs = fs.readdirSync('out').filter((f) => f.endsWith('.sig'));
+          const bad = sigs.filter((f) => keyId(fs.readFileSync(`out/${f}`, 'utf8').trim()) !== want);
+          if (!want || !sigs.length || bad.length) {
+            console.log(`::error::Signatures do not match plugins.updater.pubkey (key ${want || 'unreadable'}): ${bad.join(', ') || 'no .sig files'}. Check the key in the release-signing environment.`);
+            process.exit(1);
+          }
+          console.log(`Signed with the app's key ${want}: ${sigs.join(', ')}`);
+          EOF
+          # key-check:end
 
       - uses: actions/upload-artifact@v4
         with:
