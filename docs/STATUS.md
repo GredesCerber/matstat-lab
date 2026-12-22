@@ -1,12 +1,12 @@
 # Status
 
-Updated: 2026-12-21, Claude
+Updated: 2026-12-22, Claude
 
 ## Goal
 The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- Nothing. No open issues or pull requests.
+- Branch `docs/shorter-agents-md`: `AGENTS.md` cut from 14.3 KB to about 9 KB, details moved to `docs/playbooks/agent-rules.md`. `crew-guard` fails it on purpose (`AGENTS.md` is a protected file), so the owner reviews and merges it.
 
 ## Done recently
 - 2026-12-21 PR #593 merged (bilingual check): every view (orbits, 28 stations, 105 lecture steps) scanned in both languages with Playwright; fixed Russian letters in English lecture 1, untranslated formula text on the Bernoulli station, English kernel text in Russian station cards, internal keys in live-formula screen-reader labels, `\colon` in plain-text formulas.
@@ -16,6 +16,7 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - 2026-12-12 Release v1.0.0 (desktop installers for Windows, macOS, Linux).
 
 ## Decisions
+- 2026-12-22 - `AGENTS.md` keeps the rules, `docs/playbooks/agent-rules.md` keeps the details and the list of what enforces them - Codex reads at most 32 KiB of instruction files by default (`project_doc_max_bytes`), and the global file takes a large part of that.
 - 2026-12-14 - The `crew` workflow (`.github/workflows/crew.yml`) is disabled - the project is wrapped up; its acceptance step is red on main (6 flaky timing-sensitive failures, see #590) and its 15-minute schedule only produced noise.
 - 2026-12-19 - `check` removed from the required status checks of `main`; only `crew-guard` is required - with `crew` disabled, `check` never ran and every PR needed an admin merge. To restore: add `check` back to the required contexts of `main`'s branch protection.
 
@@ -26,6 +27,7 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - None.
 
 ## Gotchas
+- `crew upgrade --apply` puts the long package version of `AGENTS.md` back: port new rules into the short one and keep the split.
 - The home page never loads the Russian kernel dictionaries (#281, `tests/e2e/lazy-loading.spec.mjs`): a Russian station card leaves English kernel text out until a station has been opened.
 - README screenshots: 1440x900 shots of the built site (`?lang=en|ru`), in `docs/screenshots/en/` and `docs/screenshots/ru/`; retake both sets together.
 - With `crew` disabled, nothing runs lint, types or tests on PRs: run `crew check` (or `npm run build`, `npm test` and `npm run e2e` in `web/`) locally before merging code.
