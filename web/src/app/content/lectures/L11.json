@@ -303,7 +303,7 @@
     },
     {
       "title": "Lecture summary. Problems",
-      "idea": "A point estimate is one number; it is random, and its quality is described by consistency, unbiasedness and efficiency. An interval estimate in five steps: point estimate → quantile $z$ or $t$ for $\\gamma$ → accuracy $E$ → interval → answer. The interval for a proportion is built the same way; the one for a variance has no $\\pm E$, because the $\\chi^2$ law is not symmetric. The interval narrows like $1/\\sqrt n$, and the sample size is planned in advance: $n \\ge z^2 pq/E^2$. Next: testing hypotheses, the same quantiles read the other way round.",
+      "idea": "A point estimate is one number; it is random, and its quality is described by consistency, unbiasedness and efficiency. An interval estimate in five steps: point estimate → quantile $z$ or $t$ for $\\gamma$ → accuracy $E$ → interval → answer. The interval for a proportion is built the same way; the exact one for a variance has no $\\pm E$, because the $\\chi^2$ law is not symmetric. The interval narrows like $1/\\sqrt n$, and the sample size is planned in advance: $n \\ge z^2 pq/E^2$. Next: testing hypotheses, the same quantiles read the other way round.",
       "formula": [
         "\\hat p - z\\sqrt{\\dfrac{\\hat p \\hat q}{n}} < p < \\hat p + z\\sqrt{\\dfrac{\\hat p \\hat q}{n}}, \\qquad \\dfrac{(n - 1)s^2}{\\chi^2_{\\alpha/2}} < \\sigma^2 < \\dfrac{(n - 1)s^2}{\\chi^2_{1 - \\alpha/2}}"
       ],
@@ -319,7 +319,7 @@
       },
       "example": "1. Among 500 applications for a nanny's job, 60 came from men. Find the 90% confidence interval for the share of men.\n2. In the throwing experiment ($n = 300$, $m = 67$) find the 95% interval for $p$.\n3. A researcher expects 40% of people to own a home computer and wants the share to within 2% with probability 0.95. How many people must be asked?\n4. For the 15 students ($s^2 \\approx 10.41$) find the 95% intervals for $a$ ($t = 2.145$) and for $\\sigma^2$ ($\\chi^2 = 26.119$ and $5.629$).",
       "layers": {
-        "definition": "For normal data $\\dfrac{(n - 1)s^2}{\\sigma^2}$ has the $\\chi^2$ law with $n - 1$ degrees of freedom. Cut off $\\alpha/2 = (1 - \\gamma)/2$ in each tail: $\\chi^2_{\\alpha/2}$ is exceeded with probability $\\alpha/2$, $\\chi^2_{1 - \\alpha/2}$ with probability $1 - \\alpha/2$. The larger quantile gives the left end of the interval."
+        "definition": "For normal data $\\dfrac{(n - 1)s^2}{\\sigma^2}$ has the $\\chi^2$ law with $n - 1$ degrees of freedom. Cut off $\\alpha/2 = (1 - \\gamma)/2$ in each tail: $\\chi^2_{\\alpha/2}$ is exceeded with probability $\\alpha/2$, $\\chi^2_{1 - \\alpha/2}$ with probability $1 - \\alpha/2$. The larger quantile gives the left end of the interval. For $n > 20$ the lecture notes also give an approximate interval, $s^2 \\pm z\\,s^2\\sqrt{2/(n - 1)}$."
       },
       "notes": "Answers. 1: $\\hat p = 0.12$, $E = 1.645\\sqrt{0.12 \\cdot 0.88/500} \\approx 0.024$; $0.096 < p < 0.144$. 2: $E = 1.96\\sqrt{0.223 \\cdot 0.777/300} \\approx 0.047$; $0.176 < p < 0.270$. 3: $n = 1.96^2 \\cdot 0.4 \\cdot 0.6/0.02^2 \\approx 2304.96$, so 2305 people. 4: $E = 2.145 \\cdot 3.23/\\sqrt{15} \\approx 1.79$, $2.68 < a < 6.25$; $(n - 1)s^2 = 145.7$, $5.58 < \\sigma^2 < 25.9$. For the mean interval use full-precision values from the original observations and round only the final endpoints."
     }

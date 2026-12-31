@@ -289,7 +289,7 @@
       ],
       "example": "Example. For $n = 100$ observations the largest gap between $F_n^*$ and the hypothetical normal $F$ with known parameters is $D_n = 0.09$. Is the hypothesis rejected at $\\alpha = 0.05$?\nSolution. $\\lambda = \\sqrt{n}\\,D_n = 10 \\cdot 0.09 = 0.9$. The critical value of Kolmogorov's law at $\\alpha = 0.05$ is $\\lambda_{\\mathrm{cr}} = 1.36$.\n$0.9 < 1.36$.\nAnswer: the data do not contradict the hypothesis.",
       "layers": {
-        "definition": "**Theorem (Kolmogorov).** If $F$ is continuous, then $P(\\sqrt{n}\\,D_n < z) \\to K(z)$ as $n \\to \\infty$, where $K(z) = \\sum\\limits_{k=-\\infty}^{+\\infty} (-1)^k e^{-2k^2z^2}$ for $z > 0$ and $K(z) = 0$ for $z \\le 0$. $K$ is **Kolmogorov's function**; its values are tabulated. **The rule of the lecture notes.** Find $D_n$, then $z_0 = \\sqrt{n}\\,D_n$ and $\\alpha_0 = 1 - K(z_0)$; if $\\alpha_0 > 0.2$, $H_0$ is accepted. In the example $\\alpha_0 = 1 - K(0.9) \\approx 0.39$.",
+        "definition": "**Theorem (Kolmogorov).** If $F$ is continuous, then $P(\\sqrt{n}\\,D_n < z) \\to K(z)$ as $n \\to \\infty$, where $K(z) = \\sum\\limits_{k=-\\infty}^{+\\infty} (-1)^k e^{-2k^2z^2}$ for $z > 0$ and $K(z) = 0$ for $z \\le 0$. $K$ is **Kolmogorov's function**; its values are tabulated. **The rule of the lecture notes.** Find $D_n$, then $z_0 = \\sqrt{n}\\,D_n$ and $\\alpha_0 = 1 - K(z_0)$; if $\\alpha_0 > 0.2$, $H_0$ is accepted. (The notes print $\\alpha_0 = K(z_0)$, but their example, $z_0 = 0.352$ and $\\alpha_0 \\approx 0.999$, uses $1 - K(z_0)$.) In the example $\\alpha_0 = 1 - K(0.9) \\approx 0.39$.",
         "details": "The test needs a continuous $F$ with every parameter known in advance. When the parameters are estimated from the same sample, the critical values no longer hold: use Pearson's test instead."
       },
       "scientists": [
@@ -315,7 +315,7 @@
       ],
       "example": "Example. Pearson's coin: 12 012 heads and 11 988 tails in 24 000 tosses. Check $p = 0.5$ at $\\alpha = 0.05$.\nSolution. $s = 2$ classes, $np_i = 12\\,000$, $r = 0$, $df = 1$.\n$\\chi^2 = \\dfrac{12^2}{12\\,000} + \\dfrac{12^2}{12\\,000} = 0.024$. The critical value $\\chi^2_{\\mathrm{cr}}(0.05; 1) = 3.84$.\nAnswer: $0.024 < 3.84$; the coin is consistent with symmetry.\n\nTrap: the test needs $np_i \\ge 5$ in every class; merge small classes first.",
       "layers": {
-        "details": "The lecture notes write the same sum as $\\chi^2_0 = n\\sum (W_i - p_i)^2/p_i$ with $W_i = n_i/n$, and $r$ there is the number of degrees of freedom itself. Count intervals, not observations: $s$ intervals and one estimated parameter give $s - 2$ degrees of freedom. The notes advise $n > 50$ and at least 5 intervals."
+        "details": "The lecture notes write the same sum as $\\chi^2_0 = n\\sum (W_i - p_i)^2/p_i$ with $W_i = n_i/n$, and $r$ there is the number of degrees of freedom itself. The notes write $r = n - 1$, $n - 2$, $n - 3$ for no, one and two estimated parameters; here $n$ must be the number of intervals $s$, not of observations. So one estimated parameter gives $s - 2$ degrees of freedom. The notes advise $n > 50$ and at least 5 intervals."
       },
       "scientists": [
         "pearson"

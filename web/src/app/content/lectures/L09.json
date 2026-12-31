@@ -89,7 +89,7 @@
       "title": "Uniqueness and continuity",
       "idea": "**Theorem (uniqueness).** The characteristic function determines the law of distribution uniquely. **Theorem (continuity, P. Lévy).** If the characteristic functions $\\varphi_n(t)$ converge to $\\varphi(t)$ for every $t$ and $\\varphi$ is continuous at $0$, then at every point where $F$ is continuous $F_n(x) \\to F(x)$, where $F$ is the law with the characteristic function $\\varphi$. So a limit theorem for sums turns into a limit of products. On the station: the binomial law's curve is already close to the normal one.",
       "formula": [
-        "\\varphi_n(t) \\to \\varphi(t) \\quad \\Longrightarrow \\quad F_n(x) \\to F(x)"
+        "\\varphi_n(t) \\to \\varphi(t) \\quad \\Longrightarrow \\quad F_n(x) \\to F(x) \\ \\text{ where } F \\text{ is continuous}"
       ],
       "example": "Example. Prove that the sum of independent $X \\sim N(a_1, \\sigma_1)$ and $Y \\sim N(a_2, \\sigma_2)$ is normal.\nSolution. $\\varphi_{X+Y}(t) = e^{ita_1 - \\sigma_1^2 t^2/2} \\cdot e^{ita_2 - \\sigma_2^2 t^2/2} = e^{it(a_1 + a_2) - (\\sigma_1^2 + \\sigma_2^2) t^2/2}$. This is the characteristic function of a normal law; by uniqueness the law is normal.\nAnswer: $X + Y \\sim N\\bigl(a_1 + a_2, \\sqrt{\\sigma_1^2 + \\sigma_2^2}\\bigr)$.",
       "notes": "History: A. M. Lyapunov (1857–1918, Russia) proved the central limit theorem with characteristic functions in 1901; P. Lévy (1886–1971, France) made them the main tool of limit theorems.",

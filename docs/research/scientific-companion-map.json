@@ -629,7 +629,7 @@
       "lecture": 4,
       "title": "Axiomatic and geometric definitions of probability",
       "status": "ready",
-      "sha256": "03070332efcf945a4fd894a99448a340987820b268e793a125a44f1308e62a58",
+      "sha256": "54a1d7fdaec4ba28fba030a02257f98cde084adb33047f037827605367c077c0",
       "steps": [
         {
           "step": 1,
@@ -667,7 +667,7 @@
       "lecture": 5,
       "title": "Random variables and their laws of distribution",
       "status": "ready",
-      "sha256": "fccb4957c7303d28a45e7a6233bf1081dda224e7a7d5dbe16b2051746e8541a0",
+      "sha256": "483553b35a7db973a3fbcccee7f52522762fd05dbb7e40cf35d58eba2c1f75a6",
       "steps": [
         {
           "step": 1,
@@ -748,7 +748,7 @@
       "lecture": 7,
       "title": "The law of large numbers",
       "status": "ready",
-      "sha256": "6fb8f24ab43083227c7db39098e6adab624e62679878d81a705a010025a44abb",
+      "sha256": "9330f8895cebdf30d85cdfabd1cb56cae0117d3d3a9e6c937705ffa7a4aff036",
       "steps": [
         {
           "step": 1,
@@ -862,7 +862,7 @@
       "lecture": 9,
       "title": "Characteristic functions and the de Moivre–Laplace theorem",
       "status": "ready",
-      "sha256": "3bebfc7afe30fd48ed132d09aa255d516b2c5e70b1b4ed5968375a1ce63c8886",
+      "sha256": "21db3d8569cb717c359a617554ad1581941a803d9c1a2131c9cbd3f85e13d7a0",
       "steps": [
         {
           "step": 1,
@@ -989,7 +989,7 @@
       "lecture": 10,
       "title": "Samples and goodness of fit",
       "status": "ready",
-      "sha256": "3c91a11621c061ec97ea2eeb9370468b2482b0207cd1fb4de0576f06fcf89fbb",
+      "sha256": "30c5fde6aa8349050bef12e78419cb48402bae83e514b4a2e3c338964eb2aec4",
       "steps": [
         {
           "step": 1,
@@ -1066,7 +1066,7 @@
       "lecture": 11,
       "title": "Point estimates and confidence intervals",
       "status": "ready",
-      "sha256": "d4fef289f1f4addb0b266d49599a72ee526057113586815749ff3f5fc81d06bd",
+      "sha256": "0c0a4bfa478c1bbd6aca5cfc41608c39d349b0474865d55f887b9c29ae88acd9",
       "steps": [
         {
           "step": 1,
@@ -1132,7 +1132,7 @@
       "lecture": 12,
       "title": "Testing statistical hypotheses",
       "status": "ready",
-      "sha256": "46a4d23e21efc33ec207490d1684a2d497951574f552bf4ac2c3d01b459f838f",
+      "sha256": "b267b2e23b6f07478cb32eb9814a51469fd2616126fba70a1d5b83e3e66c73df",
       "steps": [
         {
           "step": 1,
