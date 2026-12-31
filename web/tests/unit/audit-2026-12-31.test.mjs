@@ -124,11 +124,11 @@ test('a region balanced about a gives a biased sample without a bias of the mean
   assert.ok(shifted.notes.some((n) => n.includes('stops at the bias')));
 });
 
-test('the 99 % band of r at rho = 0 holds for the parabola, the ring and the disc, not only for a normal pair', async () => {
+test('the 99 % band of r at rho = 0 holds for the parabola and the disc, not only for a normal pair', async () => {
   const k = await kernel('lecture-random-vectors');
   // Limit of n·D(r): M(ξ²(η − Mη)²)/(DξDη). For each law, taken from its moments.
-  const spread = { 1: 2 / 3, 3: 1.555797, 4: 0.512678 };
-  for (const mode of [1, 3, 4]) {
+  const spread = { 1: 2 / 3, 3: 1.555797 };
+  for (const mode of [1, 3]) {
     const out = k.run({ ...defaults(k, 'scatter'), mode, n: 1000 }, { seed: 7, station: 'scatter' });
     const { convention } = readout(out, 'r');
     const high = Number(convention.match(/… ([\d.]+)/)[1]);

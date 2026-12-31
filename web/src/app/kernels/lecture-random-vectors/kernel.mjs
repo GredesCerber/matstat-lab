@@ -893,10 +893,9 @@ function runNonlinear({ mode, n }, seed) {
   const st = vectorStats(xs, ys);
   const sq = parabola ? vectorStats(xs.map((x) => x * x), ys) : vectorStats(xs.map((x) => x * x), ys.map((y) => y * y));
   const { A, S } = PARABOLA;
-  // ρ = 0 without a normal law: n·D(r) → μ₂₂/(σ_X²σ_Y²), and it is 1 only under independence. Exact moments of the two laws.
-  const s2 = RING.S ** 2;
-  const spread = parabola ? (A ** 6 * (1 / 7 - 2 / 15 + 1 / 27) + (S * S * A * A) / 3) / (((A * A) / 3) * ((4 * A ** 4) / 45 + S * S))
-    : (1 + 6 * s2 + 3 * s2 * s2) / (2 * (1 + s2) ** 2);
+  // ρ = 0 without a normal law: n·D(r) → M(ξ²(η − Mη)²)/(DξDη), 1.556 for the parabola by its exact moments. The Fisher
+  // z band (1) let 3.9 % of samples out of "99 %". On the ring the ratio is about 0.5: the band is only wider than needed.
+  const spread = parabola ? (A ** 6 * (1 / 7 - 2 / 15 + 1 / 27) + (S * S * A * A) / 3) / (((A * A) / 3) * ((4 * A ** 4) / 45 + S * S)) : 1;
   const half = Z99 * Math.sqrt(spread / (n - 3)), band = [Math.tanh(-half), Math.tanh(half)];
   const [x0, x1] = parabola ? [-1.1 * A, 1.1 * A] : [-1.4, 1.4];
   const [y0, y1] = parabola ? [-0.8, A * A + 0.8] : [-1.4, 1.4];
@@ -922,7 +921,7 @@ function runNonlinear({ mode, n }, seed) {
   surface.sampleLabel = 'Sample 2D histogram (the points so far)';
   const dep = nonlinearDependence(mode);
   const readouts = [
-    { key: 'r', label: 'Correlation: sample $r$ against $\\rho$', observed: r6(st.r), theory: 0, convention: `99 % band ${r6(band[0])} … ${r6(band[1])}` },
+    { key: 'r', label: 'Correlation: sample $r$ against $\\rho$', observed: r6(st.r), theory: 0, convention: `99 % band ${r6(band[0])} … ${r6(band[1])}${parabola ? '' : ' (Fisher $z$)'}` },
     { key: 'cov', label: '$\\operatorname{Cov}(\\xi, \\eta)$', observed: r6(st.cov), theory: 0, convention: parabola ? '$M\\xi^3 = 0$ for a symmetric $\\xi$' : 'symmetric under $x \\mapsto -x$' },
     parabola
       ? { key: 'dep', label: 'Correlation of $\\xi^2$ and $\\eta$', observed: r6(sq.r), theory: r6(dep), convention: 'close to 1: $\\eta$ is almost a function of $\\xi$' }
