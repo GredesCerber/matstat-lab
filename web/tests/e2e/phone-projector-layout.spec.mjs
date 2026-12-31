@@ -87,6 +87,18 @@ test.describe('on a phone', () => {
     }
   });
 
+  test('a turned phone keeps a half-typed number', async ({ page }) => {
+    await page.goto('/#station/confidence?seed=3&n=10');
+    const field = page.getByTestId('station-dock').getByRole('textbox', { name: /^Sample size n/ });
+    await field.fill('25');
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect.poll(() => field.evaluate((el) => Boolean(el.closest('.outputs')))).toBe(false);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('25');
+    await field.press('Enter');
+    await expect(page).toHaveURL(/n=25/);
+  });
+
   test('the table of the convergence lab keeps a row on one line', async ({ page }) => {
     await page.goto('/#station/convergence-lab');
     const row = page.getByTestId('station-dock').getByRole('table', { name: 'Readouts' }).getByRole('row').nth(1);

@@ -885,7 +885,7 @@ function SeedField({ seed, onSeed }: { seed: number; onSeed: (seed: number) => v
       <label htmlFor="station-seed">{t('Random seed', 'Зерно генератора')}</label>
       <input id="station-seed" name="seed" inputMode="numeric" autoComplete="off" spellCheck={false} value={value}
         aria-invalid={!valid} aria-describedby={valid ? undefined : 'station-seed-error'}
-        onFocus={() => setText(String(seed))}
+        onFocus={() => setText((typed) => typed ?? String(seed))}
         onBlur={() => setText(null)}
         onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
         onChange={(e) => {
