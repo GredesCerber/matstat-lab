@@ -122,7 +122,7 @@ const sameList = (a: readonly unknown[], b: readonly unknown[]) => a === b || (a
 const ReadoutRow = memo(function ReadoutRow({ r, trackKey, onTrack }: { r: Readout; trackKey: string | null; onTrack: (key: string) => void }) {
   useLang(); // numbers and the track label are formatted in the current language: re-render on a switch
   return (
-    <tr role="row" data-tracked={r.key === trackKey || undefined}>
+    <tr role="row" data-alone={r.theory == null || undefined} data-tracked={r.key === trackKey || undefined}>
       <th scope="row" role="rowheader">{mathy(r.label)}{r.convention && <small>{mathy(r.convention)}</small>}</th>
       <td role="cell">{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
       <td role="cell">{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
@@ -687,6 +687,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {shownPreset.after && <p><b>{t('What happened', 'Что получилось')}</b>: {shownPreset.after}</p>}
     </section>
   );
+  const toModel = () => {
+    const panel = labRoot.current?.querySelector<HTMLElement>('.parameters');
+    panel?.scrollIntoView({ block: 'start' });
+    // The keyboard and a screen reader go along: the next Tab lands on the first control of the model.
+    panel?.querySelector<HTMLElement>('summary, input, select, button')?.focus({ preventScroll: true });
+  };
   const parameters = (
     <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
       <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
@@ -717,7 +723,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
       {presetCard}
       <AutoplayBar playback={playback} onStep={step} onRestart={size ? restart : undefined} status={status}
-        progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} />
+        progress={growing ? (grow + 1) / GROWTH.length : null} timeline={timeline} compact={instrument} onModel={phone ? toModel : undefined} />
       <ReadoutAnnouncement text={onView?.readouts[0] ? `${mathToPlain(onView.readouts[0].label)}: ${mathToPlain(show(onView.readouts[0].observed))}${onView.readouts[0].unit ? ` ${onView.readouts[0].unit}` : ''}` : ''} />
       {!instrument && snapshotStrip}
       {predictionForm || (!view ? (

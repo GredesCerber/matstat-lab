@@ -1,0 +1,92 @@
+import { expect, test } from '@playwright/test';
+
+// A student on a phone and a teacher at a projector must be able to read a chart, reach the parameters and read a lecture.
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
+
+const phone = { width: 390, height: 664 }; // a phone with the bars of its browser
+
+/** The least size on screen of the axis numbers of the station's charts. */
+const leastTick = (page) => page.getByTestId('station-dock').locator('figure.chart > svg').evaluateAll((charts) =>
+  Math.min(...charts.flatMap((svg) => {
+    const box = svg.getBoundingClientRect(), view = svg.viewBox.baseVal;
+    const scale = Math.min(box.width / view.width, box.height / view.height);
+    return [...svg.querySelectorAll('.chart-axis > text')].map((el) => Number.parseFloat(getComputedStyle(el).fontSize) * scale);
+  })));
+
+for (const [width, height] of [[1280, 720], [1366, 650]]) {
+  test(`the axis numbers keep their size on a short ${width}x${height} screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const id of ['confidence', 'distribution']) {
+      await page.goto(`/#station/${id}`);
+      await expect(page.getByTestId('station-dock').getByRole('table', { name: 'Readouts' })).toBeVisible();
+      await expect.poll(() => leastTick(page), id).toBeGreaterThanOrEqual(10.5);
+    }
+  });
+}
+
+test('the chart draws higher again when the window grows', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/#station/confidence');
+  const height = () => page.getByTestId('station-dock').locator('figure.chart > svg').first().evaluate((svg) => svg.viewBox.baseVal.height);
+  await expect.poll(height).toBeLessThan(200);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect.poll(height).toBe(260);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: phone, hasTouch: true });
+
+  test('one tap from the chart leads to the parameters, and they come before the theory', async ({ page }) => {
+    await page.goto('/#station/confidence');
+    const dock = page.getByTestId('station-dock');
+    await expect(dock.getByRole('table', { name: 'Readouts' })).toBeVisible();
+    const button = dock.getByRole('button', { name: 'Parameters', exact: true });
+    await expect(button).toBeInViewport({ ratio: 1 });
+    await button.click();
+    await expect(dock.getByRole('slider').first()).toBeInViewport();
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.parameters')))).toBe(true);
+    // The order of the page is the order of the keyboard: numbers, model, theory.
+    const order = await dock.evaluate((el) => {
+      const all = [...el.querySelectorAll('.readouts, .parameters, .live-formula')];
+      return all.map((node) => node.classList[0] === 'panel' ? 'parameters' : node.classList[0]);
+    });
+    expect(order.slice(0, 2)).toEqual(['readouts', 'parameters']);
+  });
+
+  test('a rejected law does not take its own field away', async ({ page }) => {
+    await page.goto('/#station/lln?seed=4&law=5&N=2000');
+    const dock = page.getByTestId('station-dock');
+    const field = dock.locator('.parameters').getByRole('textbox', { name: /^Your law/ });
+    await field.fill('0 1 2 | 0.2 0.5 0.2');
+    await field.press('Enter');
+    await expect(dock.getByRole('alert')).toContainText('not 1');
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('0 1 2 | 0.2 0.5 0.2');
+    await expect(dock.getByRole('slider').first()).toBeAttached();
+  });
+
+  test('a quantity has the width of the line, and the table keeps its roles', async ({ page }) => {
+    await page.goto('/#station/confidence');
+    const table = page.getByTestId('station-dock').getByRole('table', { name: 'Readouts' });
+    const name = table.getByRole('rowheader').first();
+    await expect(name).toBeVisible();
+    expect((await name.boundingBox()).width).toBeGreaterThan(250);
+    await expect(table.getByRole('row').nth(1).getByRole('cell')).toHaveCount(3);
+    await expect(table.getByRole('columnheader', { name: 'Theory' })).toBeVisible();
+  });
+
+  test('the text of a lecture is not read through a slit', async ({ page }) => {
+    for (const step of ['7/2', '12/4']) {
+      await page.goto(`/#lecture/${step}`);
+      const text = page.getByTestId('story-text');
+      await expect(text).toBeVisible();
+      expect((await text.boundingBox()).height, step).toBeGreaterThanOrEqual(320);
+      // At the end of the page the whole column and the step buttons are on the screen together.
+      await page.locator('.scene-dock-body').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+      await expect(text).toBeInViewport({ ratio: 0.98 });
+      await expect(page.locator('.story-foot')).toBeInViewport({ ratio: 0.98 });
+    }
+  });
+});

@@ -1146,6 +1146,17 @@ html[data-present] .scientist-card-more {
   .figure-label.court-region {
     top: 12% !important;
   }
+  /* A caption that crosses a curve keeps a dark edge around its letters. */
+  .figure-label:not(.figure-chip, .is-hot),
+  .lln-count,
+  .court-gauge {
+    text-shadow: 0 0 3px #0a0a0a, 0 0 3px #0a0a0a, 0 0 5px #0a0a0a;
+  }
+  /* The caption of the wall of intervals wraps in its column and leaves the gauge beside it free. */
+  .figure-label.ci-adds {
+    top: 27% !important;
+    max-width: 62%;
+  }
   .scientist-cards {
     position: static;
     width: auto;
@@ -1293,4 +1304,36 @@ html[data-present] .scientist-card-more {
 .centre-table .is-hot {
   color: #fff;
   text-shadow: 0 0 12px rgb(232 228 133 / 0.6);
+}
+
+/* On a phone the tables beside a figure fit the third of it that they have. After the rules above, which they override. */
+@media (max-width: 760px) {
+  .centre-table {
+    right: 2%;
+    gap: 6px 8px;
+    padding: 4px;
+    background: rgb(10 10 10 / 0.82);
+    font-size: 11.5px;
+  }
+  .court-gauge {
+    right: 0;
+    width: 27%;
+    padding-left: 8px;
+    background: rgb(10 10 10 / 0.82);
+  }
+  .court-gauge .ci-gauge-label {
+    letter-spacing: 0;
+  }
+  .court-gauge .ci-gauge-count,
+  .court-target {
+    font-size: 11px;
+    white-space: normal;
+  }
+  /* The step's own text says that the share settles; the count above it shows N. */
+  .court-running {
+    display: none;
+  }
+  .lln-count {
+    margin-top: -7px;
+  }
 }

@@ -498,7 +498,7 @@ function drawTable(ctx: Ctx, g: Geo, st: ReturnType<typeof stacks>, alpha: numbe
   for (let b = 0; b < d.k; b++) {
     const cx = (g.vx(e[b]) + g.vx(e[b + 1])) / 2;
     small(ctx, String(d.table.counts[b]), cx, top + rowH * 0.62, hot === 'sum' || hot === 'mr' ? PALETTE.signal : '#f4f4f2', 'center', fs + 2);
-    small(ctx, dec(d.table.freq[b].toFixed(d.n >= 100 ? 3 : 2)), cx, top + rowH * 1.62, 'rgba(200,200,196,0.8)', 'center', fs);
+    small(ctx, dec(d.table.freq[b].toFixed(d.n >= 100 ? 3 : 2)), cx, top + rowH * 1.62, 'rgba(200,200,196,0.8)', 'center', g.vx(e[b + 1]) - g.vx(e[b]) < 38 ? 9 : fs);
   }
   // interval edges under the axis
   const every = Math.ceil((d.k + 1) / 12);
@@ -603,6 +603,8 @@ function axisLine(ctx: Ctx, a: number, b: number, y: number) {
 function small(ctx: Ctx, text: string, x: number, y: number, colour: string, align: CanvasTextAlign, size = 10) {
   ctx.font = `${size}px "IBM Plex Mono", monospace`;
   ctx.textAlign = align;
+  // On a phone the margin is narrower than '0,75': the number keeps its first digits and starts at the edge.
+  if (align === 'right') x = Math.max(x, ctx.measureText(text).width + 1);
   ctx.fillStyle = colour;
   ctx.fillText(text, x, y);
 }
