@@ -42,7 +42,7 @@ test('the conditional law matches the points of the strip', () => {
 
 test('a monotone map divides the density by the modulus of the derivative', () => {
   const m = mapPoint(mapLaw({ phi: 2, alpha: 1, beta: 1, lambda: 2 }), 0.5);
-  near(m.y, Math.exp(-0.5), 1e-12); near(m.fy, m.fx / m.dphi, 1e-9);
+  near(m.y, Math.exp(-0.5), 1e-12); near(m.fy, m.fx / m.d, 1e-9);
   // Y = exp(-X), X exponential with rate 2: F(y) = y^2, f(y) = 2y
   near(m.fy, 2 * Math.exp(-0.5), 1e-3);
 });
