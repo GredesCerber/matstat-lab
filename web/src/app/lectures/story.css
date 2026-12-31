@@ -713,12 +713,6 @@ html[data-present] .scientist-card-more {
 }
 
 @media (max-width: 760px) and (pointer: coarse) {
-  .story {
-    grid-template-rows: max-content minmax(130px, 1fr) auto;
-  }
-  .story-stage {
-    min-height: min-content;
-  }
   .story-stage-head {
     flex-wrap: wrap;
     gap: 6px;
@@ -729,9 +723,6 @@ html[data-present] .scientist-card-more {
   }
   .story-expand {
     max-width: 100%;
-  }
-  .story-figure {
-    min-height: 240px;
   }
   .story-text {
     min-width: 0;
@@ -1075,15 +1066,16 @@ html[data-present] .scientist-card-more {
 @media (max-width: 760px) {
   /* max-content: on a phone with browser bars the figure and the cards are taller than the space left, and an auto row
      would shrink under them, so the text and the step buttons would lie on top. The lecture scrolls instead. */
+  /* The text column: one turn of the page to the end shows the text with the step buttons under it, not a slit of 130px. */
   .story {
-    grid-template-rows: max-content minmax(130px, 1fr) auto;
+    grid-template-rows: max-content minmax(max(130px, 100dvh - 310px), 1fr) auto;
   }
   .story-stage {
     min-height: min-content;
   }
   .story-figure {
     flex: none;
-    min-height: 240px;
+    min-height: 300px;
   }
   /* A caption breaks at the edge of the chart instead of being cut there. */
   .figure-label--start {

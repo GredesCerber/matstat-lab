@@ -57,6 +57,8 @@ type Frame = { series: Series[]; ext: [number, number, number, number] | null };
 /** Above this many points (without a marker) a points series is drawn as one path; below it, one circle per point. */
 const DENSE_POINTS = 150;
 const CLOUD_PATHS = 12;
+/** A cap below this would leave no room between the axis title and the ticks. */
+const MIN_DRAWING_HEIGHT = 140;
 
 /** Axis extents [x0, x1, y0, y1] for a series list, honouring fixed domains; null when there is nothing to plot. */
 function extents(series: Series[], dx?: [number, number], dy?: [number, number]): Frame['ext'] {
@@ -181,6 +183,7 @@ export function Chart({
   const clip = useId();
   const figureRef = useRef<HTMLElement>(null);
   const [drawingWidth, setDrawingWidth] = useState(width);
+  const [drawingHeight, setDrawingHeight] = useState(height);
   const dx0 = domain?.x?.[0], dx1 = domain?.x?.[1], dy0 = domain?.y?.[0], dy1 = domain?.y?.[1];
   const target = useMemo<Frame>(
     () => ({ series, ext: extents(series, dx0 == null || dx1 == null ? undefined : [dx0, dx1], dy0 == null || dy1 == null ? undefined : [dy0, dy1]) }),
@@ -196,6 +199,12 @@ export function Chart({
       if (!(availableWidth > 0)) return;
       const nextWidth = Math.min(width, Math.floor(availableWidth));
       setDrawingWidth((currentWidth) => currentWidth === nextWidth ? currentWidth : nextWidth);
+      // A short screen caps the height of the drawing (scene.css). Draw to that height instead of shrinking the whole
+      // picture: the axis labels keep their size, so a projector or a small laptop shows them at 11px and not at 7px.
+      const svg = figure.querySelector(':scope > svg');
+      const cap = svg ? Number.parseFloat(getComputedStyle(svg).maxHeight) : NaN;
+      const nextHeight = Number.isFinite(cap) ? Math.max(MIN_DRAWING_HEIGHT, Math.min(height, Math.floor(cap))) : height;
+      setDrawingHeight((currentHeight) => currentHeight === nextHeight ? currentHeight : nextHeight);
     };
     updateWidth(figure.getBoundingClientRect().width);
     const observer = new ResizeObserver((entries) => {
@@ -203,9 +212,15 @@ export function Chart({
       if (entry) updateWidth(entry.contentRect.width);
     });
     observer.observe(figure);
-    return () => observer.disconnect();
-  }, [hasData, width]);
-  const W = drawingWidth, H = height, L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 48 : 34;
+    // The cap follows the window's height, which can change while the figure keeps its size.
+    const onResize = () => updateWidth(figure.getBoundingClientRect().width);
+    window.addEventListener('resize', onResize);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [hasData, width, height]);
+  const W = drawingWidth, H = Math.min(height, drawingHeight), L = 52, R = 14, T = yLabel ? 24 : 12, B = xLabel ? 48 : 34;
   const finite = (v: number) => Number.isFinite(v);
   if (!shown.ext) return <p className="chart-empty">{t('No data to plot yet.', 'Данных для графика пока нет.')}</p>;
   const [x0, x1, y0, y1] = shown.ext;

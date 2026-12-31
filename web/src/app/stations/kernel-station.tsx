@@ -122,11 +122,11 @@ const sameList = (a: readonly unknown[], b: readonly unknown[]) => a === b || (a
 const ReadoutRow = memo(function ReadoutRow({ r, trackKey, onTrack }: { r: Readout; trackKey: string | null; onTrack: (key: string) => void }) {
   useLang(); // numbers and the track label are formatted in the current language: re-render on a switch
   return (
-    <tr data-tracked={r.key === trackKey || undefined}>
-      <th scope="row">{mathy(r.label)}{r.convention && <small>{mathy(r.convention)}</small>}</th>
-      <td>{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
-      <td>{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
-      <td className="readout-track">
+    <tr role="row" data-tracked={r.key === trackKey || undefined}>
+      <th scope="row" role="rowheader">{mathy(r.label)}{r.convention && <small>{mathy(r.convention)}</small>}</th>
+      <td role="cell">{cell(r.observed)}{r.unit && r.observed != null ? ` ${r.unit}` : ''}</td>
+      <td role="cell">{cell(r.theory)}{r.unit && r.theory != null ? ` ${r.unit}` : ''}</td>
+      <td role="cell" className="readout-track">
         {numeric(r.observed) && (
           <button type="button" aria-pressed={r.key === trackKey} aria-label={t(`Follow ${mathToPlain(r.label)} across draws`, `Следить за величиной ${mathToPlain(r.label)} по прогонам`)}
             title={t('Follow this quantity across draws', 'Следить за этой величиной по прогонам')} onClick={() => onTrack(r.key)}><Activity size={13} aria-hidden /></button>
@@ -632,7 +632,8 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
 
   // every kernel station uses the instrument layout: results first, model controls in the rail, tools folded
   const instrument = true;
-  const wide = useWide();
+  const wide = useMedia(WIDE);
+  const phone = useMedia(PHONE);
   const onView = view && !('error' in view) ? view : null;
   const drawFirst = Boolean(onView?.urn || onView?.tree?.observe?.seq.length);
   // the density and the distribution function side by side (see scene.css): narrower drawings keep their labels legible
@@ -686,6 +687,32 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {shownPreset.after && <p><b>{t('What happened', 'Что получилось')}</b>: {shownPreset.after}</p>}
     </section>
   );
+  const parameters = (
+    <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
+      <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
+      {presets && (
+        <Disclosure title={t('Preset scenarios', 'Готовые сценарии')}>
+          <ul className="scenario-list">
+            {presets.map((s) => (
+              <li key={s.id}><button type="button" aria-pressed={preset?.id === s.id} onClick={() => pickPreset(s)}>{localPreset(s, english).title}</button></li>
+            ))}
+          </ul>
+        </Disclosure>
+      )}
+      <ParameterControls labelled={labelled} params={params} setParams={setParams} declaredTexts={declaredTexts} texts={texts} setTexts={setTexts} kernel={kernel} station={station} instrument={instrument} seedField={instrument ? null : seedField} />
+      {instrument && (
+        <>
+          <Disclosure title={t('Reproducibility & tools', 'Воспроизводимость и инструменты')}>
+            {seedField}
+            <AutoplayTools playback={playback} timeline={timeline} />
+            {snapshotStrip}
+            {journalTools}
+          </Disclosure>
+          {notes && <Disclosure title={t('Why this happens', 'Почему так происходит')}>{notes}</Disclosure>}
+        </>
+      )}
+    </Panel>
+  );
   const outputs = (
     <Panel label={t('Station output', 'Результаты станции')} className="outputs">
       {presetCard}
@@ -729,13 +756,20 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
             <DecisionZones decisions={view.decisions} drawKey={outcome.job.seed}
               experimentKey={declared.filter((d) => !['truth', 'view', 'R'].includes(d.key)).map((d) => `${d.key}=${outcome.job.params[d.key]}`).join('&')} />
           )}
-          <table className="readouts" aria-label={t('Readouts', 'Показания')}>
-            <thead><tr><th scope="col">{t('Quantity', 'Величина')}</th><th scope="col">{t('Observed', 'Опыт')}</th><th scope="col">{t('Theory', 'Теория')}</th><th scope="col"><span className="sr-only">{t('Track', 'Следить')}</span></th></tr></thead>
-            <tbody>
+          {/* Roles: on a phone the rows are laid out as grids (scene.css), and some browsers then drop the table's own roles. */}
+          <table role="table" className="readouts" aria-label={t('Readouts', 'Показания')}>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t('Quantity', 'Величина')}</th><th scope="col" role="columnheader">{t('Observed', 'Опыт')}</th><th scope="col" role="columnheader">{t('Theory', 'Теория')}</th><th scope="col" role="columnheader"><span className="sr-only">{t('Track', 'Следить')}</span></th></tr></thead>
+            <tbody role="rowgroup">
               {view.readouts.map((r, i) => <ReadoutRow key={r.key + i} r={r} trackKey={trackKey} onTrack={setTracked} />)}
             </tbody>
           </table>
           {predictionReview}
+        </>
+      ))}
+      {/* Outside the branches above: a rejected value or an open prediction must not take the controls away. */}
+      {phone && parameters}
+      {!predictionForm && view && !('error' in view) && (
+        <>
           {instrument && formula}
           {companion}
           {trackKey && <Trace draws={past} readoutKey={trackKey} kernel={station.kernel} />}
@@ -747,7 +781,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
           {view.replicate && outcome?.ok && <ReplicateModel rep={view.replicate} drawKey={outcome.job.seed} playing={playing} />}
           {!instrument && notes}
         </>
-      ))}
+      )}
     </Panel>
   );
   return (
@@ -755,30 +789,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {station.id === 'sample' && <button data-testid="carry-sample" disabled={holding || !outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
       {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
-      <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
-        <PanelHeading icon={<SlidersHorizontal size={16} aria-hidden />} title={instrument ? t('Model', 'Модель') : t('Parameters', 'Параметры')} />
-        {presets && (
-          <Disclosure title={t('Preset scenarios', 'Готовые сценарии')}>
-            <ul className="scenario-list">
-              {presets.map((s) => (
-                <li key={s.id}><button type="button" aria-pressed={preset?.id === s.id} onClick={() => pickPreset(s)}>{localPreset(s, english).title}</button></li>
-              ))}
-            </ul>
-          </Disclosure>
-        )}
-        <ParameterControls labelled={labelled} params={params} setParams={setParams} declaredTexts={declaredTexts} texts={texts} setTexts={setTexts} kernel={kernel} station={station} instrument={instrument} seedField={instrument ? null : seedField} />
-        {instrument && (
-          <>
-            <Disclosure title={t('Reproducibility & tools', 'Воспроизводимость и инструменты')}>
-              {seedField}
-              <AutoplayTools playback={playback} timeline={timeline} />
-              {snapshotStrip}
-              {journalTools}
-            </Disclosure>
-            {notes && <Disclosure title={t('Why this happens', 'Почему так происходит')}>{notes}</Disclosure>}
-          </>
-        )}
-      </Panel>
+      {!phone && parameters}
       {!instrument && outputs}
       {journal && <JournalPanel station={station.id} current={journal.current} compareCurrent={journal.compare} onClose={() => setJournal(null)} />}
       {keysOpen && (
@@ -796,16 +807,23 @@ const WIDE = '(min-width: 1100px)';
 /** #497 (#513, option a): below WIDE the linked chart stacks under the density; a shorter drawing lets the readouts
  *  header reach the first screen on a 390x844 phone now that the scroll cue sits below the panel body. */
 const LINKED_STACKED_HEIGHT = 160;
-let wideList: MediaQueryList | null = null;
-const wideMedia = () => (wideList ??= window.matchMedia(WIDE));
-function useWide() {
+/** On a phone the station is one column: the model follows the chart and its numbers, before the theory and the single-draw
+ *  models, so a slider is near the picture it changes and not several screens under it. */
+const PHONE = '(max-width: 760px)';
+const mediaLists = new Map<string, MediaQueryList>();
+const mediaList = (query: string) => {
+  let list = mediaLists.get(query);
+  if (!list) mediaLists.set(query, (list = window.matchMedia(query)));
+  return list;
+};
+function useMedia(query: string) {
   return useSyncExternalStore(
     (onChange) => {
-      const media = wideMedia();
+      const media = mediaList(query);
       media.addEventListener('change', onChange);
       return () => media.removeEventListener('change', onChange);
     },
-    () => wideMedia().matches,
+    () => mediaList(query).matches,
     () => false,
   );
 }
