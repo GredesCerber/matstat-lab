@@ -47,8 +47,6 @@
 | Linux x86_64, AppImage | [StatumLab-linux-x86_64.AppImage](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-x86_64.AppImage) |
 | Linux x86_64, Debian/Ubuntu | [StatumLab-linux-amd64.deb](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-amd64.deb) |
 
-Текущий релиз приложения — v1.0.0 от 12 декабря 2026 года. Сайт новее: журнал запусков, экспорт и импорт JSON/CSV и лаборатория сходимости есть только на нём.
-
 Все файлы и описание релиза: https://github.com/GredesCerber/matstat-lab/releases/latest
 
 Установщики не подписаны, поэтому при первом запуске появится предупреждение:

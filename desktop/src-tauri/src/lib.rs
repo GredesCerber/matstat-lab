@@ -56,7 +56,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![updater_supported])
         .setup(|app| {
             let handle = app.handle().clone();
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+            let window = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
                 .title("Statum Lab")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(360.0, 640.0)
@@ -72,8 +72,13 @@ pub fn run() {
                         let _ = handle.opener().open_url(url.as_str(), None::<&str>);
                     }
                     false
-                })
-                .build()?;
+                });
+            // WKWebView cancels every download unless the app accepts it, so the journal's "Export JSON" and
+            // "Export CSV" did nothing on macOS (#603). The file goes to the Downloads folder under its own name.
+            // Windows and Linux save files without a handler, and there one would hide the webview's own notice.
+            #[cfg(target_os = "macos")]
+            let window = window.on_download(|_, _| true);
+            window.build()?;
             Ok(())
         })
         .run(tauri::generate_context!())
