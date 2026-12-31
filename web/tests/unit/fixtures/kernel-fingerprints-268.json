@@ -20,7 +20,7 @@
     "fingerprint": "f5691cb80bbe5640"
   },
   "lecture-geometric-probability": {
-    "version": "lecture-geometric-probability@1",
+    "version": "lecture-geometric-probability@2",
     "fingerprint": "e85fa45b159be727"
   },
   "lecture-hypothesis-tests": {
@@ -28,7 +28,7 @@
     "fingerprint": "ea8a29b197853225"
   },
   "lecture-limit-theorems": {
-    "version": "lecture-limit-theorems@1",
+    "version": "lecture-limit-theorems@2",
     "fingerprint": "925cd51ae4090468"
   },
   "lecture-outcome-space": {

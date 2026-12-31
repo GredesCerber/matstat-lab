@@ -783,6 +783,7 @@ export const stations = Object.freeze({
 });
 export const meta = {
   id: 'lecture-limit-theorems',
+  version: 2,
   lectures: ['L6', 'L7', 'L8', 'L9'],
   title: 'Convolution of uniforms, Chebyshev and the law of large numbers, Cauchy, and the central limit theorem',
   params: stationParams.clt,
