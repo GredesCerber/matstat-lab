@@ -9,6 +9,7 @@ import { TestCourt } from './test-court';
 import { SampleLife } from './sample-life';
 import { LlnCorridor } from './lln-corridor';
 import { CentreMass } from './centre-mass';
+import { RandomPair } from './random-pair';
 import { GeoDarts } from './geo-darts';
 import { RvFunction } from './rv-function';
 import { CharfnArrows } from './charfn-arrows';
@@ -22,6 +23,7 @@ const components: Record<string, ComponentType<FigureProps>> = {
   'sample-life': SampleLife,
   'lln-corridor': LlnCorridor,
   'centre-mass': CentreMass,
+  'random-pair': RandomPair,
   'geo-darts': GeoDarts,
   'rv-function': RvFunction,
   'charfn-arrows': CharfnArrows,

@@ -15,7 +15,7 @@ const lecture = (id) => json(join(content, 'lectures', `${id}.json`));
 const ru = (id) => json(join(content, 'i18n/ru/lectures', `${id}.json`));
 
 // Step counts of the rewrite merged in #327.
-const STEPS = { L01: 21, L02: 8, L03: 12, L04: 6, L05: 5, L06: 6, L07: 6, L08: 9, L09: 7, L10: 9, L11: 8, L12: 8 };
+const STEPS = { L01: 21, L02: 8, L03: 12, L04: 6, L05: 5, L06: 14, L07: 6, L08: 9, L09: 7, L10: 9, L11: 8, L12: 8 };
 
 /** Every translatable string of a lecture (the keys the Russian dictionary must hold). */
 function strings(node, out = []) {

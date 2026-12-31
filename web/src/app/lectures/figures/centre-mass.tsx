@@ -2,16 +2,25 @@ import { useMemo, useRef } from 'react';
 import { PALETTE } from './specs.mjs';
 import { MathText } from '../../math';
 import { dec, int, t, texDec } from '../../i18n-core';
-import { BEAM, beamThrows, irwinHallPdf, lawDraws, overlap, sumsOf, throwStats, within, type MomentLaw } from './moment-model.mjs';
+import { BEAM, beamThrows, centreOf, drawStats, irwinHallPdf, lawDraws, overlap, sumsOf, throwStats, within, type MomentLaw } from './moment-model.mjs';
 import { clamp01, Label, lerp, rgba, useCanvasLoop, useSteadyState, useThrottledReport, type FigureProps, type Frame } from './kit';
+
+/** What the canvas shows, for screen readers; the beam names its balance point itself. */
+const ARIA: Record<string, () => string> = {
+  sigma: () => t('Histogram of a law with bands of one, two and three sigma around the mean.', 'Гистограмма закона с полосами в одну, две и три сигмы вокруг среднего.'),
+  shape: () => t('Histogram of a law with its mode, median and mean.', 'Гистограмма закона с модой, медианой и средним.'),
+  slide: () => t('A rectangle slides along a density; the area of the overlap is the density of the sum.', 'Прямоугольник скользит по плотности; площадь перекрытия равна плотности суммы.'),
+  sums: () => t('Histogram of sums of uniform variables with the exact density.', 'Гистограмма сумм равномерных величин с точной плотностью.'),
+};
 
 /**
  * Centre of mass (L6). Every number is a station's own (Balance, Moments, Convolution; same seed and streams).
- * Beat "beam": four weights p_i at x_i on a beam that balances on its centre of mass Mξ; throws rain onto the
- * values, their frequencies grow under the beam, and the sample mean x̄ slides to the fulcrum. The bracket Mξ ± σ
+ * Beat "beam": four weights p_i at x_i on a beam that balances on its centre of mass M(X); throws rain onto the
+ * values, their frequencies grow under the beam, and the sample mean x̄ slides to the fulcrum. The bracket M(X) ± σ
  * shows the spread.
- * Beat "sigma": draws of a law pile into a histogram inside the nested bands Mξ ± σ, 2σ, 3σ; the shares inside
+ * Beat "sigma": draws of a law pile into a histogram inside the nested bands M(X) ± σ, 2σ, 3σ; the shares inside
  * each band settle at their exact values (0.6827, 0.9545, 0.9973 for the normal law).
+ * Beat "shape": the same draws with the mode, the median and the mean of the law marked.
  * Beat "slide": the convolution integral at work: the box f_U(z − x) slides along f_{m−1}(x); the shaded overlap
  * is the density of the sum at z, traced below as z moves.
  * Beat "sums": R sums of m uniforms pile into a histogram against the exact density and the normal curve.
@@ -37,7 +46,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
   const beam = useMemo(() => beamThrows(beamParams, seed, n), [seed, n, ...x, ...p]); // eslint-disable-line react-hooks/exhaustive-deps
   const draws = useMemo(() => lawDraws(law, { lambda: params.lambda, sigma: params.sigma }, seed, n), [law, params.lambda, params.sigma, seed, n]);
   const sums = useMemo(() => sumsOf(m, R, seed), [m, R, seed]);
-  const total = beat === 'beam' ? n : beat === 'sigma' ? n : beat === 'sums' ? R : 0;
+  const total = beat === 'beam' || beat === 'sigma' || beat === 'shape' ? n : beat === 'sums' ? R : 0;
   const key = `${beat}|${seed}|${n}|${law}|${params.lambda}|${params.sigma}|${m}|${R}|${x.join()}|${p.join()}|${runKey}`;
   const sim = useRef<Sim | null>(null);
   if (!sim.current || sim.current.key !== key) sim.current = { key, clock: 0, count: 0, acc: 0, z: 0, pause: 0 };
@@ -49,7 +58,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
     const s = sim.current!;
     setShown({ count: s.count, z: s.z });
     const st = throwStats(beam.law, beam.hits, beat === 'beam' ? s.count : n);
-    const L = draws.L, c = beat === 'sigma' ? s.count : n;
+    const L = draws.L, c = beat === 'sigma' || beat === 'shape' ? s.count : n, centre = centreOf(L), ds = drawStats(draws.xs, c);
     const w = [1, 2, 3].map((k) => within(L, draws.xs, k, c));
     let sm = 0, sv = 0;
     const cs = beat === 'sums' ? s.count : R;
@@ -59,7 +68,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
     return {
       Mx: beam.law.mean, Dx: beam.law.variance, sd: Math.sqrt(beam.law.variance), xbar: st.mean, s2: st.s2, throws: beat === 'beam' ? s.count : n,
       in1: w[0].observed, in2: w[1].observed, in3: w[2].observed, ex1: w[0].exact, ex2: w[1].exact, ex3: w[2].exact, out3: w[2].observed == null ? null : 1 - w[2].observed,
-      lawMean: L.mean, lawVar: L.variance,
+      lawMean: L.mean, lawVar: L.variance, skew: L.skew, exkurt: L.exkurt, mode: centre.mode, median: centre.median, drawMean: ds.mean, drawVar: ds.s2,
       z: s.z, fz: overlap(ms, s.z), m, summean: mean, sumvar: cs > 1 ? sv / cs : null, sumMth: m / 2, sumDth: m / 12, count: s.count,
     };
   }, onResults, 120, playing);
@@ -72,11 +81,11 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
   return (
     <div className="figure figure--centre" data-beat={beat}>
       <canvas ref={canvas} className="figure-canvas" role="img"
-        aria-label={t(`Centre of mass: the beam balances at M = ${beam.law.mean.toFixed(3)}.`, `Центр масс: рычаг уравновешен в точке M = ${dec(beam.law.mean.toFixed(3))}.`)} />
+        aria-label={beat !== 'beam' ? ARIA[beat]() : t(`Centre of mass: the beam balances at M = ${beam.law.mean.toFixed(3)}.`, `Центр масс: рычаг уравновешен в точке M = ${dec(beam.law.mean.toFixed(3))}.`)} />
       {beat === 'beam' && (
         <>
           <Label x={0.05} y={0.04}>{t('four weights $p_i$ at the points $x_i$ on a weightless beam', 'четыре груза $p_i$ в точках $x_i$ на невесомом рычаге')}</Label>
-          <Label x={BX(beam.law.mean)} y={0.47} align="middle" hot={hot === 'Mx'} className="est-signal">{`$M\\xi = ${texDec(beam.law.mean.toFixed(3))}$`}</Label>
+          <Label x={BX(beam.law.mean)} y={0.47} align="middle" hot={hot === 'Mx'} className="est-signal">{`$M(X) = ${texDec(beam.law.mean.toFixed(3))}$`}</Label>
           <Label x={0.05} y={0.56}>{t(`${int(shown.count)} throws: frequencies $n_i/n$ against $p_i$`, `${int(shown.count)} бросков: частоты $n_i/n$ против $p_i$`)}</Label>
         </>
       )}
@@ -91,6 +100,14 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
               <Row key={r.k} k={r.k} observed={r.observed} exact={r.exact} hot={hot === `in${r.k}` || hot === `ex${r.k}`} />
             ))}
           </div>
+        </>
+      )}
+      {beat === 'shape' && (
+        <>
+          <Label x={0.05} y={0.03}>{t(`${int(shown.count)} draws, ${lawName}`, `${int(shown.count)} значений, ${lawName}`)}</Label>
+          <Label x={0.97} y={0.12} align="end" className="est-coral" hot={hot === 'mode'}>{t('mode $M_0$', 'мода $M_0$')}</Label>
+          <Label x={0.97} y={0.19} align="end" className="est-mint" hot={hot === 'median'}>{t('median $M_e$', 'медиана $M_e$')}</Label>
+          <Label x={0.97} y={0.26} align="end" hot={hot === 'lawMean'}>{t('mean $M(X)$', 'среднее $M(X)$')}</Label>
         </>
       )}
       {beat === 'slide' && (
@@ -115,7 +132,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
 function Row({ k, observed, exact, hot }: { k: number; observed: number | null; exact: number; hot: boolean }) {
   return (
     <>
-      <span className={hot ? 'is-hot' : ''}><MathText text={`$|\\xi - M\\xi| < ${k}\\sigma$`} /></span>
+      <span className={hot ? 'is-hot' : ''}><MathText text={`$|X - M(X)| < ${k}\\sigma$`} /></span>
       <b className={hot ? 'is-hot' : ''} data-testid={`sigma-in${k}`}>{observed == null ? '—' : dec(observed.toFixed(4))}</b>
       <i>{dec(exact.toFixed(4))}</i>
     </>
@@ -150,7 +167,7 @@ function step(s: Sim, o: Live, f: Frame, total: number) {
     s.count = Math.min(total, s.count + add);
   }
   if (o.beat === 'beam') drawBeam(s, o, f);
-  else if (o.beat === 'sigma') drawSigma(s, o, f);
+  else if (o.beat === 'sigma' || o.beat === 'shape') drawSigma(s, o, f);
   else drawSums(s, o, f);
 }
 
@@ -244,14 +261,14 @@ function drawBeam(s: Sim, o: Live, { ctx, w, h }: Frame) {
 }
 
 function drawSigma(s: Sim, o: Live, { ctx, w, h }: Frame) {
-  const { L, xs } = o.draws, hot = o.hot, sd = Math.sqrt(L.variance);
+  const { L, xs } = o.draws, hot = o.hot, sd = Math.sqrt(L.variance), shape = o.beat === 'shape';
   // continuous laws: a window of ±4.5σ around the mean, inside the law's own range
   const lo = L.discrete ? -0.5 : Math.max(L.range![0], L.mean - 4.5 * sd);
   const hi = L.discrete ? Math.min(27, L.support!.at(-1)!) + 0.5 : Math.min(L.range![1], L.mean + 4.5 * sd);
-  const x0 = w * 0.05, x1 = w * 0.68, base = h * 0.86, top = h * 0.14;
+  const x0 = w * 0.05, x1 = w * (shape ? 0.95 : 0.68), base = h * 0.86, top = h * 0.14;
   const X = (v: number) => lerp(x0, x1, (v - lo) / (hi - lo));
   // the bands, widest first
-  for (const k of [3, 2, 1]) {
+  for (const k of shape ? [] : [3, 2, 1]) {
     const a = Math.max(lo, L.mean - k * sd), b = Math.min(hi, L.mean + k * sd);
     ctx.fillStyle = rgba(PALETTE.signal, hot === `in${k}` || hot === `ex${k}` ? 0.2 : 0.06);
     ctx.fillRect(X(a), top, X(b) - X(a), base - top);
@@ -280,7 +297,7 @@ function drawSigma(s: Sim, o: Live, { ctx, w, h }: Frame) {
   for (let b = 0; b < bins; b++) {
     if (!counts[b]) continue;
     const dens = counts[b] / Math.max(1, s.count) / (L.discrete ? 1 : bw);
-    const vm = lo + (b + 0.5) * bw, out = Math.abs(vm - L.mean) >= 3 * sd;
+    const vm = lo + (b + 0.5) * bw, out = !shape && Math.abs(vm - L.mean) >= 3 * sd;
     ctx.fillStyle = out ? rgba(PALETTE.coral, 0.9) : 'rgba(244,244,242,0.45)';
     ctx.fillRect(X(lo + b * bw) + 0.5, base - dens * unit, Math.max(1, X(lo + (b + 1) * bw) - X(lo + b * bw) - 1), dens * unit);
   }
@@ -300,7 +317,18 @@ function drawSigma(s: Sim, o: Live, { ctx, w, h }: Frame) {
   ctx.lineTo(X(L.mean), base);
   ctx.stroke();
   ctx.setLineDash([]);
-  small(ctx, 'Mξ', X(L.mean), base + 15, 'center', PALETTE.ink);
+  if (!shape) { small(ctx, 'M(X)', X(L.mean), base + 15, 'center', PALETTE.ink); return; }
+  const c = centreOf(L), step = Math.max(1, Math.ceil((hi - lo) / 11));
+  for (const [v, key, colour] of [[c.mode, 'mode', PALETTE.coral], [c.median, 'median', PALETTE.mint]] as const) {
+    if (v == null) continue;
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = hot === key ? 3.2 : 2;
+    ctx.beginPath();
+    ctx.moveTo(X(v), top);
+    ctx.lineTo(X(v), base);
+    ctx.stroke();
+  }
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) small(ctx, String(v).replace('-', '−'), X(v), base + 15, 'center');
 }
 
 function drawSlide(s: Sim, o: Live, { ctx, w, h }: Frame) {

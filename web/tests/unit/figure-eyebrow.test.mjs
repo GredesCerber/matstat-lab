@@ -19,8 +19,8 @@ const eyebrow = (id, beat, lang) => {
 /** The step's figure of lecture 6, with the English and the Russian text of its figure beat. */
 const steps6 = lecture6.steps.map((s, i) => ({ n: i + 1, id: s.figure.id, beat: s.figure.beat }));
 
-test('lecture 6 steps 3 and 6 do not name the centre of mass in the eyebrow, in either language', () => {
-  for (const n of [3, 6]) {
+test('lecture 6 steps 3 and 14 do not name the centre of mass in the eyebrow, in either language', () => {
+  for (const n of [3, 14]) {
     const { id, beat } = steps6[n - 1];
     const en = eyebrow(id, beat, 'en');
     const ru = eyebrow(id, beat, 'ru');

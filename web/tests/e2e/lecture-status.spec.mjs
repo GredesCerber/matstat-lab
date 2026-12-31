@@ -4,8 +4,16 @@ import { expect, test } from '@playwright/test';
 // (its script is marked draft) come from different sources and carry different labels, and a draft lecture explains
 // itself to a first-time student in the lecture index and in the lecture header.
 
-// Lecture 6 is the example of a draft: it covers only a part of its PDF (docs/research/lecture-pdf-check.md).
+// Every lecture is ready now (docs/research/lecture-pdf-check.md), so the script of lecture 6 is served with the draft
+// status here: the draft tag and its explanation must still work for the next lecture that is revised.
 test.beforeEach(async ({ page }) => {
+  await page.route(/\/content\/lectures\/L06\.json/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    const draft = body.replace(/(status"?\s*[:=]\s*)"ready"/, '$1"draft"');
+    if (draft === body) throw new Error('the status of L06 was not found in the served script');
+    await route.fulfill({ response, body: draft });
+  });
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
 });

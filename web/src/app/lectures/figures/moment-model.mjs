@@ -46,6 +46,22 @@ export function within(L, xs, k, count = xs.length) {
   return { observed: count ? c / count : null, exact: sigmaRule(L, k) };
 }
 
+/** The mode when there is exactly one, else null; the median (for a discrete law the smallest x with F(x + 0) ≥ 1/2). */
+export function centreOf(L) {
+  const mode = Array.isArray(L.mode) && L.mode.length === 1 ? L.mode[0] : null;
+  if (!L.discrete) return { mode, median: L.median };
+  let F = 0;
+  const i = L.pmf.findIndex((p) => (F += p) >= 0.5 - 1e-12);
+  return { mode, median: L.support[i] };
+}
+/** Mean and variance (divisor n − 1) of the first `count` draws. */
+export function drawStats(xs, count) {
+  let mean = 0, ss = 0;
+  for (let i = 0; i < count; i++) mean += xs[i] / count;
+  for (let i = 0; i < count; i++) ss += (xs[i] - mean) ** 2;
+  return { mean: count ? mean : null, s2: count > 1 ? ss / (count - 1) : null };
+}
+
 /** R sums of m uniforms on the Convolution station's streams. */
 export const sumsOf = (m, R, seed) => uniformSums(m, R, seed);
 /** The convolution integral at z: ∫ f_{m−1}(x) f_U(z − x) dx, by the trapezoid rule over the box [z − 1, z]. */

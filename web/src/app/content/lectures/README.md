@@ -1,8 +1,8 @@
 # Lecture scripts
 
 One file per lecture, `L01.json` … `L12.json`. The scene's "Lectures" drawer and the step player read them at build time.
-Set `"status": "ready"` when a lecture is checked against its PDF. All lectures except L06 are ready; L06 stays a draft
-until it covers the rest of its PDF. What was compared: `docs/research/lecture-pdf-check.md`.
+Set `"status": "ready"` when a lecture is checked against its PDF. All twelve lectures are ready.
+What was compared: `docs/research/lecture-pdf-check.md`.
 
 ## Format
 

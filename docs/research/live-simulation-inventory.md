@@ -51,7 +51,7 @@ The [production catalog] contains **23 visible stations**. Start Vite from the r
 
 ## Lecture figures
 
-The interactive lectures use ten live figures (`web/src/app/lectures/figures/specs.mjs`). Each one already shows the mechanism behind its outcome, so none needs a new model for #516. Each figure expands into the station named in the last column, which is where the outcome is inspected further.
+The interactive lectures use eleven live figures (`web/src/app/lectures/figures/specs.mjs`). Each one already shows the mechanism behind its outcome, so none needs a new model for #516. Each figure expands into the station named in the last column, which is where the outcome is inspected further.
 
 | Figure | Mechanism shown | Outcome in the model | Station it expands into |
 | --- | --- | --- | --- |
@@ -65,6 +65,7 @@ The interactive lectures use ten live figures (`web/src/app/lectures/figures/spe
 | `sample-life` | A living population being sampled | Each member is either in the sample or not | [`sample`](http://127.0.0.1:4175/#station/sample) |
 | `test-court` | A hypothesis judged on a statistic | Each trial gives one statistic that is either inside or outside the critical region | [`testing`](http://127.0.0.1:4175/#station/testing) |
 | `charfn-arrows` | Unit vectors e^{itX} averaged to φ(t) | Each value turns into one arrow; their mean is the empirical estimate of φ(t) | [`charfn`](http://127.0.0.1:4175/#station/charfn) |
+| `random-pair` | A cloud of pairs with the law of each coordinate beside it; a strip of X carried by a function to a strip of Y | Each point is one pair; its colour says whether it is in the corner or the strip, or the sign of its product of deviations | [`scatter`](http://127.0.0.1:4175/#station/scatter), [`transform`](http://127.0.0.1:4175/#station/transform) |
 
 The figures add no random draws of their own. They read the same seeded runs as their stations, so a replay of a station shows the same outcomes here.
 
@@ -103,7 +104,7 @@ Every visible station and lecture figure is mapped to an existing visual model o
 | `confidence` | [#559] one replicate to an estimate, interval or decision |
 | `testing` | Existing: [DecisionZones] |
 | `homogeneity` | [#559] one replicate to an estimate, interval or decision |
-| The ten lecture figures | Existing: see [Lecture figures](#lecture-figures) |
+| The eleven lecture figures | Existing: see [Lecture figures](#lecture-figures) |
 
 Hidden catalogue entries (`combinatorics`, `conditional`, `bayes-tree`, `randomness`, `contract-fixture`) are not public and are not mapped.
 
