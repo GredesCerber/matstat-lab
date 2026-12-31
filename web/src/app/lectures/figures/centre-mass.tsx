@@ -104,8 +104,8 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
       )}
       {beat === 'sums' && (
         <>
-          <Label x={0.06} y={0.04}>{t(`${int(shown.count)} sums of $m = ${m}$ uniforms`, `${int(shown.count)} сумм $m = ${m}$ равномерных`)}</Label>
-          <Label x={0.94} y={0.04} align="end" className="est-cyan">{t('line: exact density; dashed: normal', 'линия: точная плотность; пунктир: нормальная')}</Label>
+          <Label x={0.06} y={0.04} className="figure-label--half">{t(`${int(shown.count)} sums of $m = ${m}$ uniforms`, `${int(shown.count)} сумм $m = ${m}$ равномерных`)}</Label>
+          <Label x={0.94} y={0.04} align="end" className="figure-label--half est-cyan">{t('line: exact density; dashed: normal', 'линия: точная плотность; пунктир: нормальная')}</Label>
         </>
       )}
     </div>

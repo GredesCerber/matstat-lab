@@ -110,7 +110,7 @@ export function GeoDarts({ beat, params, seed, hot, playing, reduced, runKey, on
         <>
           <Label x={0.05} y={0.04}>{t(`${int(count)} chords per circle: which are longer than $\\sqrt3$?`, `${int(count)} хорд в каждом круге: какие длиннее $\\sqrt3$?`)}</Label>
           {[t('a point on a radius $\\to 1/2$', 'точка на радиусе $\\to 1/2$'), t('two random endpoints $\\to 1/3$', 'два случайных конца $\\to 1/3$'), t('a midpoint in the disc $\\to 1/4$', 'середина в круге $\\to 1/4$')].map((name, j) => (
-            <Label key={j} x={CX[j]} y={0.79} align="middle" hot={hot === ['radius', 'endpoints', 'midpoint'][j]}>{name}</Label>
+            <Label key={j} x={CX[j]} y={0.79} align="middle" hot={hot === ['radius', 'endpoints', 'midpoint'][j]} className="figure-label--third">{name}</Label>
           ))}
         </>
       )}

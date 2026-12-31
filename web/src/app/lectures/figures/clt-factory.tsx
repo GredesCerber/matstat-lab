@@ -107,7 +107,7 @@ export function CltFactory({ beat, params, seed, hot, onHot, playing, reduced, r
           <Label x={0.62} y={0.505} hot={hot === 'z' || hot === 'a' || hot === 'sigma'} dim={dimMachine}>{'$z = \\dfrac{S_n - na}{\\sigma\\sqrt{n}}$'}</Label>
           {slow && shown.z != null && <Label x={0.38} y={0.505} align="end" className="figure-chip">{`$z = ${texDec(fmt(shown.z))}$`}</Label>}
           <Label x={0.03} y={0.6} hot={hot === 'z' || hot === 'count'} dim={dimHist && beat === 'source'}>{t(`histogram of $z$ · ${int(sim.current.main.landed)} sums`, `гистограмма $z$ · ${int(sim.current.main.landed)} ${plural(sim.current.main.landed, 'сумма', 'суммы', 'сумм')}`)}</Label>
-          {beat === 'normal' && <Label x={0.97} y={0.6} align="end" hot={hot === 'Phi' || hot === 'ks'}>{'$\\varphi(z) = \\tfrac{1}{\\sqrt{2\\pi}}\\,e^{-z^2/2}$'}</Label>}
+          {beat === 'normal' && <Label x={0.97} y={0.6} align="end" hot={hot === 'Phi' || hot === 'ks'} className="clt-density">{'$\\varphi(z) = \\tfrac{1}{\\sqrt{2\\pi}}\\,e^{-z^2/2}$'}</Label>}
         </>
       ) : (
         <>

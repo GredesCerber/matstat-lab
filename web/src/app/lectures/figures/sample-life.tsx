@@ -96,7 +96,7 @@ export function SampleLife({ beat, params, seed, hot, onHot, playing, reduced, r
           `Выборка объёма n = ${n} из генеральной совокупности ${POPULATION}, ${lawText}: ${d.k} интервалов, среднее ${dec(d.mean.toFixed(3))}.`)} />
       {(beat === 'draw' || linked) && (
         <>
-          <Label x={R('draw').x0} y={R('draw').y0 - 0.06} hot={hot === 'N' || (linked && hot === 'n')}>
+          <Label x={R('draw').x0} y={R('draw').y0 - 0.06} hot={hot === 'N' || (linked && hot === 'n')} className={linked ? 'sample-title' : undefined}>
             {linked ? t(`sample, $n = ${n}$, and the density $f(x)$`, `выборка, $n = ${n}$, и плотность $f(x)$`) : t(`population, $N = ${int(POPULATION)}$`, `генеральная совокупность, $N = ${int(POPULATION)}$`)}
           </Label>
           {!linked && <Label x={FULL.x0} y={0.6} hot={hot === 'n'} className="est-signal">{t(`sample, $n = ${n}$`, `выборка, $n = ${n}$`)}</Label>}
@@ -105,7 +105,7 @@ export function SampleLife({ beat, params, seed, hot, onHot, playing, reduced, r
       )}
       {(beat === 'sort' || linked) && (
         <>
-          <Label x={R('sort').x0} y={R('sort').y0 - 0.06} hot={hot === 'xmin' || hot === 'xmax'}>
+          <Label x={R('sort').x0} y={R('sort').y0 - 0.06} hot={hot === 'xmin' || hot === 'xmax'} className={linked ? 'sample-title' : undefined}>
             {t('variation series $x_{(1)} \\le x_{(2)} \\le \\dots \\le x_{(n)}$', 'вариационный ряд $x_{(1)} \\le x_{(2)} \\le \\dots \\le x_{(n)}$')}
           </Label>
           {!linked && beat === 'sort' && (
@@ -125,7 +125,7 @@ export function SampleLife({ beat, params, seed, hot, onHot, playing, reduced, r
         </>
       )}
       {(beat === 'hist' || linked) && (
-        <Label x={R('hist').x0} y={R('hist').y0 - 0.06} hot={hot === 'area' || hot === 'h'}>
+        <Label x={R('hist').x0} y={R('hist').y0 - 0.06} hot={hot === 'area' || hot === 'h'} className={linked ? 'sample-title' : undefined}>
           {linked ? t('histogram $H_r = W_r/h$', 'гистограмма $H_r = W_r/h$') : t(`histogram $H_r = W_r/h$ and the density $f(x)$, ${lawText}`, `гистограмма $H_r = W_r/h$ и плотность $f(x)$, ${lawText}`)}
         </Label>
       )}

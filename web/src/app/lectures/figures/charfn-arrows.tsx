@@ -35,8 +35,8 @@ export function CharfnArrows({ params, seed, playing, reduced, runKey, onResults
       <canvas ref={canvas} className="figure-canvas" role="img" aria-label={t('Unit arrows e^{itx} of a sample; their mean is the characteristic function.', 'Единичные стрелки e^{itx} выборки; их среднее — характеристическая функция.')} />
       <Label x={0.04} y={0.04}>{t('Each value $x_j$ is a unit arrow $e^{itx_j}$, turned by the angle $tx_j$', 'Каждое значение $x_j$ — единичная стрелка $e^{itx_j}$, повёрнутая на угол $tx_j$')}</Label>
       <Label x={0.62} y={0.3}>{t(`Mean of the arrows: $\\hat\\varphi(t) = ${c(view.re, view.im)}$`, `Среднее стрелок: $\\hat\\varphi(t) = ${c(view.re, view.im)}$`)}</Label>
-      <Label x={0.62} y={0.46}>{t(`Exact: $\\varphi(t) = 1 - p + p\\,e^{it} = ${c(view.exRe, view.exIm)}$`, `Точно: $\\varphi(t) = 1 - p + p\\,e^{it} = ${c(view.exRe, view.exIm)}$`)}</Label>
-      <Label x={0.62} y={0.62}>{t(`$t = ${texDec(fmt(view.t))}$, $p = ${texDec(fmt(p))}$, ${n} arrows`, `$t = ${texDec(fmt(view.t))}$, $p = ${texDec(fmt(p))}$, стрелок: ${n}`)}</Label>
+      <Label x={0.62} y={0.46}>{t(`Exact: $\\varphi(t) = 1 - p + p\\,e^{it}$ $= ${c(view.exRe, view.exIm)}$`, `Точно: $\\varphi(t) = 1 - p + p\\,e^{it}$ $= ${c(view.exRe, view.exIm)}$`)}</Label>
+      <Label x={0.62} y={0.62} className="charfn-params">{t(`$t = ${texDec(fmt(view.t))}$, $p = ${texDec(fmt(p))}$, ${n} arrows`, `$t = ${texDec(fmt(view.t))}$, $p = ${texDec(fmt(p))}$, стрелок: ${n}`)}</Label>
     </div>
   );
 }

@@ -83,8 +83,8 @@ export function LlnCorridor({ beat, params, seed, hot, onHot, playing, reduced, 
       )}
       {beat === 'paths' && (
         <>
-          <Label x={0.06} y={0.03}>{t(`running means $\\bar X_n$ of $M = ${M}$ paths, ${lawName}`, `бегущие средние $\\bar X_n$ для $M = ${M}$ путей, ${lawName}`)}</Label>
-          <Label x={0.955} y={0.03} align="end" hot={hot === 'eps'} className="est-signal">
+          <Label x={0.06} y={0.03} className="figure-label--half">{t(`running means $\\bar X_n$ of $M = ${M}$ paths, ${lawName}`, `бегущие средние $\\bar X_n$ для $M = ${M}$ путей, ${lawName}`)}</Label>
+          <Label x={0.955} y={0.03} align="end" hot={hot === 'eps'} className="figure-label--half est-signal">
             {cauchy ? t(`corridor $0 \\pm ${texDec(String(eps))}$`, `коридор $0 \\pm ${texDec(String(eps))}$`) : t(`corridor $a \\pm \\varepsilon = ${texDec(String(a))} \\pm ${texDec(String(eps))}$`, `коридор $a \\pm \\varepsilon = ${texDec(String(a))} \\pm ${texDec(String(eps))}$`)}
           </Label>
         </>

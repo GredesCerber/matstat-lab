@@ -111,7 +111,7 @@ export function EstimateCloud({ beat, params, seed, hot, onHot, playing, reduced
         <>
           <Label x={V(sigma * sigma)} y={0.315} align="middle" hot={hot === 's2'} className="figure-mark">{'$\\sigma^2$'}</Label>
           <Label x={0.97} y={0.36} align="end" hot={hot === 'mn' || hot === 'vn'} className="est-coral">{t('divisor $n$: $s_n^2 = \\dfrac{1}{n}\\sum (x_i - \\bar{x})^2$', 'делитель $n$: $s_n^2 = \\dfrac{1}{n}\\sum (x_i - \\bar{x})^2$')}</Label>
-          <Label x={0.97} y={0.8} align="end" hot={hot === 'mn1' || hot === 'vn1'} className="est-cyan">{t('divisor $n - 1$: $s^2 = \\dfrac{1}{n-1}\\sum (x_i - \\bar{x})^2$', 'делитель $n - 1$: $s^2 = \\dfrac{1}{n-1}\\sum (x_i - \\bar{x})^2$')}</Label>
+          <Label x={0.97} y={0.8} align="end" hot={hot === 'mn1' || hot === 'vn1'} className="est-cyan est-unbiased">{t('divisor $n - 1$: $s^2 = \\dfrac{1}{n-1}\\sum (x_i - \\bar{x})^2$', 'делитель $n - 1$: $s^2 = \\dfrac{1}{n-1}\\sum (x_i - \\bar{x})^2$')}</Label>
           {shown.mn != null && (
             <Label x={V(shown.mn)} y={0.385} align="end" hot={hot === 'mn'} className="figure-chip est-coral" style={{ marginLeft: -8 }}>{`$\\overline{s_n^2} = ${texDec(fmt(shown.mn))}$`}</Label>
           )}
