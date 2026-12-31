@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-// Independent expected course-index mapping: #79, requested explicitly by #92.
-// Course titles for L11/L12 disagree with parts of their extracted body text;
-// this task fixes the catalog's index tags, not lecture scripts or kernel content.
+// Independent expected mapping, first set by #92 from the course index (#79).
+// The course index names L11 and L12 the other way round. Since #604 the tags of the Statistics orbit follow
+// the lectures of the app: L11 is estimates and confidence intervals, L12 is hypothesis testing.
 const expected = {
   urn: 'L1', events: 'L1', combinatorics: 'L1', conditional: 'L2', 'bayes-tree': 'L2', frequency: 'L1', darts: 'L1 · L4', bayes: 'L1 · L2', bernoulli: 'L3 · L9',
   distribution: 'L5', cdf: 'L5', moments: 'L6', balance: 'L6', transform: 'L6', scatter: 'L6',
   convolution: 'L6', convergence: 'L7', 'convergence-lab': 'L7 · L8', lln: 'L7', clt: 'L8 · L9', charfn: 'L9',
-  sample: 'L10', fit: 'L10 · L11', estimation: 'L12', confidence: 'L12',
-  testing: 'L11', homogeneity: 'L11', randomness: 'extra', 'contract-fixture': 'L1',
+  sample: 'L10', fit: 'L10', estimation: 'L11', confidence: 'L11',
+  testing: 'L12', homogeneity: 'L11', randomness: 'extra', 'contract-fixture': 'L1',
 };
 const expectedOrbits = {
   probability: ['L1–L3', 'ЛЕКЦИИ 1–3'], variables: ['L4–L6', 'ЛЕКЦИИ 4–6'],
