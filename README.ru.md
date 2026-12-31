@@ -17,7 +17,7 @@
 - **Воспроизводимые опыты.** У каждого запуска есть зерно, и одно и то же зерно даёт одни и те же значения. Моделирование идёт в Web Worker, поэтому страница не подвисает на больших выборках.
 - **Одна общая выборка.** Активная выборка внизу экрана (модель, объём, зерно) питает журнал выборки и станцию сходимости; остальные станции строят собственные выборки.
 - **Два языка.** Интерфейс, опыты и все двенадцать лекций есть на русском и английском; переключатель RU/EN в верхней панели меняет язык сразу и не сбрасывает идущий опыт.
-- **В браузере и на компьютере.** Одно и то же приложение опубликовано на GitHub Pages и собрано на Tauri для Windows, macOS и Linux; версия для компьютера работает без интернета и обновляется сама (кроме пакета `.deb`).
+- **В браузере и на компьютере.** Приложение опубликовано на GitHub Pages и собрано на Tauri для Windows, macOS и Linux; версия для компьютера работает без интернета и обновляется сама (кроме пакета `.deb`).
 
 ## Скриншоты
 
@@ -46,6 +46,8 @@
 | macOS (Apple Silicon и Intel) | [StatumLab-macos-universal.dmg](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-macos-universal.dmg) |
 | Linux x86_64, AppImage | [StatumLab-linux-x86_64.AppImage](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-x86_64.AppImage) |
 | Linux x86_64, Debian/Ubuntu | [StatumLab-linux-amd64.deb](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-amd64.deb) |
+
+Текущий релиз приложения — v1.0.0 от 12 декабря 2026 года. Сайт новее: журнал запусков, экспорт и импорт JSON/CSV и лаборатория сходимости есть только на нём.
 
 Все файлы и описание релиза: https://github.com/GredesCerber/matstat-lab/releases/latest
 

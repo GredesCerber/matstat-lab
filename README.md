@@ -17,7 +17,7 @@ Its central question: how do sample size and the shape of a distribution affect 
 - **Reproducible experiments.** Every run has a seed, so the same seed gives the same draws. Simulations run in a Web Worker, so the page stays responsive on large samples.
 - **One shared sample.** The active sample (model, size, seed) at the bottom of the screen feeds the sample record and the convergence station; other stations draw their own.
 - **Two languages.** The interface, the experiments and all twelve lectures are in English and Russian; the EN/RU switch in the top bar changes the language at once and keeps the running experiment.
-- **Web and desktop.** The same app is published on GitHub Pages and packaged with Tauri for Windows, macOS and Linux; the desktop version works offline and updates itself (except the `.deb` package).
+- **Web and desktop.** The app is published on GitHub Pages and packaged with Tauri for Windows, macOS and Linux; the desktop version works offline and updates itself (except the `.deb` package).
 
 ## Screenshots
 
@@ -46,6 +46,8 @@ The lab is also a desktop app for Windows, macOS and Linux. It works offline and
 | macOS (Apple Silicon and Intel) | [StatumLab-macos-universal.dmg](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-macos-universal.dmg) |
 | Linux x86_64, AppImage | [StatumLab-linux-x86_64.AppImage](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-x86_64.AppImage) |
 | Linux x86_64, Debian/Ubuntu | [StatumLab-linux-amd64.deb](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-amd64.deb) |
+
+The current desktop release is v1.0.0 of 12 December 2026. The site is newer: the run journal, JSON/CSV export and import, and the convergence laboratory are only there.
 
 All files and release notes: https://github.com/GredesCerber/matstat-lab/releases/latest
 
