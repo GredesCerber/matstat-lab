@@ -1,7 +1,8 @@
 import { ReadoutAnnouncement } from '../readout-announcement';
 import { CarriedInference } from './carried-inference';
 import type { Descriptor } from './carried-sample.mjs';
-import { memo, startTransition, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Activity, Box, CircleHelp, ExternalLink, SlidersHorizontal } from 'lucide-react';
 import { Panel, PanelHeading, Slider } from '../ui';
 import { applies, isKernel, resolveParams, resolveTexts, type Kernel, type KernelParam, type KernelResult, type Series, type ChartAxes } from './kernel-contract';
@@ -634,6 +635,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   const instrument = true;
   const wide = useMedia(WIDE);
   const phone = useMedia(PHONE);
+  const [parametersHome] = useState(newParametersHome);
   const onView = view && !('error' in view) ? view : null;
   const drawFirst = Boolean(onView?.urn || onView?.tree?.observe?.seq.length);
   // the density and the distribution function side by side (see scene.css): narrower drawings keep their labels legible
@@ -689,9 +691,12 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
   );
   const toModel = () => {
     const panel = labRoot.current?.querySelector<HTMLElement>('.parameters');
-    panel?.scrollIntoView({ block: 'start' });
-    // The keyboard and a screen reader go along: the next Tab lands on the first control of the model.
-    panel?.querySelector<HTMLElement>('summary, input, select, button')?.focus({ preventScroll: true });
+    if (!panel) return;
+    panel.scrollIntoView({ block: 'start' });
+    // The keyboard and a screen reader go along: the next Tab lands on the first control of the model. The panel takes
+    // the focus and not its first field, which would open the phone's keyboard over the sliders.
+    panel.tabIndex = -1;
+    panel.focus({ preventScroll: true });
   };
   const parameters = (
     <Panel label={t('Station parameters', 'Параметры станции')} className="parameters">
@@ -763,7 +768,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
               experimentKey={declared.filter((d) => !['truth', 'view', 'R'].includes(d.key)).map((d) => `${d.key}=${outcome.job.params[d.key]}`).join('&')} />
           )}
           {/* Roles: on a phone the rows are laid out as grids (scene.css), and some browsers then drop the table's own roles. */}
-          <table role="table" className="readouts" aria-label={t('Readouts', 'Показания')}>
+          <table role="table" className="readouts readouts--station" aria-label={t('Readouts', 'Показания')}>
             <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{t('Quantity', 'Величина')}</th><th scope="col" role="columnheader">{t('Observed', 'Опыт')}</th><th scope="col" role="columnheader">{t('Theory', 'Теория')}</th><th scope="col" role="columnheader"><span className="sr-only">{t('Track', 'Следить')}</span></th></tr></thead>
             <tbody role="rowgroup">
               {view.readouts.map((r, i) => <ReadoutRow key={r.key + i} r={r} trackKey={trackKey} onTrack={setTracked} />)}
@@ -773,7 +778,7 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
         </>
       ))}
       {/* Outside the branches above: a rejected value or an open prediction must not take the controls away. */}
-      {phone && parameters}
+      {phone && <ParametersSlot home={parametersHome} />}
       {!predictionForm && view && !('error' in view) && (
         <>
           {instrument && formula}
@@ -795,8 +800,10 @@ function ReadyStation({ station, kernel, seed: seedProp, params: paramsProp, tex
       {station.id === 'sample' && <button data-testid="carry-sample" disabled={holding || !outcome?.ok || outcome.job.tag === 'grow'} onClick={() => { if (!outcome?.ok) return; const p = outcome.job.params; onCarry({ seed: outcome.job.seed, n: p.n, law: p.law, digits: p.digits, view: p.view, ...(p.law === 3 ? { custom: outcome.job.texts?.custom } : {}) }); }}>{t('Carry this sample', 'Перенести эту выборку')}</button>}
       {carried && ['estimation', 'confidence', 'testing'].includes(station.id) && <CarriedInference key={JSON.stringify(carried)} descriptor={carried} station={station.id} params={params} />}
       {instrument && outputs}
-      {!phone && parameters}
+      {!phone && <ParametersSlot home={parametersHome} />}
       {!instrument && outputs}
+      {/* After both places, so the panel is in the page before its own effects run. */}
+      {createPortal(parameters, parametersHome.element)}
       {journal && <JournalPanel station={station.id} current={journal.current} compareCurrent={journal.compare} onClose={() => setJournal(null)} />}
       {keysOpen && (
         <KeysHelp onClose={() => setKeysOpen(false)} rows={[
@@ -832,6 +839,28 @@ function useMedia(query: string) {
     () => mediaList(query).matches,
     () => false,
   );
+}
+
+/** The parameters panel has two places, by the width of the screen. It lives in one element that moves between them, so a
+ *  turned phone keeps a half-typed value, the open folds and the focus: rendering it in either place would start it anew. */
+type ParametersHome = { element: HTMLDivElement; focused: HTMLElement | null };
+function newParametersHome(): ParametersHome {
+  const element = document.createElement('div');
+  element.className = 'parameters-home';
+  return { element, focused: null };
+}
+function ParametersSlot({ home }: { home: ParametersHome }) {
+  const slot = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    slot.current?.append(home.element);
+    home.focused?.focus({ preventScroll: true });
+    home.focused = null;
+    return () => {
+      const active = document.activeElement;
+      home.focused = active instanceof HTMLElement && home.element.contains(active) ? active : null;
+    };
+  }, [home]);
+  return <div ref={slot} />;
 }
 
 /** A labelled fold for what a first look does not need; it stays in the DOM, so the URL state and keys keep working. */

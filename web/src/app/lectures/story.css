@@ -1066,9 +1066,10 @@ html[data-present] .scientist-card-more {
 @media (max-width: 760px) {
   /* max-content: on a phone with browser bars the figure and the cards are taller than the space left, and an auto row
      would shrink under them, so the text and the step buttons would lie on top. The lecture scrolls instead. */
-  /* The text column: one turn of the page to the end shows the text with the step buttons under it, not a slit of 130px. */
+  /* The text column is a page to read, not a slit of 130px. At the end of the scroll a tall phone shows the figure (300px),
+     this column and the step buttons (about 250px with the header) together, so a step changes all of them in sight. */
   .story {
-    grid-template-rows: max-content minmax(max(130px, 100dvh - 310px), 1fr) auto;
+    grid-template-rows: max-content minmax(max(300px, 100dvh - 555px), 1fr) auto;
   }
   .story-stage {
     min-height: min-content;
@@ -1350,9 +1351,13 @@ html[data-present] .scientist-card-more {
     font-size: 11px;
     white-space: normal;
   }
-  /* The step's own text says that the share settles; the count above it shows N. */
+  /* No room for this sentence beside the bars: the count above it shows N, and a screen reader still reads it. */
   .court-running {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .lln-count {
     margin-top: -7px;

@@ -9,7 +9,8 @@ const phone = { width: 390, height: 664 }; // a phone with the bars of its brows
 
 /** The least size on screen of the axis numbers of the station's charts. */
 const leastTick = (page) => page.getByTestId('station-dock').locator('figure.chart > svg').evaluateAll((charts) =>
-  Math.min(...charts.flatMap((svg) => {
+  Math.min(...(charts.length ? charts : [null]).flatMap((svg) => {
+    if (!svg) return [0]; // nothing measured is not a pass
     const box = svg.getBoundingClientRect(), view = svg.viewBox.baseVal;
     const scale = Math.min(box.width / view.width, box.height / view.height);
     return [...svg.querySelectorAll('.chart-axis > text')].map((el) => Number.parseFloat(getComputedStyle(el).fontSize) * scale);
@@ -46,6 +47,9 @@ test.describe('on a phone', () => {
     await expect(button).toBeInViewport({ ratio: 1 });
     await button.click();
     await expect(dock.getByRole('slider').first()).toBeInViewport();
+    // The panel has the focus, not a field in it: a field would open the keyboard of the phone over the sliders.
+    expect(await page.evaluate(() => document.activeElement?.matches('.parameters'))).toBe(true);
+    await page.keyboard.press('Tab');
     expect(await page.evaluate(() => Boolean(document.activeElement?.closest('.parameters')))).toBe(true);
     // The order of the page is the order of the keyboard: numbers, model, theory.
     const order = await dock.evaluate((el) => {
@@ -67,6 +71,37 @@ test.describe('on a phone', () => {
     await expect(dock.getByRole('slider').first()).toBeAttached();
   });
 
+  test('a turned phone keeps a half-typed law, the open folds and the focus', async ({ page }) => {
+    await page.goto('/#station/lln?seed=4&law=5&N=2000');
+    const panel = page.getByTestId('station-dock').getByRole('region', { name: 'Station parameters' });
+    const field = panel.getByRole('textbox', { name: /^Your law/ });
+    await field.scrollIntoViewIfNeeded();
+    await panel.locator('details').first().evaluate((fold) => { fold.open = true; });
+    await field.fill('0 1 2 | 0.2 0.5');
+    for (const size of [{ width: 844, height: 390 }, phone]) {
+      await page.setViewportSize(size);
+      await expect.poll(() => panel.evaluate((el) => Boolean(el.closest('.outputs')))).toBe(size.width < 760);
+      await expect(field).toBeFocused();
+      await expect(field).toHaveValue('0 1 2 | 0.2 0.5');
+      await expect(panel.locator('details').first()).toHaveAttribute('open', '');
+    }
+  });
+
+  test('the table of the convergence lab keeps a row on one line', async ({ page }) => {
+    await page.goto('/#station/convergence-lab');
+    const row = page.getByTestId('station-dock').getByRole('table', { name: 'Readouts' }).getByRole('row').nth(1);
+    await expect(row).toBeVisible();
+    const cells = await row.locator('td').evaluateAll((list) => list.map((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const box = range.getBoundingClientRect();
+      return { middle: box.top + box.height / 2, height: box.height };
+    }));
+    const [observed, theory] = cells.slice(-2);
+    expect(Math.abs(observed.middle - theory.middle)).toBeLessThan(6);
+    expect(theory.height).toBeLessThan(30);
+  });
+
   test('a quantity has the width of the line, and the table keeps its roles', async ({ page }) => {
     await page.goto('/#station/confidence');
     const table = page.getByTestId('station-dock').getByRole('table', { name: 'Readouts' });
@@ -82,11 +117,27 @@ test.describe('on a phone', () => {
       await page.goto(`/#lecture/${step}`);
       const text = page.getByTestId('story-text');
       await expect(text).toBeVisible();
-      expect((await text.boundingBox()).height, step).toBeGreaterThanOrEqual(320);
+      expect((await text.boundingBox()).height, step).toBeGreaterThanOrEqual(290);
       // At the end of the page the whole column and the step buttons are on the screen together.
       await page.locator('.scene-dock-body').evaluate((el) => { el.scrollTop = el.scrollHeight; });
       await expect(text).toBeInViewport({ ratio: 0.98 });
       await expect(page.locator('.story-foot')).toBeInViewport({ ratio: 0.98 });
+    }
+  });
+
+  test('a tall phone shows the figure, the text and the step buttons together', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/#lecture/12/4');
+    await expect(page.getByTestId('story-text')).toBeVisible();
+    await page.locator('.scene-dock-body').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    for (let step = 0; step < 2; step++) {
+      for (const part of ['.story-figure .figure', '[data-testid="story-text"]', '.story-foot']) {
+        await expect(page.locator(part)).toBeInViewport({ ratio: 0.95 });
+      }
+      const top = await page.locator('.story-figure .figure').evaluate((el) =>
+        el.getBoundingClientRect().top - document.querySelector('.scene-dock-body').getBoundingClientRect().top);
+      expect(top).toBeGreaterThan(-40);
+      await page.locator('.story-foot').getByRole('button', { name: /next/i }).click();
     }
   });
 
