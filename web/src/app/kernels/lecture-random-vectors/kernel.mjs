@@ -885,7 +885,8 @@ function runNonlinear({ mode, n }, seed) {
       const x = PARABOLA.A * (2 * uni(seed, 94, i) - 1);
       xs[i] = x; ys[i] = x * x + PARABOLA.S * gauss(seed, 95, i);
     } else {
-      const r = 1 + RING.S * gauss(seed, 96, i), th = 2 * Math.PI * uni(seed, 97, i);
+      // gauss(seed, 96, i) reads streams 96 and 97, so the angle has its own stream 98.
+      const r = 1 + RING.S * gauss(seed, 96, i), th = 2 * Math.PI * uni(seed, 98, i);
       xs[i] = r * Math.cos(th); ys[i] = r * Math.sin(th);
     }
   }
@@ -1011,6 +1012,7 @@ function runMatching({ players: n, reps }, seed) {
 
 export const meta = {
   id: 'lecture-random-vectors',
+  version: 2,
   lectures: ['L5', 'L6'],
   title: 'Moments, the $3\\sigma$ rule, functions of a random variable, correlation and regression',
   params: momentsParams,

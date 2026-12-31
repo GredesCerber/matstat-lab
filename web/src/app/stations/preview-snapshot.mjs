@@ -50,7 +50,7 @@ export const PREVIEW_KERNEL_VERSIONS = Object.freeze({
   'lecture-geometric-probability': 1,
   'lecture-bernoulli-approximations': 1,
   'lecture-distribution-explorer': 1,
-  'lecture-random-vectors': 1,
+  'lecture-random-vectors': 2,
   'lecture-limit-theorems': 1,
   'lecture-sampling-goodness-of-fit': 1,
   'lecture-estimation-intervals': 1,

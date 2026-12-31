@@ -340,6 +340,21 @@ test('#133 scatter: nonlinear presets have r near 0 while the dependence is stro
   }
 });
 
+// #600: the radius noise ε and the angle θ are independent, so Mξ = Mη = 0 and the ring is equally thick on every side.
+// Predeclared band: 4 standard errors. D(ξ) = M(1 + Sε)²/2 = (1 + S²)/2 ≈ 0.505, and r(ε, cos θ) has standard error 1/√n.
+test('#600 scatter: the ring is centred at 0 and its radius does not depend on the angle', () => {
+  const n = 5000, half = 4 / Math.sqrt(n);
+  for (const seed of [1, 21, 2048, 12345]) {
+    const res = K.run({ ...defaults('scatter'), mode: 4, n }, { seed, station: 'scatter' });
+    close(res.pairedValues.mx, 0, half * Math.sqrt(0.505), `seed ${seed}: sample mean of ξ`);
+    close(res.pairedValues.my, 0, half * Math.sqrt(0.505), `seed ${seed}: sample mean of η`);
+    const pts = res.series.find((s) => s.id === 'points'), radius = pts.x.map((x, i) => Math.hypot(x, pts.y[i]));
+    const shown = 4 / Math.sqrt(radius.length);
+    close(K.vectorStats(radius, pts.x.map((x, i) => x / radius[i])).r, 0, shown, `seed ${seed}: r(radius, cos θ)`);
+    close(K.vectorStats(radius, pts.y.map((y, i) => y / radius[i])).r, 0, shown, `seed ${seed}: r(radius, sin θ)`);
+  }
+});
+
 // #132: the shape lab (gamma and beta families) and the beam.
 test('#132 special functions: incomplete gamma and beta match closed forms', () => {
   close(K.lnGamma(5), Math.log(24), 1e-12, 'ln Γ(5)');
