@@ -8,12 +8,12 @@
     "levy",
     "chebyshev"
   ],
-  "status": "draft",
+  "status": "ready",
   "story": true,
   "steps": [
     {
       "title": "Characteristic function",
-      "idea": "The question of the lecture: how do we find the law of a sum of independent variables without computing a convolution every time? The answer is a new characteristic of a random variable. **Definition.** The **characteristic function** of a random variable $X$ is the expectation of the complex variable $e^{itX}$. Experiment: every value $x$ is a unit arrow turned by the angle $tx$; the characteristic function is the mean of these arrows.",
+      "idea": "The question of the lecture: how do we find the law of a sum of independent variables without computing a convolution every time? The answer is a new characteristic of a random variable. **Definition.** The **characteristic function** of a random variable $X$ is the expectation of the complex variable $e^{itX}$; the lecture notes write it $g(t)$. Experiment: every value $x$ is a unit arrow turned by the angle $tx$; the characteristic function is the mean of these arrows.",
       "formula": [
         "\\varphi_X(t) = M\\bigl(e^{itX}\\bigr) = \\sum_k e^{itx_k}\\,p_k",
         "\\varphi_X(t) = \\int_{-\\infty}^{\\infty} e^{itx} f(x)\\,dx"
@@ -44,7 +44,7 @@
     },
     {
       "title": "Properties of the characteristic function",
-      "idea": "The characteristic function exists for every random variable, since $|e^{itX}| = 1$. **Properties.** 1) $\\varphi(0) = 1$; 2) $|\\varphi(t)| \\le 1$; 3) $\\varphi_{aX + b}(t) = e^{itb}\\,\\varphi_X(at)$; 4) if $M(X^k)$ exists, then $M(X^k) = \\dfrac{\\varphi^{(k)}(0)}{i^k}$. For a symmetric law $\\varphi$ is real. Shift the normal law on the station: the arrows turn, but their length stays the same.",
+      "idea": "The characteristic function exists for every random variable, since $|e^{itX}| = 1$. **Properties.** 1) $\\varphi(0) = 1$; 2) $|\\varphi(t)| \\le 1$; 3) $\\varphi_{aX + b}(t) = e^{itb}\\,\\varphi_X(at)$; 4) if $M(X^k)$ exists, then $M(X^k) = \\dfrac{\\varphi^{(k)}(0)}{i^k}$. For a law symmetric about zero $\\varphi$ is real. Shift the normal law on the station: the arrows turn, but their length stays the same.",
       "formula": [
         "M(X) = \\dfrac{\\varphi'(0)}{i}, \\qquad M(X^2) = -\\varphi''(0), \\qquad D(X) = -\\varphi''(0) + \\bigl(\\varphi'(0)\\bigr)^2"
       ],
@@ -87,7 +87,7 @@
     },
     {
       "title": "Uniqueness and continuity",
-      "idea": "**Theorem (uniqueness).** The characteristic function determines the law of distribution uniquely. **Theorem (continuity, P. Lévy).** If the characteristic functions $\\varphi_n(t)$ converge to $\\varphi(t)$ for every $t$ and $\\varphi$ is continuous at $0$, then the laws $F_n(x)$ converge to the law $F(x)$ with the characteristic function $\\varphi$. So a limit theorem for sums turns into a limit of products. On the station: the binomial law's curve is already close to the normal one.",
+      "idea": "**Theorem (uniqueness).** The characteristic function determines the law of distribution uniquely. **Theorem (continuity, P. Lévy).** If the characteristic functions $\\varphi_n(t)$ converge to $\\varphi(t)$ for every $t$ and $\\varphi$ is continuous at $0$, then at every point where $F$ is continuous $F_n(x) \\to F(x)$, where $F$ is the law with the characteristic function $\\varphi$. So a limit theorem for sums turns into a limit of products. On the station: the binomial law's curve is already close to the normal one.",
       "formula": [
         "\\varphi_n(t) \\to \\varphi(t) \\quad \\Longrightarrow \\quad F_n(x) \\to F(x)"
       ],
@@ -113,7 +113,7 @@
     },
     {
       "title": "The de Moivre–Laplace theorem",
-      "idea": "The number $m$ of occurrences of $A$ in $n$ trials is a sum of $n$ independent identical terms with $M = p$ and $D = pq$. So the integral de Moivre–Laplace theorem of lecture 3 is a special case of the central limit theorem. **Theorem.** If the probability $p$ of an event in each of $n$ independent trials is constant, $0 < p < 1$, then for large $n$ the probability that the number of occurrences lies between $a$ and $b$ is approximately the difference of Laplace functions. On the ridge, binomial laws for growing $n$ turn into the bell.",
+      "idea": "The number $m$ of occurrences of $A$ in $n$ trials is a sum of $n$ independent identical terms with $M = p$ and $D = pq$. So the integral de Moivre–Laplace theorem of lecture 3 is a special case of the central limit theorem. **Theorem.** If the probability $p$ of an event in each of $n$ independent trials is constant, $0 < p < 1$, then for large $n$ the probability that the number of occurrences lies between $a$ and $b$ is approximately the difference of Laplace functions. Here $\\Phi(x) = \\dfrac{1}{\\sqrt{2\\pi}} \\int_{0}^{x} e^{-t^2/2}\\,dt$; the lecture notes write it $\\overline{\\Phi}(x)$, and their own $\\Phi$ is another table: $\\overline{\\Phi}(x) = \\tfrac12\\,\\Phi\\bigl(x/\\sqrt2\\bigr)$. On the ridge, binomial laws for growing $n$ turn into the bell.",
       "formula": [
         "P(a \\le m \\le b) \\approx \\Phi(x_2) - \\Phi(x_1), \\qquad x_1 = \\dfrac{a - np}{\\sqrt{npq}}, \\quad x_2 = \\dfrac{b - np}{\\sqrt{npq}}",
         "\\varphi_{\\frac{m - np}{\\sqrt{npq}}}(t) = \\left(q\\,e^{-itp/\\sqrt{npq}} + p\\,e^{itq/\\sqrt{npq}}\\right)^{n} \\xrightarrow[\\;n\\to\\infty\\;]{} e^{-t^2/2}"

@@ -57,8 +57,8 @@
       "example": "Example. Find the expectation of $X$, the number of standard parts among three taken from a batch of 10 parts with 2 defective.\nSolution. $X$ takes the values 1, 2, 3: $P(X = 1) = \\dfrac{C_8^1 C_2^2}{C_{10}^3} = \\dfrac{1}{15}$, $P(X = 2) = \\dfrac{C_8^2 C_2^1}{C_{10}^3} = \\dfrac{7}{15}$, $P(X = 3) = \\dfrac{C_8^3}{C_{10}^3} = \\dfrac{7}{15}$.\n$M(X) = 1 \\cdot \\tfrac{1}{15} + 2 \\cdot \\tfrac{7}{15} + 3 \\cdot \\tfrac{7}{15} = \\tfrac{36}{15} = 2.4$.\nAnswer: 2.4.\n\nThe sum of points on five dice: $M = 5 \\cdot \\tfrac72 = 17.5$ by property 3.",
       "layers": {
         "intuition": "Each weight pulls its end of the beam down with force $p_i$ on the arm $x_i - M(X)$. At the pivot the moments cancel: $\\sum_i (x_i - M(X))\\,p_i = 0$.",
-        "definition": "$M(X) = x_1p_1 + x_2p_2 + \\dots + x_np_n$; for a continuous variable $M(X) = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$. **Properties.** 1) $M(C) = C$; 2) $M(CX) = C\\,M(X)$; 3) $M(X + Y) = M(X) + M(Y)$; 4) for independent $X, Y$: $M(XY) = M(X)\\,M(Y)$. The expectation is a non-random number lying between the smallest and the largest value.",
-        "details": "Ch. Huygens (1629–1695, Netherlands) called it the value of a chance: what a fair player should pay to take part in a game. The law of large numbers (lecture 7) explains why the mean of the throws approaches it; hence the name «weighted mean»."
+        "definition": "$M(X) = \\sum\\limits_i x_i p_i$; for a continuous variable $M(X) = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$. It exists if the series (the integral) converges absolutely. **Properties.** 1) $M(C) = C$; 2) $M(CX) = C\\,M(X)$; 3) $M(X + Y) = M(X) + M(Y)$; 4) for independent $X, Y$: $M(XY) = M(X)\\,M(Y)$. The expectation is a non-random number lying between the smallest and the largest value.",
+        "details": "Ch. Huygens (1629–1695, Netherlands) called it the value of a chance: what a fair player should pay to take part in a game. The law of large numbers (lecture 7) explains why the mean of the throws approaches it."
       },
       "scientists": [
         "huygens"
@@ -164,7 +164,7 @@
       "example": "Example. The height $X$ of a student chosen at random is normal with $a = 174$ cm and $\\sigma = 6$ cm. Within what limits does it practically lie?\nSolution. By the three sigma rule, $a \\pm 3\\sigma = 174 \\pm 18$.\nAnswer: from 156 to 192 cm (with probability 0.9973).",
       "layers": {
         "intuition": "Values beyond $3\\sigma$ turn coral. For the normal law they are rare; the exponential law with its long right tail has several times more of them.",
-        "definition": "For $X \\sim N(a, \\sigma)$: $P(|X - a| < \\delta) = 2\\Phi(\\delta/\\sigma)$, so $P(|X - a| < \\sigma) = 2\\Phi(1) \\approx 0.6827$, $P(|X - a| < 2\\sigma) = 2\\Phi(2) \\approx 0.9545$, $P(|X - a| < 3\\sigma) = 2\\Phi(3) \\approx 0.9973$.",
+        "definition": "For $X \\sim N(a, \\sigma)$: $P(|X - a| < \\delta) = 2\\Phi(\\delta/\\sigma)$, where $\\Phi$ is the Laplace function counted from $0$ (lecture 3); if $\\Phi$ is counted from $-\\infty$, the same probability is $2\\Phi(\\delta/\\sigma) - 1$. So $P(|X - a| < \\sigma) = 2\\Phi(1) \\approx 0.6827$, $P(|X - a| < 2\\sigma) = 2\\Phi(2) \\approx 0.9545$, $P(|X - a| < 3\\sigma) = 2\\Phi(3) \\approx 0.9973$.",
         "details": "The rule is about the normal law. For an arbitrary law with a variance, Chebyshev's inequality guarantees only $P(|X - M(X)| < 3\\sigma) \\ge 1 - 1/9 \\approx 0.889$."
       },
       "scientists": [
@@ -259,7 +259,7 @@
       "portals": [
         {
           "lecture": 8,
-          "step": 3
+          "step": 6
         }
       ]
     },

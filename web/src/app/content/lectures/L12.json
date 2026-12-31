@@ -10,7 +10,7 @@
     "snedecor",
     "laplace"
   ],
-  "status": "draft",
+  "status": "ready",
   "story": true,
   "steps": [
     {
@@ -53,7 +53,7 @@
       "example": "Example. Formulate the hypotheses. «A paper ball hits the bin with probability 0.2.» «A machine packs 500 g on average.» «Two series of measurements have the same variance.»\nSolution. $H_0\\colon p = 0.2$, $H_1\\colon p \\ne 0.2$. $H_0\\colon a = 500$, $H_1\\colon a < 500$ (the buyer fears underfilling). $H_0\\colon \\sigma_1^2 = \\sigma_2^2$, $H_1\\colon \\sigma_1^2 > \\sigma_2^2$.\nAnswer: $H_1$ is chosen by the question asked, before looking at the data.",
       "layers": {
         "intuition": "The white curve is the law of $U$ in a world where $H_0$ is true, the cyan curve in the world where the mean is really $a$. A test cannot know which world it lives in; it only sees one value of $U$.",
-        "definition": "A hypothesis is **simple** if it fixes the law completely ($H_0\\colon a = 0$) and **composite** otherwise ($H_1\\colon a > 0$). A **test** (criterion) is a random variable with a known law under $H_0$ — normal, Student, $\\chi^2$, Fisher — and a rule that gives each sample a verdict."
+        "definition": "A hypothesis is **simple** if it fixes the law completely ($H_0\\colon a = 0$) and **composite** otherwise ($H_1\\colon a > 0$). A **test** (criterion) is a random variable with a known law under $H_0$ — normal, Student, $\\chi^2$, Fisher — and a rule that gives each sample a verdict. The lecture notes denote the test by $K$; in the next step $\\mathcal{K}$ is the critical region."
       },
       "portals": [
         {
@@ -93,10 +93,10 @@
           }
         }
       ],
-      "example": "Example. In 300 throws there were 67 hits. Check $H_0\\colon p = 0.2$ against $H_1\\colon p \\ne 0.2$ at $\\alpha = 0.05$.\nSolution.\nStep 1. $H_0\\colon p = 0.2$, $H_1\\colon p \\ne 0.2$.\nStep 2. $Z = \\dfrac{\\hat p - p_0}{\\sqrt{p_0 q_0/n}}$, under $H_0$ approximately $N(0; 1)$.\nStep 3. $\\alpha = 0.05$, critical region $|Z| > 1.96$.\nStep 4. $\\hat p = 0.223$, $Z = \\dfrac{0.223 - 0.2}{\\sqrt{0.2 \\cdot 0.8/300}} \\approx 1.01$.\nStep 5. $1.01 < 1.96$: not in the critical region.\nAnswer: $H_0$ is not rejected. This agrees with the interval $0.176 < p < 0.270$ of lecture 11, which contains 0.2.",
+      "example": "Example. In 300 throws there were 67 hits. Check $H_0\\colon p = 0.2$ against $H_1\\colon p \\ne 0.2$ at $\\alpha = 0.05$.\nSolution.\nStep 1. $H_0\\colon p = 0.2$, $H_1\\colon p \\ne 0.2$.\nStep 2. $Z = \\dfrac{\\hat p - p_0}{\\sqrt{p_0 q_0/n}}$, under $H_0$ approximately $N(0; 1)$.\nStep 3. $\\alpha = 0.05$, critical region $|Z| > 1.96$.\nStep 4. $\\hat p = 0.2233$, $Z = \\dfrac{0.2233 - 0.2}{\\sqrt{0.2 \\cdot 0.8/300}} \\approx 1.01$.\nStep 5. $1.01 < 1.96$: not in the critical region.\nAnswer: $H_0$ is not rejected. This agrees with the interval $0.176 < p < 0.270$ of lecture 11, which contains 0.2.",
       "layers": {
         "intuition": "The coral sliver is the price of the rule: in a world where $H_0$ is true, that share of samples still lands in $\\mathcal{K}$ and convicts an innocent hypothesis.",
-        "details": "For a right-sided $H_1\\colon a > a_0$ the region is $U > u_{\\mathrm{cr}}$ with $\\Phi(u_{\\mathrm{cr}}) = \\dfrac{1 - 2\\alpha}{2}$; for a two-sided $H_1$ it is $|U| > u_{\\mathrm{cr}}$ with $\\Phi(u_{\\mathrm{cr}}) = \\dfrac{1 - \\alpha}{2}$, where $\\Phi$ is the Laplace function. At $\\alpha = 0.05$: 1.645 and 1.96."
+        "details": "For a right-sided $H_1\\colon a > a_0$ the region is $U > u_{\\mathrm{cr}}$ with $\\Phi(u_{\\mathrm{cr}}) = \\dfrac{1 - 2\\alpha}{2}$; for a two-sided $H_1$ it is $|U| > u_{\\mathrm{cr}}$ with $\\Phi(u_{\\mathrm{cr}}) = \\dfrac{1 - \\alpha}{2}$, where $\\Phi$ is the Laplace function. At $\\alpha = 0.05$: 1.645 and 1.96. For a left-sided $H_1\\colon a < a_0$ the region is $U < -u_{\\mathrm{cr}}$ with the same $u_{\\mathrm{cr}}$ as in the right-sided case."
       },
       "portals": [
         {
@@ -188,6 +188,9 @@
         }
       ],
       "example": "Example. A machine should pack 500 g, $\\sigma = 10$ g. In a sample of 25 packs $\\bar x = 496$ g. Is the machine out of order ($\\alpha = 0.05$, $H_1\\colon a \\ne 500$)?\nSolution. $U = \\dfrac{(\\bar x - a_0)\\sqrt n}{\\sigma} = \\dfrac{(496 - 500) \\cdot 5}{10} = -2$. Critical region $|U| > 1.96$.\n$|-2| > 1.96$.\nAnswer: $H_0$ is rejected; the machine needs adjusting. At $\\alpha = 0.01$ ($u_{\\mathrm{cr}} = 2.575$) it would not be rejected: the verdict depends on the chosen $\\alpha$.",
+      "layers": {
+        "details": "If $\\sigma$ is unknown, it is replaced by the corrected $s$: $T = \\dfrac{(\\bar x - a_0)\\sqrt n}{s}$. For a normal population and a true $H_0$, $T$ obeys Student's law with $k = n - 1$ degrees of freedom. $H_0$ is rejected when $|T| > t_{\\text{two}}(\\alpha; k)$ for $H_1\\colon a \\ne a_0$, when $T > t_{\\text{right}}(\\alpha; k)$ for $H_1\\colon a > a_0$, and when $T < -t_{\\text{right}}(\\alpha; k)$ for $H_1\\colon a < a_0$."
+      },
       "portals": [
         {
           "lecture": 11,
@@ -286,6 +289,9 @@
         }
       },
       "example": "1. A coin was tossed 400 times and showed 220 heads. Is it fair at $\\alpha = 0.05$? At $\\alpha = 0.01$?\n2. 15 students threw 20 times each; the sum of squared deviations of their hits from the mean is $\\sum (k_i - \\bar k)^2 = 145.7$, $\\hat p = 0.223$. Check that all have the same hit probability: $\\chi^2 = \\dfrac{\\sum (k_i - \\bar k)^2}{20\\,\\hat p \\hat q}$, $df = 14$, $\\chi^2_{\\mathrm{cr}}(0.05; 14) = 23.68$.\n3. For $\\sigma = 2$, $n = 25$, $H_0\\colon a = 10$, $H_1\\colon a > 10$, $\\alpha = 0.05$, find the power against $a = 11$.",
+      "layers": {
+        "details": "**Goodness of fit:** testing a whole law, not one parameter (lecture 10, steps 7 and 8). In Pearson's test the expected frequencies are $n_i' = np_i$ and $k = s - 1 - r$, where $p_i$ is the probability of the interval $(a_i, b_i)$ under $H_0$. Normal law: $p_i = \\Phi\\left(\\dfrac{b_i - \\bar x}{\\sigma_{\\text{samp}}}\\right) - \\Phi\\left(\\dfrac{a_i - \\bar x}{\\sigma_{\\text{samp}}}\\right)$, $k = s - 3$, where $\\sigma_{\\text{samp}} = \\sqrt{D_{\\text{samp}}}$. Uniform law: $a^* = \\bar x - \\sqrt3\\,\\sigma_{\\text{samp}}$, $b^* = \\bar x + \\sqrt3\\,\\sigma_{\\text{samp}}$, $p_i = \\dfrac{b_i - a_i}{b^* - a^*}$, $k = s - 3$; the first interval starts at $a^*$, the last one ends at $b^*$. Exponential law: $\\lambda^* = 1/\\bar x$, $p_i = e^{-\\lambda^* a_i} - e^{-\\lambda^* b_i}$, $k = s - 2$. **A quick check of normality:** the skewness $m_3/\\sigma_{\\text{samp}}^3$ and the excess $m_4/\\sigma_{\\text{samp}}^4 - 3$ of the sample should be close to $0$; $m_3$ and $m_4$ are its central moments."
+      },
       "notes": "Answers. 1: $Z = \\dfrac{0.55 - 0.5}{\\sqrt{0.25/400}} = 2$; $2 > 1.96$, rejected at 0.05; $2 < 2.575$, not rejected at 0.01. 2: $20\\hat p\\hat q \\approx 3.47$, $\\chi^2 \\approx 42.0 > 23.68$: rejected, the students throw differently. 3: $\\delta = \\dfrac{1 \\cdot 5}{2} = 2.5$, $1 - \\beta = 0.5 + \\Phi(2.5 - 1.645) = 0.5 + \\Phi(0.855) \\approx 0.804$."
     }
   ]

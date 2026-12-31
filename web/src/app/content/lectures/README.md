@@ -1,8 +1,8 @@
 # Lecture scripts
 
 One file per lecture, `L01.json` … `L12.json`. The scene's "Lectures" drawer and the step player read them at build time.
-The files here are **drafts** (`"status": "draft"`) written from the lecture map; the script tasks replace them:
-L1–L3 #51, L4–L9 #52, L10–L12 #53. Set `"status": "ready"` when a lecture is checked against its PDF.
+Set `"status": "ready"` when a lecture is checked against its PDF. All lectures except L06 are ready; L06 stays a draft
+until it covers the rest of its PDF. What was compared: `docs/research/lecture-pdf-check.md`.
 
 ## Format
 
