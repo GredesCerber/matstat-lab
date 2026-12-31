@@ -13,8 +13,11 @@ export const rejects = (u, r) => (r.lower !== null && u < r.lower) || (r.upper !
 
 /** Exact errors of the z-test for H0: a = a0 against the true effect d = (a - a0)/sigma with n observations. */
 export function errorsOf({ n, d, alpha, tail }) {
-  const region = regionOf(alpha, tail), power = zPower(d, n, alpha, tailOf(tail));
-  return { region, delta: d * Math.sqrt(n), alpha, power: d === 0 ? null : power, beta: d === 0 ? null : 1 - power };
+  const region = regionOf(alpha, tail), side = tailOf(tail);
+  // A one-sided H1 is false on the other side of a0: no power and no type II error there, as at d = 0.
+  const inH1 = side === 'two' ? d !== 0 : side === 'right' ? d > 0 : d < 0;
+  const reject = zPower(d, n, alpha, side), power = inH1 ? reject : null;
+  return { region, delta: d * Math.sqrt(n), alpha, reject, power, beta: power === null ? null : 1 - power };
 }
 
 /**

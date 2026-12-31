@@ -54,7 +54,7 @@ export const PREVIEW_KERNEL_VERSIONS = Object.freeze({
   'lecture-limit-theorems': 2,
   'lecture-sampling-goodness-of-fit': 2,
   'lecture-estimation-intervals': 1,
-  'lecture-hypothesis-tests': 1,
+  'lecture-hypothesis-tests': 2,
   'scene-module-host': 1,
   'lab:convergence': 1,
 });

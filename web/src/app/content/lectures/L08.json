@@ -25,7 +25,7 @@
         }
       },
       "live": [
-        "\\lv{X}{X} \\sim \\operatorname{Exp}(1), \\qquad \\lv{a}{a} = MX = \\lres{mean}, \\qquad \\lv{sigma}{\\sigma} = \\sqrt{DX} = \\lres{sd}"
+        "\\lv{a}{a} = M\\lv{X}{X} = \\lres{mean}, \\qquad \\lv{sigma}{\\sigma} = \\sqrt{DX} = \\lres{sd}"
       ],
       "whatIf": [
         {

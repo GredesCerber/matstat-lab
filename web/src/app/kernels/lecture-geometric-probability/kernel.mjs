@@ -346,10 +346,11 @@ function runRegion({ N, dim, region }, seed) {
     dim === 1 ? 'Geometric method (L4): a point thrown at random into $[0, 1]$ lands in $A$ with probability $\\operatorname{mes} A$, the length of $A$. The share of hits settles at it.'
       : dim === 3 ? 'Geometric method (L4): a point thrown at random into the unit cube lands in $A$ with probability $\\operatorname{mes} A$, the volume of $A$. The share of hits settles at it.'
       : 'Geometric method (L4): a dart thrown at random into the unit square lands in $A$ with probability $\\operatorname{mes} A$, the area of $A$. The share of hits settles at it.',
-    `The ${sp.mes} is integrated numerically: the midpoint rule on ${sp.grid(R.grid)}, accurate to about ±${errText(R.error)} (${dim === 2 ? 'half the cells the boundary crosses' : 'the change from a grid twice as coarse'}).`,
+    `The ${sp.mes} is integrated numerically: the midpoint rule on ${sp.grid(R.grid)}, accurate to about ±${errText(R.error)} (${dim === 1 ? 'the change from a grid twice as coarse' : 'half the cells the boundary crosses'}).`,
   ];
-  if (a === 0) notes.unshift(`No point of $${sp.set}$ satisfies the region: it is empty, so nothing can land in it.`);
-  else if (a === 1) notes.unshift(`Every point of $${sp.set}$ satisfies the region: everything lands in it.`);
+  if ((a === 0 && m > 0) || (a === 1 && m < N)) notes.unshift('The region, or what is left outside it, is thinner than a cell of the grid, so the integral misses it: with many throws the share of hits is the better estimate.');
+  else if (a === 0) notes.unshift(`No cell centre of the grid on $${sp.set}$ and no throw satisfies the region: it is empty or thinner than a cell.`);
+  else if (a === 1) notes.unshift(`Every cell centre of the grid on $${sp.set}$ and every throw satisfies the region: at most a layer thinner than a cell is left outside it.`);
   const board = dim === 1 ? { kind: 'segment', intervals: R.intervals, darts, hits }
     : dim === 3 ? { kind: 'cube', darts, hits }
     : { kind: 'region', runs: R.runs, darts, hits };

@@ -306,7 +306,7 @@ function runFrequency({ n, p, eps, gamma, R }, seed) {
       `n_{\\text{Chebyshev}} = \\dfrac{pq}{(1 - \\gamma)\\,\\varepsilon^2} = ${size.chebyshev}`,
     ],
     notes: [
-      'L3: the frequency $k/n$ of $n$ trials lands within $\\varepsilon$ of $p$ with probability about $2\\Phi(\\varepsilon\\sqrt{n/pq}) - 1$. Solving for $n$ gives the normal design; $z$ is the exact quantile $\\Phi^{-1}\\!\\left(\\tfrac{1 + \\gamma}{2}\\right)$, not a rounded table value.',
+      'L3: the frequency $k/n$ of $n$ trials lands within $\\varepsilon$ of $p$ with probability about $2\\Phi(\\varepsilon\\sqrt{n/pq}) - 1$, where $\\Phi$ is the CDF from $-\\infty$ (with $\\Phi$ counted from 0, as in the lecture, this is $2\\Phi(\\varepsilon\\sqrt{n/pq})$). Solving for $n$ gives the normal design; $z$ is the exact quantile $\\Phi^{-1}\\!\\left(\\tfrac{1 + \\gamma}{2}\\right)$, not a rounded table value.',
       'Chebyshev\'s inequality gives a guarantee that holds for any $n$, but it asks for many more trials. The bars are $R$ simulated series of the normal size; the share inside the band sits near $\\gamma$.',
     ],
   };

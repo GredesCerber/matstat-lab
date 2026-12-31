@@ -714,7 +714,7 @@ html[data-present] .scientist-card-more {
 
 @media (max-width: 760px) and (pointer: coarse) {
   .story {
-    grid-template-rows: auto minmax(130px, 1fr) auto;
+    grid-template-rows: max-content minmax(130px, 1fr) auto;
   }
   .story-stage {
     min-height: min-content;
@@ -948,9 +948,9 @@ html[data-present] .scientist-card-more {
 .scientist-cards.is-leaving {
   animation: card-out 260ms var(--ease) both;
 }
-/* A short screen: three or more cards leave the figure and sit in one strip under it, so they cover no chart.
+/* A short screen or a phone: three or more cards leave the figure and sit in one strip under it, so they cover no chart.
    The strip scrolls sideways; the portrait is dropped to keep the strip short. */
-@media (max-height: 820px) {
+@media (max-height: 820px), (max-width: 760px) {
   .scientist-cards:has(> :nth-child(3)) {
     position: relative;
     top: auto;
@@ -1073,8 +1073,10 @@ html[data-present] .scientist-card-more {
    so they cover neither the chart nor its table and their names are not cut. The figure keeps at least 240 px.
    Placed after the card rules above, which it overrides. */
 @media (max-width: 760px) {
+  /* max-content: on a phone with browser bars the figure and the cards are taller than the space left, and an auto row
+     would shrink under them, so the text and the step buttons would lie on top. The lecture scrolls instead. */
   .story {
-    grid-template-rows: auto minmax(130px, 1fr) auto;
+    grid-template-rows: max-content minmax(130px, 1fr) auto;
   }
   .story-stage {
     min-height: min-content;
@@ -1082,6 +1084,75 @@ html[data-present] .scientist-card-more {
   .story-figure {
     flex: none;
     min-height: 240px;
+  }
+  /* A caption breaks at the edge of the chart instead of being cut there. */
+  .figure-label--start {
+    white-space: normal;
+  }
+  /* Captions that share a line of the chart: each keeps to its half (or third) and wraps instead of running over the other. */
+  .figure-label.figure-label--half,
+  .figure-label.figure-label--third {
+    width: max-content;
+    max-width: 40%;
+    white-space: normal;
+  }
+  .figure-label.figure-label--third {
+    max-width: 30%;
+  }
+  .figure-label--third.figure-label--middle {
+    text-align: center;
+  }
+  /* The four small portraits of a sample: a title stays on one line inside its own portrait. */
+  .figure--sample .figure-label.sample-title {
+    max-width: 42%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* A touch screen has no hover, and the hint would cover the axis names. */
+  .sample-hint {
+    display: none;
+  }
+  /* The 6 × 6 table of outcomes: its captions leave the column numbers free and wrap in the corner under the table. */
+  .figure-label.rv-map {
+    top: 0 !important;
+  }
+  .figure-label.rv-axes {
+    top: 75% !important;
+    max-width: 44%;
+  }
+  .figure-label.rv-ticks {
+    top: calc(36% + 34px) !important;
+  }
+  /* The share of paths and Chebyshev's bound: the bound goes to its own line instead of off the edge. */
+  .figure--lln .lln-count {
+    right: 4%;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    white-space: normal;
+    line-height: 16px;
+    transform: none;
+  }
+  /* Under this chart the axis name takes the line: the count moves to the free corner above the falling bound. */
+  .figure--lln[data-beat='share'] .lln-count.lln-count {
+    top: 21% !important;
+    left: auto;
+    width: 42%;
+    justify-content: flex-end;
+    text-align: right;
+  }
+  /* The formula of s² moves up beside the short tail, off the chip with its mean. */
+  .figure-label.est-unbiased {
+    top: 61% !important;
+  }
+  /* These two clear the formula above them, which takes one line more here. */
+  .figure-label.charfn-params,
+  .figure-label.clt-density {
+    margin-top: 12px;
+  }
+  /* The errors take the whole line under the axis: the critical region moves to the free corner over the left tail. */
+  .figure-label.court-region {
+    top: 12% !important;
   }
   .scientist-cards {
     position: static;

@@ -51,10 +51,10 @@ export function RvFunction({ beat, params, seed, hot, playing, reduced, runKey, 
       <canvas ref={canvas} className="figure-canvas" role="img" aria-label={t('A random variable as a function of the outcome.', 'Случайная величина как функция исхода.')} />
       {beat === 'mapping' && (
         <>
-          <Label x={0.05} y={0.04}>{t(`$X(\\omega) = ${names[map]}$ on the 36 outcomes of two dice`, `$X(\\omega) = ${namesRu[map]}$ на 36 исходах двух костей`)}</Label>
-          <Label x={0.05} y={0.9}>{t('$\\omega_1$ down, $\\omega_2$ across; yellow dot: one experiment in flight', '$\\omega_1$ — строки, $\\omega_2$ — столбцы; жёлтая точка — один опыт в пути')}</Label>
+          <Label x={0.05} y={0.04} className="rv-map">{t(`$X(\\omega) = ${names[map]}$ on the 36 outcomes of two dice`, `$X(\\omega) = ${namesRu[map]}$ на 36 исходах двух костей`)}</Label>
+          <Label x={0.05} y={0.9} className="rv-axes">{t('$\\omega_1$ down, $\\omega_2$ across; yellow dot: one experiment in flight', '$\\omega_1$ — строки, $\\omega_2$ — столбцы; жёлтая точка — один опыт в пути')}</Label>
           <Label x={0.55} y={0.36}>{t(`${int(count)} experiments; bars = frequency $n_k/n$`, `Опытов: ${int(count)}; столбики — частота $n_k/n$`)}</Label>
-          <Label x={0.55} y={0.4}>{t('Yellow ticks = probability $p_k$', 'Жёлтые штрихи — вероятность $p_k$')}</Label>
+          <Label x={0.55} y={0.4} className="rv-ticks">{t('Yellow ticks = probability $p_k$', 'Жёлтые штрихи — вероятность $p_k$')}</Label>
         </>
       )}
       {beat === 'staircase' && (

@@ -144,5 +144,6 @@
  "running coverage, hits $/\\,r$": "текущее покрытие, число накрытий $/\\,r$",
  "replicates $r$": "повторения $r$",
  "coverage so far": "покрытие на данный момент",
- "This method's assumption is violated here: [[1]]. Its coverage need not reach $\\gamma$.": "Здесь нарушено условие этого метода: [[1]]. Его покрытие не обязано достигать $\\gamma$."
+ "This method's assumption is violated here: [[1]]. Its coverage need not reach $\\gamma$.": "Здесь нарушено условие этого метода: [[1]]. Его покрытие не обязано достигать $\\gamma$.",
+ "[[1]] replicate(s) had $\\tilde{p} = 0$ or $1$, where $z$ is undefined; they are left out.": "Повторений, в которых $\\tilde{p} = 0$ или $1$ и $z$ не определена: [[1]]; они не учитываются."
 }

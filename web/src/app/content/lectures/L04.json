@@ -71,7 +71,7 @@
       },
       "live": [
         "P(A \\cup B) = P(A) + P(B) - P(AB)",
-        "\\lv{pAB}{P(AB)} \\approx \\lres{pAB}, \\qquad \\lv{exAB}{a + b - 1} = \\lres{exAB}, \\qquad b = \\lval{b}"
+        "\\lv{pAB}{P(AB)} \\approx \\lres{pAB}, \\qquad \\lv{exAB}{\\max(0,\\; a + b - 1)} = \\lres{exAB}, \\qquad b = \\lval{b}"
       ],
       "whatIf": [
         {

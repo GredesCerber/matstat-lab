@@ -276,7 +276,7 @@
    "reps": 4000
   },
   "seed": 7,
-  "hash": "8645e667d89e044baeb8",
+  "hash": "9a461368a21514a9ec0c",
   "readouts": [
    [
     "cov",
@@ -355,7 +355,7 @@
    "reps": 4000
   },
   "seed": 7,
-  "hash": "6e98648348bcb9030312",
+  "hash": "acc459e39527e56bc0c6",
   "readouts": [
    [
     "r",
@@ -693,7 +693,7 @@
    "reps": 4000
   },
   "seed": 12345,
-  "hash": "f8102000081017e3f9d9",
+  "hash": "a80bf64aba3be724db64",
   "readouts": [
    [
     "cov",
@@ -772,7 +772,7 @@
    "reps": 4000
   },
   "seed": 12345,
-  "hash": "3f4b5918e76cdfe7077f",
+  "hash": "84632e4843b8028f3555",
   "readouts": [
    [
     "r",

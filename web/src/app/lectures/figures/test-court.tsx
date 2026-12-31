@@ -63,7 +63,7 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
 
   const canvas = useCanvasLoop((f) => step(sim.current!, live.current, f), playing);
   const rate = shown.made ? shown.hits / shown.made : null;
-  const target = truth && err.power != null ? err.power : alpha;
+  const target = truth ? err.reject : alpha, noH1 = truth !== 0 && a !== 0 && err.power == null;
   const top = beat === 'laws' ? 0.86 : 0.44;
   const s = sim.current!;
   const U = (u: number) => 0.04 + ((u - s.lo) / (s.hi - s.lo)) * 0.92;
@@ -89,7 +89,7 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
         <>
           <Label x={U(0)} y={0.045} align="middle" hot={hot === 'a0'}>{'$H_0$'}</Label>
           {err.power != null && <Label x={U(err.delta)} y={0.045} align="middle" hot={hot === 'a'} className="est-cyan">{'$H_1$'}</Label>}
-          <Label x={0.03} y={top + 0.035} hot={hot === 'ucr'}>
+          <Label x={0.03} y={top + 0.035} hot={hot === 'ucr'} className="figure-label--third court-region">
             {t(`critical region $\\mathcal{K}$: $${err.region.lower !== null && err.region.upper !== null ? `|U| > ${texDec(ucr.toFixed(3))}` : err.region.upper !== null ? `U > ${texDec(ucr.toFixed(3))}` : `U < ${texDec((err.region.lower as number).toFixed(3))}`}$`,
               `критическая область $\\mathcal{K}$: $${err.region.lower !== null && err.region.upper !== null ? `|U| > ${texDec(ucr.toFixed(3))}` : err.region.upper !== null ? `U > ${texDec(ucr.toFixed(3))}` : `U < ${texDec((err.region.lower as number).toFixed(3))}`}$`)}
           </Label>
@@ -108,14 +108,14 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
               ? t(`running share, N = ${int(shown.made)}: a small sample, it wobbles and settles as N grows`, `текущая доля, N = ${int(shown.made)}: малая выборка, она колеблется и устанавливается по мере роста N`)
               : t(`running share, N = ${int(shown.made)}: it settles as N grows`, `текущая доля, N = ${int(shown.made)}: она устанавливается по мере роста N`)}
           </span>
-          <span className="court-target"><MathText text={truth && err.power != null ? t(`power $1 - \\beta = ${texDec(target.toFixed(3))}$`, `мощность $1 - \\beta = ${texDec(target.toFixed(3))}$`) : t(`$\\alpha = ${texDec(alpha.toFixed(3))}$: $H_0$ is true`, `$\\alpha = ${texDec(alpha.toFixed(3))}$: $H_0$ верна`)} /></span>
+          <span className="court-target"><MathText text={noH1 ? t(`limit $${texDec(target.toFixed(3))}$: $H_1$ is false at this $a$`, `предел $${texDec(target.toFixed(3))}$: при этом $a$ гипотеза $H_1$ неверна`) : truth && err.power != null ? t(`power $1 - \\beta = ${texDec(target.toFixed(3))}$`, `мощность $1 - \\beta = ${texDec(target.toFixed(3))}$`) : t(`$\\alpha = ${texDec(alpha.toFixed(3))}$: $H_0$ is true`, `$\\alpha = ${texDec(alpha.toFixed(3))}$: $H_0$ верна`)} /></span>
         </div>
       )}
       {beat === 'power' && (
         <>
-          <Label x={0.08} y={0.05}>{t(`power $1 - \\beta(a)$ at $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`, `мощность $1 - \\beta(a)$ при $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`)}</Label>
+          <Label x={0.08} y={0.05} className="figure-label--half">{t(`power $1 - \\beta(a)$ at $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`, `мощность $1 - \\beta(a)$ при $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`)}</Label>
           <Label x={0.92} y={0.93} align="end">{t('true mean $a$', 'истинное среднее $a$')}</Label>
-          <Label x={0.92} y={0.05} align="end" className="est-mint">{t(`line: exact; dots: ${POWER_R} samples each`, `линия: точно; точки: по ${POWER_R} выборок`)}</Label>
+          <Label x={0.92} y={0.05} align="end" className="figure-label--half est-mint">{t(`line: exact; dots: ${POWER_R} samples each`, `линия: точно; точки: по ${POWER_R} выборок`)}</Label>
         </>
       )}
     </div>
@@ -164,6 +164,8 @@ function step(s: Sim, o: Live, f: Frame) {
   const base = h * (o.beat === 'laws' ? 0.84 : 0.42), peak = h * (o.beat === 'laws' ? 0.6 : 0.3);
   const Y = (p: number) => base - (p / phi(0)) * peak;
   const region = o.region, d = o.delta, h1 = Math.abs(d) > 1e-9;
+  // a one-sided H1 is false on the other side of a0: its curve stays, but it has no beta and no power
+  const inH1 = errorsOf({ n: o.opts.n, d: o.opts.a, alpha: o.opts.alpha, tail: o.opts.tail }).power !== null;
   const inK = (u: number) => rejects(u, region);
   // shaded areas: alpha under H0 in K, beta under H1 outside K, power under H1 in K
   const fill = (center: number, pick: (u: number) => boolean, color: string, a: number) => {
@@ -177,7 +179,7 @@ function step(s: Sim, o: Live, f: Frame) {
     }
   };
   const hot = o.hot;
-  if (h1) {
+  if (inH1) {
     fill(d, (u) => !inK(u), PALETTE.violet, hot === 'beta' ? 0.55 : 0.28);
     fill(d, inK, PALETTE.mint, hot === 'power' ? 0.55 : 0.25);
   }
@@ -209,7 +211,7 @@ function step(s: Sim, o: Live, f: Frame) {
   if (o.beat !== 'stream') return;
 
   // the verdicts: every U stacks in its bin; colour = verdict, under the chosen truth
-  const c = colours(o.opts.truth);
+  const c = colours(inH1 ? o.opts.truth : 0);
   const floor = h * 0.95, room = h * 0.42;
   let most = 1;
   for (let b = 0; b < BINS; b++) most = Math.max(most, s.bins[b]);
@@ -272,7 +274,7 @@ function drawPower(s: Sim, o: Live, { ctx, w, h, dt }: Frame) {
     ctx.fill();
   }
   // the current a
-  const a = o.opts.a, p = errorsOf({ n: o.opts.n, d: a, alpha: o.opts.alpha, tail: o.opts.tail }).power ?? o.opts.alpha;
+  const a = o.opts.a, p = errorsOf({ n: o.opts.n, d: a, alpha: o.opts.alpha, tail: o.opts.tail }).reject;
   ctx.strokeStyle = rgba(PALETTE.cyan, 0.8);
   ctx.lineWidth = 1.2;
   ctx.beginPath();

@@ -323,7 +323,7 @@ function continuousLaw(text, formula, inner) {
   };
   const pdf = (x) => (x < a.v || x > b.v ? 0 : Math.max(0, f(x)) * c);
   const body = toTex(tree);
-  const norm = Math.abs(c - 1) < 1e-6 ? body : `c\\,${['+', '-'].includes(tree.op) ? `\\left(${body}\\right)` : body}`;
+  const norm = Math.abs(c - 1) < 1e-6 ? body : `c\\,${['+', '-'].includes(tree.op) || body.startsWith('-') ? `\\left(${body}\\right)` : body}`;
   const tex = `f(x) = \\begin{cases} ${norm}, & x \\in [${a.tex}, ${b.tex}] \\\\ 0, & x \\notin [${a.tex}, ${b.tex}] \\end{cases}${Math.abs(c - 1) < 1e-6 ? '' : `\\qquad c = ${numTex(c)}`}`;
   return { kind: 'continuous', text, formula: formula.trim(), mean, variance, sd: Math.sqrt(variance), lo: a.v, hi: b.v, cdf, quantile, pdf, c, tex };
 }

@@ -4393,7 +4393,7 @@
           },
           {
             "key": "mu",
-            "label": "True mean $a$ ($H_1$ holds when $a \\ne a_0$)",
+            "label": "True mean $a$ ($H_1\\colon a \\ne a_0$, $a > a_0$ or $a < a_0$)",
             "min": -10,
             "max": 10,
             "step": 0.05,
