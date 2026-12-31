@@ -40,7 +40,7 @@
  "Standard deviation $s$ (sample) against $\\sigma = \\sqrt{DX}$ (theory)": "Выборочное с. к. о. $s$ (выборка) против $\\sigma = \\sqrt{DX}$ (теория)",
  "Kolmogorov distance $D_n = \\sup_x |F_n(x) - F(x)|$ (sample) against its band (theory)": "Расстояние Колмогорова $D_n = \\sup_x |F_n(x) - F(x)|$ (выборка) против своей полосы (теория)",
  "Smallest and largest values (sample)": "Наименьшее и наибольшее значения (выборка)",
- "Each row of the table sets the sample value (Observed) against the law (Theory). The variance appears twice: divided by $n - 1$ it is unbiased; divided by $n$ it is smaller by the factor $(n - 1)/n$.": "Каждая строка таблицы ставит значение по выборке (Опыт) против значения закона (Теория). Дисперсия дана дважды: с делителем $n - 1$ она несмещённая, с делителем $n$ она меньше в $(n - 1)/n$ раз.",
+ "Each row of the table sets the sample value (Observed) against the law (Theory). The variance appears twice: divided by $n - 1$ it is unbiased; divided by $n$ it is smaller by the factor $(n - 1)/n$.": "Каждая строка таблицы ставит значение по выборке (Опыт) против значения закона (Теория). Дисперсия дана дважды: с делителем $n - 1$ она несмещённая, с делителем $n$ она меньше: умножена на $(n - 1)/n$.",
  "probability $P(X = k)$ of the [[1]]": "вероятность $P(X = k)$: [[1]]",
  "probability $P(X = x_k)$ of the [[1]]": "вероятность $P(X = x_k)$: [[1]]",
  "Bernoulli law, $p = [[1]]$": "закон Бернулли, $p = [[1]]$",

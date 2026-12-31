@@ -579,14 +579,14 @@ function runBalance(params, seed) {
     { key: 'mean', label: 'Fulcrum: expectation $M\\xi$', observed: r6(xbar), theory: r6(law.mean), convention: 'observed: the sample mean $\\bar{x}$ of the throws' },
     { key: 'variance', label: 'Variance $D\\xi$', observed: r6(s2), theory: r6(law.variance), convention: '$s^2$, divisor $n - 1$' },
     { key: 'torque', label: 'Torque about the fulcrum $\\sum (x_i - M\\xi)\\,p_i$', observed: r6(law.x.reduce((a, v, i) => a + (v - xbar) * (counts[i] / n), 0)), theory: 0, convention: 'zero: the beam balances' },
-    { key: 'total', label: 'Sum of the typed $p_i$', observed: r6(law.total), theory: 1, convention: rescaled ? 'not 1: each $p_i$ is divided by the sum' : 'the probabilities add up to 1' },
+    { key: 'total', label: 'Sum of the typed $p_i$', observed: r6(law.total), theory: 1, convention: !(law.total > 0) ? 'all are 0: the beam takes $\\tfrac14$ for each' : rescaled ? 'not 1: each $p_i$ is divided by the sum' : 'the probabilities add up to 1' },
   ];
   const notes = [
     'L6: the expectation $M\\xi = \\sum x_i p_i$ is the centre of mass of the masses $p_i$ placed at the points $x_i$; the beam balances on it.',
     'Type a value or drag a weight: the fulcrum slides to the new $M\\xi$. A heavy weight far from the centre pulls it the most, since it enters as $x_i p_i$.',
     `The throws are a sample of $n = ${n}$; their mean $\\bar{x}$ is the centre of mass of the sample and settles at $M\\xi$ as $n$ grows.`,
   ];
-  if (rescaled) notes.push(`The typed $p_i$ add up to ${r6(law.total)}, not 1; the beam uses $p_i / \\sum p_j$ so that they form a law.`);
+  if (rescaled && law.total > 0) notes.push(`The typed $p_i$ add up to ${r6(law.total)}, not 1; the beam uses $p_i / \\sum p_j$ so that they form a law.`);
   const beam = { x: law.x.map(r6), p: law.p.map(r6), mean: r6(law.mean), sampleMean: r6(xbar), range: [BEAM.lo, BEAM.hi], keys: law.x.map((_, i) => `x${i + 1}`), step: 0.1 };
   return { axes: { x: 'value $x$', y: 'probability' }, readouts, series, notes, formula, beam };
 }
@@ -780,7 +780,8 @@ function runVector({ mode, rho, sigma1 = 1, sigma2, n }, seed) {
   }
   const st = vectorStats(xs, ys);
   const theoryR = mode === 0 ? rho : 0;
-  const zr = Math.atanh(theoryR), half = Z99 / Math.sqrt(n - 3);
+  // The Fisher z band, 1/√(n − 3), is for a normal pair. On the disc M(ξ²η²)/(DξDη) = (1/24)/(1/16) = 2/3 scales the variance.
+  const zr = Math.atanh(theoryR), half = Z99 * Math.sqrt((mode === 0 ? 1 : 2 / 3) / (n - 3));
   const band = degenerate ? [rho, rho] : [Math.tanh(zr - half), Math.tanh(zr + half)];
   const X = mode === 0 ? 3.5 * s1 : 1.1, Y = mode === 0 ? 3.5 * sigma2 : 1.1;
   const xl = grid(-X, X, 2), yl = grid(-Y, Y, 2);
@@ -891,8 +892,12 @@ function runNonlinear({ mode, n }, seed) {
   }
   const st = vectorStats(xs, ys);
   const sq = parabola ? vectorStats(xs.map((x) => x * x), ys) : vectorStats(xs.map((x) => x * x), ys.map((y) => y * y));
-  const half = Z99 / Math.sqrt(n - 3), band = [Math.tanh(-half), Math.tanh(half)];
   const { A, S } = PARABOLA;
+  // ρ = 0 without a normal law: n·D(r) → μ₂₂/(σ_X²σ_Y²), and it is 1 only under independence. Exact moments of the two laws.
+  const s2 = RING.S ** 2;
+  const spread = parabola ? (A ** 6 * (1 / 7 - 2 / 15 + 1 / 27) + (S * S * A * A) / 3) / (((A * A) / 3) * ((4 * A ** 4) / 45 + S * S))
+    : (1 + 6 * s2 + 3 * s2 * s2) / (2 * (1 + s2) ** 2);
+  const half = Z99 * Math.sqrt(spread / (n - 3)), band = [Math.tanh(-half), Math.tanh(half)];
   const [x0, x1] = parabola ? [-1.1 * A, 1.1 * A] : [-1.4, 1.4];
   const [y0, y1] = parabola ? [-0.8, A * A + 0.8] : [-1.4, 1.4];
   const my = parabola ? (A * A) / 3 : 0; // Mη: Mξ² = A²/3 for the parabola, 0 for the ring
@@ -917,7 +922,7 @@ function runNonlinear({ mode, n }, seed) {
   surface.sampleLabel = 'Sample 2D histogram (the points so far)';
   const dep = nonlinearDependence(mode);
   const readouts = [
-    { key: 'r', label: 'Correlation: sample $r$ against $\\rho$', observed: r6(st.r), theory: 0, convention: `99 % band ${r6(band[0])} … ${r6(band[1])} (Fisher $z$)` },
+    { key: 'r', label: 'Correlation: sample $r$ against $\\rho$', observed: r6(st.r), theory: 0, convention: `99 % band ${r6(band[0])} … ${r6(band[1])}` },
     { key: 'cov', label: '$\\operatorname{Cov}(\\xi, \\eta)$', observed: r6(st.cov), theory: 0, convention: parabola ? '$M\\xi^3 = 0$ for a symmetric $\\xi$' : 'symmetric under $x \\mapsto -x$' },
     parabola
       ? { key: 'dep', label: 'Correlation of $\\xi^2$ and $\\eta$', observed: r6(sq.r), theory: r6(dep), convention: 'close to 1: $\\eta$ is almost a function of $\\xi$' }

@@ -254,7 +254,7 @@ export function regionTex(tree) {
       }
       case '/': return `\\dfrac{${tex(n.a)}}{${tex(n.b)}}`;
       case 'neg': return `-${wrap(n.a, 7)}`;
-      case '^': return `${wrap(n.a, 9)}^{${tex(n.b)}}`;
+      case '^': return `${n.a.op === 'fn' && !['sqrt', 'abs'].includes(n.a.f) ? `\\left(${tex(n.a)}\\right)` : wrap(n.a, 9)}^{${tex(n.b)}}`;
       case 'fn':
         if (n.f === 'sqrt') return `\\sqrt{${tex(n.a)}}`;
         if (n.f === 'abs') return `\\left|${tex(n.a)}\\right|`;
@@ -335,18 +335,25 @@ export function regionLength(inside, G = 200000) {
   return { area: fine, error: Math.max(Math.abs(fine - coarse), 1 / G), grid: G };
 }
 
-/** Volume of a region of [0, 1]³ by the midpoint rule on a G × G × G grid, with the same measured error. */
+/**
+ * Volume of a region of [0, 1]³ by the midpoint rule on a G × G × G grid. The error is half the cells the boundary
+ * crosses, as in regionArea: on z < 1/8 the grids G and G/2 agree on 0.12, so a comparison of two grids saw no error.
+ */
 export function regionVolume(inside, G = 100) {
-  const at = (g) => {
-    let count = 0;
-    const h = 1 / g;
-    for (let k = 0; k < g; k++)
-      for (let j = 0; j < g; j++)
-        for (let i = 0; i < g; i++) if (inside((i + 0.5) * h, (j + 0.5) * h, (k + 0.5) * h)) count++;
-    return count / g ** 3;
-  };
-  const fine = at(G), coarse = at(G / 2);
-  return { area: fine, error: Math.max(Math.abs(fine - coarse), 1 / G ** 3), grid: G };
+  const h = 1 / G;
+  let count = 0, edge = 0;
+  const below = new Uint8Array(G * G); // the previous layer, and in the current one the cells already passed
+  for (let k = 0; k < G; k++)
+    for (let j = 0; j < G; j++)
+      for (let i = 0; i < G; i++) {
+        const v = inside((i + 0.5) * h, (j + 0.5) * h, (k + 0.5) * h) ? 1 : 0, at = j * G + i;
+        count += v;
+        if (k > 0 && v !== below[at]) edge++;
+        below[at] = v;
+        if (i > 0 && v !== below[at - 1]) edge++;
+        if (j > 0 && v !== below[at - G]) edge++;
+      }
+  return { area: count / G ** 3, error: edge / G ** 3 / 2, grid: G };
 }
 
 /** The region of [0, 1] as intervals [x0, width] of `cells` cells. */

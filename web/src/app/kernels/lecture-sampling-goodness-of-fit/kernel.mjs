@@ -454,7 +454,8 @@ function runRepresentative({ law = 0, n = 100, bins = 0, lo: lo0 = 1.5, hi: hi0 
   const stepX = edges.flatMap((e) => [e, e]);
   const stepY = [0, ...hb.flatMap((v) => [v, v]), 0];
   const E = errorCurve(law, lo, hi, reps, seed), lx = E.ns.map((v) => Math.log10(v));
-  const bias = T.mean - L.mean, sd = Math.sqrt(L.variance);
+  // A region symmetric about a leaves the mean in place and only cuts the spread; below 1e-9 is rounding, not a bias.
+  const bias = Math.abs(T.mean - L.mean) < 1e-9 ? 0 : T.mean - L.mean, sd = Math.sqrt(L.variance);
   const f4 = (v) => fmt(v, 4), f3 = (v) => fmt(v, 3);
   const region = `${f3(lo)} \\le \\xi \\le ${f3(hi)}`;
   return {
@@ -463,15 +464,16 @@ function runRepresentative({ law = 0, n = 100, bins = 0, lo: lo0 = 1.5, hi: hi0 
     readouts: [
       { key: 'meanR', label: 'Random sample: mean $\\bar{x}$', observed: mr.mean, theory: L.mean, convention: 'theory: $a = M\\xi$' },
       { key: 'meanB', label: 'Biased sample: mean $\\bar{x}$', observed: mb.mean, theory: L.mean,
-        convention: `it settles at $M(\\xi \\mid ${region}) = ${f4(T.mean)}$ instead` },
+        convention: bias === 0 ? `it settles at $M(\\xi \\mid ${region}) = ${f4(T.mean)}$, the same $a$: this region does not shift the mean`
+          : `it settles at $M(\\xi \\mid ${region}) = ${f4(T.mean)}$ instead` },
       { key: 's2R', label: 'Random sample: variance $s^2$', observed: mr.s2, theory: L.variance, convention: 'theory: $\\sigma^2 = D\\xi$' },
       { key: 's2B', label: 'Biased sample: variance $s^2$', observed: mb.s2, theory: L.variance,
         convention: `it settles at $D(\\xi \\mid ${region}) = ${f4(T.variance)}$ instead` },
       { key: 'mass', label: 'Share of the population in the region', observed: null, theory: T.mass },
       { key: 'errR', label: `Random: mean error $|\\bar{x} - a|$ at $n = 1000$`, observed: E.random.at(-1), theory: sd * Math.sqrt(2 / Math.PI / 1000),
         convention: 'theory: $\\sigma\\sqrt{2/(\\pi n)}$, falls as $1/\\sqrt{n}$' },
-      { key: 'errB', label: `Biased: mean error $|\\bar{x} - a|$ at $n = 1000$`, observed: E.biased.at(-1), theory: Math.abs(bias),
-        convention: 'theory: the bias $|M(\\xi \\mid \\text{region}) - a|$, it does not fall' },
+      { key: 'errB', label: `Biased: mean error $|\\bar{x} - a|$ at $n = 1000$`, observed: E.biased.at(-1), theory: bias === 0 ? Math.sqrt((2 * T.variance) / (Math.PI * 1000)) : Math.abs(bias),
+        convention: bias === 0 ? 'the bias of this region is 0, so the error falls with $n$ here too' : 'theory: the bias $|M(\\xi \\mid \\text{region}) - a|$, it does not fall' },
     ],
     series: [
       { id: 'region', kind: 'band', tone: 'muted', label: `region of the biased sampler: $${region}$`, x: [lo, hi], y: [0, 0], y2: [top, top] },
@@ -497,8 +499,9 @@ function runRepresentative({ law = 0, n = 100, bins = 0, lo: lo0 = 1.5, hi: hi0 
     ],
     notes: [
       'Representativeness (L10): a sample describes the population only if every member had the same chance to enter it. The random sampler does that; the biased one takes members only from the shaded region.',
-      `The biased sample is a sample of the law of $\\xi$ given $${region}$: its histogram copies $f(x)$ cut to the region and renormalised, and its mean settles at $${f4(T.mean)}$, not at $a = ${f4(L.mean)}$.`,
-      'Lower chart: the mean error over repeated samples. The random one falls as $1/\\sqrt{n}$; the biased one stops at the bias. A larger biased sample is only more sure of the wrong answer.',
+      `The biased sample is a sample of the law of $\\xi$ given $${region}$: its histogram copies $f(x)$ cut to the region and renormalised, and ${bias === 0 ? `its mean settles at the same $a = ${f4(L.mean)}$, but its variance at $${f4(T.variance)}$, not at $\\sigma^2 = ${f4(L.variance)}$.` : `its mean settles at $${f4(T.mean)}$, not at $a = ${f4(L.mean)}$.`}`,
+      bias === 0 ? 'Lower chart: the mean error over repeated samples. This region is balanced about $a$, so both errors fall as $1/\\sqrt{n}$. The mean alone does not show that the sample is not representative.'
+        : 'Lower chart: the mean error over repeated samples. The random one falls as $1/\\sqrt{n}$; the biased one stops at the bias. A larger biased sample is only more sure of the wrong answer.',
     ],
     sampleFit: biasedModel(random, biased, lo, hi, L.mean, mr.mean, mb.mean),
   };

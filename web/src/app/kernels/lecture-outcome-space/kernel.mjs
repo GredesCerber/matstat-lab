@@ -190,7 +190,7 @@ function runCombinatorics({ scheme, n, k }, seed) {
   const N = countOf(scheme, n, k);
   const size = scheme === 0 ? n : k;
   const all = N <= BigInt(ENUMERATE_UP_TO);
-  const items = all ? enumerate(scheme, n, k) : N === 0n ? [] : Array.from({ length: SAMPLED }, (_, j) => sampleOne(scheme, n, k, seed, j));
+  const items = N === 0n ? [] : all ? enumerate(scheme, n, k) : Array.from({ length: SAMPLED }, (_, j) => sampleOne(scheme, n, k, seed, j));
   const big = N > BigInt(Number.MAX_SAFE_INTEGER);
   const exact = N.toString();
   const tex = groupDigits(exact);

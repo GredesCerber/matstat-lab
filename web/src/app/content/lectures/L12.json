@@ -70,7 +70,7 @@
         "beat": "laws"
       },
       "live": [
-        "\\mathcal{K} = \\{\\, \\lv{U}{U} > \\lv{ucr}{u_{\\mathrm{cr}}} \\,\\}, \\qquad \\lv{ucr}{u_{\\mathrm{cr}}} = \\lres{ucr}",
+        "\\lv{ucr}{u_{\\mathrm{cr}}} = \\lres{ucr}",
         "P(U \\in \\mathcal{K} \\mid H_0) = \\lv{alpha}{\\alpha} = \\lval{alpha}"
       ],
       "whatIf": [
@@ -274,7 +274,7 @@
     },
     {
       "title": "Lecture summary. Problems",
-      "idea": "A hypothesis is tested in five steps: $H_0$ and $H_1$ → a test with a known law → $\\alpha$ and the critical region → the value from the sample → the verdict. Rejecting a true $H_0$ is an error of the first kind ($\\alpha$), keeping a false one an error of the second kind ($\\beta$); the power $1 - \\beta$ grows with $n$. The same quantiles $z$, $t$, $\\chi^2$, $F$ build intervals and tests: $H_0\\colon a = a_0$ is rejected exactly when $a_0$ is outside the confidence interval. Next in the course: correlation and regression, the links between variables.",
+      "idea": "A hypothesis is tested in five steps: $H_0$ and $H_1$ → a test with a known law → $\\alpha$ and the critical region → the value from the sample → the verdict. Rejecting a true $H_0$ is an error of the first kind ($\\alpha$), keeping a false one an error of the second kind ($\\beta$); the power $1 - \\beta$ grows with $n$. The same quantiles $z$, $t$, $\\chi^2$, $F$ build intervals and tests: $H_0\\colon a = a_0$ is rejected against the two-sided $H_1$ at level $\\alpha$ exactly when $a_0$ is outside the confidence interval with $\\gamma = 1 - \\alpha$. Next in the course: correlation and regression, the links between variables.",
       "figure": {
         "id": "test-court",
         "beat": "power",

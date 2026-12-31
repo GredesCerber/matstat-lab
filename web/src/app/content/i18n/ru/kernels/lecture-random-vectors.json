@@ -162,6 +162,7 @@
   "zero: the beam balances": "ноль: рычаг в равновесии",
   "Sum of the typed $p_i$": "Сумма введённых $p_i$",
   "the probabilities add up to 1": "вероятности в сумме дают 1",
+  "all are 0: the beam takes $\\tfrac14$ for each": "все равны 0: рычаг берёт по $\\tfrac14$",
   "not 1: each $p_i$ is divided by the sum": "не 1: каждая $p_i$ делится на сумму",
   "Sample frequency $n_i/n$": "Частота в выборке $n_i/n$",
   "Probability $p_i$": "Вероятность $p_i$",

@@ -66,3 +66,142 @@ test('a formula with the CDF from minus infinity says so where the lectures coun
   for (const [id, text] of [['lecture-bernoulli-approximations', l3], ['lecture-random-vectors', rule]])
     assert.deepEqual(englishLeft(russian(id)(text)), [], text);
 });
+
+const readout = (out, key) => out.readouts.find((r) => r.key === key);
+/** Every text of a station that the Russian page would show partly in English. */
+const leftInEnglish = (id, out) => [...out.notes, ...out.readouts.flatMap((r) => [r.label, r.convention])]
+  .filter((t) => typeof t === 'string' && englishLeft(russian(id)(t)).length);
+
+test('arrangements with k > n answer at once: there are none, so nothing is enumerated', async () => {
+  const k = await kernel('lecture-outcome-space');
+  const station = Object.keys(k.stations).find((s) => k.stations[s].params.some((p) => p.key === 'scheme'));
+  // Before the fix this walked about e·11! ≈ 10⁸ branches here (7 s) and never ended from n = 13 on; the sliders go to 25.
+  const start = performance.now();
+  const out = k.run({ ...defaults(k, station), scheme: 1, n: 11, k: 12 }, { seed: 7, station });
+  assert.ok(performance.now() - start < 1000, `${performance.now() - start} ms`);
+  assert.ok(out.readouts.length > 0);
+});
+
+test('a one-sided H1 is false on the other side of H0: no power and no type II error there', async () => {
+  const k = await kernel('lecture-hypothesis-tests');
+  const wrong = [['testing', { tail: 1, mu: -0.5 }], ['testing', { tail: 2, mu: 0.5 }], ['mean', { tail: 1, mu: -0.5 }],
+    ['proportion', { tail: 1, p0: 0.3, p: 0.2 }], ['variances', { tail: 1, rho: 0.5 }]];
+  for (const [station, set] of wrong) {
+    const out = k.run({ ...defaults(k, station), ...set }, { seed: 7, station });
+    for (const key of ['power', 'beta']) assert.deepEqual([readout(out, key).observed, readout(out, key).theory], [null, null], `${station} ${key}`);
+    assert.match(readout(out, 'power').convention, /\$H_1\$ is false too/);
+    assert.deepEqual(leftInEnglish('lecture-hypothesis-tests', out), []);
+    if (station !== 'testing') continue;
+    assert.equal(out.decisions.truth, 0, 'the decision table must not count H1 as true');
+    assert.match(out.formula[1], /H_1 \\text\{ is false/);
+    assert.match(russian('lecture-hypothesis-tests')(out.formula[1]), /H_1 \\text\{ неверна/);
+  }
+  // On its own side, and with a two-sided H1 on either side, the power stays.
+  for (const set of [{ tail: 1, mu: 0.5 }, { tail: 2, mu: -0.5 }, { tail: 0, mu: -0.5 }])
+    assert.ok(readout(k.run({ ...defaults(k, 'testing'), ...set }, { seed: 7, station: 'testing' }), 'power').theory > 0.05);
+  const { errorsOf } = await import(new URL('lectures/figures/test-model.mjs', app).href);
+  assert.equal(errorsOf({ n: 16, d: -0.5, alpha: 0.05, tail: 1 }).beta, null, 'the figure of lecture 12');
+  assert.ok(errorsOf({ n: 16, d: -0.5, alpha: 0.05, tail: 0 }).beta > 0);
+});
+
+test('the note on the power of the proportion test allows the drop that a discrete m causes', async () => {
+  const k = await kernel('lecture-hypothesis-tests');
+  assert.ok(k.proportionPower(51, 0.1, 0.12, 0.01, 'right') < k.proportionPower(50, 0.1, 0.12, 0.01, 'right'), 'one more trial, less power');
+  const note = k.run(defaults(k, 'proportion'), { seed: 7, station: 'proportion' }).notes.find((n) => n.startsWith('Power'));
+  assert.doesNotMatch(note, /grows with \$\|p - p_0\|\$ and with \$n\$/);
+  assert.match(note, /can lower it/);
+});
+
+test('a region balanced about a gives a biased sample without a bias of the mean', async () => {
+  const k = await kernel('lecture-sampling-goodness-of-fit');
+  const out = k.run({ ...defaults(k, 'sample'), law: 0, view: 2, lo: 0, hi: 2, n: 200 }, { seed: 1, station: 'sample' });
+  // N(1, 1) cut to [0, 2]: M = 1, D = 1 − 2φ(1)/(2Φ(1) − 1) = 0.291125, so the mean error at n = 1000 is σ√(2/(πn)).
+  assert.ok(Math.abs(readout(out, 'errB').theory - Math.sqrt((2 * 0.291125) / (Math.PI * 1000))) < 1e-7, String(readout(out, 'errB').theory));
+  assert.ok(Math.abs(readout(out, 'errB').observed / readout(out, 'errB').theory - 1) < 0.35);
+  assert.ok(!out.notes.some((n) => /not at \$a = |stops at the bias/.test(n)), out.notes.join('\n'));
+  assert.deepEqual(leftInEnglish('lecture-sampling-goodness-of-fit', out), []);
+  const shifted = k.run({ ...defaults(k, 'sample'), law: 0, view: 2, lo: 0, hi: 3, n: 200 }, { seed: 1, station: 'sample' });
+  assert.ok(shifted.notes.some((n) => n.includes('stops at the bias')));
+});
+
+test('the 99 % band of r at rho = 0 holds for the parabola, the ring and the disc, not only for a normal pair', async () => {
+  const k = await kernel('lecture-random-vectors');
+  // Limit of n·D(r): M(ξ²(η − Mη)²)/(DξDη). For each law, taken from its moments.
+  const spread = { 1: 2 / 3, 3: 1.555797, 4: 0.512678 };
+  for (const mode of [1, 3, 4]) {
+    const out = k.run({ ...defaults(k, 'scatter'), mode, n: 1000 }, { seed: 7, station: 'scatter' });
+    const { convention } = readout(out, 'r');
+    const high = Number(convention.match(/… ([\d.]+)/)[1]);
+    assert.ok(Math.abs(high - Math.tanh(2.575829 * Math.sqrt(spread[mode] / 997))) < 2e-5, `mode ${mode}: ${convention}`);
+    assert.doesNotMatch(convention, /Fisher/);
+  }
+  // The parabola was the wrong side of the error: 3.9 % of samples lay outside its "99 %" band.
+  let outside = 0;
+  const runs = 1500;
+  for (let seed = 1; seed <= runs; seed++) {
+    const r = readout(k.run({ ...defaults(k, 'scatter'), mode: 3, n: 200 }, { seed, station: 'scatter' }), 'r');
+    if (Math.abs(r.observed) > Number(r.convention.match(/… ([\d.]+)/)[1])) outside++;
+  }
+  assert.ok(outside / runs < 0.02, `${outside} of ${runs} outside`);
+});
+
+test('events of zero area are independent, and four zero weights are not divided by their sum', async () => {
+  const bayes = await kernel('lecture-conditional-bayes');
+  for (const set of [{ a: 0 }, { b: 0 }, { h: 0 }]) {
+    const out = bayes.run({ ...defaults(bayes, 'conditional'), ...set }, { seed: 7, station: 'conditional' });
+    assert.match(readout(out, 'indep').convention, /are independent/, JSON.stringify(set)); // P(AB) = 0 = P(A)P(B)
+  }
+  const vectors = await kernel('lecture-random-vectors');
+  const out = vectors.run({ ...defaults(vectors, 'balance'), p1: 0, p2: 0, p3: 0, p4: 0 }, { seed: 7, station: 'balance' });
+  assert.match(readout(out, 'total').convention, /tfrac14/);
+  assert.ok(!out.notes.some((n) => n.includes('sum p_j')));
+  assert.deepEqual(leftInEnglish('lecture-random-vectors', out), []);
+});
+
+test('a typed formula is shown as it was read', async () => {
+  const law = await import(new URL('kernels/custom-distributions/law.mjs', app).href);
+  const tex = (src) => law.parseLaw(src).tex;
+  assert.match(tex('2*3^x on [0, 1]'), /2 \\cdot 3\^\{x\}/); // was 23^{x}
+  assert.match(tex('x*2^x on [0, 1]'), /x \\cdot 2\^\{x\}/); // was x2^{x}
+  assert.match(tex('-ln(x) on [0, 1]'), /\\left\(-\\ln x\\right\)|\} -\\ln x,/); // was c −ln x, a subtraction
+  assert.match(tex('2x e^(-x) on [0, 9]'), /2x\\,e\^\{-x\}/);
+  const region = await import(new URL('kernels/lecture-geometric-probability/region.mjs', app).href);
+  assert.equal(region.regionTex(region.parseRegion('sin(x)^2 < 0.5')), '\\left(\\sin x\\right)^{2} < 0.5'); // was sin x², the sine of a square
+  assert.equal(region.regionTex(region.parseRegion('sqrt(x)^2 < 0.5')), '\\sqrt{x}^{2} < 0.5');
+});
+
+test('the stated accuracy of a volume covers its real error', async () => {
+  const region = await import(new URL('kernels/lecture-geometric-probability/region.mjs', app).href);
+  for (const [text, exact] of [['z < 1/8', 1 / 8], ['z < 0.505', 0.505], ['x < 0.355', 0.355], ['x^2 + y^2 + z^2 < 1', Math.PI / 6]]) {
+    const { area, error } = region.regionVolume(region.compileRegion(region.parseRegion(text)));
+    assert.ok(Math.abs(area - exact) <= error + 1e-12, `${text}: ${area} ± ${error}, exact ${exact}`);
+  }
+});
+
+test('Russian: a factor below 1 is not called "that many times smaller"', () => {
+  for (const id of ['lecture-combinatorics', 'lecture-distribution-explorer'])
+    for (const text of Object.values(json(`content/i18n/ru/kernels/${id}.json`)))
+      assert.doesNotMatch(text, /меньше в \$(\\frac\{N-r\}\{N-1\}|\(n - 1\)\/n)\$ раз/);
+});
+
+test('the live line of a lecture step stays true for every "what if" chip', () => {
+  const step = (lecture, beat, chip) => json(`content/lectures/${lecture}.json`).steps
+    .find((s) => s.figure?.beat === beat && s.whatIf?.some((w) => chip in w.params));
+  // Lecture 12: the two-sided chip rejects at |U| > u_cr; the region is named by the figure, which follows the chip.
+  assert.ok(!step('L12', 'laws', 'tail').live.some((l) => l.includes('> \\lv{ucr}')));
+  // Lecture 8: the chips replace the exponential term by a uniform one and by a coin.
+  for (const s of json('content/lectures/L08.json').steps)
+    if (s.whatIf?.some((w) => 'source' in w.params || 'src' in w.params)) assert.ok(!(s.live ?? []).some((l) => l.includes('Exp}(1)')), s.id);
+  // Lecture 10: the chips set k by hand, so k does not follow from 5 lg n.
+  assert.ok(!json('content/lectures/L10.json').steps.some((s) => s.live?.some((l) => /Rightarrow\\; k/.test(l))));
+  // Lecture 7: the infinite integral is that of the Cauchy law, whatever law the figure shows.
+  assert.ok(json('content/lectures/L07.json').steps.flatMap((s) => s.live ?? []).filter((l) => l.includes('M|X|')).every((l) => l.startsWith('f(x) = \\dfrac{1}{\\pi(1 + x^2)}')));
+});
+
+test('a finished confidence interval is not given a probability, and the duality with tests names its case', () => {
+  const both = (lecture) => [readFileSync(new URL(`content/lectures/${lecture}.json`, app), 'utf8'), Object.values(json(`content/i18n/ru/lectures/${lecture}.json`)).join('\n')];
+  for (const text of both('L11')) assert.doesNotMatch(text, /Answer: with probability 0\.95|with probability 0\.95\.\\n|Ответ: с вероятностью|98\{,\}34\$ с вероятностью/);
+  const [en, ru] = both('L12');
+  assert.match(en, /rejected against the two-sided \$H_1\$/); // U = 1.736 is rejected on the right, yet the 95 % interval holds a₀
+  assert.match(ru, /отвергается при двусторонней \$H_1\$/);
+});

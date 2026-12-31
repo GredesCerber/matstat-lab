@@ -98,7 +98,7 @@ export function runConditional(p, seed) {
     }
   }
   const gap = Math.round((P.AB - P.A * P.B) * 1e12) / 1e12 + 0;
-  const independent = P.B > 0 && P.A > 0 && Math.abs(gap) <= INDEP_TOL;
+  const independent = Math.abs(gap) <= INDEP_TOL;
   const lx = ns.map((v) => Math.log10(v)), ln = Math.log10(n);
   const ro = (key, label, m, theory, denom) => ({ key, label, observed: denom > 0 ? r6(m / denom) : null, theory: r6(theory), band: theory == null ? null : band(theory, denom), count: m });
   const series = [

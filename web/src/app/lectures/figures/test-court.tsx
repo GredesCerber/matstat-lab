@@ -35,7 +35,7 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
   const opts: Opts = { n, a, alpha, tail, truth, seed };
   const err = errorsOf({ n, d: a, alpha, tail });
   const all = useMemo(() => courtCases({ n, d: a, alpha, tail, seed, R }), [n, a, alpha, tail, seed]);
-  const cases = truth ? all.h1 : all.h0;
+  const cases = truth && err.power != null ? all.h1 : all.h0;
   const curve = useMemo(() => powerCurve({ n, alpha, tail, seed, R: POWER_R, grid: GRID }), [n, alpha, tail, seed]);
   const key = `${n}|${a}|${alpha}|${tail}|${truth}|${seed}|${runKey}`;
   const sim = useRef<Sim | null>(null);
@@ -89,7 +89,7 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
         <>
           <Label x={U(0)} y={0.045} align="middle" hot={hot === 'a0'}>{'$H_0$'}</Label>
           {err.power != null && <Label x={U(err.delta)} y={0.045} align="middle" hot={hot === 'a'} className="est-cyan">{'$H_1$'}</Label>}
-          <Label x={0.03} y={top + 0.035} hot={hot === 'ucr'}>
+          <Label x={0.03} y={top + 0.035} hot={hot === 'ucr'} className="figure-label--third court-region">
             {t(`critical region $\\mathcal{K}$: $${err.region.lower !== null && err.region.upper !== null ? `|U| > ${texDec(ucr.toFixed(3))}` : err.region.upper !== null ? `U > ${texDec(ucr.toFixed(3))}` : `U < ${texDec((err.region.lower as number).toFixed(3))}`}$`,
               `критическая область $\\mathcal{K}$: $${err.region.lower !== null && err.region.upper !== null ? `|U| > ${texDec(ucr.toFixed(3))}` : err.region.upper !== null ? `U > ${texDec(ucr.toFixed(3))}` : `U < ${texDec((err.region.lower as number).toFixed(3))}`}$`)}
           </Label>
@@ -113,9 +113,9 @@ export function TestCourt({ beat, params, seed, hot, onHot, playing, reduced, ru
       )}
       {beat === 'power' && (
         <>
-          <Label x={0.08} y={0.05}>{t(`power $1 - \\beta(a)$ at $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`, `мощность $1 - \\beta(a)$ при $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`)}</Label>
+          <Label x={0.08} y={0.05} className="figure-label--half">{t(`power $1 - \\beta(a)$ at $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`, `мощность $1 - \\beta(a)$ при $n = ${n}$, $\\alpha = ${texDec(String(alpha))}$`)}</Label>
           <Label x={0.92} y={0.93} align="end">{t('true mean $a$', 'истинное среднее $a$')}</Label>
-          <Label x={0.92} y={0.05} align="end" className="est-mint">{t(`line: exact; dots: ${POWER_R} samples each`, `линия: точно; точки: по ${POWER_R} выборок`)}</Label>
+          <Label x={0.92} y={0.05} align="end" className="figure-label--half est-mint">{t(`line: exact; dots: ${POWER_R} samples each`, `линия: точно; точки: по ${POWER_R} выборок`)}</Label>
         </>
       )}
     </div>

@@ -346,7 +346,7 @@ function runRegion({ N, dim, region }, seed) {
     dim === 1 ? 'Geometric method (L4): a point thrown at random into $[0, 1]$ lands in $A$ with probability $\\operatorname{mes} A$, the length of $A$. The share of hits settles at it.'
       : dim === 3 ? 'Geometric method (L4): a point thrown at random into the unit cube lands in $A$ with probability $\\operatorname{mes} A$, the volume of $A$. The share of hits settles at it.'
       : 'Geometric method (L4): a dart thrown at random into the unit square lands in $A$ with probability $\\operatorname{mes} A$, the area of $A$. The share of hits settles at it.',
-    `The ${sp.mes} is integrated numerically: the midpoint rule on ${sp.grid(R.grid)}, accurate to about ±${errText(R.error)} (${dim === 2 ? 'half the cells the boundary crosses' : 'the change from a grid twice as coarse'}).`,
+    `The ${sp.mes} is integrated numerically: the midpoint rule on ${sp.grid(R.grid)}, accurate to about ±${errText(R.error)} (${dim === 1 ? 'the change from a grid twice as coarse' : 'half the cells the boundary crosses'}).`,
   ];
   if (a === 0) notes.unshift(`No point of $${sp.set}$ satisfies the region: it is empty, so nothing can land in it.`);
   else if (a === 1) notes.unshift(`Every point of $${sp.set}$ satisfies the region: everything lands in it.`);

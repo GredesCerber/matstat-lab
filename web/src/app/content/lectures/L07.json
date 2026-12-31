@@ -240,7 +240,7 @@
       },
       "live": [
         "\\dfrac{\\lv{m}{m}}{M} = \\dfrac{\\lres{m}}{\\lval{M}} = \\lres{share}, \\qquad \\lv{spread}{\\Delta} = \\lres{spread}",
-        "M|X| = \\displaystyle\\int_{-\\infty}^{\\infty} \\dfrac{|x|\\,dx}{\\pi(1 + x^2)} = \\infty"
+        "f(x) = \\dfrac{1}{\\pi(1 + x^2)} \\;\\Rightarrow\\; M|X| = \\displaystyle\\int_{-\\infty}^{\\infty} \\dfrac{|x|\\,dx}{\\pi(1 + x^2)} = \\infty"
       ],
       "whatIf": [
         {

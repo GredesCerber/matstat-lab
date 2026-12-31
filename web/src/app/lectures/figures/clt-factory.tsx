@@ -302,7 +302,7 @@ function drawMachine(ctx: CanvasRenderingContext2D, L: Layout, o: Live, n: numbe
     ctx.strokeStyle = hot ? rgba(PALETTE.signal, 0.6) : 'rgba(255,255,255,0.16)';
     ctx.strokeRect(x - 8.5, L.rowY - 8.5, 17, 17);
   }
-  if (n > k) label(ctx, `+ ${n - k} more`, L.slotX(k - 1, k) + 16, L.rowY + 4, 'left');
+  if (n > k) label(ctx, t(`+ ${n - k} more`, `+ ещё ${n - k}`), L.slotX(k - 1, k) + 16, L.rowY + 4, 'left');
   // the gate
   const g = L.gateY, cx = L.w / 2;
   const hotG = o.hot === 'z' || o.hot === 'a' || o.hot === 'sigma';

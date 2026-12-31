@@ -187,7 +187,8 @@ export function toTex(n) {
       const wrap = (m) => (['+', '-'].includes(m.op) ? `\\left(${toTex(m)}\\right)` : toTex(m));
       const a = wrap(n.a), b = wrap(n.b);
       // 2x, 3\sqrt{x}, x e^{-x}; a number after anything gets a dot: x \cdot 2.
-      const tight = n.b.op !== 'num' && n.b.op !== 'neg' && !(n.a.op === 'x' && n.b.op === 'x');
+      const numberFirst = (m) => m.op === 'num' || ((m.op === '^' || m.op === '*') && numberFirst(m.a)); // 2 \cdot 3^{x}, not 23^{x}
+      const tight = !numberFirst(n.b) && n.b.op !== 'neg' && !(n.a.op === 'x' && n.b.op === 'x');
       return tight ? `${a}${/[a-z}]$/i.test(a) && /^[a-z\\]/i.test(b) ? '\\,' : ''}${b}` : `${a} \\cdot ${b}`;
     }
     default: return '?';
@@ -301,7 +302,7 @@ function continuousLaw(text, formula, inner) {
   };
   const pdf = (x) => (x < a.v || x > b.v ? 0 : Math.max(0, f(x)) * c);
   const body = toTex(tree);
-  const norm = Math.abs(c - 1) < 1e-6 ? body : `c\\,${['+', '-'].includes(tree.op) ? `\\left(${body}\\right)` : body}`;
+  const norm = Math.abs(c - 1) < 1e-6 ? body : `c\\,${['+', '-'].includes(tree.op) || body.startsWith('-') ? `\\left(${body}\\right)` : body}`;
   const tex = `f(x) = \\begin{cases} ${norm}, & x \\in [${a.tex}, ${b.tex}] \\\\ 0, & x \\notin [${a.tex}, ${b.tex}] \\end{cases}${Math.abs(c - 1) < 1e-6 ? '' : `\\qquad c = ${numTex(c)}`}`;
   return { kind: 'continuous', text, formula: formula.trim(), mean, variance, sd: Math.sqrt(variance), lo: a.v, hi: b.v, cdf, quantile, pdf, c, tex };
 }
