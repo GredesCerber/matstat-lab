@@ -110,7 +110,7 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
             <a key={i} data-step-option href={lectureHash({ n: lecture.lecture, step: i + 1, present })} aria-current={i + 1 === index ? 'step' : undefined} title={mathToPlain(lectureText(lecture.lecture, s.title))} onClick={(e) => {
               setListOpen(false);
               // The link of the open step has no `carried=` in it: followed as it is, it would only repeat a history entry.
-              if (i + 1 === index && !e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault();
+              if (i + 1 === index && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) e.preventDefault();
             }}>
               <span>{i + 1}</span> <MathText text={lectureText(lecture.lecture, s.title)} />
             </a>

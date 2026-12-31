@@ -109,7 +109,7 @@ export const lectureHash = ({ n, step, present }: LectureRef) => `#lecture/${n}/
  * it, the app would add it back and the two would rewrite the address in turn without end.
  */
 export const keepCarried = (hash: string, current: string) => {
-  const pair = /[?&](carried=[^?&]*)/.exec(current)?.[1];
+  const pair = /[?&](carried=[^?&]+)/.exec(current)?.[1];
   return pair ? `${hash}${hash.includes('?') ? '&' : '?'}${pair}` : hash;
 };
 /** True when the address `hash` still shows station `id`; false for another station or none. */

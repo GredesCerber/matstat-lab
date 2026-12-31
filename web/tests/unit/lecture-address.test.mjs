@@ -2,7 +2,7 @@
 // and the lecture players) on a page without a browser: the address must settle after at most one correction.
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { constants, setPriority, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -37,7 +37,6 @@ const stubPlugin = {
 
 let out, page, mountApp;
 before(async () => {
-  try { setPriority(constants.priority.PRIORITY_LOW); } catch { /* not permitted here: build at normal priority */ }
   out = mkdtempSync(join(tmpdir(), 'statum-lecture-address-'));
   await build({
     root: webDir, configFile: false, logLevel: 'error', plugins: [stubPlugin],
@@ -143,6 +142,17 @@ test('a key or a link that leads to the step already open adds no history entry'
   assert.deepEqual(await count(() => page.key('End')), { events: 1, added: 1 });
   assert.deepEqual(await count(() => page.key('ArrowRight')), { events: 0, added: 0 });
   assert.equal(page.hash, `#lecture/${n}/${total}?${CARRIED}`);
+});
+
+test('an empty `carried=` in a lecture link settles and keeps the sample', async () => {
+  for (const n of [1, 5]) {
+    for (const query of ['carried=', 'present=1&carried=']) {
+      await count(() => page.open(`${START}&${CARRIED}`));
+      const cost = await openLecture(`#lecture/${n}/2?${query}`, 2, steps(n));
+      assert.ok(cost.events <= 2, `${cost.events} hashchange events for lecture ${n} and "${query}"`);
+      assert.ok(page.hash.endsWith(CARRIED), page.hash);
+    }
+  }
 });
 
 test('the other views settle with a carried sample too', async () => {
