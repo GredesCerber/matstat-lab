@@ -713,12 +713,6 @@ html[data-present] .scientist-card-more {
 }
 
 @media (max-width: 760px) and (pointer: coarse) {
-  .story {
-    grid-template-rows: max-content minmax(130px, 1fr) auto;
-  }
-  .story-stage {
-    min-height: min-content;
-  }
   .story-stage-head {
     flex-wrap: wrap;
     gap: 6px;
@@ -729,9 +723,6 @@ html[data-present] .scientist-card-more {
   }
   .story-expand {
     max-width: 100%;
-  }
-  .story-figure {
-    min-height: 240px;
   }
   .story-text {
     min-width: 0;
@@ -1075,15 +1066,17 @@ html[data-present] .scientist-card-more {
 @media (max-width: 760px) {
   /* max-content: on a phone with browser bars the figure and the cards are taller than the space left, and an auto row
      would shrink under them, so the text and the step buttons would lie on top. The lecture scrolls instead. */
+  /* The text column is a page to read, not a slit of 130px. At the end of the scroll a tall phone shows the figure (300px),
+     this column and the step buttons (about 250px with the header) together, so a step changes all of them in sight. */
   .story {
-    grid-template-rows: max-content minmax(130px, 1fr) auto;
+    grid-template-rows: max-content minmax(max(300px, 100dvh - 555px), 1fr) auto;
   }
   .story-stage {
     min-height: min-content;
   }
   .story-figure {
     flex: none;
-    min-height: 240px;
+    min-height: 300px;
   }
   /* A caption breaks at the edge of the chart instead of being cut there. */
   .figure-label--start {
@@ -1153,6 +1146,29 @@ html[data-present] .scientist-card-more {
   /* The errors take the whole line under the axis: the critical region moves to the free corner over the left tail. */
   .figure-label.court-region {
     top: 12% !important;
+  }
+  /* A caption that crosses a curve keeps a dark edge around its letters. */
+  .figure-label:not(.figure-chip, .is-hot),
+  .lln-count,
+  .court-gauge {
+    text-shadow: 0 0 3px #0a0a0a, 0 0 3px #0a0a0a, 0 0 5px #0a0a0a;
+  }
+  /* The caption of the wall of intervals wraps in its column and leaves the gauge beside it free. */
+  .figure-label.ci-adds {
+    top: 25% !important;
+    max-width: 62%;
+  }
+  /* While there is one interval only, its caption stands under it, off the chip with the mean. */
+  .figure--ci[data-beat='sample'] .figure-label.ci-adds {
+    top: 48% !important;
+  }
+  /* The name of the true mean stands between the caption and the axis. */
+  .figure--ci .figure-mark {
+    top: 11% !important;
+  }
+  /* The bound goes to the right end, where its own curve has already come down. */
+  .figure--lln[data-beat='paths'] .lln-count em {
+    margin-left: auto;
   }
   .scientist-cards {
     position: static;
@@ -1301,4 +1317,51 @@ html[data-present] .scientist-card-more {
 .centre-table .is-hot {
   color: #fff;
   text-shadow: 0 0 12px rgb(232 228 133 / 0.6);
+}
+
+/* On a phone the tables beside a figure fit the third of it that they have. After the rules above, which they override. */
+@media (max-width: 760px) {
+  /* The level beside the gauge fits a 360 px screen. */
+  .ci-gauge {
+    right: 0;
+    width: 27%;
+    padding-left: 8px;
+  }
+  .ci-gauge b {
+    font-size: 26px;
+  }
+  .figure--lln[data-beat='paths'] .lln-count {
+    right: 0;
+  }
+  /* The free corner beside the top of the bell, not its right tail. */
+  .centre-table {
+    top: 14%;
+    right: 1%;
+    gap: 8px 7px;
+    font-size: 11px;
+  }
+  .court-gauge {
+    background: rgb(10 10 10 / 0.82);
+  }
+  .court-gauge .ci-gauge-label {
+    letter-spacing: 0;
+  }
+  .court-gauge .ci-gauge-count,
+  .court-target {
+    font-size: 11px;
+    white-space: normal;
+  }
+  /* No room for this sentence beside the bars: the count above it shows N, and a screen reader still reads it. */
+  .court-running {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .lln-count {
+    margin-top: -7px;
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
 }

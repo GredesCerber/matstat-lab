@@ -71,7 +71,7 @@ export function CiWall({ beat, params, seed, hot, onHot, playing, reduced, runKe
       {last && beat !== 'wall' && (
         <Label x={frac(Math.min(D1, Math.max(D0, last.estimate)))} y={0.205} align="middle" hot={hot === 'xbar'} className="figure-chip">{`$\\bar{x} = ${texDec(last.estimate.toFixed(2))}$`}</Label>
       )}
-      <Label x={0.03} y={0.33} dim={beat === 'sample'}>{t(`every new sample adds one interval $\\bar{x} \\pm ${method ? 'z' : 't'}_{\\gamma}\\dfrac{s}{\\sqrt{n}}$`, `каждая новая выборка добавляет интервал $\\bar{x} \\pm ${method ? 'z' : 't'}_{\\gamma}\\dfrac{s}{\\sqrt{n}}$`)}</Label>
+      <Label x={0.03} y={0.33} dim={beat === 'sample'} className="ci-adds">{t(`every new sample adds one interval $\\bar{x} \\pm ${method ? 'z' : 't'}_{\\gamma}\\dfrac{s}{\\sqrt{n}}$`, `каждая новая выборка добавляет интервал $\\bar{x} \\pm ${method ? 'z' : 't'}_{\\gamma}\\dfrac{s}{\\sqrt{n}}$`)}</Label>
       <div className={`ci-gauge${hot === 'cover' || hot === 'gamma' ? ' is-hot' : ''}`} aria-live="off">
         <span className="ci-gauge-label">{t('covered', 'накрыли')}</span>
         <b data-testid="ci-coverage">{cover == null ? '—' : dec((cover * 100).toFixed(1)) + '%'}</b>

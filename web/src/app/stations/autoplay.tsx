@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, StepForward } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, SlidersHorizontal, StepForward } from 'lucide-react';
 import { useStationReducedMotion } from '../motion-preference';
 import { SPEEDS, clampSpeed, parseNumberInput } from './autoplay-math.mjs';
 import { inLab, ownsKey } from './hotkeys-math.mjs';
@@ -162,6 +162,7 @@ export function AutoplayBar({
   progressLabel,
   timeline,
   compact = false,
+  onModel,
 }: {
   playback: Playback;
   onStep: () => void;
@@ -177,6 +178,8 @@ export function AutoplayBar({
   timeline?: Timeline;
   /** The instrument layout (#289) shows play, step and status here and puts pace and the time machine in its tools. */
   compact?: boolean;
+  /** On a phone the model lies under the chart and its numbers: a button beside Play goes to it. */
+  onModel?: () => void;
 }) {
   const { playing, setPlaying } = playback;
   return (
@@ -196,6 +199,11 @@ export function AutoplayBar({
           </button>
         )}
         {!compact && <PaceControl playback={playback} />}
+        {onModel && (
+          <button type="button" className="autoplay-model" onClick={onModel}>
+            <SlidersHorizontal size={14} aria-hidden /> {t('Parameters', 'Параметры')}
+          </button>
+        )}
       </div>
       {timeline && !compact && <TimelineRow timeline={timeline} />}
       <p className="autoplay-status">

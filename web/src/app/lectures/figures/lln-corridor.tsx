@@ -172,7 +172,7 @@ function drawPaths(s: Sim, o: Live, { ctx, w, h }: Frame, b: Box) {
     ctx.fill();
   }
   logTicks(ctx, w, h, b, lN, b.y1 + 0.03);
-  for (const v of [c.a - span, c.a, c.a + span]) small(ctx, fmt(v), w * b.x0 - 8, Y(v) + 3, 'right');
+  for (const v of [c.a - span, c.a, c.a + span]) small(ctx, fmt(v), w * b.x0 - 8, Y(v) + (w < 480 && v < c.a ? -4 : 3), 'right'); // on a phone, clear of the first tick of n
 }
 
 function drawShare(s: Sim, o: Live, { ctx, w, h }: Frame, b: Box, big: boolean) {
@@ -307,6 +307,8 @@ function axis(ctx: CanvasRenderingContext2D, a: number, b: number, y: number) {
 function small(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, align: CanvasTextAlign, colour = 'rgba(200,200,196,0.75)', size = 10) {
   ctx.font = `${size}px "IBM Plex Mono", monospace`;
   ctx.textAlign = align;
+  // On a phone the margin is narrower than '0,75': the number keeps its first digits and starts at the edge.
+  if (align === 'right') x = Math.max(x, ctx.measureText(text).width + 1);
   ctx.fillStyle = colour;
   ctx.fillText(text, x, y);
 }

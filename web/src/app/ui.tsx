@@ -67,7 +67,7 @@ export function Slider({ id, label, value, display, min, max, step, onChange }: 
         aria-label={t(`${plain}, typed value`, `${plain}, введённое значение`)} aria-invalid={text != null && parsed == null} aria-describedby={note ? noteId : undefined}
         title={t('Type a value and press Enter · ↑/↓ to step, Shift for ×10', 'Введите значение и нажмите Enter · ↑/↓ — шаг, с Shift — ×10')}
         value={text ?? display} size={Math.max(4, Math.min(10, (text ?? display).length + 1))}
-        onFocus={(e) => { setText(String(value)); const el = e.currentTarget; requestAnimationFrame(() => el.select()); }}
+        onFocus={(e) => { if (text != null) return; /* the panel moved with a value half typed */ setText(String(value)); const el = e.currentTarget; requestAnimationFrame(() => el.select()); }}
         onChange={(e) => setText(e.currentTarget.value)}
         onBlur={commit}
         onKeyDown={(e) => {
