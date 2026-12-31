@@ -7,10 +7,10 @@ import { clamp01, Label, lerp, rgba, useCanvasLoop, useSteadyState, useThrottled
 
 /**
  * Centre of mass (L6). Every number is a station's own (Balance, Moments, Convolution; same seed and streams).
- * Beat "beam": four weights p_i at x_i on a beam that balances on its centre of mass Mξ; throws rain onto the
- * values, their frequencies grow under the beam, and the sample mean x̄ slides to the fulcrum. The bracket Mξ ± σ
+ * Beat "beam": four weights p_i at x_i on a beam that balances on its centre of mass M(X); throws rain onto the
+ * values, their frequencies grow under the beam, and the sample mean x̄ slides to the fulcrum. The bracket M(X) ± σ
  * shows the spread.
- * Beat "sigma": draws of a law pile into a histogram inside the nested bands Mξ ± σ, 2σ, 3σ; the shares inside
+ * Beat "sigma": draws of a law pile into a histogram inside the nested bands M(X) ± σ, 2σ, 3σ; the shares inside
  * each band settle at their exact values (0.6827, 0.9545, 0.9973 for the normal law).
  * Beat "shape": the same draws with the mode, the median and the mean of the law marked.
  * Beat "slide": the convolution integral at work: the box f_U(z − x) slides along f_{m−1}(x); the shaded overlap
@@ -77,7 +77,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
       {beat === 'beam' && (
         <>
           <Label x={0.05} y={0.04}>{t('four weights $p_i$ at the points $x_i$ on a weightless beam', 'четыре груза $p_i$ в точках $x_i$ на невесомом рычаге')}</Label>
-          <Label x={BX(beam.law.mean)} y={0.47} align="middle" hot={hot === 'Mx'} className="est-signal">{`$M\\xi = ${texDec(beam.law.mean.toFixed(3))}$`}</Label>
+          <Label x={BX(beam.law.mean)} y={0.47} align="middle" hot={hot === 'Mx'} className="est-signal">{`$M(X) = ${texDec(beam.law.mean.toFixed(3))}$`}</Label>
           <Label x={0.05} y={0.56}>{t(`${int(shown.count)} throws: frequencies $n_i/n$ against $p_i$`, `${int(shown.count)} бросков: частоты $n_i/n$ против $p_i$`)}</Label>
         </>
       )}
@@ -124,7 +124,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
 function Row({ k, observed, exact, hot }: { k: number; observed: number | null; exact: number; hot: boolean }) {
   return (
     <>
-      <span className={hot ? 'is-hot' : ''}><MathText text={`$|\\xi - M\\xi| < ${k}\\sigma$`} /></span>
+      <span className={hot ? 'is-hot' : ''}><MathText text={`$|X - M(X)| < ${k}\\sigma$`} /></span>
       <b className={hot ? 'is-hot' : ''} data-testid={`sigma-in${k}`}>{observed == null ? '—' : dec(observed.toFixed(4))}</b>
       <i>{dec(exact.toFixed(4))}</i>
     </>
@@ -309,7 +309,7 @@ function drawSigma(s: Sim, o: Live, { ctx, w, h }: Frame) {
   ctx.lineTo(X(L.mean), base);
   ctx.stroke();
   ctx.setLineDash([]);
-  if (!shape) { small(ctx, 'Mξ', X(L.mean), base + 15, 'center', PALETTE.ink); return; }
+  if (!shape) { small(ctx, 'M(X)', X(L.mean), base + 15, 'center', PALETTE.ink); return; }
   const c = centreOf(L), step = Math.max(1, Math.ceil((hi - lo) / 11));
   for (const [v, key, colour] of [[c.mode, 'mode', PALETTE.coral], [c.median, 'median', PALETTE.mint]] as const) {
     if (v == null) continue;

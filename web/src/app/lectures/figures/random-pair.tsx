@@ -76,7 +76,7 @@ export function RandomPair({ beat, params, seed, hot, playing, reduced, runKey, 
 }
 
 // ---------------------------------------------------------------- coordinates
-const PX0 = 0.07, PX1 = 0.72, PY0 = 0.12, PY1 = 0.74, RX0 = 0.76, RX1 = 0.97, BY0 = 0.79, BY1 = 0.94;
+const PX0 = 0.1, PX1 = 0.72, PY0 = 0.12, PY1 = 0.74, RX0 = 0.76, RX1 = 0.97, BY0 = 0.79, BY1 = 0.94;
 
 function windowOf(o: Live): [number, number, number, number] {
   if (o.beat === 'map') {

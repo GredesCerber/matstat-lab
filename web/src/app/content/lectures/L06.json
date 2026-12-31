@@ -57,8 +57,8 @@
       "example": "Example. Find the expectation of $X$, the number of standard parts among three taken from a batch of 10 parts with 2 defective.\nSolution. $X$ takes the values 1, 2, 3: $P(X = 1) = \\dfrac{C_8^1 C_2^2}{C_{10}^3} = \\dfrac{1}{15}$, $P(X = 2) = \\dfrac{C_8^2 C_2^1}{C_{10}^3} = \\dfrac{7}{15}$, $P(X = 3) = \\dfrac{C_8^3}{C_{10}^3} = \\dfrac{7}{15}$.\n$M(X) = 1 \\cdot \\tfrac{1}{15} + 2 \\cdot \\tfrac{7}{15} + 3 \\cdot \\tfrac{7}{15} = \\tfrac{36}{15} = 2.4$.\nAnswer: 2.4.\n\nThe sum of points on five dice: $M = 5 \\cdot \\tfrac72 = 17.5$ by property 3.",
       "layers": {
         "intuition": "Each weight pulls its end of the beam down with force $p_i$ on the arm $x_i - M(X)$. At the pivot the moments cancel: $\\sum_i (x_i - M(X))\\,p_i = 0$.",
-        "definition": "$M(X) = \\sum\\limits_i x_i p_i$; for a continuous variable $M(X) = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$. It exists if the series (the integral) converges absolutely. **Properties.** 1) $M(C) = C$; 2) $M(CX) = C\\,M(X)$; 3) $M(X + Y) = M(X) + M(Y)$; 4) for independent $X, Y$: $M(XY) = M(X)\\,M(Y)$. The expectation is a non-random number lying between the smallest and the largest value. 5) $|M(X)| \\le M(|X|)$.",
-        "details": "Ch. Huygens (1629–1695, Netherlands) called it the value of a chance: what a fair player should pay to take part in a game. The law of large numbers (lecture 7) explains why the mean of the throws approaches it."
+        "definition": "$M(X) = \\sum\\limits_i x_i p_i$; for a continuous variable $M(X) = \\int_{-\\infty}^{\\infty} x f(x)\\,dx$. It exists if the series (the integral) converges absolutely. **Properties.** 1) $M(C) = C$; 2) $M(CX) = C\\,M(X)$; 3) for any $X, Y$, dependent ones too: $M(X + Y) = M(X) + M(Y)$; 4) for independent $X, Y$: $M(XY) = M(X)\\,M(Y)$; 5) $|M(X)| \\le M(|X|)$. The expectation is a non-random number lying between the smallest and the largest value.",
+        "details": "Ch. Huygens (1629–1695, Netherlands) called it the value of a chance: the fair price for taking part in a game. The law of large numbers (lecture 7) explains why the mean of the throws approaches it."
       },
       "scientists": [
         "huygens"
@@ -120,8 +120,8 @@
       ],
       "example": "Example. Find the variances of $X$ and $Y$ above.\nSolution. $D(X) = 49^2 \\cdot 0.1 + 50^2 \\cdot 0.8 + 51^2 \\cdot 0.1 - 50^2 = 2500.2 - 2500 = 0.2$; $D(Y) = 0^2 \\cdot 0.5 + 100^2 \\cdot 0.5 - 50^2 = 2500$.\n$\\sigma_X = \\sqrt{0.2} \\approx 0.447$, $\\sigma_Y = 50$.\nAnswer: the variance of $Y$ is 12 500 times larger: without knowing the laws, the variances already tell which variable is predictable.",
       "layers": {
-        "intuition": "The coral bracket under the beam is $M(X) \\pm \\sigma$. A far weight enters with the square of its distance, so it widens the bracket much more than it moves the pivot. The square is taken so that deviations of different signs do not cancel.",
-        "definition": "**Theorem.** $D(X) = M(X^2) - M^2(X)$. **Properties.** 1) $D(C) = 0$; 2) $D(CX) = C^2 D(X)$; 3) $D(X + C) = D(X)$; 4) for independent $X, Y$: $D(X + Y) = D(X) + D(Y)$. The **standard deviation** $\\sigma(X) = \\sqrt{D(X)}$ has the units of $X$. Property 4 holds for the difference too: $D(X - Y) = D(X) + D(Y)$. Standard deviations do not add: $\\sigma(X + Y) = \\sqrt{D(X) + D(Y)}$."
+        "intuition": "The coral bracket under the beam is $M(X) \\pm \\sigma$. A far weight enters the variance with the square of its distance: move it further and $D(X)$ grows much more than the pivot moves. The square is taken so that deviations of different signs do not cancel.",
+        "definition": "**Theorem.** $D(X) = M(X^2) - M^2(X)$. **Properties.** 1) $D(C) = 0$; 2) $D(CX) = C^2 D(X)$; 3) $D(X + C) = D(X)$; 4) for independent $X, Y$: $D(X + Y) = D(X) + D(Y)$. The **standard deviation** $\\sigma(X) = \\sqrt{D(X)}$ has the units of $X$. Property 4 holds for the difference too: $D(X - Y) = D(X) + D(Y)$. Standard deviations do not add: for independent $X, Y$ we have $\\sigma(X + Y) = \\sqrt{D(X) + D(Y)}$."
       }
     },
     {
@@ -164,8 +164,8 @@
       "example": "Example. The height $X$ of a student chosen at random is normal with $a = 174$ cm and $\\sigma = 6$ cm. Within what limits does it practically lie?\nSolution. By the three sigma rule, $a \\pm 3\\sigma = 174 \\pm 18$.\nAnswer: from 156 to 192 cm (with probability 0.9973).",
       "layers": {
         "intuition": "Values beyond $3\\sigma$ turn coral. For the normal law they are rare; the exponential law with its long right tail has several times more of them.",
-        "definition": "For $X \\sim N(a, \\sigma)$: $P(|X - a| < \\delta) = 2\\Phi(\\delta/\\sigma)$, where $\\Phi$ is the Laplace function counted from $0$ (lecture 3); if $\\Phi$ is counted from $-\\infty$, the same probability is $2\\Phi(\\delta/\\sigma) - 1$. So $P(|X - a| < \\sigma) = 2\\Phi(1) \\approx 0.6827$, $P(|X - a| < 2\\sigma) = 2\\Phi(2) \\approx 0.9545$, $P(|X - a| < 3\\sigma) = 2\\Phi(3) \\approx 0.9973$.",
-        "details": "The rule is about the normal law. For an arbitrary law with a variance, Chebyshev's inequality guarantees only $P(|X - M(X)| < 3\\sigma) \\ge 1 - 1/9 \\approx 0.889$. The exact shares outside the bands are 31.7%, 4.6%, 0.27% and, beyond $4\\sigma$, 0.006%; the table of the notes prints 0.7% and 0.07% for the last two."
+        "definition": "For $X \\sim N(a, \\sigma)$: $P(\\alpha \\le X < \\beta) = \\Phi\\left(\\dfrac{\\beta - a}{\\sigma}\\right) - \\Phi\\left(\\dfrac{\\alpha - a}{\\sigma}\\right)$. In particular, $P(|X - a| < \\delta) = 2\\Phi(\\delta/\\sigma)$, where $\\Phi$ is the Laplace function counted from $0$ (lecture 3); if $\\Phi$ is counted from $-\\infty$, the same probability is $2\\Phi(\\delta/\\sigma) - 1$. So $P(|X - a| < \\sigma) = 2\\Phi(1) \\approx 0.6827$, $P(|X - a| < 2\\sigma) = 2\\Phi(2) \\approx 0.9545$, $P(|X - a| < 3\\sigma) = 2\\Phi(3) \\approx 0.9973$.",
+        "details": "The rule is about the normal law. For an arbitrary law with a finite variance, Chebyshev's inequality guarantees only $P(|X - M(X)| < 3\\sigma) \\ge 1 - 1/9 \\approx 0.889$. The exact shares outside the bands are 31.7%, 4.6%, 0.27% and, beyond $4\\sigma$, 0.006%; the table of the notes prints 0.7% and 0.07% for the last two."
       },
       "scientists": [
         "gauss"
@@ -179,7 +179,7 @@
     },
     {
       "title": "The shape of a law: mode, median, moments",
-      "idea": "The mean and the variance do not show the shape of a law. **Definition.** The **mode** $M_0$ is the most probable value of a discrete variable; for a continuous one it is a point where the density has a maximum. The **median** $M_e$ of a continuous variable splits the probability in half: $P(X < M_e) = P(X > M_e)$. In a symmetric law with one peak the mode, the median and the mean coincide. A long right tail parts them: the mode stays at the peak, the median lies to the right of it, and the mean is pulled further still.",
+      "idea": "The mean and the variance do not show the shape of a law. **Definition.** The **mode** $M_0$ is the most probable value of a discrete variable; for a continuous one it is a point where the density has a maximum. The **median** $M_e$ of a continuous variable splits the probability in half: $P(X < M_e) = P(X > M_e)$. In a symmetric law with one peak the mode, the median and the mean coincide. A long right tail usually parts them: the mode stays at the peak, the median lies to the right of it, and the mean further still.",
       "figure": {
         "id": "centre-mass",
         "beat": "shape",
@@ -258,15 +258,15 @@
           }
         }
       ],
-      "example": "Example 1. $X$ is binomial with $n = 10$, $p = 0.3$. Find $M(X)$ and $D(X)$.\nSolution. $X = X_1 + \\dots + X_{10}$, where $X_i = 1$ if the event occurred in trial $i$ and $0$ otherwise. $M(X_i) = 1 \\cdot p + 0 \\cdot q = p$, $D(X_i) = p - p^2 = pq$. The trials are independent, so $M(X) = np = 3$, $D(X) = npq = 2.1$.\nAnswer: 3 and 2.1.\n\nExample 2. For the Poisson law $M(X) = \\sum_{k \\ge 1} k\\,\\dfrac{\\lambda^k e^{-\\lambda}}{k!} = \\lambda$ and $M\\bigl(X(X - 1)\\bigr) = \\lambda^2$. Hence $D(X) = \\lambda^2 + \\lambda - \\lambda^2 = \\lambda$.",
+      "example": "Example 1. $X$ is binomial with $n = 10$, $p = 0.3$. Find $M(X)$ and $D(X)$.\nSolution. $X = X_1 + \\dots + X_{10}$, where $X_i = 1$ if the event occurred in trial $i$ and $0$ otherwise. $M(X_i) = 1 \\cdot p + 0 \\cdot q = p$, $D(X_i) = p - p^2 = pq$. Expectations always add: $M(X) = np = 3$. The trials are independent, so the variances add too: $D(X) = npq = 2.1$.\nAnswer: 3 and 2.1.\n\nExample 2. For the Poisson law $M(X) = \\sum_{k \\ge 1} k\\,\\dfrac{\\lambda^k e^{-\\lambda}}{k!} = \\lambda$ and $M\\bigl(X(X - 1)\\bigr) = \\lambda^2$. Hence $M(X^2) = M\\bigl(X(X - 1)\\bigr) + M(X) = \\lambda^2 + \\lambda$ and $D(X) = M(X^2) - M^2(X) = \\lambda^2 + \\lambda - \\lambda^2 = \\lambda$.",
       "layers": {
         "definition": "Binomial: $M = np$, $D = npq$. Poisson: $M = D = \\lambda$. Uniform on $[a, b]$: $M = \\dfrac{a + b}{2}$, $D = \\dfrac{(b - a)^2}{12}$. Exponential: $M = \\dfrac{1}{\\lambda}$, $D = \\dfrac{1}{\\lambda^2}$. Normal: $M = a$, $D = \\sigma^2$, $S_k = E_k = 0$. So the parameters of the normal law are its expectation and its standard deviation.",
-        "details": "The indicator $I_A$ equals $1$ when the event $A$ occurs and $0$ otherwise, so $M(I_A) = P(A)$: every probability is an expectation. For the normal law substitute $t = (x - a)/\\sigma$: the odd part of the integral vanishes, and $\\dfrac{1}{\\sqrt{2\\pi}}\\int_{-\\infty}^{\\infty} t^2 e^{-t^2/2}\\,dt = 1$ by parts."
+        "details": "The indicator $I_A$ equals $1$ when the event $A$ occurs and $0$ otherwise, so $M(I_A) = P(A)$: every probability is an expectation. For the normal law substitute $t = (x - a)/\\sigma$: the odd part of the integral vanishes, and integration by parts gives $\\dfrac{1}{\\sqrt{2\\pi}}\\int_{-\\infty}^{\\infty} t^2 e^{-t^2/2}\\,dt = 1$."
       }
     },
     {
       "title": "A function of a random variable",
-      "idea": "The law of $X$ is known, and $Y = \\varphi(X)$. What is the law of $Y$? For a discrete variable carry the probabilities over to the new values and add those that meet. For a continuous one and a strictly monotone $\\varphi$, a short interval around $x$ keeps its probability but changes its length $|\\varphi'(x)|$ times. So the density is divided by $|\\varphi'(x)|$.",
+      "idea": "The law of $X$ is known, and $Y = \\varphi(X)$. What is the law of $Y$? For a discrete variable carry the probabilities over to the new values and add those that meet. For a continuous one and a strictly monotone $\\varphi$, a short interval around $x$ keeps its probability, but its length is multiplied by $|\\varphi'(x)|$. So the density is divided by $|\\varphi'(x)|$.",
       "figure": {
         "id": "random-pair",
         "beat": "map",
@@ -298,20 +298,22 @@
         {
           "label": "$\\lambda = \\beta = 1$: $Y$ is uniform",
           "params": {
+            "phi": 2,
+            "beta": 1,
             "lambda": 1
           }
         }
       ],
       "example": "Example 1. $X$ takes the values $-1, 0, 1$ with probability $\\tfrac13$ each. Find the law of $Y = X^2$.\nSolution. $Y = 0$ only when $X = 0$; $Y = 1$ when $X = -1$ or $X = 1$.\nAnswer: $P(Y = 0) = \\tfrac13$, $P(Y = 1) = \\tfrac23$.\n\nExample 2. $X$ is exponential with the rate $\\lambda$. Find the law of $Y = e^{-\\beta X}$, $\\beta > 0$.\nSolution. For $0 < y \\le 1$: $F_Y(y) = P(e^{-\\beta X} < y) = P\\left(X > -\\tfrac{1}{\\beta}\\ln y\\right) = e^{(\\lambda/\\beta)\\ln y} = y^{\\lambda/\\beta}$.\nAnswer: $F_Y(y) = y^{\\lambda/\\beta}$ on $(0, 1]$, $0$ to the left and $1$ to the right.",
       "layers": {
-        "intuition": "The two lit strips hold the same points, hence the same probability. Where the curve is steep the strip of $Y$ is wide and the density is low; where it is flat the points crowd together.",
-        "definition": "Let $X$ have the density $f_X$, and let $\\varphi$ be strictly monotone and differentiable together with its inverse $\\varphi^{-1}$. If $\\varphi$ increases, $F_Y(y) = F_X\\bigl(\\varphi^{-1}(y)\\bigr)$; if it decreases, $F_Y(y) = 1 - F_X\\bigl(\\varphi^{-1}(y)\\bigr)$. In both cases $f_Y(y) = f_X\\bigl(\\varphi^{-1}(y)\\bigr)\\,\\left|\\dfrac{d\\varphi^{-1}(y)}{dy}\\right|$. For $Y = \\alpha X + \\beta$, $\\alpha \\ne 0$: $f_Y(y) = \\dfrac{1}{|\\alpha|}\\,f_X\\left(\\dfrac{y - \\beta}{\\alpha}\\right)$.",
+        "intuition": "The two lit strips hold the same points, hence the same probability. Where the slope is greater than 1 in size, the strip of $Y$ is wider than the strip of $X$ and $f_Y(y) < f_X(x)$; where it is less than 1, the strip is narrower, the points crowd together and $f_Y(y) > f_X(x)$.",
+        "definition": "Let $X$ have the density $f_X$, and let $\\varphi$ be strictly monotone and differentiable together with its inverse $\\varphi^{-1}$. If $\\varphi$ increases, $F_Y(y) = F_X\\bigl(\\varphi^{-1}(y)\\bigr)$; if it decreases, $F_Y(y) = 1 - F_X\\bigl(\\varphi^{-1}(y)\\bigr)$. In both cases $f_Y(y) = f_X\\bigl(\\varphi^{-1}(y)\\bigr)\\,\\left|\\dfrac{d\\varphi^{-1}(y)}{dy}\\right|$. Here $y$ is a value that $\\varphi$ takes; elsewhere $f_Y(y) = 0$. For $Y = \\alpha X + \\beta$, $\\alpha \\ne 0$: $f_Y(y) = \\dfrac{1}{|\\alpha|}\\,f_X\\left(\\dfrac{y - \\beta}{\\alpha}\\right)$.",
         "details": "The square of one variable is not the product of two. For independent $X_1, X_2$ with the law of example 1 the product takes the values $-1, 0, 1$ with probabilities $\\tfrac29, \\tfrac59, \\tfrac29$. In the notes the two probabilities of $X^2$ are swapped. If $\\varphi$ is not monotone, split the line into pieces where it is and add the densities of the pieces."
       }
     },
     {
       "title": "A random vector: the joint law",
-      "idea": "One experiment often gives two numbers: the height and the weight of a person. **Definition.** A pair $(X, Y)$ of variables defined on the same outcomes is a **random vector**. Its **joint distribution function** is the probability of both inequalities at once. Every point of the figure is one experiment, and the lit corner is the event $\\{X < x,\\ Y < y\\}$. The shadow of the cloud on each axis is the law of one coordinate.",
+      "idea": "One experiment often gives two numbers: the height and the weight of a person. **Definition.** A pair $(X, Y)$ of variables defined on the same outcomes is a **random vector**. Its **joint distribution function** $F(x, y)$ is the probability that both inequalities $X < x$ and $Y < y$ hold at once. Every point of the figure is one experiment, and the lit corner is the event $\\{X < x,\\ Y < y\\}$. The shadow of the cloud on each axis is the law of one coordinate.",
       "figure": {
         "id": "random-pair",
         "beat": "joint",
@@ -353,11 +355,11 @@
           }
         }
       ],
-      "example": "Example. Particles fall into three size groups with probabilities $p_1 = 0.5$, $p_2 = 0.3$, $p_3 = 0.2$. Four particles are taken. Find the probability of 2, 1 and 1 particles in the groups.\nSolution. For $n$ independent trials with three outcomes (the polynomial law) $P(X = k_1, Y = k_2) = \\dfrac{n!}{k_1!\\,k_2!\\,k_3!}\\,p_1^{k_1} p_2^{k_2} p_3^{k_3}$, where $k_3 = n - k_1 - k_2$. Here $\\dfrac{4!}{2!\\,1!\\,1!} \\cdot 0.5^2 \\cdot 0.3 \\cdot 0.2 = 12 \\cdot 0.015 = 0.18$.\nAnswer: 0.18.",
+      "example": "Example. Particles fall into three size groups with probabilities $p_1 = 0.5$, $p_2 = 0.3$, $p_3 = 0.2$. Four particles are taken. Find the probability of 2, 1 and 1 particles in the groups.\nSolution. Let $X$ and $Y$ be the numbers of particles in the first and the second group. For $n$ independent trials with three outcomes (the multinomial law) $P(X = k_1, Y = k_2) = \\dfrac{n!}{k_1!\\,k_2!\\,k_3!}\\,p_1^{k_1} p_2^{k_2} p_3^{k_3}$, where $k_3 = n - k_1 - k_2$. Here $\\dfrac{4!}{2!\\,1!\\,1!} \\cdot 0.5^2 \\cdot 0.3 \\cdot 0.2 = 12 \\cdot 0.015 = 0.18$.\nAnswer: 0.18.",
       "layers": {
         "intuition": "Change $r$: the cloud turns from round to narrow, but its shadows on the axes stay the same. The laws of $X$ and $Y$ taken separately do not determine the joint law.",
         "definition": "$F(x, y)$ does not decrease in either argument and is continuous from the left in each; $F \\to 0$ when one argument tends to $-\\infty$, $F \\to 1$ when both tend to $+\\infty$. The laws of the coordinates: $F_X(x) = F(x, +\\infty)$, $F_Y(y) = F(+\\infty, y)$. A rectangle: $P(a_1 \\le X < b_1,\\ a_2 \\le Y < b_2) = F(b_1, b_2) - F(a_1, b_2) - F(b_1, a_2) + F(a_1, a_2)$. The **joint density** $f(x, y)$ gives $P\\bigl((X, Y) \\in A\\bigr) = \\iint_A f(x, y)\\,dx\\,dy$, $f = \\dfrac{\\partial^2 F}{\\partial x\\,\\partial y}$, and the densities of the coordinates: $f_X(x) = \\int_{-\\infty}^{\\infty} f(x, y)\\,dy$, $f_Y(y) = \\int_{-\\infty}^{\\infty} f(x, y)\\,dx$.",
-        "details": "The figure shows the two-dimensional normal law; its density is in the formula layer. Here $a_X, a_Y$ are the expectations and $r$ is the correlation coefficient (step 12). The curves $k^2(x, y) = \\text{const}$ are the ellipses of dispersion. In the same way a vector $(X_1, \\dots, X_n)$ has the function $F(x_1, \\dots, x_n) = P(X_1 < x_1, \\dots, X_n < x_n)$."
+        "details": "The figure shows the two-dimensional normal law; its density is in the formula layer. Here $a_X, a_Y$ are the expectations and $r$ is the correlation coefficient (step 12). The formula needs $|r| < 1$; at $r = \\pm 1$ all points lie on one line and there is no density. The curves $k^2(x, y) = \\text{const}$ are the ellipses of dispersion. In the same way a vector $(X_1, \\dots, X_n)$ has the function $F(x_1, \\dots, x_n) = P(X_1 < x_1, \\dots, X_n < x_n)$."
       }
     },
     {
@@ -399,10 +401,10 @@
           }
         }
       ],
-      "example": "Example. The joint law is $P(X = 0, Y = 0) = P(X = 1, Y = 0) = \\tfrac13$, $P(X = 0, Y = 1) = P(X = 1, Y = 1) = \\tfrac16$. Are $X$ and $Y$ independent?\nSolution. $P(X = 0) = \\tfrac13 + \\tfrac16 = \\tfrac12$, $P(X = 1) = \\tfrac12$; $P(Y = 0) = \\tfrac23$, $P(Y = 1) = \\tfrac13$. Check every cell: $\\tfrac12 \\cdot \\tfrac23 = \\tfrac13$ and $\\tfrac12 \\cdot \\tfrac13 = \\tfrac16$.\nAnswer: yes. The conditional probability agrees: $P(Y = 1 \\mid X = 0) = \\tfrac16 : \\tfrac12 = \\tfrac13 = P(Y = 1)$.",
+      "example": "Example. The joint law is $P(X = 0, Y = 0) = P(X = 1, Y = 0) = \\tfrac13$, $P(X = 0, Y = 1) = P(X = 1, Y = 1) = \\tfrac16$. Are $X$ and $Y$ independent?\nSolution. $P(X = 0) = \\tfrac13 + \\tfrac16 = \\tfrac12$, $P(X = 1) = \\tfrac12$; $P(Y = 0) = \\tfrac23$, $P(Y = 1) = \\tfrac13$. Check every cell: $\\tfrac12 \\cdot \\tfrac23 = \\tfrac13$ and $\\tfrac12 \\cdot \\tfrac13 = \\tfrac16$.\nAnswer: yes. The conditional probability agrees: $P(Y = 1 \\mid X = 0) = \\tfrac16 \\big/ \\tfrac12 = \\tfrac13 = P(Y = 1)$.",
       "layers": {
         "intuition": "At $r = 0.8$ the heights in the strip gather around $0.8x$ and scatter less than the whole cloud: knowing $X$ narrows the guess about $Y$. At $r = 0$ the strip tells nothing new.",
-        "definition": "The **conditional density** is $f(y \\mid x) = \\dfrac{f(x, y)}{f_X(x)}$ where $f_X(x) > 0$. **Multiplication theorem.** $f(x, y) = f_X(x)\\,f(y \\mid x) = f_Y(y)\\,f(x \\mid y)$. **Independence** is equivalent to $F(x, y) = F_X(x)\\,F_Y(y)$ for all $x, y$; for densities to $f(x, y) = f_X(x)\\,f_Y(y)$; for a discrete pair to $P(X = x_i, Y = y_j) = P(X = x_i)\\,P(Y = y_j)$ in every cell.",
+        "definition": "The **conditional distribution function** of $Y$ given $X = x$ is $F(y \\mid x) = P(Y < y \\mid X = x) = \\dfrac{1}{f_X(x)}\\int_{-\\infty}^{y} f(x, t)\\,dt$. Its derivative in $y$ is the **conditional density** $f(y \\mid x) = \\dfrac{f(x, y)}{f_X(x)}$ where $f_X(x) > 0$. For a discrete pair $P(Y = y_j \\mid X = x_i) = \\dfrac{P(X = x_i, Y = y_j)}{P(X = x_i)}$. **Multiplication theorem.** $f(x, y) = f_X(x)\\,f(y \\mid x) = f_Y(y)\\,f(x \\mid y)$. **Independence** is equivalent to $F(x, y) = F_X(x)\\,F_Y(y)$ for all $x, y$; for densities to $f(x, y) = f_X(x)\\,f_Y(y)$; for a discrete pair to $P(X = x_i, Y = y_j) = P(X = x_i)\\,P(Y = y_j)$ in every cell.",
         "details": "The laws of $X$ and $Y$ alone give the joint law only when the variables are independent; otherwise a conditional law is needed too. For the normal pair of the figure (zero expectations) the conditional law of $Y$ is again normal, with the expectation $r\\,\\dfrac{\\sigma_Y}{\\sigma_X}\\,x$ and the standard deviation $\\sigma_Y\\sqrt{1 - r^2}$. The strip has a width, so its numbers are close to the exact ones, not equal to them."
       }
     },
