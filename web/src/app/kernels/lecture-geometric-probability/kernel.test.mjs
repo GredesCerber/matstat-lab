@@ -164,6 +164,23 @@ test('#90 invalid regions are explained and never run; nothing typed is executed
   assert.equal(R.compileRegion(R.parseRegion('y < sqrt(x - 0.5)'))(0.25, 0.01), false);
 });
 
+// #601: a function typed without brackets takes the whole implicit product, as in typed laws.
+test('#601 y < sin 2x is the region under sin(2x)', () => {
+  const same = [
+    ['y < sin 2x', 'y < sin(2x)'], ['y<sin2x', 'y < sin(2x)'], ['y < sin pi x', 'y < sin(pi*x)'], ['y < ln 3x', 'y < ln(3x)'], ['y < sqrt 2x', 'y < sqrt(2x)'],
+    ['y < sin 2(x + 1)', 'y < sin(2(x + 1))'], ['0.5 < sqrt xy', '0.5 < sqrt(x*y)'], ['y < sin 2x and y > x', 'y < sin(2x) and y > x'],
+    ['y < sin x cos x', 'y < sin(x)*cos(x)'], ['y < sqrt x(1 - x)', 'y < sqrt(x)*(1 - x)'], ['y < sin x e^(-x)', 'y < sin(x)*e^(-x)'], ['y < sqrt 2*x', 'y < sqrt(2)*x'],
+  ];
+  for (const [typed, meant] of same) {
+    const a = R.compileRegion(R.parseRegion(typed)), b = R.compileRegion(R.parseRegion(meant));
+    for (let i = 0; i < 40; i++) for (let j = 0; j < 40; j++) assert.equal(a((i + 0.5) / 40, (j + 0.5) / 40), b((i + 0.5) / 40, (j + 0.5) / 40), `${typed} at (${i}, ${j})`);
+  }
+  const area = (text) => R.regionArea(R.compileRegion(R.parseRegion(text)), 1000).area;
+  assert.ok(Math.abs(area('y < sin 2x') - Math.sin(1) ** 2) < 2e-3, 'area ∫ sin 2x dx = sin² 1');
+  assert.ok(Math.abs(area('y < sin pi x') - 2 / Math.PI) < 2e-3, 'area ∫ sin πx dx = 2/π');
+  assert.equal(R.regionTex(R.parseRegion('y < sin 2x')), 'y < \\sin\\left(2 x\\right)');
+});
+
 test('#90 the darts station declares the new views, Buffon parameters and the region text', () => {
   const ps = k.stations.darts.params;
   assert.equal(ps.find((p) => p.key === 'view').max, 4);

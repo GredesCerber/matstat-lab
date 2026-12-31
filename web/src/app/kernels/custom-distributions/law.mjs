@@ -103,6 +103,22 @@ export function parseExpression(src, allowX = true) {
     if (take('³')) return { op: '^', a: base, b: { op: 'num', v: 3 } };
     return base;
   };
+  // The argument of a function typed without brackets is the whole implicit product: sin 2x, ln 3x, sin pi x, sin 2(x + 1).
+  // After a variable only another variable joins, so sin x cos x, sqrt x(1 - x) and sin x e^(-x) stay two factors.
+  const isVariable = (tok) => tok?.t === 'name' && tok.v === 'x';
+  const isConstant = (tok) => tok?.t === 'num' || (tok?.t === 'name' && tok.v in CONSTANTS);
+  const bareArgument = () => {
+    const from = k;
+    let a = power();
+    if (!isVariable(tokens[from]) && !isConstant(tokens[from])) return a;
+    const joins = () => {
+      if (isVariable(tokens[k])) return true;
+      if (tokens.slice(from, k).some(isVariable)) return false;
+      return peek() === '(' || (isConstant(tokens[k]) && tokens[k + 1]?.t !== '^');
+    };
+    while (joins()) a = { op: '*', a, b: power(), implicit: true };
+    return a;
+  };
   const atom = () => {
     const tok = tokens[k];
     if (!tok) throw new LawError('“[[1]]” ends too early: a number or x is missing.', text);
@@ -118,7 +134,7 @@ export function parseExpression(src, allowX = true) {
         need(')');
         return { op: 'fn', f: tok.v, a: arg };
       }
-      return { op: 'fn', f: tok.v, a: power() };
+      return { op: 'fn', f: tok.v, a: bareArgument() };
     }
     if (take('(')) {
       const inner = sum();

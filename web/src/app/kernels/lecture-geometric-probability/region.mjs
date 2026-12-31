@@ -12,7 +12,8 @@
 //   product:= unary (('*' | '·' | '×' | '/' | implicit) unary)*      2x, 3(x + 1), xy
 //   unary  := ('-' | '+') unary | power
 //   power  := atom ('^' unary | '²' | '³')?    right-associative
-//   atom   := number | x | y | z | pi | π | e | function '(' or ')' | '(' or ')' | '|' sum '|'
+//   atom   := number | x | y | z | pi | π | e | function '(' or ')' | function bare | '(' or ')' | '|' sum '|'
+//   bare   := power power*                     the whole implicit product: sin 2x, ln 3xy (see bareArgument)
 // A decimal comma between digits is a decimal point (0,5 = 0.5). Where a function is undefined (sqrt of a
 // negative number, ln of 0) the comparison is false, so the point is outside the region.
 
@@ -138,6 +139,22 @@ export function parseRegion(src) {
     if (take('³')) return { op: '^', a: base, b: { op: 'num', v: 3 } };
     return base;
   };
+  // The argument of a function typed without brackets is the whole implicit product: sin 2x, ln 3x, sin pi x, sin 2(x + 1).
+  // After a variable only another variable joins, so sin x cos x, sqrt x(1 - x) and sin x e^(-x) stay two factors.
+  const isVariable = (tok) => tok?.t === 'name' && ['x', 'y', 'z'].includes(tok.v);
+  const isConstant = (tok) => tok?.t === 'num' || (tok?.t === 'name' && tok.v in CONSTANTS);
+  const bareArgument = () => {
+    const from = k;
+    let a = power();
+    if (!isVariable(tokens[from]) && !isConstant(tokens[from])) return a;
+    const joins = () => {
+      if (isVariable(tokens[k])) return true;
+      if (tokens.slice(from, k).some(isVariable)) return false;
+      return peek() === '(' || (isConstant(tokens[k]) && tokens[k + 1]?.t !== '^');
+    };
+    while (joins()) a = { op: '*', a, b: power() };
+    return a;
+  };
   const atom = () => {
     const tok = tokens[k];
     if (!tok) throw new RegionError('The region ends too early: a number, x or y is missing.');
@@ -145,13 +162,13 @@ export function parseRegion(src) {
     if (take('name')) {
       if (tok.v === 'x' || tok.v === 'y' || tok.v === 'z') return { op: tok.v };
       if (tok.v in CONSTANTS) return { op: 'num', v: CONSTANTS[tok.v] };
-      // A function takes a bracketed argument, or a single factor as in sin x, sqrt 2.
+      // A function takes a bracketed argument, or a product without brackets as in sin x, sqrt 2, sin 2x.
       if (take('(')) {
         const arg = or();
         need(')');
         return { op: 'fn', f: tok.v, a: arg };
       }
-      return { op: 'fn', f: tok.v, a: power() };
+      return { op: 'fn', f: tok.v, a: bareArgument() };
     }
     if (take('(')) {
       const inner = or();

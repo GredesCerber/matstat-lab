@@ -54,6 +54,41 @@ test('a continuous law: a formula in x on [a, b], normalised numerically, no eva
   for (const evil of ['constructor on [0, 1]', 'alert(1) on [0, 1]', 'x.constructor on [0, 1]', 'process on [0,1]']) assert.ok(checkLaw(evil), evil);
 });
 
+// #601: a function typed without brackets takes the whole implicit product, and the formula shown back says so.
+test('sin 2x is sin(2x): a function without brackets takes the coefficient with the variable', () => {
+  const same = [
+    ['sin 2x on [0, 1]', 'sin(2x) on [0, 1]'],
+    ['sin2x on [0, 1]', 'sin(2x) on [0, 1]'],
+    ['sin pi x on [0, 1]', 'sin(pi*x) on [0, 1]'],
+    ['sin 2 pi x on [0, 0.5]', 'sin(2*pi*x) on [0, 0.5]'],
+    ['ln 3x on [1, 2]', 'ln(3x) on [1, 2]'],
+    ['sqrt 2x on [0, 1]', 'sqrt(2x) on [0, 1]'],
+    ['√2x + 1 on [0, 1]', 'sqrt(2x) + 1 on [0, 1]'],
+    ['sin 2x^2 on [0, 1]', 'sin(2*x^2) on [0, 1]'],
+    ['sin 2(x + 0.1) on [0, 1]', 'sin(2(x + 0.1)) on [0, 1]'],
+    ['x sin 2x on [0, 1]', 'x*sin(2x) on [0, 1]'],
+    ['sin 2x/3 on [0, 1]', 'sin(2x)/3 on [0, 1]'],
+    ['1/sqrt 2pi exp(-x^2/2) on [-3, 3]', '1/sqrt(2*pi)*exp(-x^2/2) on [-3, 3]'],
+    // The product of two functions, a bracket after the variable and an explicit sign end the argument.
+    ['sin x cos x on [0, 1]', 'sin(x)*cos(x) on [0, 1]'],
+    ['sin 2x cos 3x on [0, 0.5]', 'sin(2x)*cos(3x) on [0, 0.5]'],
+    ['sqrt x(1 - x) on [0, 1]', 'sqrt(x)*(1 - x) on [0, 1]'],
+    ['sin x e^(-x) on [0, 1]', 'sin(x)*e^(-x) on [0, 1]'],
+    ['sqrt 2*x on [0, 1]', 'sqrt(2)*x on [0, 1]'],
+    ['sin(2)x on [0, 1]', 'sin(2)*x on [0, 1]'],
+  ];
+  for (const [typed, meant] of same) {
+    const a = parseLaw(typed), b = parseLaw(meant);
+    for (const x of [0.13, 0.4, 0.77, 1.31]) close(a.pdf(x), b.pdf(x), 1e-12, `${typed} at ${x}`);
+    close(a.mean, b.mean, 1e-12, typed);
+    close(a.c, b.c, 1e-9 * b.c, typed);
+  }
+  close(parseLaw('sin 2x on [0, 1]').mean, (Math.sin(2) - 2 * Math.cos(2)) / (2 * (1 - Math.cos(2))), 1e-6, 'mean of c·sin 2x');
+  close(parseLaw('sin pi x on [0, 1]').mean, 0.5, 1e-9, 'c·sin πx is symmetric about 1/2');
+  assert.match(parseLaw('sin 2x on [0, 1]').tex, /c\\,\\sin\\left\(2x\\right\)/);
+  assert.match(parseLaw('sqrt 2x on [0, 1]').tex, /\\sqrt\{2x\}/);
+});
+
 test('continuous validation explains what is wrong', () => {
   const msg = (t) => checkLaw(t)?.message ?? 'valid';
   assert.match(msg('x - 0.5 on [0, 1]'), /negative at x = /);
