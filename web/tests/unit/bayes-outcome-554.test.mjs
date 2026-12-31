@@ -102,10 +102,11 @@ test('malformed payloads give no model', () => {
 
 test('the readouts, series and notes are the ones from before #554 (the outcome field is additive)', () => {
   // Hash of every output field but `bayesOutcome`, recorded from the kernel before this change.
+  // Recorded again for #604: only the end of the independence note of `conditional` changed (no tolerance any more).
   const cases = [];
   for (const seed of [1, 7, 12345]) for (const [station, p] of [['bayes', { view: 1 }], ['bayes', { view: 1, n: 1 }], ['bayes', { view: 2, model: 1 }], ['bayes', { view: 2, model: 2 }], ['bayes', { view: 2, model: 2, n: 300 }], ['bayes', { view: 3 }], ['bayes', { view: 4 }], ['bayes', { view: 4, skill: 0.2, m: 3, n: 700 }], ['bayes-events', {}], ['bayes-independence', { model: 2 }], ['bayes-guessing', {}], ['conditional', {}], ['bayes-tree', {}]]) {
     const { bayesOutcome, ...rest } = run(p, { seed, station });
     cases.push([station, p, seed, rest]);
   }
-  assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'), 'd8d4d6a02cdc380db3410db3bbccb78c9479a9c11936478e7147fc2d6fea2423');
+  assert.equal(createHash('sha256').update(JSON.stringify(cases)).digest('hex'), '64cee740cb9e3f597ea12e7041f25f99530aa676eeb346c18083ababa5d7a87c');
 });

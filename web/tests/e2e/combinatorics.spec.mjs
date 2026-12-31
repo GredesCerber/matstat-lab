@@ -15,7 +15,8 @@ test('Combinatorics: constructions rebuild live, hover highlights, large values 
   await box.getByRole('button', { name: /places/ }).hover();
   await expect(box).toHaveAttribute('data-focus', 'k');
 
-  await dock.getByRole('radio', { name: 'combinations', exact: true }).click();
+  // The name of a choice ends with its formula: match the words only.
+  await dock.getByRole('radio', { name: /^combinations(?! with)/ }).click();
   await expect(box.locator('.cx-item')).toHaveCount(6);
   const n = dock.getByLabel(/Objects n, typed value/);
   await n.fill('25');
@@ -23,7 +24,7 @@ test('Combinatorics: constructions rebuild live, hover highlights, large values 
   await expect(box.locator('.cx-count')).toHaveAttribute('data-count', '300');
   await expect(box.locator('.cx-item')).toHaveCount(12); // sampled only
 
-  await dock.getByRole('radio', { name: 'permutations', exact: true }).click();
+  await dock.getByRole('radio', { name: /^permutations/ }).click();
   await expect(box.locator('.cx-count')).toHaveAttribute('data-count', '15511210043330985984000000');
   await expect(dock.getByRole('group', { name: 'Live formula' })).toContainText('25!');
 });

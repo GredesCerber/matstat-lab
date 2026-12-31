@@ -6,12 +6,11 @@ Updated: 2026-12-31, Claude
 The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- #604, second part, in a draft PR: the cards Fit (L10), Estimation and Confidence Intervals (L11) and Hypothesis Testing (L12) name the lectures of the app; `web/tests/unit/catalog-lectures-604.test.mjs` compares the Statistics cards with the lectures that open them. Run on Node 22: `npm run build`, `npm test` (750 tests) and the acceptance tests that need no browser (264 of 272) pass; the other 8 and `npm run e2e` need an installed Chrome and were not run.
-- Lectures 4–12 compared with their PDFs (`docs/research/lecture-pdf-check.md`), in a draft PR on top of #608: all twelve are `ready`. Lecture 6 got eight steps in a further draft PR: moments, the main laws, a function of a variable, joint and conditional laws, covariance, correlation, regression; they use the new figure `random-pair`. Its old steps 4, 5, 6 are now 9, 10, 14. The owner allowed the step count in acceptance test #343 (6 to 14) and the figure count in #516 (10 to 11) to change.
-- Draft PR #606 (kernels, translations, lectures, figures on phones) is separate work; the two branches merge without a conflict.
-- A lecture keeps the carried sample in its address, in a draft PR: the app alone adds and removes `carried=`, a lecture corrects only its step and presenter mode (`keepCarried` in `web/src/app/stations/route.ts`). `web/tests/unit/lecture-address.test.mjs` opens all 12 lectures without a browser.
+- Leftovers of #604 and four failing browser tests, in a draft PR: the "independent" badge of Conditional Probability needs P(AB) = P(A)P(B) exactly (it accepted a gap up to 0.002); `combinatorics`, `distribution-function`, `issue-585-story-keys` and `motion-budget:266` pass again.
 
 ## Done recently
+- 2026-12-31 PRs #606, #608, #609, #611 merged in this order: kernels, translations and lecture texts; phone and projector layout; lectures 4-12 compared with their PDFs (`docs/research/lecture-pdf-check.md`); lecture 6 grown to 14 steps with the figure `random-pair` (its old steps 4, 5, 6 are now 9, 10, 14). The owner allowed the counts in acceptance tests #343 (6 to 14) and #516 (10 to 11) to change (#612).
+- 2026-12-31 PRs #607 and #610 merged: the Statistics cards name the lectures of the app (`web/tests/unit/catalog-lectures-604.test.mjs`); a lecture keeps the carried sample in its address (`keepCarried` in `web/src/app/stations/route.ts`, `web/tests/unit/lecture-address.test.mjs`).
 - 2026-12-31 PR #605 merged: #600 ring cloud angle, #601 functions without brackets, #602 F-test rule of lecture 12, the README note for #603 and the first part of #604.
   - Kernel versions: `lecture-random-vectors`, `lecture-sampling-goodness-of-fit`, `lecture-limit-theorems` and `lecture-geometric-probability` are now 2, so runs saved earlier are marked as recorded on another version. `lecture-distribution-explorer` stays at 1, because an e2e test expects it: a saved run of it with a typed `sin 2x` replays with other values and is not marked.
 - 2026-12-22 PR #597: KaTeX 0.16.47 -> 0.18.2 in `web/` and the visual spike (Dependabot alerts 1 and 2); formulas compared with the live site, full `crew check` not run. `crew-guard` fails it (`spike_in_build`); merged past that check with the owner's explicit approval.
@@ -28,13 +27,12 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - 2026-12-19 - `check` removed from the required status checks of `main`; only `crew-guard` is required - with `crew` disabled, `check` never ran and every PR needed an admin merge. To restore: add `check` back to the required contexts of `main`'s branch protection.
 
 ## Next steps
-1. Before merging the draft PRs: `npm run e2e` in `web/` on a computer with Chrome.
+1. Before merging a PR that changes code: `npm run e2e` in `web/` on a computer with Chrome.
 2. To resume development: fix the failures listed in #590, re-enable the `crew` workflow, then add `check` back to the required checks.
 
 ## Open questions
 - #603: a new desktop release (with #598) or leave v1.0.0 as the last one.
 - #604: a licence; the tracked `.crew/` screenshots.
-- #604, after #606 (it changes the same line): the "independent" badge accepts any gap of P(AB) - P(A)P(B) up to 0.002, so small dependent events pass; `kernel.test.mjs` of `lecture-conditional-bayes` fixes that tolerance.
 
 ## Gotchas
 - KaTeX 0.18 prefixes its internal CSS classes (`katex-base`, `katex-root`, `katex-tag`, ...): write selectors with the new names.

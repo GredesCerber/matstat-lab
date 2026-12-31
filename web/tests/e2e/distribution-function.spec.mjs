@@ -43,7 +43,7 @@ test('Distribution function: the shaded area under the normal density equals F(x
   const area = readouts.getByRole('row', { name: /Shaded area/ });
   await expect(area).toContainText('0.84135');
   await expect(dock.locator('.chart')).toHaveCount(2);
-  await expect(dock.locator('.chart').first()).toHaveAccessibleName(/Area to the left of x\s*: F \( x \) = 0\.841345/);
+  await expect(dock.locator('.chart').first()).toHaveAccessibleName(/Area to the left of x\s*: F\s*\(\s*x\s*\)\s*=\s*0\.841345/);
   const x = dock.getByLabel(/Bound x in F\(x\).*typed value/);
   await x.fill('-1');
   await x.press('Enter');

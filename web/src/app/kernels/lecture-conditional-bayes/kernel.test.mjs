@@ -143,7 +143,7 @@ test('band: clipped to [0, 1] and omitted when too few outcomes are expected', (
 });
 
 // #117: conditional probability as shrinking the world to B.
-import { INDEP_TOL, SQUARE_POINTS } from './kernel.mjs';
+import { SQUARE_POINTS } from './kernel.mjs';
 const cond = (q, seed = 1) => run({ a: 0.5, s: 0.3, b: 0.5, h: 0.6, n: 4000, ...q }, { seed, station: 'conditional' });
 
 test('#117 exact P(A), P(B), P(AB), P(A|B) from the rectangles, in the live formula', () => {
@@ -163,13 +163,12 @@ test('#117 exact P(A), P(B), P(AB), P(A|B) from the rectangles, in the live form
   assert.ok(zero.notes[0].includes('zero area'));
 });
 
-test('#117 the independence marker: on exactly when |P(AB) − P(A)P(B)| ≤ the tolerance', () => {
-  assert.equal(INDEP_TOL, 0.002);
+test('#117 the independence marker: on exactly when P(AB) = P(A)P(B)', () => {
   let on = 0, off = 0;
   for (let a = 0.05; a <= 0.95; a += 0.05) for (let s = 0; s <= 0.8; s += 0.1) for (const b of [0.2, 0.5]) {
     const out = cond({ a: +a.toFixed(2), s: +s.toFixed(2), b, h: 0.5 });
     const P = out.square.P, gap = P.AB - P.A * P.B;
-    assert.equal(out.square.independent, Math.abs(gap) <= INDEP_TOL + 1e-12, `a ${a} s ${s} b ${b}`);
+    assert.equal(out.square.independent, Math.abs(gap) < 1e-9, `a ${a} s ${s} b ${b}`);
     out.square.independent ? on++ : off++;
   }
   assert.ok(on > 0 && off > 0, `${on} independent, ${off} dependent layouts`);
@@ -177,6 +176,12 @@ test('#117 the independence marker: on exactly when |P(AB) − P(A)P(B)| ≤ the
   assert.equal(cond({ a: 0.5, s: 0.25, b: 0.5 }).square.independent, true);
   assert.equal(cond({ a: 0.5, s: 0.3, b: 0.5 }).square.independent, false);
   assert.match(byKey(cond({ a: 0.5, s: 0.25, b: 0.5 })).indep.convention, /independent/);
+  // #604: small events that cannot happen together are dependent, although the gap is only -0.001.
+  const small = cond({ a: 0.1, s: 0.5, b: 0.1, h: 0.1 });
+  assert.equal(small.square.gap, -0.001);
+  assert.equal(small.square.independent, false);
+  assert.match(byKey(small).indep.convention, /dependent/);
+  assert.doesNotMatch(byKey(small).indep.convention, /independent/);
 });
 
 test('#117 simulated frequencies converge to the exact values within 4 SE; same seed, same bytes', () => {
