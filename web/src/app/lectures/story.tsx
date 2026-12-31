@@ -5,7 +5,7 @@ import { lectureFormula, lectureText } from '../i18n';
 import { Slider } from '../ui';
 import { useStationReducedMotion } from '../motion-preference';
 import { findStation } from '../stations/catalog';
-import { lectureHash, stationHash } from '../stations/route';
+import { keepCarried, lectureHash, stationHash } from '../stations/route';
 import { findFigure, figureParams } from './figures';
 import { LiveFormula } from './live-formula';
 import { STORY_TEXT as T } from './story-text';
@@ -101,7 +101,7 @@ export function StoryPlayer({ lecture, step, present }: { lecture: Lecture; step
   useEffect(() => {
     // The address follows the step being read, without adding history entries.
     synced.current = active;
-    const hash = lectureHash({ n: lecture.lecture, step: active, present });
+    const hash = keepCarried(lectureHash({ n: lecture.lecture, step: active, present }), window.location.hash);
     if (window.location.hash !== hash) window.history.replaceState(window.history.state, '', hash);
   }, [active, present, lecture.lecture]);
   const onScroll = useRef(0);

@@ -103,5 +103,14 @@ export function stationHash(id: string, seed?: number | null, params: Record<str
 }
 export const orbitHash = (orbit: OrbitId) => `#orbit/${orbit}`;
 export const lectureHash = ({ n, step, present }: LectureRef) => `#lecture/${n}/${step}${present ? '?present=1' : ''}`;
+/**
+ * `hash` with the carried sample of the address `current`, copied as it is written there. The app alone adds and removes
+ * `carried=`; a lecture that corrects its own part of the address (step, presenter mode) keeps it. If the lecture dropped
+ * it, the app would add it back and the two would rewrite the address in turn without end.
+ */
+export const keepCarried = (hash: string, current: string) => {
+  const pair = /[?&](carried=[^?&]*)/.exec(current)?.[1];
+  return pair ? `${hash}${hash.includes('?') ? '&' : '?'}${pair}` : hash;
+};
 /** True when the address `hash` still shows station `id`; false for another station or none. */
 export const isStationOpen = (hash: string, id: string) => parseRoute(hash).station === id;

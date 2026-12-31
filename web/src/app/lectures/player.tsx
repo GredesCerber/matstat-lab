@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, FlaskConical, Presentation } from 'lucide-react';
 import { findStation } from '../stations/catalog';
-import { lectureHash, stationHash } from '../stations/route';
+import { keepCarried, lectureHash, stationHash } from '../stations/route';
 import type { Lecture, Step } from './script';
 import { MathText, Tex, mathToPlain } from '../math';
 import { lectureFormula, lectureText, plural, t } from '../i18n';
@@ -56,12 +56,12 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
   const toggle = useRef<HTMLButtonElement>(null);
   const go = (next: number, presenting = present) => {
     const target = lectureHash({ n: lecture.lecture, step: Math.min(Math.max(next, 1), total), present: presenting });
-    if (window.location.hash !== target) window.location.hash = target;
+    if (window.location.hash !== keepCarried(target, window.location.hash)) window.location.hash = target;
   };
 
   useEffect(() => {
     // A malformed or out-of-range step in a link lands on the nearest real step, and the address shows it.
-    const canonical = lectureHash({ n: lecture.lecture, step: index, present });
+    const canonical = keepCarried(lectureHash({ n: lecture.lecture, step: index, present }), window.location.hash);
     if (total && window.location.hash !== canonical) window.location.replace(canonical);
   }); // after every render: any hash change re-renders the app, even when it parses to the same step
   useEffect(() => {
@@ -107,7 +107,11 @@ function StepPlayer({ lecture, step, present }: { lecture: Lecture; step: number
         </button>
         <div id="lecture-step-list" className="lecture-step-list">
           {lecture.steps.map((s, i) => (
-            <a key={i} data-step-option href={lectureHash({ n: lecture.lecture, step: i + 1, present })} aria-current={i + 1 === index ? 'step' : undefined} title={mathToPlain(lectureText(lecture.lecture, s.title))} onClick={() => setListOpen(false)}>
+            <a key={i} data-step-option href={lectureHash({ n: lecture.lecture, step: i + 1, present })} aria-current={i + 1 === index ? 'step' : undefined} title={mathToPlain(lectureText(lecture.lecture, s.title))} onClick={(e) => {
+              setListOpen(false);
+              // The link of the open step has no `carried=` in it: followed as it is, it would only repeat a history entry.
+              if (i + 1 === index && !e.ctrlKey && !e.metaKey && !e.shiftKey) e.preventDefault();
+            }}>
               <span>{i + 1}</span> <MathText text={lectureText(lecture.lecture, s.title)} />
             </a>
           ))}
