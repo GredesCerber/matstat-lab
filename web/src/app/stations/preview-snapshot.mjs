@@ -52,7 +52,7 @@ export const PREVIEW_KERNEL_VERSIONS = Object.freeze({
   'lecture-distribution-explorer': 1,
   'lecture-random-vectors': 2,
   'lecture-limit-theorems': 1,
-  'lecture-sampling-goodness-of-fit': 1,
+  'lecture-sampling-goodness-of-fit': 2,
   'lecture-estimation-intervals': 1,
   'lecture-hypothesis-tests': 1,
   'scene-module-host': 1,

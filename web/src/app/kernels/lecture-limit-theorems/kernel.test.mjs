@@ -371,3 +371,12 @@ test('#88: the typed law is checked before it runs, and a lattice is found on an
   assert.equal(k.customLaw('2x on [0, 1]').lattice, null);
   close(k.customLaw('-1 0 10 | 0.5 0.45 0.05').tail(2), 0.05, 1e-12, 'P(|X − MX| ≥ 2σ): only the value 10');
 });
+
+test('#604: the ridge note calls only the built-in uniform law a symmetric uniform term', () => {
+  const notes = (source, custom) => k.run({ view: 3, source, nmax: 6, R: 1000, custom }, { seed: 4, station: 'clt' }).notes.join(' ');
+  assert.match(notes(0), /symmetric term \(uniform\) settles fast/);
+  for (const custom of ['exp(-x) on [0, 10]', '2x on [0, 1]', 'x(1 - x) on [0, 1]']) {
+    assert.doesNotMatch(notes(k.CUSTOM.ridge, custom), /uniform/, custom);
+    assert.match(notes(k.CUSTOM.ridge, custom), /depends on its skewness/, custom);
+  }
+});

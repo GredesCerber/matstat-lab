@@ -989,7 +989,7 @@
       "lecture": 10,
       "title": "Samples and goodness of fit",
       "status": "draft",
-      "sha256": "9cd2a092c0e7f06752c4b6c513df80ac3a3ecb421a2ed252561445fd231743f9",
+      "sha256": "3b545a04ba3cd4fe907946d3f03709675031b12d4c5312f3f08b81e0a4bf7ca3",
       "steps": [
         {
           "step": 1,
@@ -1048,9 +1048,12 @@
           "href": "#lecture/10/8",
           "experiment": {
             "station": "fit",
-            "seed": 1900
+            "seed": 1900,
+            "params": {
+              "view": 1
+            }
           },
-          "stationHref": "#station/fit?seed=1900"
+          "stationHref": "#station/fit?seed=1900&view=1"
         },
         {
           "step": 9,
