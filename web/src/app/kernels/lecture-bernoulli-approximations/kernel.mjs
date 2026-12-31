@@ -357,7 +357,7 @@ function runField({ pf: p, N, approx }) {
   const notes = [
     'L3: each row of bars is the binomial law $P_n(k) = C_n^k p^k q^{n-k}$ of one $n$; together they show the law drifting to the right like $np$ and spreading like $\\sqrt{npq}$. The translucent sheet is the chosen approximation on the same grid.',
     approx === 0
-      ? 'The Poisson formula keeps $\\lambda = np$ and needs $p$ small: its error stays of order $p$ however large $n$ grows, so it does not vanish unless $p \\to 0$.'
+      ? 'The Poisson formula keeps $\\lambda = np$ and needs $p$ small: at a fixed $p$ its largest error falls only like $1/\\sqrt{n}$, as the probabilities themselves do, so the relative error stays of order $p$ and does not vanish unless $p \\to 0$.'
       : 'The local theorem needs $npq$ large: its largest error falls roughly like $1/(npq)$, slowest when $p$ is near 0 or 1, where the law is skewed.',
   ];
   return {

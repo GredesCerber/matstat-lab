@@ -9,6 +9,6 @@
   "bernoulli {\"view\":1,\"p\":0.3,\"eps\":0.05,\"gamma\":0.9,\"R\":500} seed=12345": "a6f7a777e4df1590",
   "bernoulli {\"view\":2} seed=1": "771bdac68b042587",
   "bernoulli {\"view\":2} seed=12345": "771bdac68b042587",
-  "bernoulli {\"view\":2,\"pf\":0.1,\"N\":50,\"approx\":0} seed=1": "fe50a80d0dd8d2cb",
-  "bernoulli {\"view\":2,\"pf\":0.1,\"N\":50,\"approx\":0} seed=12345": "fe50a80d0dd8d2cb"
+  "bernoulli {\"view\":2,\"pf\":0.1,\"N\":50,\"approx\":0} seed=1": "fb1d8ff749d822b1",
+  "bernoulli {\"view\":2,\"pf\":0.1,\"N\":50,\"approx\":0} seed=12345": "fb1d8ff749d822b1"
 }

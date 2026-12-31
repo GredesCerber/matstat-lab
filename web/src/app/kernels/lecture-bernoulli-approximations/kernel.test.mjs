@@ -172,3 +172,15 @@ test('#85: the formula panel typesets the Bernoulli formula and the chosen appro
   assert.match(b, /\\varphi/);
   assert.equal(JSON.stringify(k.run({ view: 2, pf: 0.3, N: 30 }, { seed: 1 })), JSON.stringify(k.run({ view: 2, pf: 0.3, N: 30 }, { seed: 99 })), 'heights do not depend on the seed');
 });
+
+test('#604: the Poisson note agrees with the chart: at a fixed p the largest error falls like 1/√n, the relative one does not', () => {
+  const p = 0.3, scaled = [50, 200, 1000, 10000].map((n) => k.maxError(n, p, 0) * Math.sqrt(n));
+  for (const v of scaled) close(v / scaled[0], 1, 0.03, 'max error · √n is constant');
+  for (const n of [200, 10000]) {
+    const mode = Math.floor((n + 1) * p), relative = k.poissonPmf(n * p, mode) / k.binomialLaw(n, p)[mode] - 1;
+    close(relative, Math.sqrt(1 - p) - 1, 0.01, `relative error at the mode, n = ${n}`);
+  }
+  const note = k.run({ view: 2, pf: p, N: 20, approx: 0 }, { seed: 1 }).notes[1];
+  assert.match(note, /largest error falls only like \$1\/\\sqrt\{n\}\$/);
+  assert.match(note, /relative error stays of order \$p\$/);
+});

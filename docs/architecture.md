@@ -1,5 +1,7 @@
 # STATUM LAB architecture proposal
 
+> This is the proposal from the discovery phase. What was built differs in three places: the run journal is kept in the browser's `localStorage` (`web/src/app/stations/run-journal.ts`), not in IndexedDB; there is no `web/src/functional/adapters/` folder, the stations and kernels in `web/src/app/` import the functional packages directly; the site is hosted on GitHub Pages, not on Vercel.
+
 Discovery will validate the browser-only design against representative hardware and course needs. An application shell and four experiment features share the same execution and math contracts.
 
 ```mermaid

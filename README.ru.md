@@ -17,7 +17,7 @@
 - **Воспроизводимые опыты.** У каждого запуска есть зерно, и одно и то же зерно даёт одни и те же значения. Моделирование идёт в Web Worker, поэтому страница не подвисает на больших выборках.
 - **Одна общая выборка.** Активная выборка внизу экрана (модель, объём, зерно) питает журнал выборки и станцию сходимости; остальные станции строят собственные выборки.
 - **Два языка.** Интерфейс, опыты и все двенадцать лекций есть на русском и английском; переключатель RU/EN в верхней панели меняет язык сразу и не сбрасывает идущий опыт.
-- **В браузере и на компьютере.** Одно и то же приложение опубликовано на GitHub Pages и собрано на Tauri для Windows, macOS и Linux; версия для компьютера работает без интернета и обновляется сама.
+- **В браузере и на компьютере.** Приложение опубликовано на GitHub Pages и собрано на Tauri для Windows, macOS и Linux; версия для компьютера работает без интернета и обновляется сама (кроме пакета `.deb`).
 
 ## Скриншоты
 
@@ -31,14 +31,14 @@
 - **Приложение:** React 19, TypeScript, Vite 7, KaTeX, Motion, Radix UI
 - **Для компьютера:** Tauri 2 с плагином обновлений
 - **Тесты:** модульные тесты `node --test` для статистических ядер, сквозные тесты Playwright на экранах компьютера, телефона и планшета, проверки доступности axe
-- **CI/CD:** GitHub Actions (проверки, GitHub Pages, сборки и релизы приложения для компьютера)
-- **Процесс:** люди и ИИ-агенты для программирования работают через issues и PR с ревью на GitHub с помощью [agent-crew](https://github.com/GredesCerber/agent-crew)
+- **CI/CD:** GitHub Actions (GitHub Pages, короткая проверка статической сборки, сборки и релизы приложения для компьютера); модульные и сквозные тесты запускают локально
+- **Процесс:** люди и ИИ-агенты для программирования работают через issues и PR на GitHub с помощью [agent-crew](https://github.com/GredesCerber/agent-crew)
 
 Ранний прототип оставлен для справки в [`spikes/visual-foundation/`](spikes/visual-foundation/).
 
 ## Скачать
 
-Лаборатория есть и в виде приложения для Windows, macOS и Linux. Оно работает без интернета и обновляется само. Эти ссылки всегда скачивают последний релиз:
+Лаборатория есть и в виде приложения для Windows, macOS и Linux. Оно работает без интернета и обновляется само, кроме пакета `.deb`: его обновляют установкой нового `.deb`. Эти ссылки всегда скачивают последний релиз:
 
 | Платформа | Скачать |
 | --- | --- |
@@ -46,6 +46,8 @@
 | macOS (Apple Silicon и Intel) | [StatumLab-macos-universal.dmg](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-macos-universal.dmg) |
 | Linux x86_64, AppImage | [StatumLab-linux-x86_64.AppImage](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-x86_64.AppImage) |
 | Linux x86_64, Debian/Ubuntu | [StatumLab-linux-amd64.deb](https://github.com/GredesCerber/matstat-lab/releases/latest/download/StatumLab-linux-amd64.deb) |
+
+Текущий релиз приложения — v1.0.0 от 12 декабря 2026 года. Сайт новее: журнал запусков, экспорт и импорт JSON/CSV и лаборатория сходимости есть только на нём.
 
 Все файлы и описание релиза: https://github.com/GredesCerber/matstat-lab/releases/latest
 
@@ -91,7 +93,7 @@ npm run dev -- --host 127.0.0.1 --port 4175
 | [docs/brief-analysis.md](docs/brief-analysis.md) | демо-сценарий и требования `R*` |
 | [docs/prd.md](docs/prd.md) | что мы строим (черновик) |
 | [docs/decisions.md](docs/decisions.md) | решения, принятые на этапе discovery |
-| [docs/architecture.md](docs/architecture.md) | как всё устроено |
+| [docs/architecture.md](docs/architecture.md) | предложенная архитектура и отличия от неё в готовом приложении |
 | [docs/research/](docs/research/) | заметки исследований, по одной на задачу discovery |
 | [docs/playbooks/](docs/playbooks/) | график, чек-листы, правила для issues |
 | [spikes/](spikes/) | эксперименты этапа discovery; [visual-foundation](spikes/visual-foundation/) — работающий прототип |
@@ -105,6 +107,6 @@ npm run dev -- --host 127.0.0.1 --port 4175
 
 Проект делают люди и ИИ-агенты вместе с помощью [agent-crew](https://github.com/GredesCerber/agent-crew).
 
-- Задачи — это issues на GitHub; каждое изменение проходит через задачу crew и PR с ревью.
+- Задачи — это issues на GitHub; изменения проходят через задачу crew и PR.
 - Правила для агентов и людей: [AGENTS.md](AGENTS.md) (на английском).
 - Статус команды: закреплённый issue «crew digest».

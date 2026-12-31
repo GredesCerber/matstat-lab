@@ -170,7 +170,7 @@ export function tPower(d, n, alpha, tail) {
 
 /**
  * F-test power at ρ = σ²_X/σ²_Y with df1 = n_X − 1, df2 = n_Y − 1: s²_X/s²_Y = ρ·F(df1, df2) exactly.
- * `lectureRule`: the lecture's one-sided rule, larger/smaller against F(1 − α), which also rejects when s²_Y is the larger.
+ * `lectureRule`: a common mistake for a one-sided H₁, larger/smaller against F(1 − α), which also rejects when s²_Y is the larger.
  */
 export function fPower(rho, df1, df2, alpha, tail, { lectureRule = false } = {}) {
   if (lectureRule && tail !== 'two') {
@@ -525,13 +525,13 @@ function runVariances({ rho, n1, n2, alpha, tail: ti, R, view }, seed) {
   ];
   if (tail !== 'two') {
     const b = acceptanceBand(R, lectureSize, BAND_LEVEL);
-    readouts.push({ key: 'lecture-rule', label: 'Lecture rule for one-sided $H_1$ (larger over smaller, $\\alpha$): type I error', observed: sim.lectureRuleHits[0] / R, theory: lectureSize,
-      convention: `${sim.lectureRuleHits[0]}/${R}; 99.9% band ${fmt(b.lo / R, 3)}–${fmt(b.hi / R, 3)}. It also rejects when the other sample has the larger $s^2$, so its size is $2\\alpha$, not $\\alpha$` });
+    readouts.push({ key: 'lecture-rule', label: 'Common mistake for one-sided $H_1$ (larger over smaller, $\\alpha$): type I error', observed: sim.lectureRuleHits[0] / R, theory: lectureSize,
+      convention: `${sim.lectureRuleHits[0]}/${R}; 99.9% band ${fmt(b.lo / R, 3)}–${fmt(b.hi / R, 3)}. This rule also rejects when the other sample has the larger $s^2$, so its size is $2\\alpha$, not $\\alpha$` });
   }
   const notes = [
     'L12 formula (6): for normal samples $s^2_X/s^2_Y$ divided by $D(X)/D(Y)$ has the Fisher–Snedecor law with $k_1 = n_1 - 1$ and $k_2 = n_2 - 1$ degrees of freedom.',
     'Two-sided: the larger $s^2$ goes on top with its own df first, and the critical point is $F(1 - \\alpha/2)$: this is the same test as the equal-tailed region on $s^2_X/s^2_Y$ drawn on the chart.',
-    'One-sided $H_1\\colon D(X) > D(Y)$ must use $s^2_X/s^2_Y$ in that order. Putting the larger $s^2$ on top regardless of $H_1$ doubles the type I error (lecture-rule readout).',
+    'One-sided $H_1\\colon D(X) > D(Y)$ must use $s^2_X/s^2_Y$ in that order. Putting the larger $s^2$ on top regardless of $H_1$ doubles the type I error (the “Common mistake” readout).',
     'The chart is drawn on the ratio $s^2_X/s^2_Y$; under $H_1$ the ratio is $\\rho F(k_1, k_2)$, so the power is exact.',
   ];
   let series, axes;
@@ -560,8 +560,8 @@ function runVariances({ rho, n1, n2, alpha, tail: ti, R, view }, seed) {
     const mc = simulateVariances({ n1, n2, R, seed, alpha, tail, grid: RHO_GRID_MC });
     const pw = (r) => fPower(r, k1, k2, alpha, tail);
     series = powerSeries(RHO_GRID_THEORY, RHO_GRID_THEORY.map(pw), RHO_GRID_MC, RHO_GRID_MC.map(pw), mc.hits, R, rho, alpha);
-    if (tail !== 'two') series.push({ id: 'power-lecture', kind: 'line', tone: 'muted', label: 'lecture one-sided rule (larger over smaller)', x: RHO_GRID_THEORY, y: RHO_GRID_THEORY.map((r) => fPower(r, k1, k2, alpha, tail, { lectureRule: true })) });
-    else series.push({ id: 'power-lecture', kind: 'line', tone: 'muted', label: 'lecture rule (same as two-sided)', x: RHO_GRID_THEORY, y: RHO_GRID_THEORY.map((r) => fPower(r, k1, k2, alpha, tail)) });
+    if (tail !== 'two') series.push({ id: 'power-lecture', kind: 'line', tone: 'muted', label: 'common mistake: larger over smaller with $\\alpha$', x: RHO_GRID_THEORY, y: RHO_GRID_THEORY.map((r) => fPower(r, k1, k2, alpha, tail, { lectureRule: true })) });
+    else series.push({ id: 'power-lecture', kind: 'line', tone: 'muted', label: 'larger over smaller with $\\alpha/2$ (same as two-sided)', x: RHO_GRID_THEORY, y: RHO_GRID_THEORY.map((r) => fPower(r, k1, k2, alpha, tail)) });
     axes = { x: 'true ratio $\\rho = D(X)/D(Y)$', y: '$P(\\text{reject } H_0)$ = power ($\\alpha$ at $\\rho = 1$)' };
   }
   return { readouts, series, notes, axes };

@@ -318,7 +318,10 @@
       ],
       "experiment": {
         "station": "fit",
-        "seed": 1900
+        "seed": 1900,
+        "params": {
+          "view": 1
+        }
       }
     },
     {

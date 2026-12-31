@@ -4,7 +4,7 @@
 // same seed, law and n: the figure's table, histogram and ECDF are the station's own. Pure module: no DOM.
 import { fixtureUint32 } from '../../kernels/simulation-engine/engine.mjs';
 import {
-  defaultBinCount, drawSample, ecdf, frequencyTable, kolmogorovCritical, kolmogorovStatistic, LAWS, shapeMoments, variationSeries,
+  defaultBinCount, drawSample, ecdf, frequencyTable, intervalIndex, kolmogorovCritical, kolmogorovStatistic, LAWS, shapeMoments, variationSeries,
 } from '../../kernels/lecture-sampling-goodness-of-fit/kernel.mjs';
 
 export { LAWS, defaultBinCount };
@@ -32,7 +32,7 @@ export function describe({ law, n, bins = 0, seed, alpha = 0.05 }) {
   order.forEach((i, r) => (rank[i] = r));
   const table = frequencyTable(x, k);
   const lo = table.edges[0];
-  const bin = x.map((v) => Math.min(k - 1, Math.floor((v - lo) / table.h)));
+  const bin = x.map((v) => intervalIndex(v, lo, table.h, k));
   // the slot of each observation in its bin's stack: in rank order, so stacks build from left to right
   const filled = new Array(k).fill(0), slot = new Array(n);
   for (const i of order) slot[i] = filled[bin[i]]++;

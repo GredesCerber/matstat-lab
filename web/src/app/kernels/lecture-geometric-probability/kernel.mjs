@@ -413,6 +413,7 @@ export const stations = Object.freeze({
 });
 export const meta = {
   id: 'lecture-geometric-probability',
+  version: 2,
   lectures: ['L1', 'L4'],
   title: 'Relative frequency, the geometric method and the Bertrand paradox',
   params: stationParams.darts,

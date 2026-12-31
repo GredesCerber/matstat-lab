@@ -98,6 +98,12 @@ export function variationSeries(sample) {
 }
 
 /**
+ * The interval of the frequency table that holds v, on k intervals of length h from lo. The tolerance (10⁻⁹ of a
+ * length) keeps a rounded value that sits on an edge in [e_r, e_{r+1}) when (v − lo)/h comes out as 1.9999….
+ */
+export const intervalIndex = (v, lo, h, k) => Math.min(k - 1, Math.floor((v - lo) / h + 1e-9));
+
+/**
  * Interval frequency table (Table 11) on k equal intervals of length h = (x_max − x_min)/k.
  * Intervals are [e_r, e_{r+1}); the last one is closed so that x_max is counted. Heights H_r = W_r / h (L10).
  */
@@ -109,7 +115,7 @@ export function frequencyTable(sample, k) {
   const h = (hi - lo) / k;
   const edges = Array.from({ length: k + 1 }, (_, r) => (r === k ? hi : lo + r * h));
   const counts = new Array(k).fill(0);
-  for (const v of sample) counts[Math.min(k - 1, Math.floor((v - lo) / h))]++;
+  for (const v of sample) counts[intervalIndex(v, lo, h, k)]++;
   const freq = counts.map((m) => m / n);
   const height = freq.map((w) => w / h);
   return { edges, h, counts, freq, height, area: height.reduce((s, H) => s + H * h, 0) };
@@ -435,7 +441,7 @@ export function meanAbsError(bias, variance, n) {
 function heightsOn(sample, edges) {
   const k = edges.length - 1, h = edges[1] - edges[0], c = new Array(k).fill(0);
   for (const v of sample) {
-    const r = Math.min(k - 1, Math.floor((v - edges[0]) / h));
+    const r = intervalIndex(v, edges[0], h, k);
     if (r >= 0 && v <= edges[k]) c[r]++;
   }
   return c.map((m) => m / sample.length / h);
@@ -522,7 +528,7 @@ export const SHOWN = 6;
 /** The first SHOWN values of `sample` (draw order) with the histogram interval each one is counted in (as frequencyTable). */
 export function histogramModel(sample, table, mean) {
   const k = table.counts.length, lo = table.edges[0];
-  const picks = sample.slice(0, SHOWN).map((x, i) => ({ i: i + 1, x, bin: Math.min(k - 1, Math.floor((x - lo) / table.h)) }));
+  const picks = sample.slice(0, SHOWN).map((x, i) => ({ i: i + 1, x, bin: intervalIndex(x, lo, table.h, k) }));
   return { kind: 'hist', n: sample.length, mean, edges: table.edges, counts: table.counts, picks };
 }
 /** The first SHOWN values with the step of Fₙ each one makes: Fₙ(x−) = #{xⱼ < x}/n below, Fₙ(x) = #{xⱼ ≤ x}/n at it. */
@@ -602,6 +608,7 @@ export const stations = {
 };
 export const meta = {
   id: 'lecture-sampling-goodness-of-fit',
+  version: 2,
   lectures: ['L10', 'L12'],
   title: 'Sample description and goodness of fit: Kolmogorov and Pearson $\\chi^2$',
   params: stations.sample.params,

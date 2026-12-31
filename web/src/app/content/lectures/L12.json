@@ -262,7 +262,7 @@
     },
     {
       "title": "Comparing variances",
-      "idea": "Two normal samples; are their variances equal? **Theorem.** If $H_0\\colon \\sigma_1^2 = \\sigma_2^2$ holds, the ratio of the corrected variances, the larger over the smaller, obeys the Fisher–Snedecor law $F$ with $k_1 = n_1 - 1$ and $k_2 = n_2 - 1$ degrees of freedom. $H_0$ is rejected when $F > F_{\\mathrm{cr}}(\\alpha; k_1, k_2)$. R. Fisher (1890–1962, England) found the law; G. Snedecor (1881–1974, USA) tabulated it and named it $F$ in his honour.",
+      "idea": "Two normal samples; are their variances equal? **Theorem.** If $H_0\\colon \\sigma_1^2 = \\sigma_2^2$ holds, the ratio of the corrected variances $s_1^2 / s_2^2$, taken in a fixed order, obeys the Fisher–Snedecor law $F$ with $k_1 = n_1 - 1$ and $k_2 = n_2 - 1$ degrees of freedom. One-sided $H_1\\colon \\sigma_1^2 > \\sigma_2^2$: the variance that $H_1$ calls larger goes on top, and $H_0$ is rejected when $F > F_{\\mathrm{cr}}(\\alpha; k_1, k_2)$. Two-sided $H_1\\colon \\sigma_1^2 \\ne \\sigma_2^2$: the larger of $s_1^2$, $s_2^2$ goes on top, with its own degrees of freedom first, and $F$ is compared with $F_{\\mathrm{cr}}(\\alpha/2)$. R. Fisher (1890–1962, England) found the law; G. Snedecor (1881–1974, USA) tabulated it and named it $F$ in his honour.",
       "formula": [
         "F = \\dfrac{s_1^2}{s_2^2}"
       ],

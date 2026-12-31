@@ -1,12 +1,16 @@
 # Status
 
-Updated: 2026-12-22, Claude
+Updated: 2026-12-31, Claude
 
 ## Goal
 The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- Nothing. No open issues or pull requests.
+- Fixes for issues #600, #601, #602 and #604 (part), and the README note for #603, in a draft PR:
+  - #600 the ring cloud draws its angle from its own random stream; #601 `sin 2x` without brackets is sin(2x) in typed laws and regions, and the formula shown back keeps the brackets of sin(2)·x; #602 the F-test rule of lecture 12 and the labels of the Testing station in both languages.
+  - #604 interval counts of rounded samples (histogram and biased-sample views), values on the 3σ bound, two kernel notes, the Pearson link of lecture 10, `npm test` runs subfolders, README and architecture notes.
+  - Kernel versions: `lecture-random-vectors`, `lecture-sampling-goodness-of-fit`, `lecture-limit-theorems` and `lecture-geometric-probability` are now 2, so runs saved earlier are marked as recorded on another version. `lecture-distribution-explorer` stays at 1, because an e2e test expects it: a saved run of it with a typed `sin 2x` replays with other values and is not marked.
+  - Run on Node 22: `npm run build` and `npm test` (749 tests) pass. Of the 272 acceptance tests 264 pass; the other 8 need an installed Chrome and were not run, like `npm run e2e`.
 
 ## Done recently
 - 2026-12-22 PR #597: KaTeX 0.16.47 -> 0.18.2 in `web/` and the visual spike (Dependabot alerts 1 and 2); formulas compared with the live site, full `crew check` not run. `crew-guard` fails it (`spike_in_build`); merged past that check with the owner's explicit approval.
@@ -23,10 +27,12 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - 2026-12-19 - `check` removed from the required status checks of `main`; only `crew-guard` is required - with `crew` disabled, `check` never ran and every PR needed an admin merge. To restore: add `check` back to the required contexts of `main`'s branch protection.
 
 ## Next steps
-1. None planned. To resume development: fix the failures listed in #590, re-enable the `crew` workflow, then add `check` back to the required checks.
+1. Before merging the draft PR: `npm run e2e` in `web/` on a computer with Chrome.
+2. To resume development: fix the failures listed in #590, re-enable the `crew` workflow, then add `check` back to the required checks.
 
 ## Open questions
-- None.
+- #603: a new desktop release (with #598) or leave v1.0.0 as the last one.
+- #604: lecture tags of the Estimation, Confidence Intervals and Hypothesis Testing cards (`web/tests/e2e/catalog-lectures.spec.mjs` fixes the present ones); the tolerance of the "independent" badge (a kernel test fixes it); a licence; the tracked `.crew/` screenshots.
 
 ## Gotchas
 - KaTeX 0.18 prefixes its internal CSS classes (`katex-base`, `katex-root`, `katex-tag`, ...): write selectors with the new names.
