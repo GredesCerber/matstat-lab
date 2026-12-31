@@ -164,7 +164,8 @@ function nctPdf(t, k, delta) {
 /** t-test power at d = (μ − a₀)/σ with sample size n: noncentral t, df = n − 1, δ = d√n. */
 export function tPower(d, n, alpha, tail) {
   const k = n - 1, delta = d * Math.sqrt(n), r = criticalRegion({ kind: 't', df: k }, alpha, tail);
-  return (r.upper !== null ? nctTails(r.upper, k, delta).up : 0) + (r.lower !== null ? nctTails(r.lower, k, delta).lo : 0);
+  const power = (r.upper !== null ? nctTails(r.upper, k, delta).up : 0) + (r.lower !== null ? nctTails(r.lower, k, delta).lo : 0);
+  return Math.min(1, power); // the numerical integral can pass 1 by rounding, and 1 - power would read -0.000
 }
 
 /**

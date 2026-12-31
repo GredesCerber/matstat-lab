@@ -344,7 +344,7 @@ function runMoments({ law: li, p, m, lambda, sigma, a = 2, b = 2, n }, seed) {
 
   const notes = [
     `${law.name}: $M\\xi$, $D\\xi$, $Sk$ and $Ek$ are the closed forms of L6; the sample uses $n = ${n}$, seed ${seed}.`,
-    'The $3\\sigma$ rule (formula (40)): for the normal law $P(|\\xi - a| < 3\\sigma) = 1 - 2\\Phi(-3) = 0.9973$. Both tails count: $2 \\cdot 0.00135 = 0.0027$ (L6 writes "$1 - 0.00135$").',
+    'The $3\\sigma$ rule (formula (40)): for the normal law $P(|\\xi - a| < 3\\sigma) = 1 - 2\\Phi(-3) = 0.9973$, where $\\Phi$ is the CDF from $-\\infty$ (with $\\Phi$ counted from 0, as in the lecture, this is $2\\Phi(3)$). Both tails count: $2 \\cdot 0.00135 = 0.0027$.',
   ];
   if (li === 5) notes.push('L6 Table 3 prints 0.9997 for $4\\sigma$; the exact value is 0.99994. Its "% outside" column (32 %, 5 %, 0.7 %, 0.07 %) should read 31.7 %, 4.6 %, 0.27 %, 0.006 %.');
   if (li !== 5) notes.push('The $3\\sigma$ rule is a property of the normal law. For this law the exact share inside $3\\sigma$ is shown in the table and may differ from 0.9973.');
