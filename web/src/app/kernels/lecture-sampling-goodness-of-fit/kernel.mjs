@@ -444,7 +444,9 @@ function heightsOn(sample, edges) {
 function runRepresentative({ law = 0, n = 100, bins = 0, lo: lo0 = 1.5, hi: hi0 = 4, reps = 100 }, seed) {
   const L = lawAt(law);
   const lo = Math.min(lo0, hi0), hi = Math.max(lo0, hi0);
-  const T = truncatedMoments(law, lo, hi);
+  const cut = truncatedMoments(law, lo, hi);
+  // The region holds every value: the moments of the law itself, not their numerical integral (NaN where f is infinite).
+  const T = cut.mass > 1 - 1e-9 ? { mass: cut.mass, mean: L.mean, variance: L.variance } : cut;
   if (!(T.mass > 1e-6)) throw new Error('The region holds almost none of the population: widen it.');
   const random = drawSample(law, n, seed), biased = biasedSample(law, n, lo, hi, seed);
   const mr = shapeMoments(random), mb = shapeMoments(biased);
@@ -461,7 +463,7 @@ function runRepresentative({ law = 0, n = 100, bins = 0, lo: lo0 = 1.5, hi: hi0 
   const stepY = [0, ...hb.flatMap((v) => [v, v]), 0];
   const E = errorCurve(law, lo, hi, reps, seed), lx = E.ns.map((v) => Math.log10(v));
   // A region symmetric about a leaves the mean in place and only cuts the spread; below 1e-9 is rounding, not a bias.
-  const bias = Math.abs(T.mean - L.mean) < 1e-9 ? 0 : T.mean - L.mean, sd = Math.sqrt(L.variance), whole = T.mass > 1 - 1e-9;
+  const whole = T.mass > 1 - 1e-9, bias = whole || Math.abs(T.mean - L.mean) < 1e-9 ? 0 : T.mean - L.mean, sd = Math.sqrt(L.variance);
   const f4 = (v) => fmt(v, 4), f3 = (v) => fmt(v, 3);
   const region = `${f3(lo)} \\le \\xi \\le ${f3(hi)}`;
   return {

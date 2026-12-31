@@ -99,6 +99,8 @@ test('a one-sided H1 is false on the other side of H0: no power and no type II e
     assert.match(out.formula[1], /H_1 \\text\{ is false/);
     assert.match(russian('lecture-hypothesis-tests')(out.formula[1]), /H_1 \\text\{ неверна/);
   }
+  const atNull = k.run({ ...defaults(k, 'testing'), mu: 0, a0: 0 }, { seed: 7, station: 'testing' });
+  assert.equal(readout(atNull, 'z-vs-t'), undefined, 'no power of any test at a = a0');
   // On its own side, and with a two-sided H1 on either side, the power stays.
   for (const set of [{ tail: 1, mu: 0.5 }, { tail: 2, mu: -0.5 }, { tail: 0, mu: -0.5 }])
     assert.ok(readout(k.run({ ...defaults(k, 'testing'), ...set }, { seed: 7, station: 'testing' }), 'power').theory > 0.05);
@@ -131,6 +133,11 @@ test('a region balanced about a gives a biased sample without a bias of the mean
   const whole = k.run({ ...defaults(k, 'sample'), law: 1, view: 2, lo: -1, hi: 3, n: 200 }, { seed: 1, station: 'sample' });
   assert.ok(!whole.notes.some((n) => /not at|not representative/.test(n)), whole.notes.join('\n'));
   assert.doesNotMatch(readout(whole, 's2B').convention, /instead/);
+  for (const custom of ['2x on [0, 1]', '1/sqrt(x) on [0, 1]']) {
+    const typed = k.run({ ...defaults(k, 'sample'), law: 3, custom, view: 2, lo: -3, hi: 7, n: 200 }, { seed: 1, station: 'sample' });
+    assert.ok(Number.isFinite(readout(typed, 'errB').theory) && !typed.formula.join().includes('NaN'), custom);
+    assert.match(readout(typed, 'errB').convention, /falls with/, custom);
+  }
   assert.deepEqual([...leftInEnglish('lecture-sampling-goodness-of-fit', near), ...leftInEnglish('lecture-sampling-goodness-of-fit', whole)], []);
   const shifted = k.run({ ...defaults(k, 'sample'), law: 0, view: 2, lo: 0, hi: 3, n: 200 }, { seed: 1, station: 'sample' });
   assert.ok(shifted.notes.some((n) => n.includes('stops at the bias')));
@@ -184,15 +191,21 @@ test('a typed formula is shown as it was read', async () => {
 
 test('the stated accuracy of a volume covers its real error', async () => {
   const region = await import(new URL('kernels/lecture-geometric-probability/region.mjs', app).href);
-  for (const [text, exact] of [['z < 1/8', 1 / 8], ['z < 0.505', 0.505], ['x < 0.355', 0.355], ['z < 0.004', 0.004], ['z < 0.997', 0.997], ['x^2 + y^2 + z^2 < 1', Math.PI / 6]]) {
+  for (const [text, exact] of [['z < 1/8', 1 / 8], ['z < 0.505', 0.505], ['x < 0.355', 0.355], ['z < 0.004', 0.004], ['z < 0.997', 0.997], ['|z - 0.5| < 0.0049', 0.0098], ['x^2 + y^2 + z^2 < 1', Math.PI / 6]]) {
     const { area, error } = region.regionVolume(region.compileRegion(region.parseRegion(text)));
     assert.ok(Math.abs(area - exact) <= error + 1e-12, `${text}: ${area} ± ${error}, exact ${exact}`);
   }
+  // A small ball keeps the accuracy of its own boundary.
+  assert.ok(region.regionVolume(region.compileRegion(region.parseRegion('(x-0.5)^2 + (y-0.5)^2 + (z-0.5)^2 < 0.0025'))).error < 0.001);
   // Points land in a slab thinner than the grid, so it is not called empty.
   const k = await kernel('lecture-geometric-probability');
   const slab = k.run({ ...defaults(k, 'darts'), view: 4, dim: 3, region3: 'z < 0.004', N: 20000 }, { seed: 7, station: 'darts' });
   assert.ok(readout(slab, 'hits').observed > 0 && !slab.notes.some((n) => n.includes('it is empty')), slab.notes.join('\n'));
-  assert.deepEqual(leftInEnglish('lecture-geometric-probability', slab), []);
+  for (const [region3, N] of [['z < 0.004', 20000], ['z < 0.004', 100], ['z > 0.004', 100], ['z > 2', 100]]) {
+    const out = k.run({ ...defaults(k, 'darts'), view: 4, dim: 3, region3, N }, { seed: 7, station: 'darts' });
+    assert.ok(!out.notes.some((n) => /it is empty, so|everything lands/.test(n)), `${region3}, ${N} throws`);
+    assert.deepEqual(leftInEnglish('lecture-geometric-probability', out), []);
+  }
 });
 
 test('Russian: a factor below 1 is not called "that many times smaller"', () => {

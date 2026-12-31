@@ -465,7 +465,7 @@ function runMean({ sigmaKnown, mu, n, alpha, tail: ti, R, view, a0 = 0, sigma = 
     ...powerReadouts({ R, hits: sim.hits[1], theory, nullHits: sim.hits[0], size: alpha, alpha, isNull, isAgainst: againstH1(eff, tail),
       exactLabel: known ? 'is $1 - \\Phi(u_{\\mathrm{cr}} - \\delta)$ (and the mirrored tail), $\\delta = (\\mu - a_0)\\sqrt{n}/\\sigma$' : `is the noncentral $t$ with $\\delta = ${fmt(delta, 3)}$, by numerical integration` }),
   ];
-  if (!known && !againstH1(eff, tail)) readouts.push({ key: 'z-vs-t', label: 'Power if $\\sigma$ were known ($z$-test)', observed: null, theory: zPower(eff, n, alpha, tail), convention: 'estimating $\\sigma$ costs power at small $n$' });
+  if (!known && !isNull && !againstH1(eff, tail)) readouts.push({ key: 'z-vs-t', label: 'Power if $\\sigma$ were known ($z$-test)', observed: null, theory: zPower(eff, n, alpha, tail), convention: 'estimating $\\sigma$ costs power at small $n$' });
   const notes = [
     known ? 'L12 formula (3): with $\\sigma$ known, $U = (\\bar{x} - a_0)\\sqrt{n}/\\sigma$ is exactly $N(0, 1)$ under $H_0$ for normal data.'
       : `L12 formula (4)–(5): with $\\sigma$ unknown, $T = (\\bar{x} - a_0)\\sqrt{n}/s$ has Student's law with $k = n - 1 = ${k}$ degrees of freedom under $H_0$.`,

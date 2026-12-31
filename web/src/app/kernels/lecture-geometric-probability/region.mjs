@@ -281,7 +281,7 @@ export function regionTex(tree) {
   return top(tree);
 }
 
-/** Area of the region in [0, 1]² by the midpoint rule on a `G × G` grid, and the grid's own uncertainty: at least half a row of cells. */
+/** Area of the region in [0, 1]² by the midpoint rule on a `G × G` grid, and the grid's own uncertainty: a row of cells if it sees no boundary. */
 export function regionArea(inside, G = 1000) {
   let count = 0, edge = 0;
   const h = 1 / G;
@@ -299,7 +299,7 @@ export function regionArea(inside, G = 1000) {
     }
     prev = row;
   }
-  return { area: count / (G * G), error: Math.max(edge / (G * G), h) / 2, grid: G };
+  return { area: count / (G * G), error: edge ? edge / (G * G) / 2 : h, grid: G };
 }
 
 /** The region as horizontal runs of `cells × cells` grid cells, [x0, y0, width, height] in unit coordinates. */
@@ -338,7 +338,7 @@ export function regionLength(inside, G = 200000) {
 /**
  * Volume of a region of [0, 1]³ by the midpoint rule on a G × G × G grid. The error is half the cells the boundary
  * crosses, as in regionArea: on z < 1/8 the grids G and G/2 agree on 0.12, so a comparison of two grids saw no error.
- * It is at least half a layer of cells: a flat boundary between the last cell centre and the wall crosses no cell.
+ * If the grid sees no boundary, the region (or its complement) may still be a layer up to one cell thick: the error is h.
  */
 export function regionVolume(inside, G = 100) {
   const h = 1 / G;
@@ -354,7 +354,7 @@ export function regionVolume(inside, G = 100) {
         if (i > 0 && v !== below[at - 1]) edge++;
         if (j > 0 && v !== below[at - G]) edge++;
       }
-  return { area: count / G ** 3, error: Math.max(edge / G ** 3, h) / 2, grid: G };
+  return { area: count / G ** 3, error: edge ? edge / G ** 3 / 2 : h, grid: G };
 }
 
 /** The region of [0, 1] as intervals [x0, width] of `cells` cells. */
