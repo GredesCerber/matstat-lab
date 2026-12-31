@@ -182,7 +182,7 @@ test('F test: larger variance on top with matching df; two-sided uses alpha/2', 
   assert.equal(wrongWay.reject, false, 'the sample variance of X is smaller: no evidence for D(X) > D(Y)');
 });
 
-test('the lecture one-sided rule (larger over smaller with alpha) doubles the type I error', () => {
+test('the common mistake for a one-sided H1 (larger over smaller with alpha) doubles the type I error', () => {
   const R = 4000, alpha = 0.05;
   const sim = simulateVariances({ n1: 8, n2: 13, R, seed: SEED, alpha, tail: 'right', grid: [1] });
   const band = acceptanceBand(R, 2 * alpha, 0.001);
