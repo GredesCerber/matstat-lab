@@ -90,6 +90,7 @@
  "\\text{random endpoints: } P = \\tfrac13, \\quad \\tfrac{m}{n} = [[1]]": "\\text{случайные концы: } P = \\tfrac13, \\quad \\tfrac{m}{n} = [[1]]",
  "\\text{a midpoint in the disc: } P = \\tfrac14, \\quad \\tfrac{m}{n} = [[1]]": "\\text{середина в круге: } P = \\tfrac14, \\quad \\tfrac{m}{n} = [[1]]",
  "Unknown name “[[1]]”: use x, y, z, numbers, pi and functions such as sin, sqrt, ln.": "Неизвестное имя «[[1]]»: используйте x, y, z, числа, pi и функции вроде sin, sqrt, ln.",
+ "The region, or what is left outside it, is thinner than a cell of the grid, so the integral misses it: here the share of hits is the better estimate.": "Область или то, что осталось вне её, тоньше ячейки сетки, поэтому интеграл её не замечает: здесь точнее доля попаданий.",
  "No point of $[[1]]$ satisfies the region: it is empty, so nothing can land in it.": "Ни одна точка $[[1]]$ не удовлетворяет условию: область пуста, и в неё ничего не попадёт.",
  "Every point of $[[1]]$ satisfies the region: everything lands in it.": "Условию удовлетворяет каждая точка $[[1]]$: в область попадает всё.",
  "On the segment use x only: y and z need the square or the cube.": "На отрезке есть только x: для y и z нужен квадрат или куб.",

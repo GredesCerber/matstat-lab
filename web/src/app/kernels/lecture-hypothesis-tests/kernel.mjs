@@ -260,7 +260,7 @@ const VIEW = { key: 'view', label: 'View (0 critical region, 1 power curve, 2 ty
 const stationParams = {
   proportion: [
     { key: 'p0', label: '$H_0\\colon p = p_0$', min: 0.05, max: 0.95, step: 0.01, default: 0.1 },
-    { key: 'p', label: 'True $p$ ($H_1$ when $p$ lies on its side of $p_0$)', min: 0.01, max: 0.99, step: 0.01, default: 0.12 },
+    { key: 'p', label: 'True $p$ ($H_1\\colon p \\ne p_0$, $p > p_0$ or $p < p_0$)', min: 0.01, max: 0.99, step: 0.01, default: 0.12 },
     { key: 'n', label: 'Trials $n$', min: 10, max: 500, step: 1, default: 50 },
     { ...ALPHA, default: 0.01 }, TAIL, REPS, VIEW,
   ],
@@ -274,7 +274,7 @@ const stationParams = {
   testing: [
     { key: 'sigmaKnown', label: '$\\sigma$ (0 unknown: $t$-test, 1 known: $z$-test)', min: 0, max: 1, step: 1, default: 0 },
     { key: 'a0', label: '$H_0\\colon a = a_0$', min: -10, max: 10, step: 0.05, default: 0 },
-    { key: 'mu', label: 'True mean $a$ ($H_1$ holds when $a$ lies on its side of $a_0$)', min: -10, max: 10, step: 0.05, default: 0.5 },
+    { key: 'mu', label: 'True mean $a$ ($H_1\\colon a \\ne a_0$, $a > a_0$ or $a < a_0$)', min: -10, max: 10, step: 0.05, default: 0.5 },
     { key: 'sigma', label: 'Spread $\\sigma$ of the data', min: 0.1, max: 5, step: 0.05, default: 1 },
     { key: 'n', label: 'Sample size $n$', min: 2, max: 200, step: 1, default: 12 },
     ALPHA, TAIL, REPS, VIEW,
@@ -338,9 +338,9 @@ function criticalBands(region, pdf, x0, x1, unit = '') {
   ];
 }
 /** β as bands under the alternative density over the acceptance region (always one band, stable). */
-function betaBand(region, pdf, x0, x1) {
+function betaBand(region, pdf, x0, x1, inH1) {
   const a = region.lower ?? x0, b = region.upper ?? x1;
-  const band = regionBand('beta', '$\\beta$: $H_1$ true, statistic in the acceptance region', pdf, a, b, x0, x1, true);
+  const band = regionBand('beta', '$\\beta$: $H_1$ true, statistic in the acceptance region', pdf, a, b, x0, x1, inH1);
   return { ...band, tone: 'muted' };
 }
 /** A one-sided H₁ is false when the truth is on the other side of the H₀ value: no type II error, as when H₀ itself holds. */
@@ -354,7 +354,7 @@ function powerReadouts({ R, hits, theory, nullHits, size, alpha, isNull, isAgain
       convention: `${nullHits}/${R} rejections; 99.9% band ${fmt(sizeBand.lo / R, 3)}–${fmt(sizeBand.hi / R, 3)}${flag(nullHits, sizeBand)}${Math.abs(size - alpha) > 1e-9 ? `; nominal $\\alpha = ${alpha}$, exact size ${fmt(size)}` : ''}` },
     isNull || isAgainst
       ? { key: 'power', label: 'Power $1 - \\beta$ at the true value', observed: null, theory: null, convention: isNull ? 'the true value equals $H_0$: there is no alternative, every rejection is a type I error'
-        : 'the true value lies on the other side of $H_0$ than $H_1$ claims: $H_1$ is false too, so there is no type II error' }
+        : 'the true value lies on the other side of $H_0$ than $H_1$ claims, outside both: $\\beta$ and the power are defined for a true $H_1$ only' }
       : { key: 'power', label: 'Power $1 - \\beta$ at the true value', observed: hits / R, theory, convention: `${hits}/${R} rejections; 99.9% band ${fmt(band.lo / R, 3)}–${fmt(band.hi / R, 3)}${flag(hits, band)}; theory ${exactLabel}` },
     { key: 'beta', label: 'Type II error $\\beta = 1 - \\text{power}$', observed: isNull || isAgainst ? null : 1 - hits / R, theory: isNull || isAgainst ? null : 1 - theory },
   ];
@@ -405,7 +405,7 @@ function runProportion({ p0, p, n, alpha, tail: ti, R, view }, seed) {
     'L12 formula (2): $U$ is approximately $N(0, 1)$ under $H_0$ by the de Moivre–Laplace theorem. The critical region is chosen so that $P(U \\in \\text{region} \\mid H_0) = \\alpha$.',
     'The chart uses the frequency $m/n$: the critical region is $p_0 \\pm u_{\\mathrm{cr}}\\sqrt{p_0 q_0/n}$. Stems are the exact binomial probabilities divided by the spacing $1/n$, so they compare with the normal density.',
     `$m$ is discrete, so the real type I error is not $\\alpha$: here it is ${fmt(size)} against nominal $\\alpha = ${alpha}$. The rejection rate under $H_0$ is checked against this exact size.`,
-    'Power $1 - \\beta$ is the probability of the critical region when $H_1$ is true; it grows as $p$ moves from $p_0$ into $H_1$ and, on the whole, with $n$: $m$ is discrete, so one extra trial can lower it a little.',
+    'Power $1 - \\beta$ is the probability of the critical region when $H_1$ is true; it grows as $p$ moves from $p_0$ into $H_1$ and, on the whole, with $n$: $m$ is discrete, so one extra trial can also lower it.',
   ];
   let series, axes;
   if (view === 0) {
@@ -465,7 +465,7 @@ function runMean({ sigmaKnown, mu, n, alpha, tail: ti, R, view, a0 = 0, sigma = 
     ...powerReadouts({ R, hits: sim.hits[1], theory, nullHits: sim.hits[0], size: alpha, alpha, isNull, isAgainst: againstH1(eff, tail),
       exactLabel: known ? 'is $1 - \\Phi(u_{\\mathrm{cr}} - \\delta)$ (and the mirrored tail), $\\delta = (\\mu - a_0)\\sqrt{n}/\\sigma$' : `is the noncentral $t$ with $\\delta = ${fmt(delta, 3)}$, by numerical integration` }),
   ];
-  if (!known) readouts.push({ key: 'z-vs-t', label: 'Power if $\\sigma$ were known ($z$-test)', observed: null, theory: zPower(eff, n, alpha, tail), convention: 'estimating $\\sigma$ costs power at small $n$' });
+  if (!known && !againstH1(eff, tail)) readouts.push({ key: 'z-vs-t', label: 'Power if $\\sigma$ were known ($z$-test)', observed: null, theory: zPower(eff, n, alpha, tail), convention: 'estimating $\\sigma$ costs power at small $n$' });
   const notes = [
     known ? 'L12 formula (3): with $\\sigma$ known, $U = (\\bar{x} - a_0)\\sqrt{n}/\\sigma$ is exactly $N(0, 1)$ under $H_0$ for normal data.'
       : `L12 formula (4)–(5): with $\\sigma$ unknown, $T = (\\bar{x} - a_0)\\sqrt{n}/s$ has Student's law with $k = n - 1 = ${k}$ degrees of freedom under $H_0$.`,
@@ -484,7 +484,7 @@ function runMean({ sigmaKnown, mu, n, alpha, tail: ti, R, view, a0 = 0, sigma = 
         { id: 'null-pdf', kind: 'pdf', tone: 'signal', label: known ? '$H_0$: $N(0, 1)$' : `$H_0$: Student $t$, $k = ${k}$`, x: xs, y: xs.map(nullPdf) },
         ...criticalBands(region, nullPdf, x0, x1),
         { id: 'alt-pdf', kind: 'pdf', tone: 'default', label: known ? `true $\\mu = ${mu}$: $N(\\delta, 1)$` : `true $\\mu = ${mu}$: noncentral $t$, $\\delta = ${fmt(delta, 2)}$`, x: xs, y: xs.map(altPdf) },
-        betaBand(region, altPdf, x0, x1),
+        betaBand(region, altPdf, x0, x1, !isNull && !againstH1(eff, tail)),
         { id: 'observed', kind: 'rule', tone: 'default', label: `your $${statName} = ${fmt(own.stat, 3)}$`, x: [Math.min(x1, Math.max(x0, own.stat))], y: [0] },
       ];
     } else {
@@ -544,7 +544,7 @@ function runVariances({ rho, n1, n2, alpha, tail: ti, R, view }, seed) {
         { id: 'null-pdf', kind: 'pdf', tone: 'signal', label: `$H_0$ ($\\rho = 1$): $F(${k1}, ${k2})$`, x: xg, y: xg.map(nullPdf) },
         ...criticalBands(region, nullPdf, 0, x1),
         { id: 'alt-pdf', kind: 'pdf', tone: 'default', label: `true $\\rho = ${rho}$: $\\rho F(${k1}, ${k2})$`, x: xg, y: xg.map(altPdf) },
-        betaBand(region, altPdf, 0, x1),
+        betaBand(region, altPdf, 0, x1, !isNull && !againstH1(rho - 1, tail)),
         { id: 'observed', kind: 'rule', tone: 'default', label: `your $s^2_X/s^2_Y = ${fmt(own.ratio, 3)}$`, x: [Math.min(x1, own.ratio)], y: [0] },
       ];
     } else {
@@ -626,10 +626,10 @@ function runTesting(q, seed) {
   if (view === 0) {
     const x0 = Math.min(-5, delta - 5), x1 = Math.max(5, delta + 5);
     const altPdf = known ? (t) => phi(t - delta) : (t) => nctPdf(t, k, delta);
-    const label = '$1 - \\beta$: $H_1$ true, statistic in the critical region';
+    const label = '$1 - \\beta$: $H_1$ true, statistic in the critical region', inH1 = Math.abs(eff) >= 1e-12 && !againstH1(eff, tail);
     const bands = [
-      { ...regionBand('power-left', label, altPdf, -Infinity, region.lower ?? -Infinity, x0, x1, region.lower !== null), tone: 'default' },
-      { ...regionBand('power-right', label, altPdf, region.upper ?? Infinity, Infinity, x0, x1, region.upper !== null), tone: 'default' },
+      { ...regionBand('power-left', label, altPdf, -Infinity, region.lower ?? -Infinity, x0, x1, inH1 && region.lower !== null), tone: 'default' },
+      { ...regionBand('power-right', label, altPdf, region.upper ?? Infinity, Infinity, x0, x1, inH1 && region.upper !== null), tone: 'default' },
     ];
     out.series.splice(out.series.findIndex((s) => s.id === 'beta') + 1, 0, ...bands);
   }
@@ -653,7 +653,7 @@ function runTesting(q, seed) {
     theory: { alpha, beta: power == null ? null : beta, power: power == null ? null : power },
   };
   out.notes = [
-    `Your $H_0\\colon a = ${a0}$; the data are $N(${mu}, ${sigma}^2)$. Every draw is a fresh sample of $n = ${n}$ and ${R} repeated tests: the share of rejections under $H_0$ settles at $\\alpha$, under the true mean at the power $1 - \\beta$.`,
+    `Your $H_0\\colon a = ${a0}$; the data are $N(${mu}, ${sigma}^2)$. Every draw is a fresh sample of $n = ${n}$ and ${R} repeated tests: the share of rejections under $H_0$ settles at $\\alpha$, under a true mean that lies in $H_1$ at the power $1 - \\beta$.`,
     ...out.notes,
     'The surface has height $\\alpha$ at $a = a_0$ and rises towards 1 on the $H_1$ side: a larger $n$ or a truth further into $H_1$ (in units of $\\sigma$) makes a false $H_0$ easier to reject.',
   ];

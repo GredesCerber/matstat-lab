@@ -16,8 +16,8 @@ export function errorsOf({ n, d, alpha, tail }) {
   const region = regionOf(alpha, tail), side = tailOf(tail);
   // A one-sided H1 is false on the other side of a0: no power and no type II error there, as at d = 0.
   const inH1 = side === 'two' ? d !== 0 : side === 'right' ? d > 0 : d < 0;
-  const power = inH1 ? zPower(d, n, alpha, side) : null;
-  return { region, delta: d * Math.sqrt(n), alpha, power, beta: power === null ? null : 1 - power };
+  const reject = zPower(d, n, alpha, side), power = inH1 ? reject : null;
+  return { region, delta: d * Math.sqrt(n), alpha, reject, power, beta: power === null ? null : 1 - power };
 }
 
 /**

@@ -324,7 +324,7 @@ export const FIGURES = Object.freeze({
     },
     vars: {
       n: { color: PALETTE.signal, hint: 'Observations in each sample. A larger $n$ pulls the two laws apart.', digits: 0 },
-      a: { color: PALETTE.cyan, hint: 'The true mean. $H_1$ is true when $a$ lies on its side of $a_0$; the cyan law is the statistic under it.', digits: 2 },
+      a: { color: PALETTE.cyan, hint: 'The true mean; $H_1$ claims $a \\ne a_0$, $a > a_0$ or $a < a_0$. The cyan law is the statistic at this $a$.', digits: 2 },
       a0: { color: PALETTE.ink, hint: 'The mean claimed by $H_0$.' },
       alpha: { color: PALETTE.coral, hint: 'Type I error: the coral area of the $H_0$ law inside the critical region.', digits: 3 },
       beta: { color: PALETTE.violet, hint: 'Type II error: the violet area of the $H_1$ law outside the critical region.', digits: 3 },
@@ -608,7 +608,7 @@ export const RU = Object.freeze({
     },
     vars: {
       n: 'Число наблюдений в каждой выборке. Чем больше $n$, тем дальше расходятся два закона.',
-      a: 'Истинное среднее. $H_1$ верна, когда $a$ с её стороны от $a_0$; голубой закон — статистика при ней.',
+      a: 'Истинное среднее; $H_1$ утверждает $a \\ne a_0$, $a > a_0$ или $a < a_0$. Голубой закон — статистика при этом $a$.',
       a0: 'Среднее, которое утверждает $H_0$.',
       alpha: 'Ошибка первого рода: коралловая площадь закона $H_0$ внутри критической области.',
       beta: 'Ошибка второго рода: фиолетовая площадь закона $H_1$ вне критической области.',

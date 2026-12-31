@@ -332,7 +332,7 @@
         }
       },
       "example": "1. Sample: 2, 5, 3, 3, 4, 5, 3, 2, 4, 3. Build the variation series and the statistical series; find the mode, the median and $F_n^*(x)$.\n2. For the same sample find $\\bar x$, $D_{\\text{samp}}$ and $s^2$.\n3. A die was thrown 60 times: the faces 1–6 came up 8, 11, 9, 12, 7, 13 times. Check with $\\chi^2$ at $\\alpha = 0.05$ that the die is fair ($\\chi^2_{\\mathrm{cr}}(0.05; 5) = 11.07$).",
-      "notes": "Answers. 1: 2, 2, 3, 3, 3, 3, 4, 4, 5, 5; $Mo = 3$, $Me = 3$; $F_n^*$: 0 for $x \\le 2$, 0.2 up to 3, 0.6 up to 4, 0.8 up to 5, 1 for $x > 5$. 2: $\\bar x = 3.4$, $\\overline{x^2} = 12.6$, $D_{\\text{samp}} = 1.04$, $s^2 \\approx 1.156$. 3: $\\chi^2 = \\dfrac{4 + 1 + 1 + 4 + 9 + 9}{10} = 2.8 < 11.07$, no reason to reject that the die is fair."
+      "notes": "Answers. 1: 2, 2, 3, 3, 3, 3, 4, 4, 5, 5; $Mo = 3$, $Me = 3$; $F_n^*$: 0 for $x \\le 2$, 0.2 up to 3, 0.6 up to 4, 0.8 up to 5, 1 for $x > 5$. 2: $\\bar x = 3.4$, $\\overline{x^2} = 12.6$, $D_{\\text{samp}} = 1.04$, $s^2 \\approx 1.156$. 3: $\\chi^2 = \\dfrac{4 + 1 + 1 + 4 + 9 + 9}{10} = 2.8 < 11.07$, no reason to reject the hypothesis that the die is fair."
     }
   ]
 }
