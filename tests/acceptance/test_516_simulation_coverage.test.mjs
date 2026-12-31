@@ -45,7 +45,7 @@ test('every row maps to an existing model or to a filed delivery task with a ref
 
 test('every lecture figure is listed in the inventory with the station it expands into', () => {
   const figures = Object.keys(FIGURES);
-  assert.equal(figures.length, 10);
+  assert.equal(figures.length, 11);
   assert.ok(mapRows.some(([sim, model]) => /lecture figures/i.test(sim) && model.startsWith('Existing:')));
   for (const id of figures) assert.match(inventory, new RegExp(`^\\| \`${id}\` \\|.*#station/`, 'm'), `figure ${id}`);
 });
