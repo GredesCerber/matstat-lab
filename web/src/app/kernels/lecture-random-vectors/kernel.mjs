@@ -1009,7 +1009,7 @@ function runMatching({ players: n, reps }, seed) {
     ],
     notes: [
       `L6 lottery: $\\mu = \\sum_k \\mu_k$, $M\\mu_k = 1/n$, so $M\\mu = 1$ for every $n$; with $\\operatorname{Cov}(\\mu_i, \\mu_j) = \\dfrac{1}{n^2(n-1)}$ the variance is also 1 ($n = ${n}$, ${reps} seeded shuffles).`,
-      'L6 then adds "$M + D = 1 + 1 = 2$ prizes". Mean plus variance mixes units; the usual allowance is $M + \\sigma = 1 + 1 = 2$, which gives the same number only because $D = \\sigma = 1$.',
+      'L6 then prepares $M\\mu + \\sqrt{D\\mu} = 1 + 1 = 2$ prizes: the mean plus one standard deviation. This covers the usual spread, not every draw.',
     ],
   };
 }

@@ -81,7 +81,7 @@ Research for `lecture-random-vectors` (#44). Owner: punyzxc (Claude executor). D
 | L6 Table 3, k = 1 and k = 2 | 0.6826 and 0.9544 | 0.68269 and 0.95450 (rounding, last digit) | Exact values in readouts |
 | L6 Table 3, k = 4 | 0.9997 | 0.999937 | Exact value; note names 0.9997 |
 | L6 Table 3, "%" column | 32 %, 5 %, 0.7 %, 0.07 % outside | 31.7 %, 4.6 %, 0.27 %, 0.0063 % | Note gives the correct shares |
-| L6 lottery | "M + D = 1 + 1 = 2 prizes" | Mean plus variance mixes units; the usual allowance is M + σ. It is the same number only because D = σ = 1 | Note explains |
+| L6 lottery | none: p. 37 prints M + √D = 1 + 1 = 2 prizes | An earlier version of this table misread it as M + D | Note states the formula of the notes |
 
 **Assumption.** The Table 3 entries were read from text extracted from the lecture PDF; the owner should confirm the 4σ entry and the "%" column against the printed page before the lab quotes them as the lecture's values.
 

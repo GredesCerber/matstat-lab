@@ -33,6 +33,7 @@ Errors of the PDFs with numerical consequences are listed in [lecture-worked-exa
 - L06 p. 32: the middle pieces of the density of four uniforms.
 - L06 p. 37: the density of a coordinate of a point in a disc is $2\sqrt{R^2 - x^2}/(\pi R^2)$, not $2/(\pi R)$. The conclusion is the same.
 - L06 p. 41: $M(Y \mid X = x)$ is called the regression of $X$ on $Y$, and its sum has $p_{ij}$ where $p_{ij}/p_i$ is needed.
+- L06 p. 43: figure 25 b), drawn for $r < 0$, has one rising regression line; both slopes have the sign of $r$.
 - L07 p. 4: the bound after (114) lacks $\varepsilon^2$ in the denominator.
 - L08 p. 2: the ratio (117) and the corollary have misplaced powers and roots; p. 5 equates $P(S < n)$ with a sum that includes $k = n$. The limit is the same.
 - L10 p. 8: the rule takes $\alpha_0 = k(z_0)$, but large $\alpha_0$ supports $H_0$ only for $\alpha_0 = 1 - k(z_0)$. The script uses the second form.

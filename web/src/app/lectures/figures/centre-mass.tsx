@@ -5,6 +5,14 @@ import { dec, int, t, texDec } from '../../i18n-core';
 import { BEAM, beamThrows, centreOf, drawStats, irwinHallPdf, lawDraws, overlap, sumsOf, throwStats, within, type MomentLaw } from './moment-model.mjs';
 import { clamp01, Label, lerp, rgba, useCanvasLoop, useSteadyState, useThrottledReport, type FigureProps, type Frame } from './kit';
 
+/** What the canvas shows, for screen readers; the beam names its balance point itself. */
+const ARIA: Record<string, () => string> = {
+  sigma: () => t('Histogram of a law with bands of one, two and three sigma around the mean.', 'Гистограмма закона с полосами в одну, две и три сигмы вокруг среднего.'),
+  shape: () => t('Histogram of a law with its mode, median and mean.', 'Гистограмма закона с модой, медианой и средним.'),
+  slide: () => t('A rectangle slides along a density; the area of the overlap is the density of the sum.', 'Прямоугольник скользит по плотности; площадь перекрытия равна плотности суммы.'),
+  sums: () => t('Histogram of sums of uniform variables with the exact density.', 'Гистограмма сумм равномерных величин с точной плотностью.'),
+};
+
 /**
  * Centre of mass (L6). Every number is a station's own (Balance, Moments, Convolution; same seed and streams).
  * Beat "beam": four weights p_i at x_i on a beam that balances on its centre of mass M(X); throws rain onto the
@@ -73,7 +81,7 @@ export function CentreMass({ beat, params, seed, hot, playing, reduced, runKey, 
   return (
     <div className="figure figure--centre" data-beat={beat}>
       <canvas ref={canvas} className="figure-canvas" role="img"
-        aria-label={t(`Centre of mass: the beam balances at M = ${beam.law.mean.toFixed(3)}.`, `Центр масс: рычаг уравновешен в точке M = ${dec(beam.law.mean.toFixed(3))}.`)} />
+        aria-label={beat !== 'beam' ? ARIA[beat]() : t(`Centre of mass: the beam balances at M = ${beam.law.mean.toFixed(3)}.`, `Центр масс: рычаг уравновешен в точке M = ${dec(beam.law.mean.toFixed(3))}.`)} />
       {beat === 'beam' && (
         <>
           <Label x={0.05} y={0.04}>{t('four weights $p_i$ at the points $x_i$ on a weightless beam', 'четыре груза $p_i$ в точках $x_i$ на невесомом рычаге')}</Label>

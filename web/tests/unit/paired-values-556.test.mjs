@@ -1,7 +1,8 @@
 // #556: paired values in the Transform and Scatter stations. The model is rebuilt from the kernel's `pairedValues`
 // record alone (paired-values-math.mjs): each output is φ of its input and lands in the bin it adds to, a pair's
 // contribution uses its cloud's own means, and a permutation's fixed points are counted. Readouts, series and streams are
-// those recorded before the model existed; the two ring entries (mode 4) were recorded again with the ring's own angle stream (#600).
+// those recorded before the model existed; the two ring entries (mode 4) were recorded again with the ring's own angle stream (#600), and the lottery entries (mode 2) when
+// one note was corrected (only the text of that note differs).
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';

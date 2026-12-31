@@ -60,7 +60,7 @@ export function RandomPair({ beat, params, seed, hot, playing, reduced, runKey, 
   }, onResults, 120, playing);
 
   const canvas = useCanvasLoop((f) => frame(sim.current!, live.current, f), playing);
-  const curve = [`Y = ${texDec(String(alpha))}X + 1`, 'Y = e^{X}', `Y = e^{-${beta === 1 ? '' : texDec(String(beta))}X}`, 'Y = X^2'][phi];
+  const curve = [`Y = ${alpha === 1 ? '' : texDec(String(alpha))}X + 1`, 'Y = e^{X}', `Y = e^{-${beta === 1 ? '' : texDec(String(beta))}X}`, 'Y = X^2'][phi];
   const caption = isMap ? t(`${int(shown.count)} values, $${curve}$`, `${int(shown.count)} значений, $${curve}$`)
     : t(`${int(shown.count)} pairs $(X, Y)$`, `${int(shown.count)} пар $(X, Y)$`);
   return (
@@ -187,6 +187,8 @@ function frame(s: Sim, o: Live, f: Frame) {
   const peak = (hist: number[], pdf: ((v: number) => number) | null, a: number, step: number) => {
     let m = 1e-9;
     for (let i = 0; i < BINS; i++) m = Math.max(m, pdf ? Math.min(pdf(a + (i + 0.5) * step), 1e3) : hist[i]);
+    // a narrow conditional density may stand between two bin centres
+    if (pdf && !isMap) for (let i = 0; i <= 400; i++) m = Math.max(m, pdf(a + (i / 400) * BINS * step));
     return m * 1.15;
   };
   const ux = (b1 - h * BY0) / peak(cx, pdfX, x0, wx), uy = (w * RX1 - r0) / peak(cy, pdfY, y0, wy);
