@@ -1,15 +1,15 @@
 // On a phone whose browser bars leave 390x664, the lecture text and the step buttons lay on top of the figure and of
 // the portrait cards, and captions that share a line of a chart ran over each other or were cut at its right edge.
-// The steps below had these defects; the spec opens them in both languages (desktop project, its own touch viewport).
+// The steps below had these defects or came later (6/4-6/13); the spec opens them in both languages (desktop project, its own touch viewport).
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true });
 
-const steps = ['4/6', '5/1', '6/6', '7/2', '7/4', '7/5', '8/6', '9/1', '10/4', '10/9', '11/3', '12/2', '12/8'];
+const steps = ['4/6', '5/1', '6/4', '6/5', '6/6', '6/7', '6/8', '6/11', '6/12', '6/13', '6/14', '7/2', '7/4', '7/5', '8/6', '9/1', '10/4', '10/9', '11/3', '12/2', '12/8'];
 
 for (const lang of ['en', 'ru']) {
   test(`(${lang}) on a phone nothing in a lecture step lies on top of something else`, async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript((value) => localStorage.setItem('statum-lab:lang', value), lang);
     for (const step of steps) {

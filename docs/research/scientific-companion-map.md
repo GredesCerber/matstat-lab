@@ -2,7 +2,7 @@
 
 ## Result and source boundary
 
-**Fact:** [the machine-readable map](scientific-companion-map.json) covers **28 catalogue entries**: 26 curricular instruments, the hidden legacy randomness extra, and the hidden technical contract fixture. It indexes **all 12 existing lecture scripts and 92 original steps**, preserving every title, one-based step route, and the 38 existing experiment presets including their seeds and parameter aliases. This is research content for #287/#292, not a runtime import, a new lesson flow, or an edit to the shared plan.
+**Fact:** [the machine-readable map](scientific-companion-map.json) covers **28 catalogue entries**: 26 curricular instruments, the hidden legacy randomness extra, and the hidden technical contract fixture. It indexes **all 12 existing lecture scripts and 92 original steps (113 steps after the later lecture edits)**, preserving every title, one-based step route, and the 38 existing experiment presets (now 44) including their seeds and parameter aliases. This is research content for #287/#292, not a runtime import, a new lesson flow, or an edit to the shared plan.
 
 **Fact:** the curriculum/computation baseline is [main 4e1ca14](https://github.com/GredesCerber/matstat-lab/tree/4e1ca14a3aa20155bd303cd3185af12ec308c3bc). The JSON records the full commit, catalogue digest, per-script digests (UTF-8 text normalized to LF, independent of checkout line endings), original titles and source status. Catalogue labels and condensed script titles differ for some L11/L12 topics; source links follow the actual script filename and step rather than silently renumbering anything. A passing map check does not declare draft scripts pedagogically complete.
 
@@ -18,7 +18,7 @@
 
 ## Honest source relations
 
-**Fact:** 17 entries have actual step.experiment.station links. 7 further entries have topical context in an existing live figure or explanatory step, without a direct station link. Four entries use prerequisites only, with explicit provenance caveats: transform and scatter have no topical step in the condensed scripts; randomness is an extra; contract-fixture is technical. A prerequisite link does not claim that the step teaches the missing topic. Supplemental theory is supplied by the station/kernel and the existing [random-vector research](lecture-random-vectors.md), not an invented lesson number.
+**Fact:** of the 29 entries now in the JSON, 18 have actual step.experiment.station links. 9 further entries have topical context in an existing live figure or explanatory step, without a direct station link. Two entries use prerequisites only, with explicit provenance caveats: randomness is an extra; contract-fixture is technical. (Transform and scatter used prerequisites until lecture 6 got its steps 4–8 and 11–13.) A prerequisite link does not claim that the step teaches the missing topic. Supplemental theory is supplied by the station/kernel and the existing [random-vector research](lecture-random-vectors.md), not an invented lesson number.
 
 **Fact — existing preset mismatch:** L1.8 is titled Combinations but its experiment selects scheme=1, which the current construction kernel treats as arrangements; the binomial-coefficient formula applies to scheme=2. The map flags this and retains the original route. This task neither silently repairs the preset nor represents its existing result as a combinations calculation.
 
@@ -37,11 +37,11 @@ Source relation key: **E** = actual experiment link; **C** = topical context wit
 | bernoulli | Compare the exact success-count distribution with normal and Poisson approximations and repeated Bernoulli series. | [L3.1 E](#lecture/3/1), [L3.3 E](#lecture/3/3), [L3.4 E](#lecture/3/4), [L3.5 E](#lecture/3/5), [L3.6 E](#lecture/3/6), [L3.8 E](#lecture/3/8), [L3.9 E](#lecture/3/9), [L3.10 E](#lecture/3/10), [L3.11 E](#lecture/3/11), [L9.3 E](#lecture/9/3) |
 | distribution | Draw a sample from the selected model and compare its empirical summaries and curves with the model's distribution. | [L5.3 E](#lecture/5/3) |
 | cdf | Read cumulative probability as a right-continuous staircase or as the area under a continuous density. | [L5.2 C](#lecture/5/2) |
-| moments | Compare numerical characteristics of the chosen model with summaries estimated from one sample. | [L6.1 C](#lecture/6/1), [L6.2 C](#lecture/6/2), [L6.3 C](#lecture/6/3) |
+| moments | Compare numerical characteristics of the chosen model with summaries estimated from one sample. | [L6.1 C](#lecture/6/1), [L6.2 C](#lecture/6/2), [L6.3 C](#lecture/6/3), [L6.4 C](#lecture/6/4), [L6.5 C](#lecture/6/5) |
 | balance | Place probability masses on a line and compare their weighted centre with a sample average. | [L6.1 C](#lecture/6/1) |
-| transform | Map observations through a function and compare the transformed sample with the corresponding transformed law. | [L6.2 P](#lecture/6/2) |
-| scatter | Compare a sample correlation with model correlation and inspect relationships that correlation can miss. | [L6.2 P](#lecture/6/2) |
-| convolution | Add independent uniform draws and compare their simulated sum distribution with its exact density. | [L6.4 C](#lecture/6/4), [L6.5 C](#lecture/6/5) |
+| transform | Map observations through a function and compare the transformed sample with the corresponding transformed law. | [L6.6 C](#lecture/6/6) |
+| scatter | Compare a sample correlation with model correlation and inspect relationships that correlation can miss. | [L6.7 C](#lecture/6/7), [L6.8 C](#lecture/6/8), [L6.11 E](#lecture/6/11), [L6.12 C](#lecture/6/12), [L6.13 C](#lecture/6/13) |
+| convolution | Add independent uniform draws and compare their simulated sum distribution with its exact density. | [L6.9 C](#lecture/6/9), [L6.10 C](#lecture/6/10) |
 | convergence | Follow the running average of one growing sample and compare it with the model mean. | [L7.2 E](#lecture/7/2) |
 | lln | Compare Chebyshev's bound with actual tails and inspect sample averages across one or many paths. | [L7.1 C](#lecture/7/1), [L7.3 C](#lecture/7/3), [L7.4 C](#lecture/7/4), [L7.5 C](#lecture/7/5) |
 | clt | Compare repeated standardized sums with a normal distribution as the number of terms grows. | [L8.8 E](#lecture/8/8) |

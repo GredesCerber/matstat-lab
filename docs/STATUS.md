@@ -7,7 +7,7 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 
 ## In progress
 - #604, second part, in a draft PR: the cards Fit (L10), Estimation and Confidence Intervals (L11) and Hypothesis Testing (L12) name the lectures of the app; `web/tests/unit/catalog-lectures-604.test.mjs` compares the Statistics cards with the lectures that open them. Run on Node 22: `npm run build`, `npm test` (750 tests) and the acceptance tests that need no browser (264 of 272) pass; the other 8 and `npm run e2e` need an installed Chrome and were not run.
-- Lectures 4–12 compared with their PDFs (`docs/research/lecture-pdf-check.md`), in a draft PR on top of #608: all lectures except L06 are `ready`. L06 stays a draft: moments, functions of a variable, joint laws, correlation and regression of its PDF have no steps yet.
+- Lectures 4–12 compared with their PDFs (`docs/research/lecture-pdf-check.md`), in a draft PR on top of #608: all twelve are `ready`. Lecture 6 got eight steps in a further draft PR: moments, the main laws, a function of a variable, joint and conditional laws, covariance, correlation, regression; they use the new figure `random-pair`. Its old steps 4, 5, 6 are now 9, 10, 14. `tests/acceptance/test_343_rewritten_lectures.test.mjs` still expects six steps and waits for the decision of the owner.
 - Draft PR #606 (kernels, translations, lectures, figures on phones) is separate work; the two branches merge without a conflict.
 
 ## Done recently

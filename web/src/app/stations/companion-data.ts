@@ -404,6 +404,20 @@ export const COMPANION: Record<string, CompanionEntry> = {
         "title": "The three sigma rule",
         "href": "#lecture/6/3",
         "relation": "context"
+      },
+      {
+        "lecture": 6,
+        "step": 4,
+        "title": "The shape of a law: mode, median, moments",
+        "href": "#lecture/6/4",
+        "relation": "context"
+      },
+      {
+        "lecture": 6,
+        "step": 5,
+        "title": "Expectation and variance of the main laws",
+        "href": "#lecture/6/5",
+        "relation": "context"
       }
     ]
   },
@@ -448,7 +462,7 @@ export const COMPANION: Record<string, CompanionEntry> = {
     "limitations": [
       "A many-to-one transformation needs multiple branches; endpoint singularities require separate care."
     ],
-    "details": "For Y=X squared with X uniform on [-1,1], P(Y<=y)=sqrt(y) for y in [0,1]. This station is not explicitly taught by a step in the condensed L6 script; its prerequisite anchor is marked honestly below.",
+    "details": "For Y=X squared with X uniform on [-1,1], P(Y<=y)=sqrt(y) for y in [0,1].",
     "interpretation": {
       "singleRun": "Each observed x is mapped to a value g(x); the transformed sample retains that dependence.",
       "repeatedSampling": "Repeated transformed samples follow the push-forward law induced by the original sampling model."
@@ -456,13 +470,12 @@ export const COMPANION: Record<string, CompanionEntry> = {
     "sources": [
       {
         "lecture": 6,
-        "step": 2,
-        "title": "Variance is the spread",
-        "href": "#lecture/6/2",
-        "relation": "prerequisite"
+        "step": 6,
+        "title": "A function of a random variable",
+        "href": "#lecture/6/6",
+        "relation": "context"
       }
-    ],
-    "provenanceCaveat": "The current condensed scripts contain no topical transformation-density step. L6.2 is only a prerequisite; the source audit and random-vector research provide supplemental theory. No new lecture step or direct link is invented."
+    ]
   },
   "scatter": {
     "id": "scatter",
@@ -477,7 +490,7 @@ export const COMPANION: Record<string, CompanionEntry> = {
     "limitations": [
       "Zero correlation does not imply independence in general, including deterministic nonlinear relationships."
     ],
-    "details": "Joint normality is a special case where zero covariance implies independence. A parabola or ring can have zero linear correlation with strong dependence. No current condensed script step explicitly teaches scatter/correlation.",
+    "details": "Joint normality is a special case where zero covariance implies independence. A parabola or ring can have zero linear correlation with strong dependence.",
     "interpretation": {
       "singleRun": "A single point has no sample correlation; one paired sample produces one r.",
       "repeatedSampling": "Repeated paired samples produce a sampling distribution of r around the model relationship."
@@ -485,13 +498,40 @@ export const COMPANION: Record<string, CompanionEntry> = {
     "sources": [
       {
         "lecture": 6,
-        "step": 2,
-        "title": "Variance is the spread",
-        "href": "#lecture/6/2",
-        "relation": "prerequisite"
+        "step": 7,
+        "title": "A random vector: the joint law",
+        "href": "#lecture/6/7",
+        "relation": "context"
+      },
+      {
+        "lecture": 6,
+        "step": 8,
+        "title": "Conditional laws and independence",
+        "href": "#lecture/6/8",
+        "relation": "context"
+      },
+      {
+        "lecture": 6,
+        "step": 11,
+        "title": "Covariance",
+        "href": "#lecture/6/11",
+        "relation": "experiment"
+      },
+      {
+        "lecture": 6,
+        "step": 12,
+        "title": "The correlation coefficient",
+        "href": "#lecture/6/12",
+        "relation": "context"
+      },
+      {
+        "lecture": 6,
+        "step": 13,
+        "title": "Regression",
+        "href": "#lecture/6/13",
+        "relation": "context"
       }
-    ],
-    "provenanceCaveat": "The current condensed scripts contain no topical scatter/correlation step. L6.2 is only a prerequisite; use this companion as optional station explanation, not proof that the script teaches correlation."
+    ]
   },
   "convolution": {
     "id": "convolution",
@@ -514,16 +554,16 @@ export const COMPANION: Record<string, CompanionEntry> = {
     "sources": [
       {
         "lecture": 6,
-        "step": 4,
+        "step": 9,
         "title": "Convolution: the box slides",
-        "href": "#lecture/6/4",
+        "href": "#lecture/6/9",
         "relation": "context"
       },
       {
         "lecture": 6,
-        "step": 5,
+        "step": 10,
         "title": "Sums pile into a bell",
-        "href": "#lecture/6/5",
+        "href": "#lecture/6/10",
         "relation": "context"
       }
     ]

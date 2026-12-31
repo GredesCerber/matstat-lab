@@ -1,0 +1,22 @@
+export type PairParams = { mode: number; rho: number; s1: number; s2: number };
+export type PairLaw = { mx: number; my: number; sx: number; sy: number; r: number; cov: number; sumVar: number; slope: number; slopeXY: number; angle: number };
+export type VectorStats = { n: number; mx: number; my: number; sx: number; sy: number; cov: number; r: number; slopeYonX: number; slopeXonY: number };
+export type MapLaw = {
+  map: (x: number) => number; pdfX: (x: number) => number; pdfY: (y: number) => number; cdfY: (y: number) => number; slope: (x: number) => number;
+  range: [number, number]; domain: [number, number]; normal: boolean; draw: (seed: number, i: number) => number;
+};
+export const MAX_PAIRS: number;
+export const MAP_SHIFT: number;
+export const MAP_SIGMA: number;
+export function vectorStats(xs: ArrayLike<number>, ys: ArrayLike<number>): VectorStats;
+export function regressionAngle(r: number, s1: number, s2: number): number;
+export function pairs(p: PairParams & { n: number }, seed: number): { xs: number[]; ys: number[] };
+export function pairLaw(p: PairParams): PairLaw;
+export function jointCdf(x: number, y: number, p: { rho: number; s1: number; s2: number }): number;
+export function conditional(x: number, p: PairParams): { mean: number; sd: number } | null;
+export function stripHalf(sx: number): number;
+export function strip(xs: ArrayLike<number>, ys: ArrayLike<number>, x: number, half: number, count?: number): number[];
+export function meanSd(v: number[]): { mean: number | null; sd: number | null };
+export function mapLaw(p: { phi: number; alpha: number; beta: number; lambda: number }): MapLaw;
+export function mapPoint(law: MapLaw, x: number): { y: number | null; fx: number; d: number | null; fy: number | null };
+export function mapDraws(law: MapLaw, seed: number, n: number): { xs: Float64Array; ys: Float64Array };

@@ -332,12 +332,12 @@ test('L6 centre of mass: the beam balances at the mean, the sigma bands hold the
   await expect(page.getByTestId('story-open-station')).toHaveAttribute('href', /#station\/moments\?seed=606&law=5&.*&lecture=6&step=3$/);
   expect(await fits(page)).toBe(true);
 
-  await page.goto('/#lecture/6/4');
+  await page.goto('/#lecture/6/9');
   await expect(page.getByTestId('story-beat')).toHaveText('The box slides along the density');
   // reduced motion parks the box at z = m/2, the top of the triangle
-  const slide = page.locator('[data-step="4"]').getByTestId('live-formula');
+  const slide = page.locator('[data-step="9"]').getByTestId('live-formula');
   await expect(slide.nth(1).locator('[data-v="fz"][data-role="res"]')).toHaveText('1');
-  await expect(page.getByTestId('story-open-station')).toHaveAttribute('href', /#station\/convolution\?seed=606&m=2&R=5000&lecture=6&step=4$/);
+  await expect(page.getByTestId('story-open-station')).toHaveAttribute('href', /#station\/convolution\?seed=606&m=2&R=5000&lecture=6&step=9$/);
   expect(await fits(page)).toBe(true);
 });
 

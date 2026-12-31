@@ -709,8 +709,8 @@
     {
       "lecture": 6,
       "title": "Numerical characteristics, functions and sums of random variables",
-      "status": "draft",
-      "sha256": "d104aaa1ab16f2de806f6ccea4675ced91379fd05f28074556ef2e74000b0c37",
+      "status": "ready",
+      "sha256": "131e07740aa47573dc87750ca762f2c06914bd67c9bf5abbc61c1df8a6f7fb43",
       "steps": [
         {
           "step": 1,
@@ -729,18 +729,69 @@
         },
         {
           "step": 4,
-          "title": "Convolution: the box slides",
+          "title": "The shape of a law: mode, median, moments",
           "href": "#lecture/6/4"
         },
         {
           "step": 5,
-          "title": "Sums pile into a bell",
+          "title": "Expectation and variance of the main laws",
           "href": "#lecture/6/5"
         },
         {
           "step": 6,
-          "title": "Lecture summary. Problems",
+          "title": "A function of a random variable",
           "href": "#lecture/6/6"
+        },
+        {
+          "step": 7,
+          "title": "A random vector: the joint law",
+          "href": "#lecture/6/7"
+        },
+        {
+          "step": 8,
+          "title": "Conditional laws and independence",
+          "href": "#lecture/6/8"
+        },
+        {
+          "step": 9,
+          "title": "Convolution: the box slides",
+          "href": "#lecture/6/9"
+        },
+        {
+          "step": 10,
+          "title": "Sums pile into a bell",
+          "href": "#lecture/6/10"
+        },
+        {
+          "step": 11,
+          "title": "Covariance",
+          "href": "#lecture/6/11",
+          "experiment": {
+            "station": "scatter",
+            "seed": 660,
+            "params": {
+              "mode": 2,
+              "players": 6,
+              "reps": 4000
+            },
+            "label": "Play the lottery 4000 times"
+          },
+          "stationHref": "#station/scatter?seed=660&mode=2&players=6&reps=4000"
+        },
+        {
+          "step": 12,
+          "title": "The correlation coefficient",
+          "href": "#lecture/6/12"
+        },
+        {
+          "step": 13,
+          "title": "Regression",
+          "href": "#lecture/6/13"
+        },
+        {
+          "step": 14,
+          "title": "Lecture summary. Problems",
+          "href": "#lecture/6/14"
         }
       ]
     },
@@ -2769,6 +2820,22 @@
           "href": "#lecture/6/3",
           "relation": "context",
           "reason": "The normal three-sigma limitation is discussed in this step."
+        },
+        {
+          "lecture": 6,
+          "step": 4,
+          "title": "The shape of a law: mode, median, moments",
+          "href": "#lecture/6/4",
+          "relation": "context",
+          "reason": "Mode, median, skewness and excess are defined here and shown for the same laws."
+        },
+        {
+          "lecture": 6,
+          "step": 5,
+          "title": "Expectation and variance of the main laws",
+          "href": "#lecture/6/5",
+          "relation": "context",
+          "reason": "Expectations and variances of the main laws are derived and compared with a sample."
         }
       ],
       "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
@@ -2903,7 +2970,7 @@
       "limitations": [
         "A many-to-one transformation needs multiple branches; endpoint singularities require separate care."
       ],
-      "details": "For Y=X squared with X uniform on [-1,1], P(Y<=y)=sqrt(y) for y in [0,1]. This station is not explicitly taught by a step in the condensed L6 script; its prerequisite anchor is marked honestly below.",
+      "details": "For Y=X squared with X uniform on [-1,1], P(Y<=y)=sqrt(y) for y in [0,1].",
       "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
       "parameters": {
         "numeric": [
@@ -2970,14 +3037,13 @@
       "sources": [
         {
           "lecture": 6,
-          "step": 2,
-          "title": "Variance is the spread",
-          "href": "#lecture/6/2",
-          "relation": "prerequisite",
-          "reason": "Variance provides a moment-of-a-function prerequisite; this step does not teach change of variables."
+          "step": 6,
+          "title": "A function of a random variable",
+          "href": "#lecture/6/6",
+          "relation": "context",
+          "reason": "The step derives the density of a function of a random variable and shows it on a figure."
         }
       ],
-      "provenanceCaveat": "The current condensed scripts contain no topical transformation-density step. L6.2 is only a prerequisite; the source audit and random-vector research provide supplemental theory. No new lecture step or direct link is invented.",
       "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
     },
     {
@@ -2999,7 +3065,7 @@
       "limitations": [
         "Zero correlation does not imply independence in general, including deterministic nonlinear relationships."
       ],
-      "details": "Joint normality is a special case where zero covariance implies independence. A parabola or ring can have zero linear correlation with strong dependence. No current condensed script step explicitly teaches scatter/correlation.",
+      "details": "Joint normality is a special case where zero covariance implies independence. A parabola or ring can have zero linear correlation with strong dependence.",
       "formulaApplicability": "Read this representative identity with its assumptions; it does not replace a mode-specific formula.",
       "parameters": {
         "numeric": [
@@ -3066,14 +3132,44 @@
       "sources": [
         {
           "lecture": 6,
-          "step": 2,
-          "title": "Variance is the spread",
-          "href": "#lecture/6/2",
-          "relation": "prerequisite",
-          "reason": "Variance supplies the normalization prerequisite; this step does not teach covariance or correlation."
+          "step": 7,
+          "title": "A random vector: the joint law",
+          "href": "#lecture/6/7",
+          "relation": "context",
+          "reason": "The joint law of a pair and the laws of its coordinates are defined here."
+        },
+        {
+          "lecture": 6,
+          "step": 8,
+          "title": "Conditional laws and independence",
+          "href": "#lecture/6/8",
+          "relation": "context",
+          "reason": "Conditional laws and independence are defined and shown on the same cloud."
+        },
+        {
+          "lecture": 6,
+          "step": 11,
+          "title": "Covariance",
+          "href": "#lecture/6/11",
+          "relation": "experiment"
+        },
+        {
+          "lecture": 6,
+          "step": 12,
+          "title": "The correlation coefficient",
+          "href": "#lecture/6/12",
+          "relation": "context",
+          "reason": "The correlation coefficient, its properties and its blind spots are taught here."
+        },
+        {
+          "lecture": 6,
+          "step": 13,
+          "title": "Regression",
+          "href": "#lecture/6/13",
+          "relation": "context",
+          "reason": "The two regression lines of a pair are derived and shown here."
         }
       ],
-      "provenanceCaveat": "The current condensed scripts contain no topical scatter/correlation step. L6.2 is only a prerequisite; use this companion as optional station explanation, not proof that the script teaches correlation.",
       "numericalSource": "spikes/lecture-random-vectors/kernel.mjs"
     },
     {
@@ -3122,17 +3218,17 @@
       "sources": [
         {
           "lecture": 6,
-          "step": 4,
+          "step": 9,
           "title": "Convolution: the box slides",
-          "href": "#lecture/6/4",
+          "href": "#lecture/6/9",
           "relation": "context",
           "reason": "The convolution figure uses the same independent-sum calculation."
         },
         {
           "lecture": 6,
-          "step": 5,
+          "step": 10,
           "title": "Sums pile into a bell",
-          "href": "#lecture/6/5",
+          "href": "#lecture/6/10",
           "relation": "context",
           "reason": "The figure compares sums with different numbers of terms."
         }
