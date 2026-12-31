@@ -34,7 +34,7 @@
       "lecture": 1,
       "title": "Basic notions of probability theory",
       "status": "ready",
-      "sha256": "c8ab33b88eba978afb4b3d360641a862fb53560c535989e986494337de6d3def",
+      "sha256": "3c06831f2a92fde8ee1d4cb7548a198cbbd776c7a3709d3659c9a14295ceab3f",
       "steps": [
         {
           "step": 1,
@@ -989,7 +989,7 @@
       "lecture": 10,
       "title": "Samples and goodness of fit",
       "status": "draft",
-      "sha256": "9cd2a092c0e7f06752c4b6c513df80ac3a3ecb421a2ed252561445fd231743f9",
+      "sha256": "3b545a04ba3cd4fe907946d3f03709675031b12d4c5312f3f08b81e0a4bf7ca3",
       "steps": [
         {
           "step": 1,
@@ -1048,9 +1048,12 @@
           "href": "#lecture/10/8",
           "experiment": {
             "station": "fit",
-            "seed": 1900
+            "seed": 1900,
+            "params": {
+              "view": 1
+            }
           },
-          "stationHref": "#station/fit?seed=1900"
+          "stationHref": "#station/fit?seed=1900&view=1"
         },
         {
           "step": 9,
@@ -1129,7 +1132,7 @@
       "lecture": 12,
       "title": "Testing statistical hypotheses",
       "status": "draft",
-      "sha256": "38bab5d963559f8f769070a1b395a733131f04c69c5c02a11760ee17a87d733c",
+      "sha256": "428bf9a5ccfb527d9ca81c4c7ab13eb7839d0880dce49ffbf997eca02b4d4661",
       "steps": [
         {
           "step": 1,

@@ -107,6 +107,35 @@ test('AC1: counts sum to n, the histogram integrates to 1, and k defaults to 5·
   assert.deepEqual(t.counts, [2, 3]);
 });
 
+// #604: a value on an edge belongs to the interval that starts there, [e_r, e_{r+1}). Checked in whole units of the last
+// decimal, where v ≥ e_r is exact: (v − min)·k ≥ r·(max − min).
+test('#604: rounded values on an interval edge are counted in the interval that starts there', () => {
+  const tenths = Array.from({ length: 11 }, (_, i) => i / 10);
+  assert.deepEqual(K.frequencyTable(tenths, 10).counts, [1, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
+  for (const digits of [1, 2, 3]) for (const k of [5, 7, 10, 20]) for (let seed = 1; seed <= 20; seed++) {
+    const units = K.drawSample(0, 100, seed).map((v) => Math.round(v * 10 ** digits));
+    const lo = Math.min(...units), hi = Math.max(...units), counts = new Array(k).fill(0);
+    for (const u of units) counts[Math.min(k - 1, Math.floor(((u - lo) * k) / (hi - lo)))]++; // integers: the quotient at an edge is exact
+    const sample = units.map((u) => u / 10 ** digits), table = K.frequencyTable(sample, k);
+    assert.deepEqual(table.counts, counts, `${digits} decimals, k = ${k}, seed ${seed}`);
+    for (const pick of K.histogramModel(sample, table, 0).picks) {
+      const u = units[pick.i - 1] - lo;
+      assert.equal(pick.bin, Math.min(k - 1, Math.floor((u * k) / (hi - lo))), 'the shown value names the interval that counts it');
+    }
+  }
+});
+
+test('#604: the biased-sample view counts the same sample in the same intervals as the histogram view', () => {
+  // The region holds the whole law, so both samples of view 2 run from 0 to 1, like the sample of view 0.
+  const custom = `${Array.from({ length: 11 }, (_, i) => i / 10).join(' ')} | ${Array(11).fill('1/11').join(' ')}`;
+  for (const seed of [7, 8, 9]) {
+    const bars = (view) => K.run({ law: K.TYPED, n: 1000, bins: 10, view, custom, lo: 0, hi: 1, reps: 20 }, { seed, station: 'sample' }).series.find((s) => s.id === 'hist');
+    const [own, biased] = [bars(0), bars(2)];
+    assert.deepEqual(biased.x, own.x, 'the same edges');
+    own.y.forEach((y, r) => close(biased.y[r], y, 1e-9, `seed ${seed}, interval ${r + 1}`));
+  }
+});
+
 // ------------------------------------------------------------ AC2: ECDF convention and ties
 test('AC2: the ECDF states its convention and matches exact steps on ties', () => {
   const F = K.ecdf([3, 1, 2, 2, 2, 5]);

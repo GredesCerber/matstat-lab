@@ -103,6 +103,23 @@ export function parseExpression(src, allowX = true) {
     if (take('³')) return { op: '^', a: base, b: { op: 'num', v: 3 } };
     return base;
   };
+  // The argument of a function typed without brackets: numbers and constants, then variables or one bracket, as in sin 2x,
+  // ln 3x, sin pi x, sin 2(x + 1). After a variable only another variable joins, so sin x cos x, sqrt x(1 - x) and
+  // sin x e^(-x) stay two factors; another function or a power of a constant also ends it (sin 2e^(-x) is sin(2)*e^(-x)).
+  const isVariable = (tok) => tok?.t === 'name' && tok.v === 'x';
+  const isConstant = (tok) => tok?.t === 'num' || (tok?.t === 'name' && tok.v in CONSTANTS);
+  const bareArgument = () => {
+    const from = k;
+    let a = power();
+    if (!isVariable(tokens[from]) && !isConstant(tokens[from])) return a;
+    const joins = () => {
+      if (isVariable(tokens[k])) return true;
+      if (tokens.slice(from, k).some(isVariable)) return false;
+      return peek() === '(' || (isConstant(tokens[k]) && tokens[k + 1]?.t !== '^');
+    };
+    while (joins()) a = { op: '*', a, b: power(), implicit: true };
+    return a;
+  };
   const atom = () => {
     const tok = tokens[k];
     if (!tok) throw new LawError('“[[1]]” ends too early: a number or x is missing.', text);
@@ -118,7 +135,7 @@ export function parseExpression(src, allowX = true) {
         need(')');
         return { op: 'fn', f: tok.v, a: arg };
       }
-      return { op: 'fn', f: tok.v, a: power() };
+      return { op: 'fn', f: tok.v, a: bareArgument() };
     }
     if (take('(')) {
       const inner = sum();
@@ -163,19 +180,24 @@ const numTex = (v) => {
   const s = String(Number(v.toPrecision(6)));
   return s.includes('e') ? s.replace(/e\+?(-?\d+)/, '\\cdot 10^{$1}') : s;
 };
-/** The tree as TeX in textbook notation: 2x, \dfrac{1}{2}, e^{-x}, \sqrt{x}, |x|. */
-export function toTex(n) {
+/**
+ * The tree as TeX in textbook notation: 2x, \dfrac{1}{2}, e^{-x}, \sqrt{x}, |x|. `next` is the TeX of the factor written
+ * right after n, if any: a function then keeps the brackets without which its argument would run on (\sin 2x is sin(2x)).
+ */
+export function toTex(n, next = '') {
   switch (n.op) {
     case 'num': return numTex(n.v);
     case 'const': return n.name === 'e' ? 'e' : '\\pi';
     case 'x': return 'x';
     case 'paren': return `\\left(${toTex(n.a)}\\right)`;
-    case 'neg': return `-${['+', '-'].includes(n.a.op) ? `\\left(${toTex(n.a)}\\right)` : toTex(n.a)}`;
-    case 'fn':
+    case 'neg': return `-${['+', '-'].includes(n.a.op) ? `\\left(${toTex(n.a)}\\right)` : toTex(n.a, next)}`;
+    case 'fn': {
       if (n.f === 'sqrt') return `\\sqrt{${toTex(unparen(n.a))}}`;
       if (n.f === 'abs') return `\\left|${toTex(unparen(n.a))}\\right|`;
       if (n.f === 'exp') return `e^{${toTex(unparen(n.a))}}`;
-      return `${FN_TEX[n.f]}${['x', 'num', 'const', 'paren'].includes(n.a.op) ? (n.a.op === 'paren' ? toTex(n.a) : ` ${toTex(n.a)}`) : `\\left(${toTex(n.a)}\\right)`}`;
+      const bare = n.a.op === 'x' ? !next.startsWith('x') : ['num', 'const'].includes(n.a.op) && !next;
+      return `${FN_TEX[n.f]}${bare ? ` ${toTex(n.a)}` : n.a.op === 'paren' ? toTex(n.a) : `\\left(${toTex(n.a)}\\right)`}`;
+    }
     case '+': return `${toTex(n.a)} + ${toTex(n.b)}`;
     case '-': return `${toTex(n.a)} - ${['+', '-'].includes(n.b.op) ? `\\left(${toTex(n.b)}\\right)` : toTex(n.b)}`;
     case '/': return `\\dfrac{${toTex(unparen(n.a))}}{${toTex(unparen(n.b))}}`;
@@ -184,10 +206,10 @@ export function toTex(n) {
       return `${base}^{${toTex(unparen(n.b))}}`;
     }
     case '*': {
-      const wrap = (m) => (['+', '-'].includes(m.op) ? `\\left(${toTex(m)}\\right)` : toTex(m));
-      const a = wrap(n.a), b = wrap(n.b);
-      // 2x, 3\sqrt{x}, x e^{-x}; a number after anything gets a dot: x \cdot 2.
-      const tight = n.b.op !== 'num' && n.b.op !== 'neg' && !(n.a.op === 'x' && n.b.op === 'x');
+      const wrap = (m, after) => (['+', '-'].includes(m.op) ? `\\left(${toTex(m)}\\right)` : toTex(m, after));
+      const b = wrap(n.b, next), a = wrap(n.a, b);
+      // 2x, 3\sqrt{x}, x e^{-x}; a number after anything gets a dot: x \cdot 2, 2 \cdot 3^{x}.
+      const tight = !/^\d/.test(b) && n.b.op !== 'neg' && !(n.a.op === 'x' && n.b.op === 'x');
       return tight ? `${a}${/[a-z}]$/i.test(a) && /^[a-z\\]/i.test(b) ? '\\,' : ''}${b}` : `${a} \\cdot ${b}`;
     }
     default: return '?';

@@ -453,7 +453,8 @@ function runRidge({ source: si, p, nmax, R, custom }, seed) {
       law.discrete && (law.lattice || law.id === 'poisson')
         ? 'A lattice law (Bernoulli, Poisson) gives $S_n^*$ isolated values $1/(\\sigma\\sqrt{n})$ apart: each slice shows the share of every value divided by that step, which tends to $\\varphi$ (the local limit theorem). The CDF still jumps, so the Kolmogorov distance falls only like $1/\\sqrt{n}$ (Berry–Esseen).'
         : id === 'exponential' ? 'A skewed term (exponential) leans to the left for small $n$ and straightens slowly: the Berry–Esseen error is of order $1/\\sqrt{n}$.'
-          : 'A symmetric term (uniform) settles fast: by $n = 3$ the slice is hard to tell from $\\varphi$.'];
+          : id === 'custom' ? 'How fast a typed law settles depends on its skewness: a symmetric one is close to $\\varphi$ after a few terms, a skewed one straightens slowly, with a Berry–Esseen error of order $1/\\sqrt{n}$.'
+            : 'A symmetric term (uniform) settles fast: by $n = 3$ the slice is hard to tell from $\\varphi$.'];
   if (tall) notes.push(`Spikes taller than ${RIDGE_CEIL} are cut at that height; the point readout gives their true value.`);
   return {
     readouts: [
@@ -782,6 +783,7 @@ export const stations = Object.freeze({
 });
 export const meta = {
   id: 'lecture-limit-theorems',
+  version: 2,
   lectures: ['L6', 'L7', 'L8', 'L9'],
   title: 'Convolution of uniforms, Chebyshev and the law of large numbers, Cauchy, and the central limit theorem',
   params: stationParams.clt,

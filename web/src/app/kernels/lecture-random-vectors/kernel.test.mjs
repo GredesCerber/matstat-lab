@@ -340,6 +340,39 @@ test('#133 scatter: nonlinear presets have r near 0 while the dependence is stro
   }
 });
 
+// #604: the 3σ rule is strict, so a value exactly on the bound is outside in the theory column and in the sample share.
+test('#604 moments: a value on the kσ bound is outside', () => {
+  const moments = (extra) => K.run({ ...defaults('moments'), n: 5000, ...extra }, { seed: 5, station: 'moments' });
+  const choose = (m, k) => { let c = 1; for (let i = 1; i <= k; i++) c = (c * (m - k + i)) / i; return c; };
+  const binomial = (m, p, ks) => ks.reduce((s, k) => s + choose(m, k) * p ** k * (1 - p) ** (m - k), 0);
+  // Bernoulli p = 0.1: σ = 0.3 and |1 − 0.1| = 3σ. B(24, 0.4): 9.6 ± 2.4 = 7.2, 12. B(6, 0.4): 2.4 + 3·1.2 = 6.
+  for (const [extra, k, exact] of [
+    [{ law: 0, p: 0.1 }, 3, 0.9],
+    [{ law: 0, p: 0.9 }, 3, 0.9],
+    [{ law: 1, m: 24, p: 0.4 }, 1, binomial(24, 0.4, [8, 9, 10, 11])],
+    [{ law: 1, m: 6, p: 0.4 }, 3, binomial(6, 0.4, [0, 1, 2, 3, 4, 5])],
+  ]) {
+    const rule = readout(moments(extra), `rule${k}`), name = `${JSON.stringify(extra)}, k = ${k}`;
+    close(rule.theory, exact, 1e-6, `exact share, ${name}`);
+    close(rule.observed, exact, 4 * Math.sqrt((exact * (1 - exact)) / 5000), `sample share, ${name}`);
+  }
+});
+
+// #600: the radius noise ε and the angle θ are independent, so Mξ = Mη = 0 and the ring is equally thick on every side.
+// Predeclared band: 4 standard errors. D(ξ) = M(1 + Sε)²/2 = (1 + S²)/2 ≈ 0.505, and r(ε, cos θ) has standard error 1/√n.
+test('#600 scatter: the ring is centred at 0 and its radius does not depend on the angle', () => {
+  const n = 5000, half = 4 / Math.sqrt(n);
+  for (const seed of [1, 21, 2048, 12345]) {
+    const res = K.run({ ...defaults('scatter'), mode: 4, n }, { seed, station: 'scatter' });
+    close(res.pairedValues.mx, 0, half * Math.sqrt(0.505), `seed ${seed}: sample mean of ξ`);
+    close(res.pairedValues.my, 0, half * Math.sqrt(0.505), `seed ${seed}: sample mean of η`);
+    const pts = res.series.find((s) => s.id === 'points'), radius = pts.x.map((x, i) => Math.hypot(x, pts.y[i]));
+    const shown = 4 / Math.sqrt(radius.length);
+    close(K.vectorStats(radius, pts.x.map((x, i) => x / radius[i])).r, 0, shown, `seed ${seed}: r(radius, cos θ)`);
+    close(K.vectorStats(radius, pts.y.map((y, i) => y / radius[i])).r, 0, shown, `seed ${seed}: r(radius, sin θ)`);
+  }
+});
+
 // #132: the shape lab (gamma and beta families) and the beam.
 test('#132 special functions: incomplete gamma and beta match closed forms', () => {
   close(K.lnGamma(5), Math.log(24), 1e-12, 'ln Γ(5)');

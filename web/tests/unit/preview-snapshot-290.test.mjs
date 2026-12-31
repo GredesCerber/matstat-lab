@@ -176,7 +176,7 @@ test('#290: the cache reads back only well-formed, current, bounded records', as
   assert.deepEqual(drop((s) => { s.kernel = 'lecture-made-up'; }), ['scatter'], 'unknown kernel');
   assert.deepEqual(drop((s) => { s.marks.padding = 'x'.repeat(PREVIEW_LIMITS.recordBytes); }), ['scatter'], 'record too large');
   // A stale version table rejects what the current one accepts.
-  assert.deepEqual(Object.keys(parsePreviewCache(text, { ...PREVIEW_KERNEL_VERSIONS, 'lecture-random-vectors': 2 })), ['distribution']);
+  assert.deepEqual(Object.keys(parsePreviewCache(text, { ...PREVIEW_KERNEL_VERSIONS, 'lecture-random-vectors': other.kv + 1 })), ['distribution']);
   assert.equal(PREVIEW_SCHEMA, 1);
 });
 

@@ -223,10 +223,12 @@ export function makeLaw(index, { p, m, lambda, sigma, a = 2, b = 1 }) {
   };
 }
 
+/** |ξ − Mξ| < kσ, strict: a value on the bound itself (Bernoulli p = 0.1, k = 3: 0.9 = 3σ) stays outside despite rounding. */
+const insideSigmas = (x, mean, bound) => Math.abs(x - mean) < bound - 1e-9;
 /** Exact P(|ξ − Mξ| < kσ) for a law (strict inequality, as in L6 formula (40)). */
 export function sigmaRule(law, k) {
   const s = Math.sqrt(law.variance), a = law.mean - k * s, b = law.mean + k * s;
-  if (law.discrete) return law.support.reduce((acc, x, i) => (x > a && x < b ? acc + law.pmf[i] : acc), 0);
+  if (law.discrete) return law.support.reduce((acc, x, i) => (insideSigmas(x, law.mean, k * s) ? acc + law.pmf[i] : acc), 0);
   return law.cdf(b) - law.cdf(a);
 }
 
@@ -329,7 +331,7 @@ function runMoments({ law: li, p, m, lambda, sigma, a = 2, b = 2, n }, seed) {
   series.push({ id: 'sigma-rules', kind: 'rule', tone: 'muted', label: '$M\\xi \\pm \\sigma,\\ 2\\sigma,\\ 3\\sigma$', x: [-3, -2, -1, 1, 2, 3].map((k) => law.mean + k * sd).filter(inRange), y: [] });
   series.push({ id: 'mean', kind: 'rule', tone: 'accent', label: '$M\\xi$', x: [law.mean], y: [] });
 
-  const within = (k) => xs.reduce((c, x) => (Math.abs(x - law.mean) < k * sd ? c + 1 : c), 0) / n;
+  const within = (k) => xs.reduce((c, x) => (insideSigmas(x, law.mean, k * sd) ? c + 1 : c), 0) / n;
   const readouts = [
     { key: 'mean', label: 'Expectation $M\\xi$', observed: r6(sm.mean), theory: r6(law.mean), convention: 'sample mean $\\bar{x}$' },
     { key: 'variance', label: 'Variance $D\\xi$', observed: r6(sm.s2), theory: r6(law.variance), convention: '$s^2$, divisor $n - 1$' },
@@ -885,7 +887,8 @@ function runNonlinear({ mode, n }, seed) {
       const x = PARABOLA.A * (2 * uni(seed, 94, i) - 1);
       xs[i] = x; ys[i] = x * x + PARABOLA.S * gauss(seed, 95, i);
     } else {
-      const r = 1 + RING.S * gauss(seed, 96, i), th = 2 * Math.PI * uni(seed, 97, i);
+      // gauss(seed, 96, i) reads streams 96 and 97, so the angle has its own stream 98.
+      const r = 1 + RING.S * gauss(seed, 96, i), th = 2 * Math.PI * uni(seed, 98, i);
       xs[i] = r * Math.cos(th); ys[i] = r * Math.sin(th);
     }
   }
@@ -1011,6 +1014,7 @@ function runMatching({ players: n, reps }, seed) {
 
 export const meta = {
   id: 'lecture-random-vectors',
+  version: 2,
   lectures: ['L5', 'L6'],
   title: 'Moments, the $3\\sigma$ rule, functions of a random variable, correlation and regression',
   params: momentsParams,

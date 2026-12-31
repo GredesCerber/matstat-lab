@@ -20,7 +20,7 @@
     "fingerprint": "f5691cb80bbe5640"
   },
   "lecture-geometric-probability": {
-    "version": "lecture-geometric-probability@1",
+    "version": "lecture-geometric-probability@2",
     "fingerprint": "e85fa45b159be727"
   },
   "lecture-hypothesis-tests": {
@@ -28,7 +28,7 @@
     "fingerprint": "ea8a29b197853225"
   },
   "lecture-limit-theorems": {
-    "version": "lecture-limit-theorems@1",
+    "version": "lecture-limit-theorems@2",
     "fingerprint": "925cd51ae4090468"
   },
   "lecture-outcome-space": {
@@ -36,11 +36,11 @@
     "fingerprint": "f5039bec9f4f7f7a"
   },
   "lecture-random-vectors": {
-    "version": "lecture-random-vectors@1",
-    "fingerprint": "418607f6d75eeaa1"
+    "version": "lecture-random-vectors@2",
+    "fingerprint": "7c10de54d919c9f3"
   },
   "lecture-sampling-goodness-of-fit": {
-    "version": "lecture-sampling-goodness-of-fit@1",
+    "version": "lecture-sampling-goodness-of-fit@2",
     "fingerprint": "44c6123bd1576ea0"
   },
   "scene-module-host": {
