@@ -89,4 +89,27 @@ test.describe('on a phone', () => {
       await expect(page.locator('.story-foot')).toBeInViewport({ ratio: 0.98 });
     }
   });
+
+  test('the numbers beside a lecture figure are whole and clear of its captions', async ({ page }) => {
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: phone.height });
+      for (const [step, beside] of [['6/3', '.centre-table'], ['11/5', '.ci-gauge'], ['12/4', '.court-gauge']]) {
+        await page.goto(`/#lecture/${step}`);
+        await expect(page.locator(`.figure ${beside}`)).toBeVisible();
+        const found = await page.locator('.figure').evaluate((figure, selector) => {
+          const right = figure.getBoundingClientRect().right;
+          const box = figure.querySelector(selector);
+          const parts = [box, ...box.querySelectorAll('*')].filter((el) => !el.closest('.katex-mathml') && el.getClientRects().length);
+          const edge = Math.max(...parts.map((el) => el.getBoundingClientRect().right));
+          const a = box.getBoundingClientRect();
+          const hits = [...figure.querySelectorAll('.figure-label')].filter((label) => {
+            const b = label.getBoundingClientRect();
+            return a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+          }).map((label) => label.textContent.slice(0, 40));
+          return { cut: Math.max(0, Math.round(edge - right)), hits };
+        }, beside);
+        expect(found, `${width}px, ${step}`).toEqual({ cut: 0, hits: [] });
+      }
+    }
+  });
 });

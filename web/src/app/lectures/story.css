@@ -1154,8 +1154,20 @@ html[data-present] .scientist-card-more {
   }
   /* The caption of the wall of intervals wraps in its column and leaves the gauge beside it free. */
   .figure-label.ci-adds {
-    top: 27% !important;
+    top: 25% !important;
     max-width: 62%;
+  }
+  /* While there is one interval only, its caption stands under it, off the chip with the mean. */
+  .figure--ci[data-beat='sample'] .figure-label.ci-adds {
+    top: 48% !important;
+  }
+  /* The name of the true mean stands between the caption and the axis. */
+  .figure--ci .figure-mark {
+    top: 11% !important;
+  }
+  /* The bound goes to the right end, where its own curve has already come down. */
+  .figure--lln[data-beat='paths'] .lln-count em {
+    margin-left: auto;
   }
   .scientist-cards {
     position: static;
@@ -1308,17 +1320,26 @@ html[data-present] .scientist-card-more {
 
 /* On a phone the tables beside a figure fit the third of it that they have. After the rules above, which they override. */
 @media (max-width: 760px) {
-  .centre-table {
-    right: 2%;
-    gap: 6px 8px;
-    padding: 4px;
-    background: rgb(10 10 10 / 0.82);
-    font-size: 11.5px;
-  }
-  .court-gauge {
+  /* The level beside the gauge fits a 360 px screen. */
+  .ci-gauge {
     right: 0;
     width: 27%;
     padding-left: 8px;
+  }
+  .ci-gauge b {
+    font-size: 26px;
+  }
+  .figure--lln[data-beat='paths'] .lln-count {
+    right: 0;
+  }
+  /* The free corner beside the top of the bell, not its right tail. */
+  .centre-table {
+    top: 14%;
+    right: 1%;
+    gap: 8px 7px;
+    font-size: 11px;
+  }
+  .court-gauge {
     background: rgb(10 10 10 / 0.82);
   }
   .court-gauge .ci-gauge-label {
@@ -1335,5 +1356,7 @@ html[data-present] .scientist-card-more {
   }
   .lln-count {
     margin-top: -7px;
+    font-size: 12px;
+    letter-spacing: -0.02em;
   }
 }

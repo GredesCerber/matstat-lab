@@ -172,7 +172,7 @@ function drawPaths(s: Sim, o: Live, { ctx, w, h }: Frame, b: Box) {
     ctx.fill();
   }
   logTicks(ctx, w, h, b, lN, b.y1 + 0.03);
-  for (const v of [c.a - span, c.a, c.a + span]) small(ctx, fmt(v), w * b.x0 - 8, Y(v) + 3, 'right');
+  for (const v of [c.a - span, c.a, c.a + span]) small(ctx, fmt(v), w * b.x0 - 8, Y(v) + (w < 480 && v < c.a ? -4 : 3), 'right'); // on a phone, clear of the first tick of n
 }
 
 function drawShare(s: Sim, o: Live, { ctx, w, h }: Frame, b: Box, big: boolean) {
