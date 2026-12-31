@@ -35,6 +35,7 @@ const record = (page) =>
   });
 
 test('#585 L8: ArrowDown moves exactly one step each time, in repeated walks', async ({ page }) => {
+  test.setTimeout(90_000); // ten walks with a smooth scroll at every step take about 30 s
   await page.setViewportSize({ width: 1440, height: 860 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/#lecture/8/1');

@@ -302,7 +302,8 @@ test.describe('#293 reduced motion', () => {
     await page.locator('body').press('n');
     await expect.poll(async () => JSON.stringify(await observed(dock).allTextContents()), { message: 'a step changes the readouts', timeout: 5000 })
       .not.toBe(JSON.stringify(state.values));
-    expect(seedOf(page)).not.toBe(state.seed);
+    // The address follows the draw after a short delay (kernel-station.tsx, the replaceState effect).
+    await expect.poll(() => seedOf(page), { message: 'a step changes the seed in the address', timeout: 5000 }).not.toBe(state.seed);
     const drawn = await chart.innerHTML();
     await page.waitForTimeout(600); // longer than a glide (280 ms)
     expect(await chart.innerHTML(), 'under reduced motion the chart snaps to the new draw').toBe(drawn);

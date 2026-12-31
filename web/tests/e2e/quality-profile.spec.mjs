@@ -11,8 +11,8 @@ test.describe.configure({ timeout: 120_000 });
 const globe = (page) => page.locator('.orbital-disc canvas');
 const figure = (page) => page.locator('.story-figure canvas.figure-canvas');
 const frames = (canvas) => canvas.evaluate((el) => el.__frames ?? 0);
-/** Backing-store pixels per CSS pixel of a canvas: its drawn DPR. */
-const dprOf = (canvas) => canvas.evaluate((el) => el.width / Math.max(1, el.getBoundingClientRect().width));
+/** Backing-store pixels per CSS pixel of a canvas: its drawn DPR. The layout width: the globe scales up from 0.9 as it appears. */
+const dprOf = (canvas) => canvas.evaluate((el) => el.width / Math.max(1, el.offsetWidth));
 /** Every element (and pseudo-element) whose computed backdrop-filter is not `none`. */
 const blurred = (page) =>
   page.evaluate(() => {

@@ -72,8 +72,6 @@ function runEvents(p, seed) {
 }
 
 // ---------- Conditional probability as shrinking the world to B (#117) ----------
-/** |P(AB) − P(A)P(B)| at or below this counts as independent (the parameters move in steps of 0.01). */
-export const INDEP_TOL = 0.002;
 /** Points drawn on the square; the counts use all n. */
 export const SQUARE_POINTS = 600;
 const r6 = (v) => (v == null || !Number.isFinite(v) ? null : Number(v.toPrecision(6)));
@@ -97,8 +95,9 @@ export function runConditional(p, seed) {
       k++;
     }
   }
+  // The areas are exact, so independence is too: rounding to 12 digits only removes floating-point noise (#604).
   const gap = Math.round((P.AB - P.A * P.B) * 1e12) / 1e12 + 0;
-  const independent = Math.abs(gap) <= INDEP_TOL;
+  const independent = gap === 0;
   const lx = ns.map((v) => Math.log10(v)), ln = Math.log10(n);
   const ro = (key, label, m, theory, denom) => ({ key, label, observed: denom > 0 ? r6(m / denom) : null, theory: r6(theory), band: theory == null ? null : band(theory, denom), count: m });
   const series = [
@@ -116,7 +115,7 @@ export function runConditional(p, seed) {
   ];
   const notes = [
     'Conditioning on $B$ (L2): we learn that $B$ happened, so only the outcomes of $B$ remain possible. $B$ becomes the whole world, and $A$ keeps only its part inside $B$: $P(A \\mid B) = \\dfrac{P(AB)}{P(B)}$.',
-    `$A$ and $B$ are independent when $P(AB) = P(A)\\,P(B)$, that is, when $P(A \\mid B) = P(A)$: knowing $B$ does not change the chances of $A$. Here it holds when the share of $B$ covered by $A$ equals the width of $A$; the marker shows it within ${INDEP_TOL}.`,
+    `$A$ and $B$ are independent when $P(AB) = P(A)\\,P(B)$, that is, when $P(A \\mid B) = P(A)$: knowing $B$ does not change the chances of $A$. Here it holds when the share of $B$ covered by $A$ equals the width of $A$.`,
   ];
   if (P.B === 0) notes.unshift('$B$ has zero area: $P(B) = 0$, and conditioning on it is not defined.');
   return {
@@ -126,7 +125,7 @@ export function runConditional(p, seed) {
       ro('pA', '$P(A)$', A, P.A, n), ro('pB', '$P(B)$', B, P.B, n), ro('pAB', '$P(AB)$', AB, P.AB, n),
       { ...ro('pAgB', '$P(A \\mid B) = \\dfrac{P(AB)}{P(B)}$', AB, P.AgB, B), band: P.AgB == null ? null : band(P.AgB, n * P.B) },
       { key: 'indep', label: '$P(AB) - P(A)\\,P(B)$', observed: r6(AB / n - (A / n) * (B / n)), theory: r6(gap + 0),
-        convention: independent ? `equal within ${INDEP_TOL}: $A$ and $B$ are independent` : 'not zero: $A$ and $B$ are dependent' },
+        convention: independent ? 'zero: $A$ and $B$ are independent' : 'not zero: $A$ and $B$ are dependent' },
     ],
     series,
     formula,
