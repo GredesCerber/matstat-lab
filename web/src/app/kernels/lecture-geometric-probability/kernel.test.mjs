@@ -164,7 +164,7 @@ test('#90 invalid regions are explained and never run; nothing typed is executed
   assert.equal(R.compileRegion(R.parseRegion('y < sqrt(x - 0.5)'))(0.25, 0.01), false);
 });
 
-// #601: a function typed without brackets takes the whole implicit product, as in typed laws.
+// #601: a function typed without brackets takes its coefficient and variables, as in typed laws.
 test('#601 y < sin 2x is the region under sin(2x)', () => {
   const same = [
     ['y < sin 2x', 'y < sin(2x)'], ['y<sin2x', 'y < sin(2x)'], ['y < sin pi x', 'y < sin(pi*x)'], ['y < ln 3x', 'y < ln(3x)'], ['y < sqrt 2x', 'y < sqrt(2x)'],
@@ -179,6 +179,11 @@ test('#601 y < sin 2x is the region under sin(2x)', () => {
   assert.ok(Math.abs(area('y < sin 2x') - Math.sin(1) ** 2) < 2e-3, 'area ∫ sin 2x dx = sin² 1');
   assert.ok(Math.abs(area('y < sin pi x') - 2 / Math.PI) < 2e-3, 'area ∫ sin πx dx = 2/π');
   assert.equal(R.regionTex(R.parseRegion('y < sin 2x')), 'y < \\sin\\left(2 x\\right)');
+  // The formula shown back says what is computed: brackets around a number when a factor follows, and around \sin x under a power.
+  for (const [typed, shown] of [['y < sin 2*x', '\\sin\\left(2\\right) \\cdot x'], ['y < ln 3*x', '\\ln\\left(3\\right) \\cdot x'], ['y < sin pi*x', '\\sin\\left(\\pi\\right) \\cdot x'],
+    ['y < 3sin(2)x', '3 \\sin\\left(2\\right) \\cdot x'], ['y < -sin(2)x', '-\\sin\\left(2\\right) \\cdot x'], ['y < sin(x)^2', '\\left(\\sin x\\right)^{2}'],
+    ['y < sin(2)^2', '\\left(\\sin 2\\right)^{2}'], ['y < sin(10 x)^2', '\\sin\\left(10 x\\right)^{2}'], ['y < sin(x)x', '\\sin x \\cdot x']])
+    assert.equal(R.regionTex(R.parseRegion(typed)), `y < ${shown}`, typed);
 });
 
 test('#90 the darts station declares the new views, Buffon parameters and the region text', () => {
