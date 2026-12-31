@@ -435,7 +435,7 @@ export function errorCurve(law, lo, hi, reps, seed) {
 function heightsOn(sample, edges) {
   const k = edges.length - 1, h = edges[1] - edges[0], c = new Array(k).fill(0);
   for (const v of sample) {
-    const r = Math.min(k - 1, Math.floor((v - edges[0]) / h));
+    const r = intervalIndex(v, edges[0], h, k);
     if (r >= 0 && v <= edges[k]) c[r]++;
   }
   return c.map((m) => m / sample.length / h);

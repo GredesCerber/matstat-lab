@@ -125,6 +125,17 @@ test('#604: rounded values on an interval edge are counted in the interval that 
   }
 });
 
+test('#604: the biased-sample view counts the same sample in the same intervals as the histogram view', () => {
+  // The region holds the whole law, so both samples of view 2 run from 0 to 1, like the sample of view 0.
+  const custom = `${Array.from({ length: 11 }, (_, i) => i / 10).join(' ')} | ${Array(11).fill('1/11').join(' ')}`;
+  for (const seed of [7, 8, 9]) {
+    const bars = (view) => K.run({ law: K.TYPED, n: 1000, bins: 10, view, custom, lo: 0, hi: 1, reps: 20 }, { seed, station: 'sample' }).series.find((s) => s.id === 'hist');
+    const [own, biased] = [bars(0), bars(2)];
+    assert.deepEqual(biased.x, own.x, 'the same edges');
+    own.y.forEach((y, r) => close(biased.y[r], y, 1e-9, `seed ${seed}, interval ${r + 1}`));
+  }
+});
+
 // ------------------------------------------------------------ AC2: ECDF convention and ties
 test('AC2: the ECDF states its convention and matches exact steps on ties', () => {
   const F = K.ecdf([3, 1, 2, 2, 2, 5]);
