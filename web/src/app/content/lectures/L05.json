@@ -2,7 +2,7 @@
   "lecture": 5,
   "title": "Random variables and their laws of distribution",
   "scientists": [],
-  "status": "draft",
+  "status": "ready",
   "story": true,
   "steps": [
     {
@@ -50,7 +50,7 @@
       "example": "Example. Two independent automatic switches protect a shop; under overload the first trips with probability 0.8, the second with 0.6. Make the law of distribution of $X$, the number of switches that trip.\nSolution. $X$ takes the values 0, 1, 2.\n$P(X = 0) = 0.2 \\cdot 0.4 = 0.08$;\n$P(X = 1) = 0.8 \\cdot 0.4 + 0.2 \\cdot 0.6 = 0.44$;\n$P(X = 2) = 0.8 \\cdot 0.6 = 0.48$.\nCheck: $0.08 + 0.44 + 0.48 = 1$.\nAnswer: $x_i$: 0, 1, 2; $p_i$: 0.08, 0.44, 0.48.",
       "layers": {
         "intuition": "A cell flashes when the trial picks it, and a token drops into the column of its value. The sum $7$ owns six cells, more than any other value, so its column grows highest.",
-        "definition": "**Definition.** A random variable is a function $X\\colon \\Omega \\to \\mathbb{R}$. It is **discrete** if it takes a finite or countable set of values $x_1, x_2, \\dots$, and **continuous** if its values fill an interval. The **law of distribution** is any rule linking the possible values with their probabilities; for a discrete variable it is the **distribution series**: a table of $x_i$ and $p_i = P(X = x_i)$ with $p_1 + p_2 + \\dots + p_n = 1$.",
+        "definition": "**Definition.** A random variable is a measurable function $X\\colon \\Omega \\to \\mathbb{R}$: for every $x$ the set $\\{X < x\\}$ is an event, so it has a probability. (The lecture notes write $\\xi$ for $X$ and $\\rho(x)$ for the density $f(x)$.) It is **discrete** if it takes a finite or countable set of values $x_1, x_2, \\dots$, and **continuous** if its values fill an interval. The **law of distribution** is any rule linking the possible values with their probabilities; for a discrete variable it is the **distribution series**: a table of $x_i$ and $p_i = P(X = x_i)$ with $p_1 + p_2 + \\dots = 1$.",
         "details": "Examples of discrete variables: the number of hits in shooting, the number of people at a meeting, the number of defective items in a batch. Continuous: the deviation of a part's size from the standard, a temperature or pressure, the failure-free operating time of a device. The graph of the distribution series is the **distribution polygon**."
       }
     },
@@ -94,8 +94,8 @@
       "example": "Example. For the switches ($x_i$: 0, 1, 2; $p_i$: 0.08, 0.44, 0.48):\n$F(x) = 0$ for $x \\le 0$; $0.08$ for $0 < x \\le 1$; $0.52$ for $1 < x \\le 2$; $1$ for $x > 2$.",
       "layers": {
         "intuition": "Type $x = 6{,}5$: there are no values between $6$ and $7$, so nothing changes compared with $x = 7$. $F$ moves only when the bound passes a value; at $x = 7$ itself the value 7 is not yet counted, because $F(x) = P(X < x)$.",
-        "definition": "**Properties.** 1) $0 \\le F(x) \\le 1$; 2) $F$ does not decrease; 3) $F(-\\infty) = 0$, $F(+\\infty) = 1$; 4) $P(a \\le X < b) = F(b) - F(a)$. With the strict sign $F$ is left-continuous: the filled point at $x_i$ is $F(x_i)$, on the lower step.",
-        "details": "Some books define $F(x) = P(X \\le x)$; such a function is right-continuous. The two definitions differ only at the jumps, by $P(X = x_i)$. Our course uses $P(X < x)$."
+        "definition": "**Properties.** 1) $0 \\le F(x) \\le 1$; 2) $F$ does not decrease; 3) $F(-\\infty) = 0$, $F(+\\infty) = 1$; 4) $P(a \\le X < b) = F(b) - F(a)$; 5) $P(X = a) = F(a + 0) - F(a)$; 6) $P(X \\le a) = F(a + 0)$, where $F(a + 0)$ is the limit of $F$ at $a$ from the right. With the strict sign $F$ is left-continuous: the filled point at $x_i$ is $F(x_i)$, on the lower step. Conversely, every non-decreasing left-continuous function with $F(-\\infty) = 0$ and $F(+\\infty) = 1$ is the distribution function of some random variable.",
+        "details": "Some books define $F(x) = P(X \\le x)$; such a function is right-continuous. The two definitions differ only at the jumps, by $P(X = x_i)$. Our course uses $P(X < x)$. **Main discrete laws.** The indicator of an event $A$ ($I_A = 1$ if $A$ occurs, $0$ if not; $P(A) = p$): $F(x) = 0$ for $x \\le 0$, $1 - p$ for $0 < x \\le 1$, $1$ for $x > 1$. The binomial law ($X$ is the number of occurrences of $A$ in $n$ independent trials, $q = 1 - p$): $F(x) = \\sum\\limits_{k < x} C_n^k p^k q^{n-k}$. The Poisson law with the parameter $\\lambda > 0$: $F(x) = \\sum\\limits_{k < x} \\dfrac{\\lambda^k}{k!} e^{-\\lambda}$. Both are $0$ for $x \\le 0$."
       }
     },
     {
@@ -139,7 +139,7 @@
       "example": "Example. A ball is thrown at random on the segment $[0; 2]$. Find the distribution function and the density of its coordinate $X$.\nSolution. Split the axis into three parts. For $x \\le 0$: $F(x) = 0$. For $0 < x \\le 2$: $F(x) = P(X < x) = \\dfrac{x}{2}$ (geometric probability). For $x > 2$: $F(x) = 1$.\n$f(x) = F'(x) = \\dfrac12$ on $(0; 2)$ and $0$ outside.\nAnswer: the uniform law on $[0; 2]$.",
       "layers": {
         "definition": "**Properties of the density.** 1) $f(x) \\ge 0$; 2) $F(x) = \\int_{-\\infty}^{x} f(t)\\,dt$; 3) $P(a < X < b) = \\int_a^b f(x)\\,dx$; 4) $\\int_{-\\infty}^{\\infty} f(x)\\,dx = 1$ (the normalisation condition). The graph of $f$ is called the distribution curve.",
-        "details": "Exponential law: $f(x) = \\lambda e^{-\\lambda x}$ and $F(x) = 1 - e^{-\\lambda x}$ for $x \\ge 0$. It has no memory: $P(X > s + t \\mid X > s) = P(X > t)$."
+        "details": "Exponential law: $f(x) = \\lambda e^{-\\lambda x}$ and $F(x) = 1 - e^{-\\lambda x}$ for $x \\ge 0$. It has no memory: $P(X > s + t \\mid X > s) = P(X > t)$. Uniform law on $(a, b]$: $f(x) = \\dfrac{1}{b - a}$ and $F(x) = \\dfrac{x - a}{b - a}$ for $a < x \\le b$. Normal law: $f(x) = \\dfrac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-(x - a)^2/(2\\sigma^2)}$, $\\sigma > 0$; $a$ shifts the curve along the axis, and the smaller $\\sigma$, the tighter it is around $x = a$."
       },
       "experiment": {
         "station": "distribution",

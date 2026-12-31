@@ -148,6 +148,14 @@
   line-height: 1.5;
   white-space: pre-line;
 }
+/* A long inline formula breaks after a relation or a binary sign, as in a textbook; without this the end of a solution
+   runs out of the column and is cut by the figure. Short formulas stay on one line. */
+:is(.lecture-idea, .lecture-example, .story-layer) .tex.tex-long {
+  white-space: normal;
+}
+:is(.lecture-idea, .lecture-example, .story-layer) .tex-keep {
+  white-space: nowrap;
+}
 .lecture-experiment {
   display: inline-flex;
   flex-wrap: wrap;

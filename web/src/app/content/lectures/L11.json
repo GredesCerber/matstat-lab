@@ -7,7 +7,7 @@
     "smirnov",
     "chebyshev"
   ],
-  "status": "draft",
+  "status": "ready",
   "story": true,
   "steps": [
     {
@@ -40,7 +40,7 @@
           }
         }
       ],
-      "example": "Example. 15 students each threw a paper ball into a bin 20 times. Hits: 0, 1, 2, 3, 3, 3, 3, 3, 4, 4, 5, 7, 8, 9, 12. Find point estimates of the hit probability $p$, the mean $a$ and the variance $\\sigma^2$ of the number of hits.\nSolution. Total $n = 300$ throws, $m = 67$ hits: $\\hat p = \\dfrac{67}{300} \\approx 0.223$. Mean per student: $\\bar x = \\dfrac{67}{15} \\approx 4.47$. $\\overline{x^2} = \\dfrac{445}{15}$, $D_{\\text{samp}} = \\dfrac{445}{15} - 4.47^2 \\approx 9.72$, $s^2 = \\dfrac{15}{14} \\cdot 9.72 \\approx 10.41$, $s \\approx 3.23$.\nAnswer: $\\hat p \\approx 0.223$, $\\bar x \\approx 4.47$, $s^2 \\approx 10.41$.",
+      "example": "Example. 15 students each threw a paper ball into a bin 20 times. Hits: 0, 1, 2, 3, 3, 3, 3, 3, 4, 4, 5, 7, 8, 9, 12. Find point estimates of the hit probability $p$, the mean $a$ and the variance $\\sigma^2$ of the number of hits.\nSolution. Total $n = 300$ throws, $m = 67$ hits: $\\hat p = \\dfrac{67}{300} \\approx 0.223$. Mean per student: $\\bar x = \\dfrac{67}{15} \\approx 4.47$. $\\overline{x^2} = \\dfrac{445}{15}$, $D_{\\text{samp}} = \\dfrac{445}{15} - \\left(\\dfrac{67}{15}\\right)^2 \\approx 9.72$, $s^2 = \\dfrac{15}{14} \\cdot 9.72 \\approx 10.41$, $s \\approx 3.23$.\nAnswer: $\\hat p \\approx 0.223$, $\\bar x \\approx 4.47$, $s^2 \\approx 10.41$.",
       "layers": {
         "intuition": "Each violet dot is one observation. They collapse into their centre of mass: that point is $\\bar{x}$. A new sample gives a new $\\bar{x}$.",
         "definition": "The **error of an estimate** is the difference between the parameter and its estimate. It is usually unknown, because the parameter is unknown; statistics can only say how large it is likely to be."
@@ -87,7 +87,7 @@
           }
         }
       ],
-      "example": "Example. Which properties do the usual estimates have?\nSolution. $\\hat p = m/n$: consistent, unbiased and efficient. $\\bar x$: consistent and unbiased. $D_{\\text{samp}}$: consistent, but biased (too small). $s^2$: consistent and unbiased.\nThe error of a relative frequency: $\\sigma(\\hat p) = \\sqrt{\\dfrac{pq}{n}} \\le \\dfrac{1}{2\\sqrt n}$. For $n = 10$ that is up to 0.16, so 7 heads in 10 is an ordinary result for a fair coin.\nAnswer: to halve the error, take four times as many observations.",
+      "example": "Example. Which properties do the usual estimates have?\nSolution. $\\hat p = m/n$: consistent, unbiased and efficient. $\\bar x$: consistent and unbiased. $D_{\\text{samp}}$: consistent, but biased (too small). $s^2$: consistent and unbiased. For a normal law $\\bar x$ and $s^2$ are also efficient: no unbiased estimate has a smaller variance.\nThe error of a relative frequency: $\\sigma(\\hat p) = \\sqrt{\\dfrac{pq}{n}} \\le \\dfrac{1}{2\\sqrt n}$. For $n = 10$ that is up to 0.16, so 7 heads in 10 is an ordinary result for a fair coin.\nAnswer: to halve the error, take four times as many observations.",
       "layers": {
         "intuition": "Each violet brick is the mean of one whole sample. The cloud is centred on $a$ (no bias), and the ladder below shows the same experiment for $n = 2, 5, 10, 20, 50$: it narrows like $1/\\sqrt{n}$.",
         "definition": "An estimate is consistent if it converges to the parameter in probability as $n \\to \\infty$. Here $D\\bar{x} = \\sigma^2/n \\to 0$, so by Chebyshev's inequality $P(|\\bar{x} - a| \\ge \\varepsilon) \\le \\dfrac{\\sigma^2}{n\\varepsilon^2} \\to 0$.",
@@ -151,6 +151,7 @@
       "example": "Problem for strong students. Prove the identity $\\sum (X_i - \\bar X)^2 = \\sum (X_i - a)^2 - n(\\bar X - a)^2$ and deduce that $M \\sum (X_i - \\bar X)^2 = n\\sigma^2 - \\sigma^2 = (n - 1)\\sigma^2$.\nHint: deviations are measured from the sample mean, not from the unknown $a$, and that always makes the sum of squares smaller.",
       "layers": {
         "intuition": "Coral is divisor $n$, cyan is divisor $n - 1$. Both histograms are built from the very same samples, yet the coral mean stops short of the yellow line $\\sigma^2$, and the gap is about $\\sigma^2/n$.",
+        "definition": "Notation: here $s^2$ is the corrected variance, with divisor $n - 1$. In the lecture notes $s^2$ is the sample variance, with divisor $n$, and the corrected one is written $\\hat{s}^2$.",
         "details": "With divisor $n$ the expectation is $\\frac{n-1}{n}\\sigma^2$: the spread around $\\bar{x}$ is smaller than around the true $a$, because $\\bar{x}$ is fitted to the same data. Dividing by $n - 1$ cancels that factor."
       },
       "experiment": {
@@ -167,7 +168,7 @@
     },
     {
       "title": "Confidence interval for the mean",
-      "idea": "**Definition.** A **confidence interval** is an interval computed from a sample that contains the unknown parameter with a known probability $\\gamma$, the **confidence probability** (reliability). It is usually 0.90, 0.95 or 0.99; the higher $\\gamma$, the wider and less useful the interval. If $\\sigma$ is known (or $n \\ge 30$), $\\bar x \\pm z\\,\\sigma/\\sqrt n$ with $z = 1.645$, $1.96$, $2.575$. If $\\sigma$ is unknown and $n < 30$, $z$ is replaced by Student's $t_{\\gamma}$ with $df = n - 1$.",
+      "idea": "**Definition.** A **confidence interval** is an interval computed from a sample that contains the unknown parameter with a known probability $\\gamma$, the **confidence probability** (reliability). It is usually 0.90, 0.95 or 0.99; the higher $\\gamma$, the wider and less useful the interval. If $\\sigma$ is known (or $n \\ge 30$), $\\bar x \\pm z\\,\\sigma/\\sqrt n$ with $z = 1.645$, $1.96$, $2.575$. If $\\sigma$ is unknown and $n < 30$, $z$ is replaced by Student's $t_{\\gamma}$ with $df = n - 1$. For $n \\ge 30$ an unknown $\\sigma$ is replaced by $s$. The lecture notes use $z$ already for $n > 20$; Student's $t$ is more accurate there.",
       "formula": [
         "\\bar x - z\\,\\dfrac{\\sigma}{\\sqrt n} < a < \\bar x + z\\,\\dfrac{\\sigma}{\\sqrt n}, \\qquad \\bar{x} - t_{\\gamma}\\, \\dfrac{s}{\\sqrt{n}} < a < \\bar{x} + t_{\\gamma}\\, \\dfrac{s}{\\sqrt{n}}"
       ],
@@ -290,7 +291,7 @@
         "z = \\dfrac{\\dfrac{m_1}{n_1} - \\dfrac{m_2}{n_2}}{\\sqrt{\\hat{p}\\,(1 - \\hat{p})\\left(\\dfrac{1}{n_1} + \\dfrac{1}{n_2}\\right)}}, \\qquad \\hat{p} = \\dfrac{m_1 + m_2}{n_1 + n_2}",
         "\\text{reject homogeneity when}\\quad |z| > z_{1-\\alpha/2}"
       ],
-      "example": "Example. Two teams threw 300 times each: 67 and 45 hits. Do they have the same hit probability ($\\alpha = 0.05$)?\nSolution. $\\hat p = \\dfrac{67 + 45}{600} \\approx 0.187$. Difference of frequencies: $0.223 - 0.150 = 0.073$. Standard error: $\\sqrt{0.187 \\cdot 0.813 \\cdot \\tfrac{2}{300}} \\approx 0.032$.\n$z = \\dfrac{0.073}{0.032} \\approx 2.31 > 1.96$.\nAnswer: the hypothesis of one probability is rejected; the teams throw differently.",
+      "example": "Example. Two teams threw 300 times each: 67 and 45 hits. Do they have the same hit probability ($\\alpha = 0.05$)?\nSolution. $\\hat p = \\dfrac{67 + 45}{600} \\approx 0.187$. Difference of frequencies: $0.2233 - 0.1500 = 0.0733$. Standard error: $\\sqrt{0.187 \\cdot 0.813 \\cdot \\tfrac{2}{300}} \\approx 0.0318$.\n$z = \\dfrac{0.0733}{0.0318} \\approx 2.31 > 1.96$.\nAnswer: the hypothesis of one probability is rejected; the teams throw differently.",
       "scientists": [
         "smirnov"
       ],
@@ -302,7 +303,7 @@
     },
     {
       "title": "Lecture summary. Problems",
-      "idea": "A point estimate is one number; it is random, and its quality is described by consistency, unbiasedness and efficiency. An interval estimate in five steps: point estimate → quantile $z$, $t$ or $\\chi^2$ for $\\gamma$ → accuracy $E$ → interval → answer. Intervals for a proportion and a variance are built the same way. The interval narrows like $1/\\sqrt n$, and the sample size is planned in advance: $n \\ge z^2 pq/E^2$. Next: testing hypotheses, the same quantiles read the other way round.",
+      "idea": "A point estimate is one number; it is random, and its quality is described by consistency, unbiasedness and efficiency. An interval estimate in five steps: point estimate → quantile $z$ or $t$ for $\\gamma$ → accuracy $E$ → interval → answer. The interval for a proportion is built the same way; the exact one for a variance has no $\\pm E$, because the $\\chi^2$ law is not symmetric. The interval narrows like $1/\\sqrt n$, and the sample size is planned in advance: $n \\ge z^2 pq/E^2$. Next: testing hypotheses, the same quantiles read the other way round.",
       "formula": [
         "\\hat p - z\\sqrt{\\dfrac{\\hat p \\hat q}{n}} < p < \\hat p + z\\sqrt{\\dfrac{\\hat p \\hat q}{n}}, \\qquad \\dfrac{(n - 1)s^2}{\\chi^2_{\\alpha/2}} < \\sigma^2 < \\dfrac{(n - 1)s^2}{\\chi^2_{1 - \\alpha/2}}"
       ],
@@ -317,6 +318,9 @@
         }
       },
       "example": "1. Among 500 applications for a nanny's job, 60 came from men. Find the 90% confidence interval for the share of men.\n2. In the throwing experiment ($n = 300$, $m = 67$) find the 95% interval for $p$.\n3. A researcher expects 40% of people to own a home computer and wants the share to within 2% with probability 0.95. How many people must be asked?\n4. For the 15 students ($s^2 \\approx 10.41$) find the 95% intervals for $a$ ($t = 2.145$) and for $\\sigma^2$ ($\\chi^2 = 26.119$ and $5.629$).",
+      "layers": {
+        "definition": "For normal data $\\dfrac{(n - 1)s^2}{\\sigma^2}$ has the $\\chi^2$ law with $n - 1$ degrees of freedom. Cut off $\\alpha/2 = (1 - \\gamma)/2$ in each tail: $\\chi^2_{\\alpha/2}$ is exceeded with probability $\\alpha/2$, $\\chi^2_{1 - \\alpha/2}$ with probability $1 - \\alpha/2$. The larger quantile gives the left end of the interval. For $n > 20$ the lecture notes also give an approximate interval, $s^2 \\pm z\\,s^2\\sqrt{2/(n - 1)}$."
+      },
       "notes": "Answers. 1: $\\hat p = 0.12$, $E = 1.645\\sqrt{0.12 \\cdot 0.88/500} \\approx 0.024$; $0.096 < p < 0.144$. 2: $E = 1.96\\sqrt{0.223 \\cdot 0.777/300} \\approx 0.047$; $0.176 < p < 0.270$. 3: $n = 1.96^2 \\cdot 0.4 \\cdot 0.6/0.02^2 \\approx 2304.96$, so 2305 people. 4: $E = 2.145 \\cdot 3.23/\\sqrt{15} \\approx 1.79$, $2.68 < a < 6.25$; $(n - 1)s^2 = 145.7$, $5.58 < \\sigma^2 < 25.9$. For the mean interval use full-precision values from the original observations and round only the final endpoints."
     }
   ]

@@ -36,6 +36,16 @@ test('the chart draws higher again when the window grows', async ({ page }) => {
   await expect.poll(height).toBe(260);
 });
 
+test('a long formula of a worked example stays inside its column on a projector', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  for (const step of ['6/2', '8/6', '12/3']) {
+    await page.goto(`/#lecture/${step}`);
+    const example = page.locator(`.story-step[data-step="${step.split('/')[1]}"] .lecture-example`);
+    await expect(example.locator('.tex-long').first()).toBeAttached();
+    expect(await example.evaluate((box) => box.scrollWidth - box.clientWidth), step).toBeLessThanOrEqual(0);
+  }
+});
+
 test.describe('on a phone', () => {
   test.use({ viewport: phone, hasTouch: true });
 

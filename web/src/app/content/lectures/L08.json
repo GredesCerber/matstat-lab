@@ -9,7 +9,7 @@
     "levy",
     "galton"
   ],
-  "status": "draft",
+  "status": "ready",
   "story": true,
   "steps": [
     {
@@ -196,8 +196,8 @@
       "example": "Example. A die is thrown 100 times. Find the probability that the sum of points lies between 330 and 380.\nSolution. Experiment: throw a die; $n = 100$. Value $X_k$: the points on the $k$-th throw, $M(X_k) = 3.5$, $D(X_k) = \\tfrac{35}{12}$. Value $Y$: the sum of points, $M(Y) = 350$, $\\sigma(Y) = \\sqrt{100 \\cdot \\tfrac{35}{12}} \\approx 17.08$. Event: $330 < Y < 380$.\n$P \\approx \\Phi\\left(\\dfrac{380 - 350}{17.08}\\right) - \\Phi\\left(\\dfrac{330 - 350}{17.08}\\right) = \\Phi(1.76) + \\Phi(1.17) = 0.4608 + 0.3790 = 0.8398$.\nAnswer: about 0.84.",
       "layers": {
         "intuition": "Every term pushes the sum a little left or right. With many small independent pushes the details of one push wash out; only its mean and variance survive. That is why the bell is universal.",
-        "definition": "In practice: for large $n$ the sum $Y$ is approximately $N\\bigl(na, \\sigma\\sqrt{n}\\bigr)$, so $P(y_1 < Y < y_2) \\approx \\Phi\\left(\\dfrac{y_2 - na}{\\sigma\\sqrt{n}}\\right) - \\Phi\\left(\\dfrac{y_1 - na}{\\sigma\\sqrt{n}}\\right)$, where $\\Phi$ is the Laplace function (odd, $\\Phi(\\infty) = 0.5$).",
-        "details": "Through characteristic functions (lecture 9): $\\varphi_z(t) = \\left(\\varphi_{X - a}\\!\\left(\\frac{t}{\\sigma\\sqrt{n}}\\right)\\right)^{n} = \\left(1 - \\frac{t^2}{2n} + o\\!\\left(\\frac{1}{n}\\right)\\right)^{n} \\to e^{-t^2/2}$, the characteristic function of $N(0, 1)$. The yellow number is the Kolmogorov distance; it drops to Monte Carlo noise for 4000 sums, about $0.03$."
+        "definition": "In practice: for large $n$ the sum $Y$ is approximately $N\\bigl(na, \\sigma\\sqrt{n}\\bigr)$, so $P(y_1 < Y < y_2) \\approx \\Phi\\left(\\dfrac{y_2 - na}{\\sigma\\sqrt{n}}\\right) - \\Phi\\left(\\dfrac{y_1 - na}{\\sigma\\sqrt{n}}\\right)$, where $\\Phi$ is the Laplace function (odd, $\\Phi(\\infty) = 0.5$). In the lecture notes $\\Phi$ is the integral from $-\\infty$, larger by $0.5$; the difference of two values is the same.",
+        "details": "Through characteristic functions (lecture 9): $\\varphi_z(t) = \\left(\\varphi_{X - a}\\!\\left(\\frac{t}{\\sigma\\sqrt{n}}\\right)\\right)^{n} = \\left(1 - \\frac{t^2}{2n} + o\\!\\left(\\frac{1}{n}\\right)\\right)^{n} \\to e^{-t^2/2}$, the characteristic function of $N(0, 1)$. The yellow number is the Kolmogorov distance; as $n$ grows it falls towards Monte Carlo noise, for 4000 sums about $0.01$–$0.02$. A rare coin needs a much larger $n$."
       },
       "notes": "Ask the room to predict the histogram for $n = 1$ before clicking the chip.",
       "scientists": [
@@ -291,8 +291,8 @@
           "n": 30
         }
       },
-      "example": "1. A coin is tossed 400 times. Find the probability that heads come up more than 210 times.\n2. 300 numbers are rounded to integers; each rounding error is uniform on $[-0.5; 0.5]$. Find the probability that the total error is less than 10 in absolute value.\n3. 48 random numbers uniform on $[0; 1]$ are added. Find $P(22 < Y < 26)$.",
-      "notes": "Answers. 1: $na = 200$, $\\sigma\\sqrt{n} = 10$; $P = 0.5 - \\Phi(1) = 0.1587$. 2: $D(Y) = 300 \\cdot \\tfrac{1}{12} = 25$, $\\sigma = 5$; $P = 2\\Phi(2) = 0.9545$. 3: $M(Y) = 24$, $D(Y) = 4$; $P = 2\\Phi(1) = 0.6827$."
+      "example": "1. A coin is tossed 400 times. Find the probability that heads come up more than 210 times.\n2. 300 numbers are rounded to integers; each rounding error is uniform on $[-0.5; 0.5]$. Find the probability that the total error is less than 10 in absolute value.\n3. 48 random numbers uniform on $[0; 1]$ are added. Find $P(22 < Y < 26)$.\n4. Prove that $\\lim\\limits_{n\\to\\infty} \\sum\\limits_{k=0}^{n} \\dfrac{n^k}{k!}\\,e^{-n} = \\dfrac12$.",
+      "notes": "Answers. 1: $na = 200$, $\\sigma\\sqrt{n} = 10$; $P = 0.5 - \\Phi(1) = 0.1587$. 2: $D(Y) = 300 \\cdot \\tfrac{1}{12} = 25$, $\\sigma = 5$; $P = 2\\Phi(2) = 0.9545$. 3: $M(Y) = 24$, $D(Y) = 4$; $P = 2\\Phi(1) = 0.6827$. 4: add $n$ independent Poisson terms with $\\lambda = 1$; their sum $Y$ is Poisson with parameter $n$, $M(Y) = D(Y) = n$, so the sum in question equals $P(Y \\le n) = P\\left(\\dfrac{Y - n}{\\sqrt{n}} \\le 0\\right) \\to \\dfrac12$."
     }
   ]
 }
