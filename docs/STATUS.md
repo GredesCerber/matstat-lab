@@ -9,6 +9,7 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 - #604, second part, in a draft PR: the cards Fit (L10), Estimation and Confidence Intervals (L11) and Hypothesis Testing (L12) name the lectures of the app; `web/tests/unit/catalog-lectures-604.test.mjs` compares the Statistics cards with the lectures that open them. Run on Node 22: `npm run build`, `npm test` (750 tests) and the acceptance tests that need no browser (264 of 272) pass; the other 8 and `npm run e2e` need an installed Chrome and were not run.
 - Lectures 4–12 compared with their PDFs (`docs/research/lecture-pdf-check.md`), in a draft PR on top of #608: all lectures except L06 are `ready`. L06 stays a draft: moments, functions of a variable, joint laws, correlation and regression of its PDF have no steps yet.
 - Draft PR #606 (kernels, translations, lectures, figures on phones) is separate work; the two branches merge without a conflict.
+- A lecture keeps the carried sample in its address, in a draft PR: the app alone adds and removes `carried=`, a lecture corrects only its step and presenter mode (`keepCarried` in `web/src/app/stations/route.ts`). `web/tests/unit/lecture-address.test.mjs` opens all 12 lectures without a browser.
 
 ## Done recently
 - 2026-12-31 PR #605 merged: #600 ring cloud angle, #601 functions without brackets, #602 F-test rule of lecture 12, the README note for #603 and the first part of #604.
