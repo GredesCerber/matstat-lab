@@ -6,9 +6,11 @@ Updated: 2026-12-31, Claude
 The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- Leftovers of #604 and four failing browser tests, in a draft PR: the "independent" badge of Conditional Probability needs P(AB) = P(A)P(B) exactly (it accepted a gap up to 0.002); `combinatorics`, `distribution-function`, `issue-585-story-keys` and `motion-budget:266` pass again.
+- Desktop release 1.1.0 (#603): the version is raised and downloads work on macOS; after the merge the tag `v1.1.0` starts the release (`docs/release.md`).
 
 ## Done recently
+- 2026-12-31 PR #613 merged: the "independent" badge of Conditional Probability needs P(AB) = P(A)P(B) exactly (it accepted a gap up to 0.002); `combinatorics`, `distribution-function`, `issue-585-story-keys`, `motion-budget:266` and `quality-profile:45` pass again. Of all browser tests only the two frame budgets (`motion-budget:88`, `performance-budget:42`) fail on a machine without a graphics card.
+- 2026-12-31 The 80 review screenshots in `.crew/shots/` left the repository (#604); they stay in the git history.
 - 2026-12-31 PRs #606, #608, #609, #611 merged in this order: kernels, translations and lecture texts; phone and projector layout; lectures 4-12 compared with their PDFs (`docs/research/lecture-pdf-check.md`); lecture 6 grown to 14 steps with the figure `random-pair` (its old steps 4, 5, 6 are now 9, 10, 14). The owner allowed the counts in acceptance tests #343 (6 to 14) and #516 (10 to 11) to change (#612).
 - 2026-12-31 PRs #607 and #610 merged: the Statistics cards name the lectures of the app (`web/tests/unit/catalog-lectures-604.test.mjs`); a lecture keeps the carried sample in its address (`keepCarried` in `web/src/app/stations/route.ts`, `web/tests/unit/lecture-address.test.mjs`).
 - 2026-12-31 PR #605 merged: #600 ring cloud angle, #601 functions without brackets, #602 F-test rule of lecture 12, the README note for #603 and the first part of #604.
@@ -31,10 +33,11 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the we
 2. To resume development: fix the failures listed in #590, re-enable the `crew` workflow, then add `check` back to the required checks.
 
 ## Open questions
-- #603: a new desktop release (with #598) or leave v1.0.0 as the last one.
-- #604: a licence; the tracked `.crew/` screenshots.
+- #604: a licence. Other people than the owner have commits here, so they have to agree to it first.
+- #598: hardening of the release workflow, postponed by the owner on 2026-12-23.
 
 ## Gotchas
+- Desktop, macOS: WKWebView cancels downloads unless the app has a download handler (`desktop/src-tauri/src/lib.rs`).
 - KaTeX 0.18 prefixes its internal CSS classes (`katex-base`, `katex-root`, `katex-tag`, ...): write selectors with the new names.
 - `crew upgrade --apply` puts the long package version of `AGENTS.md` back: port new rules into the short one and keep the split.
 - The home page never loads the Russian kernel dictionaries (#281, `tests/e2e/lazy-loading.spec.mjs`): a Russian station card leaves English kernel text out until a station has been opened.
