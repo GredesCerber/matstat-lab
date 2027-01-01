@@ -1,14 +1,15 @@
 # Status
 
-Updated: 2026-12-31, Claude
+Updated: 2027-01-01, Claude
 
 ## Goal
-The project is wrapped up (2026-12-14). STATUM LAB v1.0.0 is released and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
+The project is wrapped up (2026-12-14). STATUM LAB v1.1.0 is released (2027-01-01) and the web app is live at https://gredescerber.github.io/matstat-lab/. The repository is kept as a portfolio piece; no new features are planned.
 
 ## In progress
-- Desktop release 1.1.0 (#603): the version is raised and downloads work on macOS; after the merge the tag `v1.1.0` starts the release (`docs/release.md`).
+Nothing.
 
 ## Done recently
+- 2027-01-01 Release v1.1.0 (#603, PR #614): the desktop app has everything the site has, and its downloads work on macOS. Checked after publishing: every file downloads, the update signatures match the key in v1.0.0, and the program from the `.deb` opens and exports a run. Not checked: export on a real Mac, the update from v1.0.0 itself.
 - 2026-12-31 PR #613 merged: the "independent" badge of Conditional Probability needs P(AB) = P(A)P(B) exactly (it accepted a gap up to 0.002); `combinatorics`, `distribution-function`, `issue-585-story-keys`, `motion-budget:266` and `quality-profile:45` pass again. Of all browser tests only the two frame budgets (`motion-budget:88`, `performance-budget:42`) fail on a machine without a graphics card.
 - 2026-12-31 The 80 review screenshots in `.crew/shots/` left the repository (#604); they stay in the git history.
 - 2026-12-31 PRs #606, #608, #609, #611 merged in this order: kernels, translations and lecture texts; phone and projector layout; lectures 4-12 compared with their PDFs (`docs/research/lecture-pdf-check.md`); lecture 6 grown to 14 steps with the figure `random-pair` (its old steps 4, 5, 6 are now 9, 10, 14). The owner allowed the counts in acceptance tests #343 (6 to 14) and #516 (10 to 11) to change (#612).
