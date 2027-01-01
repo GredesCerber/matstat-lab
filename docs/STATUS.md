@@ -9,6 +9,7 @@ The project is wrapped up (2026-12-14). STATUM LAB v1.1.0 is released (2027-01-0
 Nothing.
 
 ## Done recently
+- 2027-01-01 MIT licence (`LICENSE`, #604, PR #616) and a new README in both languages. The owner confirmed on this date that the other contributors agreed to MIT.
 - 2027-01-01 Release v1.1.0 (#603, PR #614): the desktop app has everything the site has, and its downloads work on macOS. Checked after publishing: every file downloads, the update signatures match the key in v1.0.0, and the program from the `.deb` opens and exports a run. Not checked: export on a real Mac, the update from v1.0.0 itself.
 - 2026-12-31 PR #613 merged: the "independent" badge of Conditional Probability needs P(AB) = P(A)P(B) exactly (it accepted a gap up to 0.002); `combinatorics`, `distribution-function`, `issue-585-story-keys`, `motion-budget:266` and `quality-profile:45` pass again. Of all browser tests only the two frame budgets (`motion-budget:88`, `performance-budget:42`) fail on a machine without a graphics card.
 - 2026-12-31 The 80 review screenshots in `.crew/shots/` left the repository (#604); they stay in the git history.
@@ -34,7 +35,6 @@ Nothing.
 2. To resume development: fix the failures listed in #590, re-enable the `crew` workflow, then add `check` back to the required checks.
 
 ## Open questions
-- #604: a licence. Other people than the owner have commits here, so they have to agree to it first.
 - #598: hardening of the release workflow, postponed by the owner on 2026-12-23.
 
 ## Gotchas
@@ -42,7 +42,7 @@ Nothing.
 - KaTeX 0.18 prefixes its internal CSS classes (`katex-base`, `katex-root`, `katex-tag`, ...): write selectors with the new names.
 - `crew upgrade --apply` puts the long package version of `AGENTS.md` back: port new rules into the short one and keep the split.
 - The home page never loads the Russian kernel dictionaries (#281, `tests/e2e/lazy-loading.spec.mjs`): a Russian station card leaves English kernel text out until a station has been opened.
-- README screenshots: 1440x900 shots of the built site (`?lang=en|ru`), in `docs/screenshots/en/` and `docs/screenshots/ru/`; retake both sets together.
+- README screenshots: the built site at 1440x900, device scale factor 2, saved as 2160x1350 WebP (`?lang=en|ru&quality=high`), in `docs/screenshots/en/` and `docs/screenshots/ru/`; `live-figure.gif` is step 7 of lecture 6. Retake both sets together.
 - With `crew` disabled, nothing runs lint, types or tests on PRs: run `crew check` (or `npm run build`, `npm test` and `npm run e2e` in `web/`) locally before merging code.
 - Pin Node 22 (`.nvmrc`, `web/package.json` engines): kernel hash fixtures differ across Node versions and operating systems on Node 26.
 - Timing-sensitive Playwright tests (#94 budgets, AC3) fail on a busy machine; see #590 for the full list.
